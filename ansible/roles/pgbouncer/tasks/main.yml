@@ -7,7 +7,7 @@
     value: '10240'
   tags: ulimit
 
-- name: Create /etc/gitlab/gitlab.rb
+- name: Setup GitLab config file
   template:
     src: templates/pgbouncer.gitlab.rb.j2
     dest: /etc/gitlab/gitlab.rb
