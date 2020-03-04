@@ -18,7 +18,7 @@ gitlab_rails['gitaly_token'] = '{{ gitaly_token }}'
 gitlab_rails['db_password'] = '{{ postgres_password }}'
 gitlab_rails['initial_root_password'] = '5iveL!fe'
 
-{% if db_migrate is defined && db_migrate == true %} 
+{% if db_migrate is defined and db_migrate == true %} 
 gitlab_rails['db_host'] = '{{ postgres_primary_int_ip }}'
 gitlab_rails['db_port'] = 5432
 gitlab_rails['auto_migrate'] = false
