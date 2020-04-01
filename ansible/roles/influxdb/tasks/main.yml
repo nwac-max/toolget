@@ -1,0 +1,42 @@
+---
+- name: Install Docker Prerequisites
+  apt:
+    name: ['apt-transport-https', 'ca-certificates', 'curl', 'gnupg2' ,'software-properties-common']
+
+- name: Add Docker GPG key
+  apt_key: url=https://download.docker.com/linux/ubuntu/gpg
+
+- name: Add Docker APT repository
+  apt_repository:
+    repo: deb [arch=amd64] https://download.docker.com/linux/{{ansible_distribution|lower}} {{ansible_distribution_release}} stable
+
+- name: Install Docker
+  apt:
+    name: docker-ce
+    update_cache: yes
+
+- name: Remove old InfluxDB container
+  shell: "docker rm -f influxdb 2>/dev/null || true"
+  ignore_errors: true
+  tags:
+    - reconfigure
+
+- name: Create /opt/influxdb directory
+  file:
+    path: /opt/influxdb
+    state: directory
+  tags: reconfigure
+
+- name: Pull InfluxDB Docker Image
+  shell: docker pull influxdb:alpine
+  tags:
+    - reconfigure
+    - restart
+
+- name: Start InfluxDB Docker
+  shell: "docker run -d --restart=always --name=influxdb -p 8086:8086 -v /opt/influxdb:/var/lib/influxdb influxdb:alpine"
+  tags:
+    - reconfigure
+    - restart
+  # when: ?
+  # Room for improvements: move docker to a separate role? external_url use regex once for all? We don't need conf?
