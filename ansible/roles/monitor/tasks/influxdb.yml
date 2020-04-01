@@ -38,5 +38,3 @@
   tags:
     - reconfigure
     - restart
-  # when: ?
-  # Room for improvements: move docker to a separate role? external_url use regex once for all? We don't need conf?
