@@ -38,3 +38,8 @@
   tags:
     - reconfigure
     - restart
+
+- name: Create database in InfluxDB
+  shell: curl -G {{ monitor_int_ip }}:8086/query --data-urlencode "q=CREATE DATABASE gpt_results WITH DURATION 30d"
+  tags:
+    - reconfigure    
