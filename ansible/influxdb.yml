@@ -1,5 +1,0 @@
----
-- hosts: monitor
-  roles:
-    - influxdb
-  become: true
