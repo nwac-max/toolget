@@ -25,7 +25,8 @@
   file:
     path: /opt/influxdb
     state: directory
-  tags: reconfigure
+  tags: 
+    - reconfigure
 
 - name: Pull InfluxDB Docker Image
   shell: docker pull influxdb:alpine
@@ -34,7 +35,7 @@
     - restart
 
 - name: Start InfluxDB Docker
-  shell: "docker run -d --restart=always --name=influxdb -p 8086:8086 -v /opt/influxdb:/var/lib/influxdb influxdb:alpine"
+  shell: "docker run -d --restart=always --name=influxdb -h {{ monitor_int_ip }} -p 8086:8086 -v /opt/influxdb:/var/lib/influxdb influxdb:alpine"
   tags:
     - reconfigure
     - restart
