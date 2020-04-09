@@ -314,7 +314,7 @@
       "dashLength": 10,
       "dashes": false,
       "datasource": "InfluxDB",
-      "description": "Response Per Second achieved by each test",
+      "description": "Requests Per Second(RPS) achieved by each test",
       "fill": 1,
       "fillGradient": 0,
       "gridPos": {
