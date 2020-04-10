@@ -18,27 +18,18 @@
 - name: Remove old InfluxDB container
   shell: "docker rm -f influxdb 2>/dev/null || true"
   ignore_errors: true
-  tags:
-    - reconfigure
 
 - name: Create /opt/influxdb directory
   file:
     path: /opt/influxdb
     state: directory
-  tags: 
-    - reconfigure
 
 - name: Pull InfluxDB Docker Image
   shell: docker pull influxdb:alpine
-  tags:
-    - reconfigure
 
 - name: Start InfluxDB Docker
   shell: "docker run -d --restart=always --name=influxdb -h {{ monitor_int_ip }} -p 8086:8086 -v /opt/influxdb:/var/lib/influxdb influxdb:alpine"
-  tags:
-    - reconfigure
 
 - name: Create database in InfluxDB
   shell: curl -G {{ monitor_int_ip }}:8086/query --data-urlencode "q=CREATE DATABASE gpt_results WITH DURATION 90d"
-  tags:
-    - reconfigure
+ 
