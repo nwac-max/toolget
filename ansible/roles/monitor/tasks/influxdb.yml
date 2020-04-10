@@ -40,9 +40,7 @@
 
 - name: Create database in InfluxDB
   shell: |
-    docker exec -it influxdb influx
-    CREATE DATABASE gpt_results
-    ALTER RETENTION POLICY "autogen" ON "gpt_results" DURATION 90d
-    exit
+    docker exec influxdb influx -execute "CREATE DATABASE gpt_results"
+    docker exec influxdb influx -execute "ALTER RETENTION POLICY "autogen" ON "gpt_results" DURATION 90d"
   tags:
     - reconfigure
