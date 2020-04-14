@@ -42,7 +42,7 @@
 
 - name: Wait for InfluxDB to be available
   uri:
-    url: '{{ external_url_validated }}:8086/ping?verbose=true'
+    url: '{{ external_url_sanitised }}:8086/ping?verbose=true'
   register: result
   until: result.status == 200
   retries: 10
