@@ -34,6 +34,6 @@ backend prometheus
     server prometheus {{ monitor_int_ip }}:9090 check
 
 backend influxdb
-    option httpchk GET /ping?verbose=true
+    option httpchk GET /ping
 
     server influxdb {{ monitor_int_ip }}:8086 check 

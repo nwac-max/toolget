@@ -32,11 +32,13 @@
   shell: docker pull influxdb:alpine
   tags:
     - reconfigure
+    - restart
 
 - name: Start InfluxDB Docker
   shell: "docker run -d --restart=always --name=influxdb -h {{ monitor_int_ip }} -p 8086:8086 -v /opt/influxdb:/var/lib/influxdb influxdb:alpine"
   tags:
     - reconfigure
+    - restart
 
 - name: Wait for InfluxDB to be available
   uri:
@@ -47,6 +49,7 @@
   delay: 3
   tags:
     - reconfigure
+    - restart
 
 - name: Create database in InfluxDB
   shell: |
@@ -54,3 +57,4 @@
     docker exec influxdb influx -execute "ALTER RETENTION POLICY "autogen" ON "gpt_results" DURATION 90d"
   tags:
     - reconfigure
+    - restart
