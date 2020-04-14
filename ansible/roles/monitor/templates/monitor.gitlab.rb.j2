@@ -1,4 +1,4 @@
-external_url '{{ external_url| regex_replace("\\/$", "") }}'
+external_url '{{ external_url_validated }}'
 
 # Enable Prometheus
 prometheus['enable'] = true
@@ -47,7 +47,7 @@ grafana['admin_password'] = '5iveL!fe'
 grafana['disable_login_form'] = false
 grafana['env'] = {
   'GF_AUTH_ANONYMOUS_ENABLED' => true,
-  'GF_SERVER_ROOT_URL' => '{{ external_url| regex_replace("\\/$", "") }}/-/grafana'
+  'GF_SERVER_ROOT_URL' => '{{ external_url_validated }}/-/grafana'
 }
 
 grafana['dashboards'] = [
@@ -81,7 +81,7 @@ grafana['datasources'] = [
     'type' => 'influxdb',
     'access' => 'proxy',
     'database' => 'gpt_results',
-    'url' => '{{ external_url| regex_replace("\\/$", "") }}:8086'
+    'url' => '{{ external_url_validated }}:8086'
   }
 ]
 
