@@ -47,7 +47,6 @@
   delay: 3
   tags:
     - reconfigure
-    - influxdb
 
 - name: Create database in InfluxDB
   shell: |
@@ -55,4 +54,3 @@
     docker exec influxdb influx -execute "ALTER RETENTION POLICY "autogen" ON "gpt_results" DURATION 90d"
   tags:
     - reconfigure
-    - influxdb
