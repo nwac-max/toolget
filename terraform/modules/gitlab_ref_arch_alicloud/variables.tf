@@ -3,13 +3,11 @@ variable "prefix" { default = null }
 
 variable "image_id" { default = "ubuntu_18_04_64_20G_alibase_20190624.vhd" }
 
-variable "default_disk_size" { default = "40" }
+variable "default_disk_size" { default = "100" }
 variable "default_disk_type" { default = "cloud_essd" }
 
-variable "number_format" { default = "%02d"}
-
-variable "cpu_core_count" { default = "2" }
-variable "memory_size" { default = "8" }
+variable "default_cpu_core_count" { default = "2" }
+variable "default_memory_size" { default = "8" }
 variable "instance_type_family" { default = "ecs.hfg7" }
 
 variable "ssh_key" { default = null }
@@ -109,30 +107,16 @@ variable "sidekiq_instance_type" { default = "" }
 variable "sidekiq_disk_type" { default = null }
 variable "sidekiq_disk_size" { default = null }
 
-#VPC
-variable "vpc_cidr" {  default = "172.16.0.0/12" }
-variable "vswitch_cidr" {  default = "172.16.0.0/24" }
+# VPC
+variable "vpc_cidr" { default = "172.16.0.0/12" }
+variable "vswitch_cidr" { default = "172.16.0.0/24" }
 
 
-#K8s
+# K8s
 # VSwitch variables
-variable "vswitch_name_prefix" { default = "" }
-
-variable "k8s_vswitch_ids" {
-  description = "List of existing vswitch id."
-  type        = list(string)
-  default     = []
-}
-
-variable "k8s_vswitch_cidrs" {
+variable "k8s_vswitch_cidr" {
   description = "List of cidr blocks used to create several new vswitches when 'vswitch_ids' is not specified."
-  type        = list(string)
-  default     = ["172.16.1.0/24"]
-}
-
-variable "new_nat_gateway" {
-  description = "Whether to create a new nat gateway. In this template, a new nat gateway will create a nat gateway, eip and server snat entries."
-  default     = "true"
+  default     = "172.16.1.0/24"
 }
 
 variable "worker_instance_type" {
@@ -147,12 +131,12 @@ variable "worker_disk_category" {
 
 variable "worker_disk_size" {
   description = "The system disk size used to launch one or more worker nodes."
-  default     = "40"
+  default     = "50"
 }
 
 variable "ecs_password" {
   description = "The password of instance."
-  default     = "Test12345"
+  default     = ""
 }
 
 variable "k8s_number" {
@@ -170,10 +154,10 @@ variable "k8s_name_prefix" {
   default     = ""
 }
 
-#follow https://www.alibabacloud.com/help/zh/doc-detail/86500.htm?spm=a2c63.p38356.879954.15.204e657dnW4wxT#title-ovl-upk-yam
+# Follow https://www.alibabacloud.com/help/zh/doc-detail/86500.htm?spm=a2c63.p38356.879954.15.204e657dnW4wxT#title-ovl-upk-yam
 variable "k8s_pod_cidr" {
   description = "The kubernetes pod cidr block. It cannot be equals to vpc's or vswitch's and cannot be in them."
-  default = "192.168.0.0/16"
+  default     = "192.168.0.0/16"
 }
 
 variable "k8s_service_cidr" {

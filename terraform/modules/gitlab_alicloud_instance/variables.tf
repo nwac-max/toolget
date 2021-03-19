@@ -5,11 +5,6 @@ variable "node_count" {
   default = 1
 }
 
-variable "elastic_ip_allocation_ids" {
-  type = list(string)
-  default = []
-}
-
 variable "instance_type" {
   default = "ecs.n4.small"
 }
@@ -19,7 +14,7 @@ variable "image_id" {
 }
 
 variable "security_group_ids" {
-  type = list(string)
+  type    = list(string)
   default = []
 }
 
@@ -36,7 +31,7 @@ variable "disk_type" {
 }
 
 variable "disk_size" {
-  default = "40"
+  default = "100"
 }
 
 variable "label_secondaries" {
