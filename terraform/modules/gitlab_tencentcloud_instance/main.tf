@@ -1,3 +1,16 @@
+terraform {
+  required_providers {
+    tencentcloud = {
+      source  = "tencentcloudstack/tencentcloud"
+      version = "1.56.2"
+    }
+  }
+}
+
+provider "tencentcloud" {
+  region = "ap-shanghai"
+}
+
 data "tencentcloud_images" "ubuntu" {
   image_type = ["PUBLIC_IMAGE"]
   os_name    = "Ubuntu"
