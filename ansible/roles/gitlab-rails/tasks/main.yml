@@ -54,6 +54,27 @@
   when:
     - cloud_provider == 'gcp'
 
+- name: Copy any SSL certificates
+  block:
+    - name: Create SSL certificates directory on if missing
+      file:
+        path: "/etc/gitlab/ssl"
+        state: directory
+        mode: 0755
+
+    - name: Copy over any relevant SSL certificates
+      copy:
+        src: "{{ item }}"
+        dest: "/etc/gitlab/ssl"
+        mode: 0755
+      with_fileglob:
+        - "{{ ssl_certificates_host_path }}/*.crt"
+        - "{{ ssl_certificates_host_path }}/*.key"
+  tags: ssl
+  when:
+    - 'https' in external_url_sanitised
+    - ssl_certificates_host_path != ''
+
 - name: External database related tasks
   block:
     - name: Gather facts for external omnibus postgres

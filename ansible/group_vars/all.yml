@@ -51,6 +51,8 @@ external_url_sanitised: "{{ external_url | regex_replace('\\/$', '') }}"
 
 omnibus_node: true
 
+ssl_certificates_host_path: ''
+
 gitlab_version: ""
 gitlab_edition: "gitlab-ee"
 ## Set to env var, package with version wildcard or just latest
