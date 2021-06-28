@@ -72,7 +72,7 @@
         - "{{ ssl_certificates_host_path }}/*.key"
   tags: ssl
   when:
-    - 'https' in external_url_sanitised
+    - "'https' in external_url_sanitised"
     - ssl_certificates_host_path != ''
 
 - name: External database related tasks
