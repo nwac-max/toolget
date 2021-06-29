@@ -4,7 +4,17 @@ frontend http-in
     acl grafana path_beg -i /-/grafana
     use_backend grafana if grafana
 
-    default_backend gitlab-rails
+    default_backend gitlab-rails-http
+
+{% if 'https' in external_url_sanitised and ssl_certificates_host_path != '' %}
+frontend https-in
+    bind *:443 ssl crt /usr/local/etc/haproxy/{{ external_url | regex_replace('^https?:\/\/') }}.pem
+
+    acl grafana path_beg -i /-/grafana
+    use_backend grafana if grafana
+
+    default_backend gitlab-rails-https
+{% endif %}
 
 frontend gitlab-ssh-in
     bind *:2222
@@ -29,12 +39,19 @@ frontend kibana
 
     default_backend kibana
 
-backend gitlab-rails
+backend gitlab-rails-http
     option httpchk GET /-/readiness
 
 {% for ip in gitlab_rails_int_ips %}
     server gitlab-rails{{loop.index}} {{ ip }}:80 check inter 3s fall 1
 {% endfor %}
+
+{% if 'https' in external_url_sanitised and ssl_certificates_host_path != '' %}
+backend gitlab-rails-https
+{% for ip in gitlab_rails_int_ips %}
+    server gitlab-rails{{loop.index}} {{ ip }}:443 track gitlab-rails-http/gitlab-rails{{loop.index}} ssl
+{% endfor %}
+{% endif %}
 
 backend gitlab-rails-ssh
     mode tcp
@@ -43,7 +60,7 @@ backend gitlab-rails-ssh
     option srvtcpka
 
 {% for ip in gitlab_rails_int_ips %}
-    server gitlab-rails{{loop.index}} {{ ip }}:22 check port 80 inter 3s fall 1
+    server gitlab-rails{{loop.index}} {{ ip }}:22 track gitlab-rails-http/gitlab-rails{{loop.index}}
 {% endfor %}
 
 backend grafana

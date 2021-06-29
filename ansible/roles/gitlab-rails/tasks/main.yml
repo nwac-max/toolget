@@ -56,7 +56,7 @@
 
 - name: Copy any SSL certificates
   block:
-    - name: Create SSL certificates directory on if missing
+    - name: Create SSL certificates directory if missing
       file:
         path: "/etc/gitlab/ssl"
         state: directory
@@ -70,7 +70,9 @@
       with_fileglob:
         - "{{ ssl_certificates_host_path }}/*.crt"
         - "{{ ssl_certificates_host_path }}/*.key"
-  tags: ssl
+  tags:
+    - reconfigure
+    - ssl
   when:
     - "'https' in external_url_sanitised"
     - ssl_certificates_host_path != ''

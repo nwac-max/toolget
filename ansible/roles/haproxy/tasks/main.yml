@@ -11,6 +11,25 @@
     dest: /opt/haproxy/haproxy.cfg
   tags: reconfigure
 
+- name: Copy any SSL certificates
+  block:
+    - name: Create SSL certificates directory if missing
+      file:
+        path: "/opt/haproxy/certificates"
+        state: directory
+
+    - name: Copy over any relevant SSL certificates
+      copy:
+        src: "{{ item }}"
+        dest: "/opt/haproxy/certificates"
+      with_fileglob:
+        - "{{ ssl_certificates_host_path }}/*.pem"
+  tags: ssl
+  when:
+    - "'haproxy_external' in group_names"
+    - "'https' in external_url_sanitised"
+    - ssl_certificates_host_path != ''
+
 - name: Remove old HAProxy container
   docker_container:
     name: haproxy
