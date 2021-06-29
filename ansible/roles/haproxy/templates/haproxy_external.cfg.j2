@@ -2,7 +2,7 @@ frontend http-in
     bind *:80
 
     acl grafana path_beg -i /-/grafana
-    use_backend grafana if grafana
+    use_backend grafana-http if grafana
 
     default_backend gitlab-rails-http
 
@@ -11,7 +11,7 @@ frontend https-in
     bind *:443 ssl crt /usr/local/etc/haproxy/{{ external_url | regex_replace('^https?:\/\/') }}.pem
 
     acl grafana path_beg -i /-/grafana
-    use_backend grafana if grafana
+    use_backend grafana-https if grafana
 
     default_backend gitlab-rails-https
 {% endif %}
@@ -49,7 +49,7 @@ backend gitlab-rails-http
 {% if 'https' in external_url_sanitised and ssl_certificates_host_path != '' %}
 backend gitlab-rails-https
 {% for ip in gitlab_rails_int_ips %}
-    server gitlab-rails{{loop.index}} {{ ip }}:443 track gitlab-rails-http/gitlab-rails{{loop.index}} ssl
+    server gitlab-rails{{loop.index}} {{ ip }}:443 track gitlab-rails-http/gitlab-rails{{loop.index}} ssl verify none
 {% endfor %}
 {% endif %}
 
@@ -63,10 +63,15 @@ backend gitlab-rails-ssh
     server gitlab-rails{{loop.index}} {{ ip }}:22 track gitlab-rails-http/gitlab-rails{{loop.index}}
 {% endfor %}
 
-backend grafana
+backend grafana-http
     option httpchk GET /-/grafana/api/health
 
     server grafana {{ monitor_int_ip }}:80 check
+
+{% if 'https' in external_url_sanitised and ssl_certificates_host_path != '' %}
+backend grafana-https
+    server grafana {{ monitor_int_ip }}:443 track grafana-http/grafana ssl verify none
+{% endif %}
 
 backend prometheus
     option httpchk GET /-/healthy

@@ -5,30 +5,27 @@
     state: directory
   tags: reconfigure
 
+- name: Copy any SSL certificates
+  block:
+    - name: Copy over any relevant SSL certificates
+      copy:
+        src: "{{ item }}"
+        dest: "/opt/haproxy"
+      with_fileglob:
+        - "{{ ssl_certificates_host_path }}/*.pem"
+  tags:
+    - reconfigure
+    - ssl
+  when:
+    - "'haproxy_external' in group_names"
+    - "'https' in external_url_sanitised"
+    - ssl_certificates_host_path != ''
+
 - name: Create /opt/haproxy/haproxy.cfg file
   template:
     src: templates/haproxy.cfg.j2
     dest: /opt/haproxy/haproxy.cfg
   tags: reconfigure
-
-- name: Copy any SSL certificates
-  block:
-    - name: Create SSL certificates directory if missing
-      file:
-        path: "/opt/haproxy/certificates"
-        state: directory
-
-    - name: Copy over any relevant SSL certificates
-      copy:
-        src: "{{ item }}"
-        dest: "/opt/haproxy/certificates"
-      with_fileglob:
-        - "{{ ssl_certificates_host_path }}/*.pem"
-  tags: ssl
-  when:
-    - "'haproxy_external' in group_names"
-    - "'https' in external_url_sanitised"
-    - ssl_certificates_host_path != ''
 
 - name: Remove old HAProxy container
   docker_container:
@@ -45,7 +42,7 @@
     pull: true
     restart_policy: always
     state: started
-    ports: ['80:80', '6432:6432', '2305:2305', '1936:1936', '5432:5432']
+    ports: ['80:80', '443:443', '6432:6432', '2305:2305', '1936:1936', '5432:5432']
     volumes:
       - /opt/haproxy:/usr/local/etc/haproxy:ro
   when: "'haproxy_internal' in group_names"

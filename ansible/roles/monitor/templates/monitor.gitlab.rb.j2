@@ -134,6 +134,13 @@ nginx['status']['options'] = {
   "deny" => "all",
 }
 
+{% if 'https' in external_url_sanitised and ssl_certificates_host_path != '' %}
+nginx['hsts_max_age'] = 0
+nginx['redirect_http_to_https'] = true
+
+letsencrypt['enable'] = false
+{% endif %}
+
 node_exporter['listen_address'] = '0.0.0.0:9100'
 
 confs = Dir.glob(File.join("/etc/gitlab/", "gitlab.*.rb"))
