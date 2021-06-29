@@ -60,7 +60,7 @@
   tags:
     - reconfigure
     - dashboards
-  
+
 - name: Setup GitLab config file
   template:
     src: templates/monitor.gitlab.rb.j2
