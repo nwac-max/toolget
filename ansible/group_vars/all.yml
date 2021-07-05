@@ -46,7 +46,7 @@ haproxy_external_ext_ip: "{{ (groups['haproxy_external'] | sort | map('extract',
 # External SSL
 external_ssl: "{{ 'https' in external_url }}"
 external_ssl_certificates_name: "{{ external_url | regex_replace('^https?:\/\/') }}"
-external_ssl_certificates_host_path: "{{ inventory_dir }}/../files/certificates"
+external_ssl_certificates_host_path: "{{ inventory_dir | default(ansible_inventory_sources[0], true) }}/../files/certificates"
 
 ################################################################################
 ## GitLab Install Settings

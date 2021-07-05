@@ -22,7 +22,6 @@
   tags:
     - reconfigure
     - ssl
-    - ssl_check
   when:
     - "'haproxy_external' in group_names"
     - external_ssl
