@@ -37,9 +37,9 @@ nginx['status']['options'] = {
 {% endif -%}
 }
 
-{% if 'https' in external_url_sanitised and ssl_certificates_host_path != '' %}
-nginx['hsts_max_age'] = 0
-nginx['redirect_http_to_https'] = true
+{% if external_ssl %}
+nginx['listen_port'] = 80
+nginx['listen_https'] = false
 
 letsencrypt['enable'] = false
 {% endif %}

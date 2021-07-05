@@ -43,6 +43,11 @@ haproxy_internal_int_ip: "{{ (groups[haproxy_internal_primary_site_group_name] |
 haproxy_external_int_ip: "{{ (groups['haproxy_external'] | sort | map('extract', hostvars, internal_ip_lookup[cloud_provider]) | join('')) if 'haproxy_external' in groups else '' }}"
 haproxy_external_ext_ip: "{{ (groups['haproxy_external'] | sort | map('extract', hostvars, external_ip_lookup[cloud_provider]) | join('')) if 'haproxy_external' in groups else '' }}"
 
+# External SSL
+external_ssl: "{{ 'https' in external_url }}"
+external_ssl_certificates_name: "{{ external_url | regex_replace('^https?:\/\/') }}"
+external_ssl_certificates_host_path: "{{ inventory_dir }}/../files/certificates"
+
 ################################################################################
 ## GitLab Install Settings
 ################################################################################
@@ -50,8 +55,6 @@ haproxy_external_ext_ip: "{{ (groups['haproxy_external'] | sort | map('extract',
 external_url_sanitised: "{{ external_url | regex_replace('\\/$', '') }}"
 
 omnibus_node: true
-
-ssl_certificates_host_path: ''
 
 gitlab_version: ""
 gitlab_edition: "gitlab-ee"
@@ -92,7 +95,7 @@ gitlab_rails_int_ips: "{{ (groups['gitlab_rails'] | sort | map('extract', hostva
 # Gitaly
 gitaly_primary_int_ip: "{{ (groups['gitaly_primary'] | sort | map('extract', hostvars, internal_ip_lookup[cloud_provider]) | join('')) if 'gitaly_primary' in groups else '' }}"
 gitaly_secondary_int_ips: "{{ (groups['gitaly_secondary'] | sort | map('extract', hostvars, internal_ip_lookup[cloud_provider]) | list) if 'gitaly_secondary' in groups else [] }}"
-gitaly_callback_internal_api_url: "{{ ('http://' + haproxy_internal_int_ip + ':8080') if 'haproxy_internal' in groups and 'gitlab_rails' in groups else external_url_sanitised }}"
+gitaly_callback_internal_api_url: "{{ ('http://' + haproxy_internal_int_ip) if 'haproxy_internal' in groups and 'gitlab_rails' in groups else external_url_sanitised }}"
 
 # Praefect
 praefect_primary_int_ip: "{{ (groups['praefect_primary'] | map('extract', hostvars, internal_ip_lookup[cloud_provider]) | join('')) if 'praefect_primary' in groups else '' }}"

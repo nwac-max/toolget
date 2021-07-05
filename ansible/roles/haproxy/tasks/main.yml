@@ -7,19 +7,25 @@
 
 - name: Copy any SSL certificates
   block:
-    - name: Copy over any relevant SSL certificates
+    - name: Check if HAProxy SSL cert is provided
+      stat:
+        path: "{{ external_ssl_certificates_host_path }}/{{ external_ssl_certificates_name }}.pem"
+      delegate_to: localhost
+      become: false
+      register: haproxy_pem_cert
+
+    - name: Copy over HAProxy SSL cert
       copy:
-        src: "{{ item }}"
+        src: "{{ external_ssl_certificates_host_path }}/{{ external_ssl_certificates_name }}.pem"
         dest: "/opt/haproxy"
-      with_fileglob:
-        - "{{ ssl_certificates_host_path }}/*.pem"
+      when: haproxy_pem_cert.stat.exists
   tags:
     - reconfigure
     - ssl
+    - ssl_check
   when:
     - "'haproxy_external' in group_names"
-    - "'https' in external_url_sanitised"
-    - ssl_certificates_host_path != ''
+    - external_ssl
 
 - name: Create /opt/haproxy/haproxy.cfg file
   template:
@@ -42,7 +48,7 @@
     pull: true
     restart_policy: always
     state: started
-    ports: ['80:80', '8080:8080', '6432:6432', '2305:2305', '1936:1936', '5432:5432']
+    ports: ['80:80', '6432:6432', '2305:2305', '1936:1936', '5432:5432']
     volumes:
       - /opt/haproxy:/usr/local/etc/haproxy:ro
   when: "'haproxy_internal' in group_names"

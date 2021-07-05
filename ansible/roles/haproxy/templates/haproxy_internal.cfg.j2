@@ -1,6 +1,6 @@
 {% if 'gitlab_rails' in groups %}
 frontend internal-gitlab-rails-tcp-in
-    bind *:8080
+    bind *:80
     mode tcp
     option tcplog
     option clitcpka
@@ -45,7 +45,7 @@ backend gitlab-rails
     option srvtcpka
 
 {% for ip in gitlab_rails_int_ips %}
-    server gitlab-rails{{loop.index}} {{ ip }}:8080 check
+    server gitlab-rails{{loop.index}} {{ ip }}:80 check
 {% endfor %}
 {% endif %}
 
