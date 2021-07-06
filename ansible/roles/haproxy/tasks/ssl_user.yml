@@ -1,0 +1,8 @@
+---
+- name: Copy over User provided SSL Certificates
+  copy:
+    src: "{{ item.hostfile }}"
+    dest: "{{ item.targetfile }}"
+  loop:
+    - { hostfile: "{{ external_ssl_files_host_path }}/{{ external_ssl_files_host_certificate_file }}", targetfile: "/opt/haproxy/{{ external_ssl_files_basename }}.pem" }
+    - { hostfile: "{{ external_ssl_files_host_path }}/{{ external_ssl_files_host_key_file }}", targetfile: "/opt/haproxy/{{ external_ssl_files_basename }}.pem.key" }
