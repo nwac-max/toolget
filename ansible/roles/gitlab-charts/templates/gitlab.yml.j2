@@ -109,8 +109,6 @@ global:
 {% else %}
       enabled: false
 {% endif %}
-  certmanager:
-    install: false
   minio:
     enabled: false
   psql:
@@ -152,6 +150,8 @@ nginx-ingress:
   defaultBackend:
     nodeSelector:
       workload: ""
+certmanager:
+  install: false
 prometheus:
   alertmanager:
     nodeSelector:
