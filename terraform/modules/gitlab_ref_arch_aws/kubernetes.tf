@@ -29,6 +29,64 @@ resource "aws_eks_cluster" "gitlab_cluster" {
   ]
 }
 
+// # HACK HACK HACK HACK
+// # See https://docs.aws.amazon.com/eks/latest/userguide/add-user-role.html
+
+data "aws_eks_cluster" "gitlab_cluster" {
+  name = var.prefix
+  depends_on = [aws_eks_cluster.gitlab_cluster]
+}
+
+data "aws_eks_cluster_auth" "gitlab_cluster" {
+  name = var.prefix
+  depends_on = [aws_eks_cluster.gitlab_cluster]
+}
+
+provider "kubernetes" {
+  host                   = data.aws_eks_cluster.gitlab_cluster.endpoint
+  cluster_ca_certificate = base64decode(data.aws_eks_cluster.gitlab_cluster.certificate_authority[0].data)
+  token                  = data.aws_eks_cluster_auth.gitlab_cluster.token
+  // load_config_file       = false
+}
+
+data "aws_caller_identity" "current" {}
+
+resource "kubernetes_config_map" "aws_auth" {
+  # NOTE: this is AWS only
+  count      = 1
+  depends_on = [aws_eks_cluster.gitlab_cluster]
+
+  metadata {
+    name      = "aws-auth"
+    namespace = "kube-system"
+  }
+
+  # SECURITY CHECK: should we allow system:masters here?
+  # WHAT SHOULD THE USERNAME BE?
+  data = {
+    // AWS IAM Authenticator does not permit a path in the role ARN used in the configuration map. Therefore, before you specify rolearn, remove the path.
+    // For example, change arn:aws:iam::<123456789012>:role/<team>/<developers>/<eks-admin> to arn:aws:iam::<123456789012>:role/<eks-admin>.
+    // https://docs.aws.amazon.com/eks/latest/userguide/troubleshooting_iam.html#security-iam-troubleshoot-ConfigMap
+    mapRoles = yamlencode(
+        [{
+          rolearn  = "arn:aws:iam::${data.aws_caller_identity.current.account_id}:role/configuration_ansible@${var.prefix}"
+          username = "gitlab_dedicated:${var.prefix}:{{SessionName}}"
+          groups   = [
+            "system:masters"
+          ]
+        }]
+    )
+    mapUsers    = yamlencode([])
+    mapAccounts = yamlencode([])
+  }
+
+  lifecycle {
+    # Other processes will update this configmap, but sure
+    # not to overwrite them
+    ignore_changes = [data]
+  }
+}
+
 # Node Pools
 
 resource "aws_eks_node_group" "gitlab_webservice_pool" {
@@ -52,6 +110,7 @@ resource "aws_eks_node_group" "gitlab_webservice_pool" {
   }
 
   depends_on = [
+    kubernetes_config_map.aws_auth,
     aws_iam_role_policy_attachment.AmazonEKSWorkerNodePolicy,
     aws_iam_role_policy_attachment.AmazonEC2ContainerRegistryReadOnly,
     aws_iam_role.gitlab_addon_vpc_cni_role,
@@ -79,6 +138,7 @@ resource "aws_eks_node_group" "gitlab_sidekiq_pool" {
   }
 
   depends_on = [
+    kubernetes_config_map.aws_auth,
     aws_iam_role_policy_attachment.AmazonEKSWorkerNodePolicy,
     aws_iam_role_policy_attachment.AmazonEC2ContainerRegistryReadOnly,
     aws_iam_role.gitlab_addon_vpc_cni_role,
@@ -106,6 +166,7 @@ resource "aws_eks_node_group" "gitlab_supporting_pool" {
   }
 
   depends_on = [
+    kubernetes_config_map.aws_auth,
     aws_iam_role_policy_attachment.AmazonEKSWorkerNodePolicy,
     aws_iam_role_policy_attachment.AmazonEC2ContainerRegistryReadOnly,
     aws_iam_role.gitlab_addon_vpc_cni_role,
@@ -148,6 +209,10 @@ resource "aws_iam_role" "gitlab_eks_node_role" {
       },
     ]
   })
+
+  depends_on = [
+    kubernetes_config_map.aws_auth
+  ]
 }
 
 # Policies
@@ -168,6 +233,10 @@ resource "aws_iam_role_policy_attachment" "AmazonEKSWorkerNodePolicy" {
   count = min(local.total_node_pool_count, 1)
   policy_arn = "arn:aws:iam::aws:policy/AmazonEKSWorkerNodePolicy"
   role = aws_iam_role.gitlab_eks_node_role[0].name
+
+  depends_on = [
+    kubernetes_config_map.aws_auth
+  ]
 }
 
 resource "aws_iam_role_policy_attachment" "AmazonEC2ContainerRegistryReadOnly" {
@@ -183,6 +252,10 @@ resource "aws_eks_addon" "kube-proxy" {
 
   cluster_name = aws_eks_cluster.gitlab_cluster[count.index].name
   addon_name = "kube-proxy"
+
+  depends_on = [
+    kubernetes_config_map.aws_auth
+  ]
 }
 
 resource "aws_eks_addon" "coredns" {
@@ -190,6 +263,10 @@ resource "aws_eks_addon" "coredns" {
 
   cluster_name = aws_eks_cluster.gitlab_cluster[count.index].name
   addon_name = "coredns"
+
+  depends_on = [
+    kubernetes_config_map.aws_auth
+  ]
 }
 
 ## vpc-cni Addon
@@ -200,6 +277,10 @@ resource "aws_eks_addon" "vpc_cni" {
   cluster_name = aws_eks_cluster.gitlab_cluster[count.index].name
   addon_name = "vpc-cni"
   service_account_role_arn = aws_iam_role.gitlab_addon_vpc_cni_role[count.index].arn
+
+  depends_on = [
+    kubernetes_config_map.aws_auth
+  ]
 }
 
 data "tls_certificate" "gitlab_cluster_oidc" {
