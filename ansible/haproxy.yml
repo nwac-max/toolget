@@ -1,0 +1,5 @@
+---
+- hosts: haproxy_*
+  roles:
+    - haproxy
+  become: true

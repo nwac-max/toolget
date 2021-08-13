@@ -1,0 +1,74 @@
+frontend http-in
+    bind *:80
+{% if external_url_ssl and external_ssl_source != '' %}
+    bind *:443 ssl crt /usr/local/etc/haproxy/{{ external_hostname }}.pem
+
+    http-request redirect scheme https unless { ssl_fc }
+    http-request set-header X-Forwarded-Proto https if { ssl_fc }
+    http-request set-header X-Forwarded-Ssl on if { ssl_fc }
+{% endif %}
+
+    acl grafana path_beg -i /-/grafana
+    use_backend grafana if grafana
+
+    default_backend gitlab-rails
+
+frontend gitlab-ssh-in
+    bind *:2222
+    mode tcp
+    option tcplog
+    option clitcpka
+
+    default_backend gitlab-rails-ssh
+
+frontend prometheus
+    bind *:9090
+
+    default_backend prometheus
+
+frontend influxdb_exporter
+    bind *:9122
+
+    default_backend influxdb_exporter
+
+frontend kibana
+    bind *:5601
+
+    default_backend kibana
+
+backend gitlab-rails
+    option httpchk GET /-/readiness
+
+{% for ip in gitlab_rails_int_ips %}
+    server gitlab-rails{{loop.index}} {{ ip }}:80 check inter 3s fall 1
+{% endfor %}
+
+backend gitlab-rails-ssh
+    mode tcp
+    option tcp-check
+    option httpchk GET /-/readiness
+    option srvtcpka
+
+{% for ip in gitlab_rails_int_ips %}
+    server gitlab-rails{{loop.index}} {{ ip }}:22 track gitlab-rails/gitlab-rails{{loop.index}}
+{% endfor %}
+
+backend grafana
+    option httpchk GET /-/grafana/api/health
+
+    server grafana {{ monitor_int_ip }}:80 check
+
+backend prometheus
+    option httpchk GET /-/healthy
+
+    server prometheus {{ monitor_int_ip }}:9090 check
+
+backend influxdb_exporter
+    option httpchk GET /ping
+
+    server influxdb_exporter {{ monitor_int_ip }}:9122 check
+
+backend kibana
+    option httpchk GET /api/status
+
+    server kibana {{ elastic_primary_int_ip }}:5601 check

@@ -1,0 +1,5 @@
+---
+- hosts: monitor
+  roles:
+    - monitor
+  become: true

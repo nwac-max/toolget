@@ -1,0 +1,9 @@
+roles:
+  - cloudalchemy.node_exporter
+  - geerlingguy.docker
+  - geerlingguy.swap
+
+collections:
+  - google.cloud
+  - azure.azcollection
+  - community.kubernetes
