@@ -6,5 +6,6 @@ roles:
 collections:
   - google.cloud
   - azure.azcollection
+  - community.aws
   - community.kubernetes
   - community.postgresql
