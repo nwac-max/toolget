@@ -1,6 +1,6 @@
 resource "aws_s3_bucket" "gitlab_object_storage_buckets" {
   for_each      = toset(var.object_storage_buckets)
-  bucket        = "${var.prefix}-${each.value}"
+  bucket        = "${var.object_storage_prefix != null ? var.object_storage_prefix : var.prefix}-${each.value}"
   force_destroy = var.object_storage_force_destroy
 
   server_side_encryption_configuration {
@@ -15,6 +15,12 @@ resource "aws_s3_bucket" "gitlab_object_storage_buckets" {
 
   versioning {
     enabled = var.object_storage_versioning
+  }
+
+  lifecycle {
+    ignore_changes = [
+      replication_configuration
+    ]
   }
 
   tags = var.object_storage_tags
@@ -197,6 +203,9 @@ resource "aws_s3_bucket_replication_configuration" "gitlab_s3_replication_config
   bucket = split(":::", each.value.source)[1]
 
   rule {
+    id       = "${var.prefix}-${each.value.source}-replication"
+    priority = 0
+
     status = "Enabled"
 
     source_selection_criteria {

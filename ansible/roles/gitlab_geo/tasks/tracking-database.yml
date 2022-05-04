@@ -11,7 +11,7 @@
     - name: Tracking Database - Run gitlab-ctl restart for updates to take effect
       command: gitlab-ctl restart
   when:
-    - ('postgres_primary' in group_names)
+    - ('postgres' in group_names)
     - (geo_secondary_site_group_name in group_names)
 
 - name: Get random host to use as deploy node
@@ -53,7 +53,7 @@
         login_password: "{{ praefect_postgres_admin_password }}"
         name: "{{ item }}"
         db: "{{ geo_tracking_postgres_database }}"
-      loop: ['pg_trgm', 'btree_gist', 'plpgsql']
+      loop: ['pg_trgm', 'btree_gist', 'plpgsql', 'pg_stat_statements']
   when:
     - deploy_host is defined
     - inventory_hostname == deploy_host

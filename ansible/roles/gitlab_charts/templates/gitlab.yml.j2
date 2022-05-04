@@ -74,6 +74,9 @@ gitlab:
 {% endif %}
 
 global:
+  # Deploy pods to Supporting node pool by default unless otherwise configured
+  nodeSelector:
+    workload: "support"
   appConfig:
 {% if cloud_provider != 'none' %}
     object_store:
@@ -255,7 +258,6 @@ global:
 {% for ip in redis_persistent_int_ips %}
       - host: '{{ ip }}'
 {% endfor %}
-
 {% endif %}
 {% if cloud_native_hybrid_geo %}
   geo:
@@ -269,6 +271,29 @@ global:
         secret: gitlab-geo-tracking-postgres-password
         key: password
 {% endif %}
+
+# Run Prometheus
+prometheus:
+  install: true
+  alertmanager:
+    nodeSelector:
+      workload: "support"
+  kubeStateMetrics:
+    nodeSelector:
+      workload: "support"
+  nodeExporter:
+    nodeSelector:
+      workload: "support"
+  pushgateway:
+    nodeSelector:
+      workload: "support"
+  server:
+    nodeSelector:
+      workload: "support"
+
+grafana:
+  nodeSelector:
+    workload: "support"
 
 {% if external_url_ssl and external_ssl_source == 'letsencrypt' %}
 certmanager:
@@ -284,12 +309,9 @@ certmanager:
 gitlab-runner:
   install: false
 
-grafana:
-  nodeSelector:
-    workload: "support"
+{% if aws_allocation_ids != "" %}
 nginx-ingress:
   controller:
-{% if aws_allocation_ids != "" %}
     service:
       annotations:
         service.beta.kubernetes.io/aws-load-balancer-type: nlb
@@ -297,31 +319,6 @@ nginx-ingress:
         service.beta.kubernetes.io/aws-load-balancer-cross-zone-load-balancing-enabled: "true"
         service.beta.kubernetes.io/aws-load-balancer-target-node-labels: workload=support
 {% endif %}
-    nodeSelector:
-      workload: "support"
-  defaultBackend:
-    nodeSelector:
-      workload: "support"
-  nodeSelector:
-    workload: "support"
-
-prometheus:
-  alertmanager:
-    nodeSelector:
-      workload: "support"
-  install: true
-  kubeStateMetrics:
-    nodeSelector:
-      workload: "support"
-  nodeExporter:
-    nodeSelector:
-      workload: "support"
-  pushgateway:
-    nodeSelector:
-      workload: "support"
-  server:
-    nodeSelector:
-      workload: "support"
 
 # Run outside of cluster
 redis:

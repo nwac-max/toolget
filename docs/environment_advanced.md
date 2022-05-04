@@ -30,7 +30,7 @@ The Toolkit allows for you to provide custom GitLab config that will be used whe
 Custom config should only be used in advanced scenarios where you are fully aware of the intended effects or for areas that the Toolkit doesn't support natively due to potential permutations such as:
 
 - Omniauth
-- Custom Object Storage
+- Custom [Object Storage](https://docs.gitlab.com/ee/administration/object_storage.html)
 - Email
 
 Custom configs are treated the same as our built in config templates. As such you have access to the same variables for added flexibility.
@@ -62,14 +62,14 @@ With the above done the file will be picked up by the Toolkit and used when conf
 
 ## Custom Tasks
 
-The Toolkit allows you to provide custom Ansible tasks that can be run at several different points in the setup. This allows you to run tasks as required in addition to the main GitLab setup such as installing monitoring tools, performing API calls, etc...
+The Toolkit allows you to provide custom Ansible tasks that can be run at several different points in the setup. This allows you to run tasks as required in addition to the main GitLab setup such as installing monitoring tools, etc...
 
 The Toolkit has hooks to allow tasks to be run at the following points during the setup:
 
 - Common - Tasks to run on every VM **before** the component has deployed such as installing general monitoring tools.
 - Omnibus - Tasks to run on specific Omnibus VMs **after** the component has been setup via Omnibus such as installing any specific tools for the component.
 - Helm - Tasks to run for the Kubernetes Cluster **after** the Charts have been deployed such as deploying additional components into the Cluster.
-- Post Configure - Tasks to run against the environment **after** setup from the Ansible runner such as [configuring API settings](https://docs.gitlab.com/ee/api/settings.html).
+- Post Configure - Tasks to run against the environment **after** setup from the Ansible runner.
 - Uninstall - Tasks to run as part of the uninstall process such as uninstalling any additional tools.
 
 :warning:&nbsp; **This is an advanced feature and it must be used with caution**. Running custom tasks may lead to various unintended consequences or broken environments if not used carefully.
@@ -226,7 +226,7 @@ Please note the following caveats before proceeding:
 - Your milage may vary - Due to the sheer potential number of customizations this support is offered on a best effort basis.
 - Custom Server setups must follow the [requirements](../README.md#requirements).
 - Terraform support is not available. VMs and services must be provisioned separately.
-- Object Storage config must be configured via [Custom Config](#custom-config) on any GitLab Rails or Sidekiq nodes as well as Helm Chart for Cloud Native Hybrid environments.
+- [Object Storage](https://docs.gitlab.com/ee/administration/object_storage.html) config must be configured via [Custom Config](#custom-config) on any GitLab Rails or Sidekiq nodes as well as Helm Chart for Cloud Native Hybrid environments.
 - Data Disks configuration is not supported. These must be configured separately.
 - On Cloud Native Hybrid environments the Kubernetes cluster must be configured as per the [Reference Architectures](https://docs.gitlab.com/ee/administration/reference_architectures/10k_users.html#cloud-native-hybrid-reference-architecture-with-helm-charts-alternative) and `kubeconfig` file created separately.
 
@@ -436,6 +436,22 @@ The Toolkit can also optionally upgrade all packages and clean up unneeded packa
 
 - `system_packages_upgrade`: Configures the Toolkit to upgrade all packages on nodes. Default is `false`. Can also be set as via the environment variable `SYSTEM_PACKAGES_UPGRADE`.
 - `system_packages_autoremove`: Configures the Toolkit to autoremove any old or unneeded packages on nodes. Default is `false`. Can also be set as via the environment variable `SYSTEM_PACKAGES_AUTOREMOVE`.
+
+## NFS Options
+
+How NFS is used by either both GitLab or the Toolkit is nuanced.
+
+The various ways it's used are as follows:
+
+- Toolkit - Requires NFS to propagate select config and SSH keys.
+- GitLab - Can be optionally used to store data but this isn't recommended over [Object Storage](https://docs.gitlab.com/ee/administration/object_storage.html).
+  - Note this does **not** include Git repository data, which is [deprecated](https://docs.gitlab.com/ee/administration/nfs.html#gitaly-and-nfs-deprecation).
+
+As such, the Toolkit will always configure a NFS server for its own use only by default on a select node depending on what's available - NFS, Gitaly or Rails in that order. This happens seamlessly in the background and the server is only used during Toolkit runs.
+
+:information_source:&nbsp; It's recommended you still deploy a separate NFS server as a best practice. This is to reduce blast radius and to avoid any issues with NFS, which tends to not handle any server issues well.
+
+It's possible to also use this NFS server to also store GitLab object data by setting the Ansible variable `gitlab_object_storage_type` to `nfs`. A dedicated GitLab NFS node would be required in this setup, however do note this is generally unrecommended over [Object Storage](https://docs.gitlab.com/ee/administration/object_storage.html).
 
 ## Custom IAM Instance Policies (AWS)
 

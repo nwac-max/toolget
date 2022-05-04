@@ -17,7 +17,7 @@ Created and maintained by the GitLab Quality Engineering Enablement team, the To
 
 - Support for deploying all [Reference Architectures](https://docs.gitlab.com/ee/administration/reference_architectures) sizes dynamically from [1k](https://docs.gitlab.com/ee/administration/reference_architectures/1k_users.html) to [50k](https://docs.gitlab.com/ee/administration/reference_architectures/50k_users.html).
 - Support for deploying Cloud Native Hybrid variants of the Reference Architectures (AWS & GCP only at this time).
-- GCP, AWS and Azure cloud provider support
+- GCP, AWS and Azure (Omnibus) [cloud provider support](TECHNICAL_DESIGN.md#supported-cloud-providers)
 - Upgrades
 - Release and nightly Omnibus builds support
 - Advanced search with Elasticsearch
@@ -39,7 +39,7 @@ Note that the Toolkit currently has the following requirements (with related iss
   - At this time the Toolkit only supports clean OS installations. It may work with existing installations but this is not currently being tested.
   - Admin access to the OS is also required by GET to install various dependencies
 - Types of environment: The Toolkit is designed to deploy the official GitLab [Reference Architectures](https://docs.gitlab.com/ee/administration/reference_architectures) (Standard or Cloud Native Hybrid) as environments.
-  - The Toolkit currently requires a NFS node to distribute select config.
+  - The Toolkit requires NFS to propagate certain files. This can be on a dedicated node or it will dynamically set this up on other nodes as required.
   - Advanced usage is possible where users can make tweaks to the environments as desired, such as increasing the number of nodes or their specs, but this is generally unrecommended.
 
 ## Documentation
@@ -77,14 +77,14 @@ Refer to the docs above for full instructions on each.
 At a high level the Toolkit is designed to be as straightforward as possible. A high level overview of how it works is as follows:
 
 - Machines and associated infrastructure are _provisioned_ as per the [Reference Architectures](https://docs.gitlab.com/ee/administration/reference_architectures) with Terraform. Part of this provisioning includes adding specific labels / tags to each machine for Ansible to then use to identify.
-- Machines are _configured_ with Ansible. Through identifying each machine by its Labels, Ansible will intelligently go through them in the correct install order. On each it will install and configure Omnibus to setup the intended component as required. The Ansible scripts have been designed to handle certain dynamic setups depending on what machines have been provisioned (e.g. an environment without Elasticsearch, or a 2k environment with a smaller amount of nodes). Additional tasks are also performed as required such as setting GitLab config through API or Load Balancer and Monitoring setup.
+- Machines are _configured_ with Ansible. Through identifying each machine by its Labels, Ansible will intelligently go through them in the correct install order. On each it will install and configure Omnibus to setup the intended component as required. The Ansible scripts have been designed to handle certain dynamic setups depending on what machines have been provisioned (e.g. an environment without Elasticsearch, or a 2k environment with a smaller amount of nodes). Additional tasks are also performed as required such as setting GitLab config through Rails or Load Balancer / Monitoring setup.
 
 ```plantuml
 @startuml 10k
 skinparam defaultTextAlignment center
 
 card omnibus #ffffff [
-  <img:https://gitlab.com/uploads/-/system/project/avatar/20699/omnibus_logo.png{scale=0.225}>
+  <img:https://gitlab.com/uploads/-/system/project/avatar/20699/Omnibus-refresh2.png?width=96>
 
   Omnibus GitLab
 ]
@@ -96,7 +96,7 @@ card charts #ffffff [
 ]
 
 card get #ffffff [
-  <img:https://gitlab.com/uploads/-/system/project/avatar/14292404/tanuki-blueprint.png{scale=0.75}>
+  <img:https://gitlab.com/uploads/-/system/project/avatar/14292404/tanuki-blueprint.png{scale=0.8}>
 
   GitLab Environment Toolkit
 
@@ -139,7 +139,7 @@ card gcp #ffffff [
 ]
 
 card azure #ffffff [
-  <img:https://iili.io/Md52r7.md.png{scale=0.5}>
+  <img:https://iili.io/Md52r7.md.png{scale=0.4}>
   
   Azure
 

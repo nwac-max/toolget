@@ -48,6 +48,11 @@ variable "default_iam_instance_policy_arns" {
   default = []
 }
 
+variable "ssh_public_key" {
+  type    = string
+  default = null
+}
+# Deprecated - To be removed in 3.0.0
 variable "ssh_public_key_file" {
   type    = string
   default = null
@@ -56,6 +61,10 @@ variable "ssh_public_key_file" {
 variable "object_storage_buckets" {
   type    = list(string)
   default = ["artifacts", "backups", "dependency-proxy", "lfs", "mr-diffs", "packages", "terraform-state", "uploads", "registry"]
+}
+variable "object_storage_prefix" {
+  type    = string
+  default = null
 }
 variable "object_storage_force_destroy" {
   description = "Toggle to enable force-destruction of S3 Bucket. Consider setting this value to false for production systems"
@@ -622,9 +631,19 @@ variable "sidekiq_iam_instance_policy_arns" {
 
 # EKS - Kubernetes \ Helm
 ## Defaults
+variable "eks_ami_id" {
+  type    = string
+  default = null
+}
 variable "eks_default_subnet_count" {
   type    = number
   default = 2
+}
+
+variable "eks_enabled_cluster_log_types" {
+  description = "Array of types of values to be logged to CloudWatch Logs. For possible values, visit https://docs.aws.amazon.com/eks/latest/userguide/control-plane-logs.html"
+  type        = list(string)
+  default     = []
 }
 
 ## Webservice
@@ -848,7 +867,7 @@ variable "rds_geo_tracking_postgres_port" {
 }
 variable "rds_geo_tracking_postgres_username" {
   type    = string
-  default = "praefect"
+  default = "gitlab_geo"
 }
 variable "rds_geo_tracking_postgres_password" {
   type    = string
@@ -1124,4 +1143,3 @@ variable "additional_tags" {
   type    = map(any)
   default = {}
 }
-

@@ -154,7 +154,7 @@ module "gitlab_ref_arch_aws" {
   source = "../../modules/gitlab_ref_arch_aws"
 
   prefix = var.prefix
-  ssh_public_key_file = file(var.ssh_public_key_file)
+  ssh_public_key = file(var.ssh_public_key_file)
 
   create_network = true
 
@@ -260,6 +260,12 @@ Enabling the feature is controlled via the following variables:
 - `eks_kms_key_arn` - The ARN for an existing [AWS KMS Key](https://aws.amazon.com/kms/) to be used to encrypt Kubernetes secrets. Note that the key should have the correct policy to allow access for the cluster's IAM role, [refer to the AWS docs for more info](https://docs.aws.amazon.com/eks/latest/userguide/update-cluster.html#enable-kms). If not provided `default_kms_key_arm` or a Toolkit managed AWS KMS key will be used in that order. Optional, default is `null`.
   - Due to limitations with this feature, it's strongly recommended that you use your own KMS key with the correct policies that align with your security requirements.
 
+#### EKS Control-Plane Logging
+
+Amazon EKS control plane logging provides audit and diagnostic logs directly from the Amazon EKS control plane to CloudWatch Logs. You can select the exact log types you need by configuring the `eks_enabled_cluster_log_types` variable as an array of string values. Possible values are described in [Amazon EKS control plane logging documentation](https://docs.aws.amazon.com/eks/latest/userguide/control-plane-logs.html). Logs are sent as log streams to AWS CloudWatch.
+
+:information_source:&nbsp; Note that there are additional costs to enable this feature. Refer to the above docs for more info.
+
 ### Cluster Autoscaling
 
 An additional and alternative configuration - Cluster Autoscaling - is available to be provisioned also on both supported Cloud Providers.
@@ -288,7 +294,7 @@ The easiest way to do this is via the selected cloud providers tooling after the
 - Google Cloud Platform (GCP) can be setup and selected via the `gcloud get-credentials` command, e.g. `gcloud container clusters get-credentials <CLUSTER NAME> --project <GCP PROJECT NAME> --zone <GCP ZONE NAME>`. Where `<CLUSTER NAME>` will be the same as the `prefix` variable set in Terraform.
 - Amazon Web Services (AWS) can be setup and selected via the `aws update-kubeconfig` command, e.g. `aws eks --region <AWS REGION NAME> update-kubeconfig --name <CLUSTER NAME>`. Where `<CLUSTER NAME>` will be the same as the `prefix` variable set in Terraform.
 
-As a convenience, the Toolkit can automatically run these commands for you in its configuration stage when the variable `kubeconfig_setup` is set to `true`. This will be detailed more in the next section.
+As a convenience, the Toolkit can automatically run these commands for you in its configuration stage when the variable `kubeconfig_setup` is set to `true` but it expects that you have configured authentication beforehand. This will be detailed more in the next section.
 
 ## 4. Configuring the Helm Charts deployment with Ansible
 

@@ -45,8 +45,8 @@ Installing Terraform with `asdf` is done as follows:
 
 1. Install `asdf` as per its [documentation](https://asdf-vm.com/#/core-manage-asdf?id=install)
 1. Add the Terraform `asdf` plugin - `asdf plugin add terraform`
-1. Install the intended Terraform version - `asdf install terraform 1.0.0`
-1. Set that version to be the main on your PATH - `asdf global terraform 1.0.0`
+1. Install the intended Terraform version - `asdf install terraform 1.0.11`
+1. Set that version to be the main on your PATH - `asdf global terraform 1.0.11`
 
 With the above completed Terraform should now be available on your command line. You can check this by running `terraform version`.
 
@@ -284,6 +284,7 @@ In addition to the above, the following optional settings are also available:
 - `object_storage_location` - The [GCS Location](https://cloud.google.com/storage/docs/locations) buckets are created in. Refer to the [Object Storage Location (GCP)](#object-storage-location-gcp) below for more info.
 - `object_storage_force_destroy` - Controls whether Terraform can delete all objects (including any locked objects) from the bucket so that the bucket can be destroyed without error. Consider setting this value to `false` for production systems. Defaults to `true`.
 - `object_storage_labels` - Labels to apply to object storage buckets.
+- `object_storage_prefix` - An optional prefix to use for the bucket names instead of `prefix`. Can be used to ensure unique names for buckets. :warning:&nbsp; **Changing this setting on an existing environment must be treated with the utmost caution as it will destroy the previous bucket(s) and lead to data loss**.
 - `allow_stopping_for_update` - Controls whether Terraform can restart VMs when making changes if required. Should only be disabled for additional resilience. Defaults to `true`.
 
 :information_source:&nbsp; Redis prefixes depend on the target Reference Architecture - set `redis_*` for combined Redis, `redis_cache_*` and `redis_persistent_*` for separated Redis setup.
@@ -297,6 +298,8 @@ By default the Toolkit will configure machines using Ubuntu 18.04.
 However this can be changed via the `machine_image` in the [module's environment config file](#configure-module-settings-environmenttf) to the [machine image name as given by GCP](https://cloud.google.com/compute/docs/images/os-details), e.g. `ubuntu-1804-lts` or `rhel-8`.
 
 :information_source:&nbsp; The Toolkit currently supports Ubuntu 18.04+ and RHEL 8 images at this time.
+
+:warning:&nbsp; After deployment, this value shouldn't be changed as this would trigger a full rebuild (as it's treated as the base disk) and lead to data loss. Upgrading the OS should be done directly on the machines via their standard process.
 
 ##### Object Storage Location (GCP)
 
@@ -385,6 +388,8 @@ variable "external_ip_allocation" {
 - `ssh_public_key_file` - Path to the public SSH key file. Previously created in the [Setup SSH Authentication - AWS](environment_prep.md#2-setup-ssh-authentication-aws) step.
 - `external_ip_allocation` - The Allocation ID for the static external IP the environment will be accessible on. Previously created in the [Create Static External IP - AWS Elastic IP Allocation](environment_prep.md#4-create-static-external-ip-aws-elastic-ip-allocation) step.
 
+:information_source:&nbsp; The prefix must be unique to this environment and cannot match any other environments stored within your Cloud Provider. When provisioning your environment, if you get errors due to naming conflicts then the most likely cause will be due to other resources having the same prefix as in some cases names are global on Cloud Providers.
+
 #### Configure Terraform settings (`main.tf`)
 
 The next file to configure is the main Terraform settings file - `main.tf`. In this file will be the main connection details for Terraform to connect to AWS as well as where to store its state.
@@ -434,7 +439,7 @@ module "gitlab_ref_arch_aws" {
   source = "../../modules/gitlab_ref_arch_aws"
 
   prefix = var.prefix
-  ssh_public_key_file = file(var.ssh_public_key_file)
+  ssh_public_key = file(var.ssh_public_key_file)
 
   # 10k
   consul_node_count = 3
@@ -490,8 +495,10 @@ output "gitlab_ref_arch_aws" {
 - `module "gitlab_ref_arch_aws"` - Module config block with name.
   - `source` - The relative path to the `gitlab_ref_arch_aws` module. We assume you're creating config in the `terraform/environments/` folder here but if you're in a different location this setting must be updated to the correct path.
   - `prefix` - The name prefix of the project. Set in `variables.tf`.
-  - `ssh_public_key_file` - The file path of the public SSH key. Set in `variables.tf`.
+  - `ssh_public_key` - The SSH key value, typically read from a SSH key file set as `ssh_public_key_file` in `variables.tf`.
   - `object_storage_force_destroy` - Controls whether Terraform can delete all objects (including any locked objects) from the bucket so that the bucket can be destroyed without error. Consider setting this value to `false` for production systems. Defaults to `true`.
+  - `object_storage_versioning` - Controls whether Object Storage versioning is enabled for the buckets. Refer to the [Object Storage versioning (AWS)](#object-storage-versioning-aws) below for more info.
+  - `object_storage_prefix` - An optional prefix to use for the bucket names instead of `prefix`. Can be used to ensure unique names for buckets. :warning:&nbsp; **Changing this setting on an existing environment must be treated with the utmost caution as it will destroy the previous bucket(s) and lead to data loss**.
 
 Next in the file are the various machine settings, separated the same as the Reference Architectures. To avoid repetition we'll describe each setting once:
 
@@ -508,6 +515,8 @@ By default the Toolkit will configure machines using the latest Ubuntu 18.04 AMI
 However this can be changed via the `ami_id` setting in the [module's environment config file](#configure-module-settings-environmenttf). [Refer to the AWS docs on how to find the specific AMI ID you require](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/finding-an-ami.html).
 
 :information_source:&nbsp; The Toolkit currently supports Ubuntu 18.04+ and RHEL 8 images at this time.
+
+:warning:&nbsp; After deployment, this value shouldn't be changed as this would trigger a full rebuild (as it's treated as the base disk) and lead to data loss. Upgrading the OS should be done directly on the machines via their standard process.
 
 ##### Object Storage versioning (AWS)
 
@@ -550,7 +559,7 @@ Note that these keys must be [available in AWS KMS](https://docs.aws.amazon.com/
 
 - `default_kms_key_arn` - The AWS KMS key ARN to use for all storages and services unless configured otherwise. Defaults to `null`.
   - This setting is also used for [Cloud Native Hybrid EKS clusters](environment_advanced_hybrid.md) and / or any [cloud services](environment_advanced_services.md) and Cloud Native Hybrid EKS clusters.
-- `*_kms_key_arn` - The AWS KMS key ARN to be used for a specific storage. For example `gitaly_kms_key_arn` will configure a specific key for all its disk(s) and `object_storage_kms_key_arn` configures a key for all buckets.
+- `*_kms_key_arn` - The AWS KMS key ARN to be used for a specific storage. For example `gitaly_disk_kms_key_arn` will configure a specific key for all its disk(s) and `object_storage_kms_key_arn` configures a key for all buckets.
 
 :information_source:&nbsp; Note that the key used for `object_storage_kms_key_arn` needs to have the [correct policy document applied](https://aws.amazon.com/premiumsupport/knowledge-center/s3-bucket-access-default-encryption/) to allow for IAM authentication by GitLab. The policy document should allow access to the IAM role created by the Toolkit for S3 access.
 
@@ -673,7 +682,7 @@ module "gitlab_ref_arch_azure" {
   location = var.location
   storage_account_name = var.storage_account_name
   vm_admin_username = var.vm_admin_username
-  ssh_public_key_file_path = var.ssh_public_key_file_path
+  ssh_public_key = file(var.ssh_public_key_file_path)
   external_ip_type = "Standard"
 
   # 10k
@@ -734,8 +743,9 @@ output "gitlab_ref_arch_azure" {
   - `location` - The location of the resource group. Set in `variables.tf`.
   - `storage_account_name` - The name of the storage account. Set in `variables.tf`.
   - `vm_admin_username` - The username of the administrator for the virtual machines. Set in `variables.tf`.
-  - `ssh_public_key_file_path` - The file path of the public SSH key. Set in `variables.tf`.
+  - `ssh_public_key` - The SSH key value, typically read from a SSH key file set as `ssh_public_key_file` in `variables.tf`.
   - `external_ip_type` - [The type of Public IP](https://docs.microsoft.com/en-us/azure/virtual-network/ip-services/public-ip-addresses) that will be created for each VM. Can be either `Standard` (recommended) or `Basic`. Default is `Basic` for backwards compatability.
+  - `object_storage_prefix` - An optional prefix to use for the bucket names instead of `prefix`. Can be used to ensure unique names for buckets. :warning:&nbsp; **Changing this setting on an existing environment must be treated with the utmost caution as it will destroy the previous bucket(s) and lead to data loss**.
 
 Next in the file are the various machine settings, separated the same as the Reference Architectures. To avoid repetition we'll describe each setting once:
 
@@ -769,6 +779,8 @@ module "gitlab_ref_arch_azure" {
 ```
 
 :information_source:&nbsp; The Toolkit currently supports Ubuntu 18.04+ and RHEL 8 images at this time.
+
+:warning:&nbsp; After deployment, this value shouldn't be changed as this would trigger a full rebuild (as it's treated as the base disk) and lead to data loss. Upgrading the OS should be done directly on the machines via their standard process.
 
 ##### Configure network setup (Azure)
 
@@ -806,18 +818,18 @@ Terraform has multiple [Data Sources](https://www.terraform.io/docs/language/dat
 
 As the Terraform config files you've configured are normal Terraform files, you can configure Data Sources to first collect variables and then pass them into the Toolkit's modules.
 
-As an example, on an AWS environment, if you wanted to set the `ssh_public_key_file` variable via a JSON Key-Value secret that's named the same with a key also under the same name on [AWS Secret Manager](https://aws.amazon.com/secrets-manager/) you would use the [`aws_secretsmanager_secret_version` data source](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/data-sources/secretsmanager_secret_version) as follows:
+As an example, on an AWS environment, if you wanted to set the `ssh_public_key` variable via a JSON Key-Value secret that's named the same with a key also under the same name on [AWS Secret Manager](https://aws.amazon.com/secrets-manager/) you would use the [`aws_secretsmanager_secret_version` data source](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/data-sources/secretsmanager_secret_version) as follows:
 
 ```tf
-data "aws_secretsmanager_secret_version" "ssh_public_key_file" {
-  secret_id = "ssh_public_key_file"
+data "aws_secretsmanager_secret_version" "ssh_public_key" {
+  secret_id = "ssh_public_key"
 }
 
 module "gitlab_ref_arch_aws" {
   source = "../../modules/gitlab_ref_arch_aws"
 
   prefix = var.prefix
-  ssh_public_key_file = jsondecode(aws_secretsmanager_secret_version.ssh_public_key_file.secret_string)["ssh_public_key_file"]
+  ssh_public_key = jsondecode(aws_secretsmanager_secret_version.ssh_public_key.secret_string)["ssh_public_key"]
 [...]
 }
 ```

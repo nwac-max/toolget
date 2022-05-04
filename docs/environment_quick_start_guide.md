@@ -78,8 +78,8 @@ First we need to install Terraform. To easily switch between Terraform versions 
 
 1. Install asdf as per its documentation
 1. Add the Terraform asdf plugin - `asdf plugin add terraform`
-1. Install the intended Terraform version - `asdf install terraform 1.0.0`
-1. Set that version to be the main on your PATH - `asdf global terraform 1.0.0`
+1. Install the intended Terraform version - `asdf install terraform 1.0.11`
+1. Set that version to be the main on your PATH - `asdf global terraform 1.0.11`
 
 Terraform should now be installed and ready on your `PATH`.
 
@@ -146,7 +146,7 @@ module "gitlab_ref_arch_aws" {
   source = "../../modules/gitlab_ref_arch_aws"
 
   prefix = var.prefix
-  ssh_public_key_file = file(var.ssh_public_key_file)
+  ssh_public_key = file(var.ssh_public_key_file)
 
   # 10k
   consul_node_count = 3

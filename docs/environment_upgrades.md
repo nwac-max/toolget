@@ -55,7 +55,7 @@ This recommendation is especially so with Production instances. If you're using 
 
 ## Follow GitLab Upgrade Paths
 
-The Toolkit by default will always attempt to install the latest GitLab version unless [configured differently](environment_configure.md#selecting-what-gitlab-version-to-install).
+The Toolkit by default will always attempt to install the latest GitLab version unless [configured differently](environment_configure.md#gitlab-version).
 
 However the [standard GitLab Upgrade rules still apply](https://docs.gitlab.com/ee/update/#upgrade-paths) when upgrading across multiple GitLab versions. You should refer to the docs to ensure the intended upgrade can be performed directly or if you need to upgrade to a certain version first.
 
@@ -80,3 +80,9 @@ Running the zero downtime update process with GET is done in the same way as bui
   If you want to have a highly available setup, Praefect requires a third-party PostgreSQL database and will need to be updated manually.
 
 The update process can take a couple of hours to complete and the full runtime will depend on the number of nodes in the deployment.
+
+## OS Upgrades
+
+OS version upgrades should be handled directly and follow the standard process for each OS. The Toolkit doesn't handle this for you as they typically involve inputs and require restarts.
+
+:warning:&nbsp; On Cloud Providers, changing the machine image should be avoided as this is treated as the base disk and will trigger a full rebuild and lead to data loss.

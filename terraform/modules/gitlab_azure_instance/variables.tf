@@ -14,7 +14,7 @@ variable "subnet_id" {
   type = string
 }
 
-variable "ssh_public_key_file_path" {
+variable "ssh_public_key" {
   type = string
 }
 
@@ -90,4 +90,9 @@ variable "geo_site" {
 variable "geo_deployment" {
   type    = string
   default = null
+}
+
+variable "additional_tags" {
+  type    = map(any)
+  default = {}
 }
