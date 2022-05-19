@@ -6,7 +6,7 @@ Released under the [GitLab EE license](LICENSE).
 
 GET configures a base GitLab environment based on the Reference Architectures that can be built upon accordingly.
 
-Customers are very welcome to trial and evaluate GET today, however be aware of [key limitations](#missing-features-to-be-aware-of) of the current iteration. For production environments further manual setup will be required based on your specific requirements.
+Customers are very welcome to trial and evaluate GET today. However it's recommended that you do independently review the Toolkit to ensure it meets your requirements, especially around [security](docs/environment_post_considerations.md#security), while also being aware of any current [key limitations](#missing-features-to-be-aware-of). For production environments [further manual setup](docs/environment_post_considerations.md) will be required based on your specific requirements.
 >>>
 
 ![alt text](https://assets.gitlab-static.net/uploads/-/system/project/avatar/14292404/tanuki-blueprint.png "GitLab Environment Toolkit")
@@ -34,8 +34,8 @@ By design the Toolkit is meant to be **_one for all_** and aims to deploy a prod
 
 Note that the Toolkit currently has the following requirements (with related issues to increase support further):
 
-- GitLab version: `13.2.0` and upwards. ([GitLab version support issue](https://gitlab.com/gitlab-org/gitlab-environment-toolkit/-/issues/35)).
-- OS: Ubuntu 18.04+, RHEL 8
+- GitLab version: `13.2.0` (Omnibus) / `13.6.0` (Cloud Native Hybrid) and upwards.
+- OS: Ubuntu 18.04+, RHEL 8, Amazon Linux 2
   - At this time the Toolkit only supports clean OS installations. It may work with existing installations but this is not currently being tested.
   - Admin access to the OS is also required by GET to install various dependencies
 - Types of environment: The Toolkit is designed to deploy the official GitLab [Reference Architectures](https://docs.gitlab.com/ee/administration/reference_architectures) (Standard or Cloud Native Hybrid) as environments.
@@ -53,7 +53,7 @@ Note that the Toolkit currently has the following requirements (with related iss
 - [GitLab Environment Toolkit - Advanced - Network Setup](docs/environment_advanced_network.md)
 - [GitLab Environment Toolkit - Advanced - Component Cloud Services / Custom (Load Balancers, PostgreSQL, Redis)](docs/environment_advanced_services.md)
 - [GitLab Environment Toolkit - Advanced - Geo](docs/environment_advanced_geo.md)
-- [GitLab Environment Toolkit - Advanced - Custom Config / Tasks, Data Disks, Advanced Search and more](docs/environment_advanced.md)
+- [GitLab Environment Toolkit - Advanced - Custom Config / Tasks / Files, Data Disks, Advanced Search and more](docs/environment_advanced.md)
 - [GitLab Environment Toolkit - Upgrade Notes](docs/environment_upgrades.md)
 - [GitLab Environment Toolkit - Legacy Setups](docs/environment_legacy.md)
 - [GitLab Environment Toolkit - Considerations After Deployment - Backups, Security](docs/environment_post_considerations.md)
