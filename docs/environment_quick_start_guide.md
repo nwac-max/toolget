@@ -17,7 +17,7 @@
 
 On this page you'll find a Quick Start Guide where we go through the steps with examples on how to setup a GitLab environment required with the Toolkit.
 
-For the purpose of this guide we'll go through the steps required for one of the more common setups - An [Omnibus 10k Reference Architecture](https://docs.gitlab.com/ee/administration/reference_architectures/10k_users.html) on Amazon Web Services (AWS). All resources will be created in the `US East (N. Virginia)` region, this will be referred to as `us-east-1` whenever a region is required throughout this guide.
+For the purpose of this guide we'll go through the steps required for one of the more common setups - An [Omnibus 3k Reference Architecture](https://docs.gitlab.com/ee/administration/reference_architectures/3k_users.html) on Amazon Web Services (AWS). All resources will be created in the `US East (N. Virginia)` region, this will be referred to as `us-east-1` whenever a region is required throughout this guide.
 
 :information_source:&nbsp; This quick guide won't cover all the potential options available and assumes a working knowledge of the Toolkit, Terraform, Ansible and GitLab. It's recommended you still read the docs in full to ensure the environment is configured as per your requirements.
 
@@ -50,7 +50,7 @@ Next we need an SSH key to be configured on the machines to allow Ansible access
 
 Generating the key itself is as normal and covered in the main [GitLab docs](https://docs.gitlab.com/ee/user/ssh.html#generate-an-ssh-key-pair). Copy the created public and private keys to `gitlab-environment-toolkit/keys`.
 
-:information_source:&nbsp; _For the purposes of this guide we'll use a public key named **`gitlab-10k.pub`** saved in the location **`gitlab-environment-toolkit/keys`**_.
+:information_source:&nbsp; _For the purposes of this guide we'll use a public key named **`gitlab-3k.pub`** saved in the location **`gitlab-environment-toolkit/keys`**_.
 
 ### 1c. Terraform State Storage
 
@@ -58,7 +58,7 @@ Next we need a place to save the Terraform State file. It's recommended this is 
 
 With AWS this is straightforward as we can store the file on S3 object storage. Create a standard [AWS storage bucket](https://docs.aws.amazon.com/AmazonS3/latest/userguide/create-bucket-overview.html) for this.
 
-:information_source:&nbsp; _For the purposes of this guide we'll create a bucket named **`gitlab-10k-tf-state`**_.
+:information_source:&nbsp; _For the purposes of this guide we'll create a bucket named **`gitlab-3k-tf-state`**_.
 
 :information_source:&nbsp; The bucket may be named as desired. However please note that the Toolkit will create a bucket later with the naming format `<prefix>-terraform-state` for the [Terraform Module Registry](https://docs.gitlab.com/ee/user/packages/terraform_module_registry/) feature in GitLab by default (which can also be changed if required). Each bucket requires a unique name to avoid clashes.
 
@@ -78,7 +78,7 @@ With the prep done [we're now ready to setup the config for Terraform to provisi
 
 Let's go through the steps for each.
 
-:information_source:&nbsp; _For the purposes of this guide we're running the Toolkit natively from source where the modules are all available on disk. Config is setup in the **`gitlab-environment-toolkit/terraform/environments/gitlab-10k`** folder_.
+:information_source:&nbsp; _For the purposes of this guide we're running the Toolkit natively from source where the modules are all available on disk. Config is setup in the **`gitlab-environment-toolkit/terraform/environments/gitlab-3k`** folder_.
 
 ### 2a. Installing Terraform with `asdf`
 
@@ -97,11 +97,11 @@ Now we'll setup the Terraform config for the environment. There are 3 config fil
 
 First is the Variables file, which contains some variables to be used by Terraform for connecting to AWS as well as setting some environment basics such as the AWS Region:
 
-<details><summary>Variables - <code>gitlab-environment-toolkit/terraform/environments/gitlab-10k/variables.tf</code></summary>
+<details><summary>Variables - <code>gitlab-environment-toolkit/terraform/environments/gitlab-3k/variables.tf</code></summary>
 
 ```tf
 variable "prefix" {
-  default = "gitlab-10k"
+  default = "gitlab-3k"
 }
 
 variable "region" {
@@ -109,7 +109,7 @@ variable "region" {
 }
 
 variable "ssh_public_key_file" {
-  default = "../../../keys/gitlab-10k.pub"
+  default = "../../../keys/gitlab-3k.pub"
 }
 
 variable "external_ip_allocation" {
@@ -123,13 +123,13 @@ variable "external_ip_allocation" {
 
 Next is the Main file, which configures Terraform how to authenticate against AWS and where to save it's state:
 
-<details><summary>Main - <code>gitlab-environment-toolkit/terraform/environments/gitlab-10k/main.tf</code></summary>
+<details><summary>Main - <code>gitlab-environment-toolkit/terraform/environments/gitlab-3k/main.tf</code></summary>
 
 ```tf
 terraform {
   backend "s3" {
-    bucket = "gitlab-10k-tf-state"
-    key    = "gitlab-10k.tfstate"
+    bucket = "gitlab-3k-tf-state"
+    key    = "gitlab-3k.tfstate"
     region = "us-east-1"
   }
   required_providers {
@@ -149,7 +149,7 @@ provider "aws" {
 
 Finally we have the Environment file, which configures the Toolkit's modules on how to actually build the environment:
 
-<details><summary>Environment - <code>gitlab-environment-toolkit/terraform/environments/gitlab-10k/environment.tf</code></summary>
+<details><summary>Environment - <code>gitlab-environment-toolkit/terraform/environments/gitlab-3k/environment.tf</code></summary>
 
 ```tf
 module "gitlab_ref_arch_aws" {
@@ -158,15 +158,12 @@ module "gitlab_ref_arch_aws" {
   prefix = var.prefix
   ssh_public_key = file(var.ssh_public_key_file)
 
-  # 10k
+  # 3k
   consul_node_count = 3
   consul_instance_type = "c5.large"
 
-  elastic_node_count = 3
-  elastic_instance_type = "c5.4xlarge"
-
   gitaly_node_count = 3
-  gitaly_instance_type = "m5.4xlarge"
+  gitaly_instance_type = "m5.xlarge"
 
   praefect_node_count = 3
   praefect_instance_type = "c5.large"
@@ -178,7 +175,7 @@ module "gitlab_ref_arch_aws" {
   gitlab_nfs_instance_type = "c5.xlarge"
 
   gitlab_rails_node_count = 3
-  gitlab_rails_instance_type = "c5.9xlarge"
+  gitlab_rails_instance_type = "c5.2xlarge"
 
   haproxy_external_node_count = 1
   haproxy_external_instance_type = "c5.large"
@@ -187,21 +184,19 @@ module "gitlab_ref_arch_aws" {
   haproxy_internal_instance_type = "c5.large"
 
   monitor_node_count = 1
-  monitor_instance_type = "c5.xlarge"
+  monitor_instance_type = "c5.large"
 
   pgbouncer_node_count = 3
   pgbouncer_instance_type = "c5.large"
 
   postgres_node_count = 3
-  postgres_instance_type = "m5.2xlarge"
+  postgres_instance_type = "m5.large"
 
-  redis_cache_node_count = 3
-  redis_cache_instance_type = "m5.xlarge"
-  redis_persistent_node_count = 3
-  redis_persistent_instance_type = "m5.xlarge"
+  redis_node_count = 3
+  redis_instance_type = "m5.large"
 
   sidekiq_node_count = 4
-  sidekiq_instance_type = "m5.xlarge"
+  sidekiq_instance_type = "m5.large"
 }
 
 output "gitlab_ref_arch_aws" {
@@ -217,7 +212,7 @@ With the above config in place we should now be ready to run Terraform.
 
 The machines and infrastructure are now ready to be provisioned with Terraform. This is done via a few commands as follows:
 
-1. Change to the Terraform directory - `cd terraform/environments/gitlab-10k` in the `gitlab-environment-toolkit` directory.
+1. Change to the Terraform directory - `cd terraform/environments/gitlab-3k` in the `gitlab-environment-toolkit` directory.
 1. Ensure that [Authentication environment variables](#1a-authentication) are set
 1. Run `terraform init` to initialize Terraform and perform required preparation such as downloading required providers. This typically only needs to be run once for the first build or after any notable config changes.
 1. Run `terraform apply` to actually provision the infrastructure, a confirmation prompt will be shown by Terraform before proceeding.
@@ -230,7 +225,7 @@ With the machines and infrastructure provisioned, we're now ready to [setup Ansi
 
 Let's go through the steps for each.
 
-:information_source:&nbsp; _For the purposes of this guide we're running the Toolkit natively from source where the playbooks and roles are all available on disk. Config is setup in the **`gitlab-environment-toolkit/ansible/environments/gitlab-10k/inventory`** folder_.
+:information_source:&nbsp; _For the purposes of this guide we're running the Toolkit natively from source where the playbooks and roles are all available on disk. Config is setup in the **`gitlab-environment-toolkit/ansible/environments/gitlab-3k/inventory`** folder_.
 
 ### 3a. Installing Ansible with a Virtual Environment
 
@@ -246,20 +241,20 @@ First we need to install Ansible. There are various ways to install Ansible, we 
 
 ### 3b. Setup Config
 
-Now we'll setup the Ansible config for the environment. There are 2 config files to configure - Dynamic Inventory (`gitlab_10k.aws_ec2.yml`) and Environment (`vars.yml`) - as follows:
+Now we'll setup the Ansible config for the environment. There are 2 config files to configure - Dynamic Inventory (`gitlab_3k.aws_ec2.yml`) and Environment (`vars.yml`) - as follows:
 
 :information_source:&nbsp; Note that some of the config we set here matches config set in Terraform.
 
 First is the Dynamic Inventory file, which configures Ansible to retrieve the machine list from AWS and their details:
 
-<details><summary>Dynamic Inventory - <code>gitlab-environment-toolkit/ansible/environments/gitlab-10k/inventory/gitlab_10k.aws_ec2.yml</code></summary>
+<details><summary>Dynamic Inventory - <code>gitlab-environment-toolkit/ansible/environments/gitlab-3k/inventory/gitlab_3k.aws_ec2.yml</code></summary>
 
 ```yaml
 plugin: aws_ec2
 regions:
   - us-east-1
 filters:
-  tag:gitlab_node_prefix: gitlab-10k
+  tag:gitlab_node_prefix: gitlab-3k
 keyed_groups:
   - key: tags.gitlab_node_type
     separator: ''
@@ -280,14 +275,14 @@ compose:
 
 Next is the Environment config file that contains all the config for configuring GitLab:
 
-<details><summary>Environment - <code>gitlab-environment-toolkit/ansible/environments/gitlab-10k/inventory/vars.yml</code></summary>
+<details><summary>Environment - <code>gitlab-environment-toolkit/ansible/environments/gitlab-3k/inventory/vars.yml</code></summary>
 
 ```yaml
 all:
   vars:
     # Ansible Settings
     ansible_user: "ubuntu"
-    ansible_ssh_private_key_file: "{{ lookup('env', 'PWD') }}/../keys/gitlab-10k"
+    ansible_ssh_private_key_file: "{{ lookup('env', 'PWD') }}/../keys/gitlab-3k"
 
     # Cloud Settings, available options: gcp, aws, azure
     cloud_provider: "aws"
@@ -296,7 +291,7 @@ all:
     aws_region: "us-east-1"
 
     # General Settings
-    prefix: "gitlab-10k"
+    prefix: "gitlab-3k"
     external_url: "http://65.228.130.134"
 
     # Passwords / Secrets
@@ -324,7 +319,7 @@ GitLab is now ready to be configured with Ansible. This is done via a few comman
 
 1. Change to the Ansible directory - `cd ansible` in the `gitlab-environment-toolkit` directory.
 1. Ensure that [Authentication environment variables](#1a-authentication) are set
-1. Run `ansible-playbook -i environments/gitlab-10k/inventory playbooks/all.yml` to run through all the playbooks and configure GitLab.
+1. Run `ansible-playbook -i environments/gitlab-3k/inventory playbooks/all.yml` to run through all the playbooks and configure GitLab.
 
 After Ansible has finished running, GitLab will now be configured and the environment ready to go.
 
