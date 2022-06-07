@@ -294,7 +294,7 @@ all:
     prefix: "gitlab-3k"
     external_url: "http://65.228.130.134"
 
-    # Passwords / Secrets
+    # Passwords / Secrets (Replace values accordingly)
     gitlab_root_password: '<gitlab_root_password>'
     grafana_password: '<grafana_password>'
     postgres_password: '<postgres_password>'
