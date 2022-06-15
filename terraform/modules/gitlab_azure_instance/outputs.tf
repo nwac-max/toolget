@@ -3,11 +3,13 @@ output "machine_names" {
 }
 
 output "internal_addresses" {
-  value = azurerm_linux_virtual_machine.gitlab[*].private_ip_address
+  value = {
+    for _, v in azurerm_linux_virtual_machine.gitlab[*] : "${v.name}.internal.cloudapp.net" => v.private_ip_address
+  }
 }
 
 output "external_addresses" {
-  value = azurerm_linux_virtual_machine.gitlab[*].public_ip_address
+  value = var.setup_external_ip ? azurerm_linux_virtual_machine.gitlab[*].public_ip_address : []
 }
 
 output "virtual_machine_ids" {
