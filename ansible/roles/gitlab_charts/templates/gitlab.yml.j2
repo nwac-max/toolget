@@ -112,10 +112,6 @@ global:
     secret: gitlab-initial-root-password
     key: password
   shell:
-{% if enable_gitlab_sshd %}
-    tcp:
-      proxyProtocol: true
-{% endif %}
     port: {{ gitlab_charts_shell_ssh_port }}
     authToken:
       secret: gitlab-shell-token
