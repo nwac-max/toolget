@@ -80,11 +80,11 @@ Generating the key itself is as normal and covered in the main [GitLab docs](htt
 
 Next we need a place to save the Terraform State file. It's recommended this is in a remote location so all users ensure they're on the same state.
 
-With AWS this is straightforward as we can store the file on S3 object storage. Create a standard [AWS storage bucket](https://docs.aws.amazon.com/AmazonS3/latest/userguide/create-bucket-overview.html) for this using all of the default options in the same region you intend to deploy the environment. This can be named as desired but note that AWS requires the name must be globally unique and that the Toolkit will create a bucket with the naming format `<prefix>-terraform-state` for the [Terraform Module Registry](https://docs.gitlab.com/ee/user/packages/terraform_module_registry/) feature so this name suffix should be avoided.
+With AWS this is straightforward as we can store the file on S3 object storage. Create a standard [AWS storage bucket](https://docs.aws.amazon.com/AmazonS3/latest/userguide/create-bucket-overview.html) for this using all of the default options in the same region you intend to deploy the environment.
 
-:information_source:&nbsp; **The Terraform state Bucket name will be referred to as `<TERRAFORM_STATE_BUCKET_NAME>` later in this guide.**
+This can be named as desired but note that **AWS requires the name must be globally unique** and that the Toolkit will create a bucket with the naming format `<ENV_NAME>-terraform-state` for the [Terraform Module Registry](https://docs.gitlab.com/ee/user/packages/terraform_module_registry/) feature so this name suffix should be avoided.
 
-:information_source:&nbsp; The bucket may be named as desired. However please note that the Toolkit will create a bucket later with the naming format `<prefix>-terraform-state` for the [Terraform Module Registry](https://docs.gitlab.com/ee/user/packages/terraform_module_registry/) feature in GitLab by default (which can also be changed if required). Each bucket requires a unique name to avoid clashes.
+:information_source:&nbsp; **The Terraform state Bucket name wil be referred to as `<TERRAFORM_STATE_BUCKET_NAME>` later in this guide.**
 
 ### 1d. Static External IP
 
