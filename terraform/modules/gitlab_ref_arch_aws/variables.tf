@@ -724,6 +724,10 @@ variable "eks_enabled_cluster_log_types" {
   type        = list(string)
   default     = []
 }
+variable "eks_ip_family" {
+  type    = string
+  default = null
+}
 
 ## Webservice
 variable "webservice_node_pool_count" {

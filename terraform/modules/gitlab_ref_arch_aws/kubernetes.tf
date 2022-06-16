@@ -47,6 +47,14 @@ resource "aws_eks_cluster" "gitlab_cluster" {
     }
   }
 
+  dynamic "encryption_config" {
+    for_each = range(var.eks_ip_family == "ipv6" ? 1 : 0)
+
+    content {
+      ip_family = var.eks_ip_family
+    }
+  }
+
   tags = merge({
     gitlab_node_prefix = var.prefix
     gitlab_node_type   = "gitlab-cluster"
@@ -372,7 +380,7 @@ resource "aws_iam_role_policy_attachment" "amazon_ec2_container_registry_read_on
 resource "aws_iam_policy" "amazon_eks_node_autoscaler_policy" {
   count = min(var.webservice_node_pool_max_count + var.sidekiq_node_pool_max_count + var.supporting_node_pool_max_count, 1)
 
-  name        = "${var.prefix}-eks-node-cluster-autoscaler"
+  name        = "${var.prefix}-eks-node-cluster-autoscaler-policy"
   description = "Policy for ${var.prefix} Cluster Autoscaler"
 
   # kics: Terraform AWS - IAM policies allow all ('*') in a statement action - False positive, recommended by AWS for this specific policy.
@@ -482,13 +490,46 @@ resource "aws_iam_role" "gitlab_addon_vpc_cni_role" {
   count = min(local.total_node_pool_count, 1)
 
   assume_role_policy = data.aws_iam_policy_document.assume_role_policy[count.index].json
-  name               = "${var.prefix}-gitlab_addon_vpc_cni_role"
+  name               = "${var.prefix}-gitlab-addon-vpc-cni-role"
+}
+
+# https://docs.aws.amazon.com/eks/latest/userguide/cni-iam-role.html#cni-iam-role-create-ipv6-policy
+resource "aws_iam_policy" "gitlab_addon_vpc_cni_ipv6_policy" {
+  count = var.eks_ip_family == "ipv6" ? min(local.total_node_pool_count, 1) : 0
+
+  name = "${var.prefix}-eks-vpc-cni-ipv6-policy"
+
+  # kics: Terraform AWS - IAM policies allow all ('*') in a statement action - False positive, recommended by AWS for this specific policy.
+  # kics-scan ignore-block
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Action = [
+          "ec2:AssignIpv6Addresses",
+          "ec2:DescribeInstances",
+          "ec2:DescribeTags",
+          "ec2:DescribeNetworkInterfaces",
+          "ec2:DescribeInstanceTypes",
+        ]
+        Effect   = "Allow"
+        Resource = "*"
+      },
+      {
+        Action = [
+          "ec2:CreateTags",
+        ]
+        Effect   = "Allow"
+        Resource = "arn:aws:ec2:*:*:network-interface/*"
+      },
+    ]
+  })
 }
 
 resource "aws_iam_role_policy_attachment" "gitlab_addon_vpc_cni_policy" {
   count = min(local.total_node_pool_count, 1)
 
-  policy_arn = "arn:aws:iam::aws:policy/AmazonEKS_CNI_Policy"
+  policy_arn = var.eks_ip_family == "ipv6" ? aws_iam_policy.gitlab_addon_vpc_cni_ipv6_policy[0].arn : "arn:aws:iam::aws:policy/AmazonEKS_CNI_Policy"
   role       = aws_iam_role.gitlab_addon_vpc_cni_role[count.index].name
 }
 
