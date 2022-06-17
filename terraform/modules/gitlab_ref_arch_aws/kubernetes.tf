@@ -47,7 +47,7 @@ resource "aws_eks_cluster" "gitlab_cluster" {
     }
   }
 
-  dynamic "encryption_config" {
+  dynamic "kubernetes_network_config" {
     for_each = range(var.eks_ip_family == "ipv6" ? 1 : 0)
 
     content {
