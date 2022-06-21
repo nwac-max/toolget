@@ -271,7 +271,7 @@ Now we'll setup the Ansible config for the environment. There are 2 config files
 
 First is the Dynamic Inventory file, which configures Ansible to retrieve the machine list from AWS and their details:
 
-<details><summary>Dynamic Inventory - <code>gitlab-environment-toolkit/ansible/environments/<ENV_NAME>/inventory/ENV_NAME.aws_ec2.yml</code></summary>
+<details><summary>Dynamic Inventory - <code>gitlab-environment-toolkit/ansible/environments/ENV_NAME/inventory/ENV_NAME.aws_ec2.yml</code></summary>
 
 ```yaml
 plugin: aws_ec2
