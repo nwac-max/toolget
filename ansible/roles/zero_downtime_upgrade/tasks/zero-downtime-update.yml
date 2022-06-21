@@ -97,7 +97,14 @@
   when:
     - "hostvars[host_item].inventory_hostname == inventory_hostname"
     - omnibus_node
+- name: Update all nodes excluding Praefect, Postgres, Gitaly, GitLab Rails and Deploy nodes.
+  include_tasks: update-gitlab.yml
+  with_items: "{{ groups.all }}"
+  when:
+    - "hostvars[host_item].inventory_hostname == inventory_hostname"
+    - omnibus_node
     - ('praefect' not in group_names)
+    - ('postgres' not in group_names)
     - ('gitaly' not in group_names)
     - ('sidekiq_primary' not in group_names)
     - ('gitlab_rails' not in group_names)
