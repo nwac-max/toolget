@@ -276,7 +276,7 @@ First is the Dynamic Inventory file, which configures Ansible to retrieve the ma
 ```yaml
 plugin: aws_ec2
 regions:
-  - us-east-1
+  - <AWS_REGION>
 filters:
   tag:gitlab_node_prefix: <ENV_NAME>
 keyed_groups:
