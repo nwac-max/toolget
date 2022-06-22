@@ -123,7 +123,7 @@ Now we'll setup the Terraform config for the environment. There are 3 config fil
 
 First is the Variables file, which contains some variables to be used by Terraform for connecting to AWS as well as setting some environment basics such as the AWS Region:
 
-<details><summary>Variables - <code>gitlab-environment-toolkit/terraform/environments/ENV_NAME/variables.tf</code></summary>
+<details><summary>Variables - <code>gitlab-environment-toolkit/terraform/environments/&#60;ENV_NAME&#62;/variables.tf</code></summary>
 
 ```tf
 variable "prefix" {
@@ -147,7 +147,7 @@ variable "external_ip_allocation" {
 
 Next is the Main file, which configures Terraform how to authenticate against AWS and where to save it's state:
 
-<details><summary>Main - <code>gitlab-environment-toolkit/terraform/environments/ENV_NAME/main.tf</code></summary>
+<details><summary>Main - <code>gitlab-environment-toolkit/terraform/environments/&#60;ENV_NAME&#62;/main.tf</code></summary>
 
 ```tf
 terraform {
@@ -173,7 +173,7 @@ provider "aws" {
 
 Finally we have the Environment file, which configures the Toolkit's modules on how to actually build the environment:
 
-<details><summary>Environment - <code>gitlab-environment-toolkit/terraform/environments/ENV_NAME/environment.tf</code></summary>
+<details><summary>Environment - <code>gitlab-environment-toolkit/terraform/environments/&#60;ENV_NAME&#62;/environment.tf</code></summary>
 
 ```tf
 module "gitlab_ref_arch_aws" {
@@ -271,7 +271,7 @@ Now we'll setup the Ansible config for the environment. There are 2 config files
 
 First is the Dynamic Inventory file, which configures Ansible to retrieve the machine list from AWS and their details:
 
-<details><summary>Dynamic Inventory - <code>gitlab-environment-toolkit/ansible/environments/ENV_NAME/inventory/ENV_NAME.aws_ec2.yml</code></summary>
+<details><summary>Dynamic Inventory - <code>gitlab-environment-toolkit/ansible/environments/&#60;ENV_NAME&#62;/inventory/ENV_NAME.aws_ec2.yml</code></summary>
 
 ```yaml
 plugin: aws_ec2
@@ -299,7 +299,7 @@ compose:
 
 Next is the Environment config file that contains all the config for configuring GitLab:
 
-<details><summary>Environment - <code>gitlab-environment-toolkit/ansible/environments/ENV_NAME/inventory/vars.yml</code></summary>
+<details><summary>Environment - <code>gitlab-environment-toolkit/ansible/environments/&#60;ENV_NAME&#62;/inventory/vars.yml</code></summary>
 
 ```yaml
 all:
