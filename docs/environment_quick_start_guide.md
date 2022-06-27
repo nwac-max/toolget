@@ -5,7 +5,7 @@
 - [GitLab Environment Toolkit - Provisioning the environment with Terraform](environment_provision.md)
 - [GitLab Environment Toolkit - Configuring the environment with Ansible](environment_configure.md)
 - [GitLab Environment Toolkit - Advanced - Cloud Native Hybrid](environment_advanced_hybrid.md)
-- [GitLab Environment Toolkit - Advanced - External SSL](environment_advanced_ssl.md)
+- [GitLab Environment Toolkit - Advanced - SSL](environment_advanced_ssl.md)
 - [GitLab Environment Toolkit - Advanced - Network Setup](environment_advanced_network.md)
 - [GitLab Environment Toolkit - Advanced - Component Cloud Services / Custom (Load Balancers, PostgreSQL, Redis)](environment_advanced_services.md)
 - [GitLab Environment Toolkit - Advanced - Geo](environment_advanced_geo.md)
@@ -19,7 +19,7 @@ On this page you'll find a Quick Start Guide where we go through the steps with 
 
 For the purpose of this guide we'll go through the steps required for one of the more common setups - An [Omnibus 10k Reference Architecture](https://docs.gitlab.com/ee/administration/reference_architectures/10k_users.html) on Amazon Web Services (AWS). All resources will be created in the `US East (N. Virginia)` region, this will be referred to as `us-east-1` whenever a region is required throughout this guide.
 
-:information_source:&nbsp; This quick guide won't cover all the potential options available and assumes a working knowledge of the Toolkit, Terraform, Ansible and GitLab. It's recommended you still read the docs in full to ensure the environment is configured as per your requirements.
+:information_source:&nbsp; This quick guide won't cover all the potential options available and assumes a working knowledge of Terraform, Ansible and GitLab. It's recommended you still read the docs in full to ensure the environment is configured as per your requirements.
 
 [[_TOC_]]
 
@@ -82,12 +82,14 @@ Let's go through the steps for each.
 
 ### 2a. Installing Terraform with `asdf`
 
-First we need to install Terraform. To easily switch between Terraform versions we recommend to install via [`asdf`](https://asdf-vm.com/#/) as follows:
+First we need to install Terraform. For the Toolkit we recommend Terraform `v1.1.0` and higher. Also note that Terraform generally works best when all users for an environment are using the same major version due to its State.
 
-1. Install asdf as per its documentation
+We recommend to install Terraform via [`asdf`](https://asdf-vm.com/#/) to allow for easy switching between Terraform versions as follows (using `v1.1.0` as an example):
+
+1. Install `asdf` as per its [documentation](https://asdf-vm.com/#/core-manage-asdf?id=install)
 1. Add the Terraform asdf plugin - `asdf plugin add terraform`
-1. Install the intended Terraform version - `asdf install terraform 1.0.11`
-1. Set that version to be the main on your PATH - `asdf global terraform 1.0.11`
+1. Install the intended Terraform version - `asdf install terraform 1.1.0`
+1. Set that version to be the main on your PATH - `asdf global terraform 1.1.0`
 
 Terraform should now be installed and ready on your `PATH`.
 

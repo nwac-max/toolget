@@ -47,6 +47,11 @@ variable "external_ip_type" {
   default = "Basic"
 }
 
+variable "setup_external_ip" {
+  type    = bool
+  default = true
+}
+
 variable "size" {
   type    = string
   default = "Standard_D2s_v3"
@@ -77,7 +82,7 @@ variable "label_secondaries" {
   default = false
 }
 
-variable "network_security_group" {
+variable "application_security_group" {
   type    = any # Resouce passthrough is object of undetermined types so any is required
   default = null
 }

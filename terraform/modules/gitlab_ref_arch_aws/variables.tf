@@ -51,6 +51,10 @@ variable "default_iam_instance_policy_arns" {
   type    = list(string)
   default = []
 }
+variable "default_iam_permissions_boundary_arn" {
+  type    = string
+  default = null
+}
 
 variable "ssh_public_key" {
   type    = string
@@ -699,6 +703,10 @@ variable "sidekiq_iam_instance_policy_arns" {
 
 # EKS - Kubernetes \ Helm
 ## Defaults
+variable "eks_version" {
+  type    = string
+  default = null
+}
 variable "eks_ami_id" {
   type    = string
   default = null
@@ -707,7 +715,14 @@ variable "eks_default_subnet_count" {
   type    = number
   default = 2
 }
-
+variable "eks_endpoint_public_access" {
+  type    = bool
+  default = true
+}
+variable "eks_endpoint_public_access_cidr_blocks" {
+  type    = list(string)
+  default = ["0.0.0.0/0"]
+}
 variable "eks_enabled_cluster_log_types" {
   description = "Array of types of values to be logged to CloudWatch Logs. For possible values, visit https://docs.aws.amazon.com/eks/latest/userguide/control-plane-logs.html"
   type        = list(string)
@@ -1120,6 +1135,60 @@ variable "elasticache_redis_persistent_snapshot_window" {
   default = null
 }
 
+## OpenSearch (AWS Service)
+variable "opensearch_node_count" {
+  type    = number
+  default = 0
+}
+variable "opensearch_instance_type" {
+  type    = string
+  default = ""
+}
+variable "opensearch_master_node_count" {
+  type    = number
+  default = null
+}
+variable "opensearch_master_instance_type" {
+  type    = string
+  default = null
+}
+variable "opensearch_warm_node_count" {
+  type    = number
+  default = null
+}
+variable "opensearch_warm_instance_type" {
+  type    = string
+  default = null
+}
+variable "opensearch_engine_version" {
+  type    = string
+  default = null
+}
+variable "opensearch_volume_size" {
+  type    = number
+  default = 500
+}
+variable "opensearch_volume_type" {
+  type    = string
+  default = "io1"
+}
+variable "opensearch_volume_iops" {
+  type    = number
+  default = 1000
+}
+variable "opensearch_multi_az" {
+  type    = bool
+  default = true
+}
+variable "opensearch_default_subnet_count" {
+  type    = number
+  default = 2
+}
+variable "opensearch_kms_key_arn" {
+  type    = string
+  default = null
+}
+
 # Networking
 ## Default network
 variable "default_allowed_ingress_cidr_blocks" {
@@ -1222,6 +1291,11 @@ variable "elb_internal_create" {
   type    = bool
   default = false
 }
+variable "elb_internal_praefect_port" {
+  type    = number
+  default = 2305
+}
+
 
 variable "additional_tags" {
   type    = map(any)
