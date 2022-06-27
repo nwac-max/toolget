@@ -155,6 +155,10 @@ postgres_replication_manager: "{{ 'patroni' if ((groups['postgres'] is defined) 
 postgres_trust_auth_cidr_blocks: ['0.0.0.0/0']
 postgres_md5_auth_cidr_blocks: ['0.0.0.0/0']
 
+# Decomposition CI Database Settings
+enable_decomposition: false
+postgres_ci_database_name: "{{ postgres_database_name }}"
+
 # Gitaly
 gitaly_primary_int_addr: "{{ (groups['gitaly_primary'] | sort | map('extract', hostvars, internal_addr_lookup) | join('')) if 'gitaly_primary' in groups else '' }}"
 gitaly_secondary_int_addrs: "{{ (groups['gitaly_secondary'] | sort | map('extract', hostvars, internal_addr_lookup) | list) if 'gitaly_secondary' in groups else [] }}"

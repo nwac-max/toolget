@@ -231,6 +231,13 @@ postgresql['version'] = {{ postgres_version }}
 {% endif %}
 {% endif %}
 
+{% if enable_decomposition %}
+## Postgres Omnibus - CI Decomposition
+gitlab_rails['databases']['main']['enable'] = true
+gitlab_rails['databases']['ci']['enable'] = true
+gitlab_rails['databases']['ci']['db_database'] = '{{ postgres_ci_database_name }}'
+{% endif %}
+
 {% if 'monitor' in groups %}
 ## Monitor - Separate Node(s)
 prometheus['enable'] = false
