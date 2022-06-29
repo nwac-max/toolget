@@ -175,11 +175,6 @@ gitlab_rails['databases']['ci']['db_load_balancing'] = { 'hosts' => {{ sharded_p
 {% endif %}
 
 gitlab_rails['env'] = {
-{% if 'sharded_postgres' in groups %}
-  "GITLAB_LOAD_BALANCING_REUSE_PRIMARY_ci" => "main",
-  "GITLAB_MULTIPLE_DATABASE_METRICS" => "true",
-{% endif %}
-
 {% if 'jaeger' in groups %}
   # Jaeger
   "GITLAB_TRACING" => "opentracing://jaeger?http_endpoint=http%3A%2F%2F{{ jaeger_int_addr }}%3A14268%2Fapi%2Ftraces&sampler=const&sampler_param=0.1"

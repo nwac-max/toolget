@@ -83,28 +83,6 @@ consul['monitoring_service_discovery'] = true
 postgres_exporter['listen_address'] = '0.0.0.0:9187'
 node_exporter['listen_address'] = '0.0.0.0:9100'
 
-{% if 'sharded_postgres' in groups and 'sharded_postgres' not in group_names %}
-postgresql['md5_auth_cidr_addresses'] = ['0.0.0.0/0']
-
-patroni['replication_slots'] = {
-    'sharding' => { 'type' => 'physical' }
-}
-
-postgresql['sql_replication_password'] = '{{ (postgres_password + 'gitlab_replicator') | md5 }}'
-patroni['replication_password'] = '{{ postgres_password }}'
-{% elif 'sharded_postgres' in group_names %}
-consul['internal']['postgresql_service_name'] = "patroni-decomposition-cluster"
-patroni['scope'] = "patroni-decomposition-cluster"
-
-patroni['standby_cluster']['enable'] = true
-patroni['standby_cluster']['host'] = '{{ internal_lb_host }}'
-patroni['standby_cluster']['port'] = 5432
-patroni['standby_cluster']['primary_slot_name'] = 'sharding'
-
-patroni['replication_password'] = '{{ postgres_password }}'
-postgresql['sql_replication_password'] = '{{ (postgres_password + 'gitlab_replicator') | md5 }}'
-{% endif %}
-
 geo_confs = Dir.glob(File.join("/etc/gitlab/", "gitlab.geo.*.rb"))
 geo_confs.each { |conf|
   from_file conf
