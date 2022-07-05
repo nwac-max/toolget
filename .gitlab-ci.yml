@@ -57,8 +57,9 @@ container_scanning_release:
 
 kics-iac-sast:
   after_script:
-    - "ls $CI_PROJECT_DIR"
     - "ls -lla"
+    - "cd $CI_PROJECT_DIR/.git"
+    - "cat config"
   allow_failure: false
 
 #########################
