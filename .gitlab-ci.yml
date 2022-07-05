@@ -59,8 +59,6 @@ kics-iac-sast:
   after_script:
     - "ls $CI_PROJECT_DIR"
     - "ls -lla"
-  rules:
-    - !reference [.on_merge_request_and_merged_events, rules]
   allow_failure: false
 
 #########################
