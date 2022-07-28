@@ -16,10 +16,15 @@ We aim to review all MRs within 2 weeks although generally it's much quicker tha
 <!-- Set the appropriate milestone -->
 /milestone %
 
-<!-- Set Work Type and Subtype Classification label(s) for the MR - https://about.gitlab.com/handbook/engineering/metrics/#work-type-classification -->
-<!-- Note: Only one subtype should be selected -->
+<!-- Set Work Type label for the MR - https://about.gitlab.com/handbook/engineering/metrics/#work-type-classification -->
 /label ~type::
+
+<!--
+Optionally Set Work Subtype Classification label for the MR if applicable - https://about.gitlab.com/handbook/engineering/metrics/#work-type-classification
+Note: Only one subtype should be selected
+
 /label ~bug:: ~feature:: ~maintenance::
+-->
 
 <!-- Set Workflow label for the MR - https://about.gitlab.com/handbook/engineering/workflow/#basics -->
 /label ~workflow::
