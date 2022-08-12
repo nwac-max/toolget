@@ -279,6 +279,12 @@ gitaly['enable'] = true
 gitaly['prometheus_listen_addr'] = "0.0.0.0:9236"
 {% endif %}
 
+{% if decomposition_database_name == postgres_database_name or decomposition_force_add_config %}
+gitlab_rails['databases']['main']['enable'] = true
+gitlab_rails['databases']['ci']['enable'] = true
+gitlab_rails['databases']['ci']['db_database'] = "{{ decomposition_database_name }}"
+{% endif %}
+
 geo_confs = Dir.glob(File.join("/etc/gitlab/", "gitlab.geo.*.rb"))
 geo_confs.each { |conf|
   from_file conf

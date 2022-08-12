@@ -144,6 +144,10 @@ postgres_database_name: "gitlabhq_production"
 postgres_load_balancing_hosts: []
 postgres_external: "{{ 'postgres' not in groups and postgres_host != '' }}"
 
+# Decomposition
+decomposition_database_name: ""
+decomposition_force_add_config: false
+
 ## Postgres Omnibus
 postgres_replication_manager: "{{ 'patroni' if ((groups['postgres'] is defined) and (groups['postgres'] | length > 0)) else 'none' }}"
 postgres_trust_auth_cidr_blocks: ['0.0.0.0/0']

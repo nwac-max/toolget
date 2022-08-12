@@ -182,6 +182,43 @@
         - db_migrate
   run_once: true
 
+- name: Setup separate Decomposition database
+  block:
+    - name: Create Decomposition database and add extensions
+      command: |
+        gitlab-psql {{ item }}
+      with_items:
+        - -c 'create database {{ decomposition_database_name }} owner {{ postgres_username }}'
+        - -d {{ decomposition_database_name }} -c 'create extension btree_gist'
+        - -d {{ decomposition_database_name }} -c 'create extension pg_trgm'
+      failed_when:
+        - result.rc == 1
+        - ("already exists" not in result.stderr)
+
+    - name: Add Decomposition config
+      template:
+        src: templates/gitlab-rails.gitlab.rb.j2
+        dest: /etc/gitlab/gitlab.rb
+      vars:
+        decomposition_force_add_config: true
+
+    - name: Reconfigure GitLab deploy node
+      command: gitlab-ctl reconfigure
+      register: result
+      retries: 3
+      until: result is success
+
+    - name: Load Decomposition CI structure
+      command: gitlab-rake db:structure:load:ci
+      failed_when:
+        - result.rc == 1
+        - ("already exists" not in result.stderr)
+  when:
+    - decomposition_database_name != ""
+    - decomposition_database_name != postgres_database_name
+  tags: decomposition
+  run_once: true
+
 - name: Setup all GitLab Rails config files
   template:
     src: templates/gitlab-rails.gitlab.rb.j2
