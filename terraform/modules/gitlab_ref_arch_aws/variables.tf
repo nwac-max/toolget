@@ -906,10 +906,6 @@ variable "rds_postgres_delete_automated_backups" {
   type    = bool
   default = true
 }
-variable "rds_postgres_maintenance_window" {
-  type    = string
-  default = null
-}
 
 ## Praefect PostgreSQL
 variable "rds_praefect_postgres_instance_type" {
@@ -975,10 +971,6 @@ variable "rds_praefect_postgres_backup_window" {
 variable "rds_praefect_postgres_delete_automated_backups" {
   type    = bool
   default = true
-}
-variable "rds_praefect_postgres_maintenance_window" {
-  type    = string
-  default = null
 }
 
 ## Geo Tracking PostgreSQL
@@ -1046,10 +1038,6 @@ variable "rds_geo_tracking_postgres_delete_automated_backups" {
   type    = bool
   default = true
 }
-variable "rds_geo_tracking_postgres_maintenance_window" {
-  type    = string
-  default = null
-}
 
 ## Redis
 ### Combined \ Defaults
@@ -1081,10 +1069,6 @@ variable "elasticache_redis_port" {
 variable "elasticache_redis_multi_az" {
   type    = bool
   default = true
-}
-variable "elasticache_redis_maintenance_window" {
-  type    = string
-  default = null
 }
 variable "elasticache_redis_snapshot_retention_limit" {
   type    = number
@@ -1129,10 +1113,6 @@ variable "elasticache_redis_cache_multi_az" {
   type    = bool
   default = null
 }
-variable "elasticache_redis_cache_maintenance_window" {
-  type    = string
-  default = null
-}
 variable "elasticache_redis_cache_snapshot_retention_limit" {
   type    = number
   default = null
@@ -1170,10 +1150,6 @@ variable "elasticache_redis_persistent_port" {
 }
 variable "elasticache_redis_persistent_multi_az" {
   type    = bool
-  default = null
-}
-variable "elasticache_redis_persistent_maintenance_window" {
-  type    = string
   default = null
 }
 variable "elasticache_redis_persistent_snapshot_retention_limit" {
