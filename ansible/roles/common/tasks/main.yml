@@ -152,7 +152,7 @@
         url: "{{ gitlab_deb_download_url }}"
         dest: "{{ gitlab_deb_target_path }}"
         force: true
-        headers: "{{ gitlab_deb_download_url_headers }}"
+        headers: {{ gitlab_deb_download_url_headers }}
       when:
         - omnibus_node
         - gitlab_deb_download_url != ''
