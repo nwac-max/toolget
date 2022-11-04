@@ -46,15 +46,38 @@
     path: "{{ praefect_custom_config_file }}"
   delegate_to: localhost
   become: false
-  tags: reconfigure
+  tags:
+    - reconfigure
+    - db_migrate
   register: praefect_custom_config_file_path
 
-- name: Non Omnibus database related tasks
+- name: Get current Omnibus Praefect Postgres Primary
+  block:
+    - name: Get latest Praefect Postgres primary
+      command: gitlab-ctl get-postgresql-primary
+      register: praefect_postgres_leader_int_address
+      delegate_to: "{{ groups['praefect_postgres'][0] if 'praefect_postgres' in groups else groups['postgres'][0] }}"
+      delegate_facts: true
+      become: true
+
+    - name: Update Praefect Postgres primary IP and port
+      set_fact:
+        praefect_postgres_primary_host: "{{ praefect_postgres_leader_int_address.stdout.split(':')[0] }}"
+        praefect_postgres_primary_port: "{{ praefect_postgres_leader_int_address.stdout.split(':')[1] }}"
+  when:
+    - ('praefect_postgres' in groups and groups['praefect_postgres'] | length > 1) or
+      ('postgres' in groups and groups['postgres'] | length > 1)
+  tags:
+    - reconfigure
+    - db_migrate
+  run_once: true
+
+- name: Create Praefect User and Database
   block:
     - name: Create Praefect Database User
       community.postgresql.postgresql_user:
-        login_host: "{{ praefect_postgres_host }}"
-        login_port: "{{ praefect_postgres_port }}"
+        login_host: "{{ praefect_postgres_primary_host }}"
+        login_port: "{{ praefect_postgres_primary_port }}"
         login_user: "{{ praefect_postgres_admin_username }}"
         login_password: "{{ praefect_postgres_admin_password }}"
         db: "template1"
@@ -65,29 +88,28 @@
 
     - name: Create Praefect Database
       community.postgresql.postgresql_db:
-        login_host: "{{ praefect_postgres_host }}"
-        login_port: "{{ praefect_postgres_port }}"
-        login_user: "{{ praefect_postgres_username }}"
-        login_password: "{{ praefect_postgres_password }}"
+        login_host: "{{ praefect_postgres_primary_host }}"
+        login_port: "{{ praefect_postgres_primary_port }}"
+        login_user: "{{ praefect_postgres_admin_username }}"
+        login_password: "{{ praefect_postgres_admin_password }}"
         name: "{{ praefect_postgres_database_name }}"
+        owner: "{{ praefect_postgres_username.split('@')[0] }}"
         encoding: UTF-8
 
     - name: Enable required Postgres extensions
       community.postgresql.postgresql_ext:
-        login_host: "{{ praefect_postgres_host }}"
-        login_port: "{{ praefect_postgres_port }}"
+        login_host: "{{ praefect_postgres_primary_host }}"
+        login_port: "{{ praefect_postgres_primary_port }}"
         login_user: "{{ praefect_postgres_admin_username }}"
         login_password: "{{ praefect_postgres_admin_password }}"
         name: "{{ item }}"
         db: "{{ praefect_postgres_database_name }}"
       loop: ['pg_trgm', 'btree_gist', 'plpgsql', 'pg_stat_statements']
   when:
-    - praefect_postgres_external
     - (geo_secondary_site_group_name not in groups)
   tags:
     - reconfigure
     - db_migrate
-    - postgres_external
   run_once: true
 
 - name: Perform database migrations

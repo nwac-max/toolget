@@ -9,7 +9,7 @@
 
 - name: Setup GitLab config file
   template:
-    src: templates/pgbouncer.gitlab.rb.j2
+    src: "templates/{{ pgbouncer_group_name }}.gitlab.rb.j2"
     dest: /etc/gitlab/gitlab.rb
   tags: reconfigure
 
@@ -85,7 +85,7 @@
 - name: Create .pgpass file
   command: gitlab-ctl write-pgpass --host 127.0.0.1 --database pgbouncer --hostuser gitlab-consul
   args:
-    stdin: "{{ pgbouncer_password }}\n{{ pgbouncer_password }}\n"
+    stdin: "{{ lookup('vars', pgbouncer_group_name + '_password') }}\n{{ lookup('vars', pgbouncer_group_name + '_password') }}\n"
     creates: /var/opt/gitlab/postgresql/.pgpass
   tags: reconfigure
 

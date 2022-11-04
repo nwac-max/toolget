@@ -12,6 +12,18 @@ pgbouncer['users'] = {
     password: "{{ (pgbouncer_password + 'pgbouncer') | md5 }}"
   }
 }
+
+pgbouncer['databases'] = {
+  gitlabhq_production: {},
+{% if 'praefect' in groups and 'praefect_postgres' not in groups %}
+  praefect_production: {},
+  praefect_production_direct: {
+    dbname: '{{ praefect_postgres_database_name }}',
+    pool_mode: 'session'
+  }
+{% endif %}
+}
+
 {% else %}
 pgbouncer['admin_users'] = %w(pgbouncer gitlab-consul)
 pgbouncer['databases'] = {
@@ -19,7 +31,21 @@ pgbouncer['databases'] = {
     host: "{{ postgres_host }}",
     user: "pgbouncer",
     password: "{{ (pgbouncer_password + 'pgbouncer') | md5 }}"
+  },
+{% if 'praefect' in groups and 'praefect_postgres' not in groups %}
+  praefect_production: {
+    host: '{{ postgres_host }}',
+    user: 'pgbouncer',
+    password: "{{ (pgbouncer_password + 'pgbouncer') | md5 }}"
+  },
+  praefect_production_direct: {
+    host: '{{ postgres_host }}',
+    user: 'pgbouncer',
+    password: "{{ (pgbouncer_password + 'pgbouncer') | md5 }}",
+    dbname: '{{ praefect_postgres_database_name }}',
+    pool_mode: 'session'
   }
+{% endif %}
 }
 {% endif %}
 

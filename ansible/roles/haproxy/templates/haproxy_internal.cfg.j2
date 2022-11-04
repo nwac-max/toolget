@@ -28,6 +28,16 @@ frontend internal-praefect-tcp-in
     default_backend praefect
 {% endif %}
 
+{% if 'praefect_pgbouncer' in groups %}
+frontend internal-praefect-pgbouncer-tcp-in
+    bind *:7432
+    mode tcp
+    option tcplog
+    option clitcpka
+
+    default_backend praefect-pgbouncer
+{% endif %}
+
 {% if postgres_replication_manager == 'patroni' and not postgres_external %}
 frontend internal-patroni-leader
     bind *:5432
@@ -68,6 +78,17 @@ backend praefect
 
 {% for ip in praefect_int_addrs %}
     server praefect{{loop.index}} {{ ip }}:{{ praefect_ssl_port if praefect_ssl else '2305' }} check inter 3s fall 1
+{% endfor %}
+{% endif %}
+
+{% if 'praefect_pgbouncer' in groups %}
+backend praefect-pgbouncer
+    mode tcp
+    option tcp-check
+    option srvtcpka
+
+{% for ip in praefect_pgbouncer_int_ips %}
+    server praefect-pgbouncer{{loop.index}} {{ ip }}:7432 check inter 3s fall 1
 {% endfor %}
 {% endif %}
 
