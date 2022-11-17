@@ -34,7 +34,7 @@ aws_allocation_ids: ""
 ################################################################################
 
 external_url_sanitised: "{{ external_url | regex_replace('\\/$', '') }}"
-external_host: "{{ external_url | regex_replace('^https?:\/\/') }}"
+external_host: "{{ external_url | regex_replace('^https?:\\/\\/') }}"
 external_ip: ""  # IP is only used for Cloud Native Hybrid deployments - provided by user
 
 ## External SSL
