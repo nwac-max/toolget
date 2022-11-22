@@ -80,23 +80,27 @@ resource "aws_route_table" "gitlab_vpc_rt_pub" {
 
   vpc_id = aws_vpc.gitlab_vpc[0].id
 
-  route {
-    cidr_block = "0.0.0.0/0" # Internet Access
-    gateway_id = aws_internet_gateway.gitlab_vpc_gw[0].id
-  }
-
-  dynamic "route" {
-    for_each = range(local.create_peering || local.enable_peering ? 1 : 0)
-
-    content {
-      cidr_block                = var.peer_vpc_cidr
-      vpc_peering_connection_id = local.peer_connection_id
-    }
-  }
-
   tags = {
     Name = "${var.prefix}-pub-rt"
   }
+}
+
+# The default internet route via Internet Gateway
+resource "aws_route" "gitlab_vpc_rt_pub_route_igw" {
+  count = local.create_network ? min(var.subnet_pub_count, 1) : 0
+
+  route_table_id         = aws_route_table.gitlab_vpc_rt_pub[0].id
+  destination_cidr_block = "0.0.0.0/0" # Internet Access
+  gateway_id             = aws_internet_gateway.gitlab_vpc_gw[0].id
+}
+
+# Route to VPC peer
+resource "aws_route" "gitlab_vpc_rt_pub_route_peering" {
+  count = local.create_network && (local.create_peering || local.enable_peering) ? 1 : 0
+
+  route_table_id            = aws_route_table.gitlab_vpc_rt_pub[0].id
+  destination_cidr_block    = var.peer_vpc_cidr
+  vpc_peering_connection_id = local.peer_connection_id
 }
 
 resource "aws_route_table_association" "gitlab_vpc_rt_pub_rta" {
@@ -146,14 +150,18 @@ resource "aws_route_table" "gitlab_vpc_rt_priv" {
 
   vpc_id = aws_vpc.gitlab_vpc[0].id
 
-  route {
-    cidr_block     = "0.0.0.0/0" # Internet Access
-    nat_gateway_id = aws_nat_gateway.gitlab_vpc_sn_priv_ng[count.index].id
-  }
-
   tags = {
     Name = "${var.prefix}-sub-priv-rt-${count.index}"
   }
+}
+
+# The default internet route via NAT Gateway
+resource "aws_route" "gitlab_vpc_rt_priv_route_nat" {
+  count = local.create_network ? min(var.subnet_pub_count, var.subnet_priv_count) : 0
+
+  route_table_id         = aws_route_table.gitlab_vpc_rt_priv[0].id
+  destination_cidr_block = "0.0.0.0/0" # Internet Access
+  nat_gateway_id         = aws_nat_gateway.gitlab_vpc_sn_priv_ng[count.index].id
 }
 
 resource "aws_route_table_association" "gitlab_vpc_rt_priv_rta" {
@@ -200,6 +208,8 @@ output "network" {
     "vpc_subnet_pub_ids"  = local.subnet_pub_ids
     "vpc_subnet_priv_ids" = local.subnet_priv_ids
     "vpc_cidr_block"      = var.vpc_cidr_block
+    "vpc_rt_pub_ids"      = aws_route_table.gitlab_vpc_rt_pub[*].id
+    "vpc_rt_priv_ids"     = aws_route_table.gitlab_vpc_rt_priv[*].id
     "peer_connection_id"  = try(aws_vpc_peering_connection.gitlab_vpc_peering_requester[0].id, "")
   }
 }
