@@ -1,6 +1,7 @@
 ---
 - name: Configure kubeconfig credentials
   import_tasks: kubeconfig.yml
+  delegate_to: localhost
   tags:
     - reconfigure
     - charts
@@ -21,6 +22,8 @@
       stat:
         path: "{{ gitlab_charts_secrets_tasks_file }}"
       register: gitlab_charts_secrets_tasks_file_path
+      delegate_to: localhost
+      delegate_facts: true
 
     - name: Run Secrets Chart tasks
       include_tasks: "{{ gitlab_charts_secrets_tasks_file }}"
@@ -83,9 +86,6 @@
         name: "{{ item }}"
         db: "{{ postgres_database_name }}"
       loop: ['pg_trgm', 'btree_gist', 'plpgsql']
-  delegate_to: "{{ groups['gitaly'][0] }}"
-  delegate_facts: true
-  become: true
   when:
     - postgres_external
     - cloud_native_hybrid_geo_role != 'secondary'
@@ -100,17 +100,10 @@
     - name: Gather Gitaly group facts
       setup:
         filter: ansible_processor_vcpus
-      register: result
-      retries: 3
-      delay: 2
-      until: result is success
-      delegate_to: "{{ item }}"
-      delegate_facts: true
-      with_items: "{{ groups['gitaly'] }}"
 
     - name: Get Gitaly CPU count
       set_fact:
-        gitaly_cpus: "{{ groups['gitaly'] | sort | map('extract', hostvars, ['ansible_processor_vcpus']) | list | sum }}"
+        gitaly_cpus: "{{ ansible_processor_vcpus * ((groups['gitaly'] | length) / (groups['gitaly_primary'] | length)) }}"
 
     - name: Set Pod Counts
       set_fact:
@@ -144,12 +137,14 @@
   kubernetes.core.helm_repository:
     name: "{{ gitlab_charts_repo_name }}"
     repo_url: "{{ gitlab_charts_repo_url }}"
+  delegate_to: localhost
   tags:
     - reconfigure
     - charts
 
 - name: Update GitLab Charts repo
   command: "helm repo update {{ gitlab_charts_repo_name }}"
+  delegate_to: localhost
   tags:
     - reconfigure
     - charts
@@ -160,6 +155,8 @@
     - name: Get all GitLab Charts versions
       command: helm search repo gitlab/gitlab -l -o json
       register: gitlab_charts_versions
+      delegate_to: localhost
+      delegate_facts: true
 
     - name: Match GitLab Charts version to App version
       set_fact:
@@ -192,6 +189,8 @@
   stat:
     path: "{{ gitlab_charts_custom_config_file }}"
   register: custom_config_file
+  delegate_to: localhost
+  delegate_facts: true
   tags:
     - reconfigure
     - charts
@@ -225,6 +224,8 @@
     chart_version: "{{ gitlab_charts_version | default(None) }}"
     release_namespace: "{{ gitlab_charts_release_namespace }}"
     values: "{{ gitlab_charts_values }}"
+  delegate_to: localhost
+  delegate_facts: true
   tags:
     - reconfigure
     - charts
@@ -232,6 +233,8 @@
 - name: Setup Monitoring Charts if configured
   import_tasks: 'monitoring.yml'
   when: cloud_native_hybrid_monitoring_setup
+  delegate_to: localhost
+  delegate_facts: true
   tags:
     - reconfigure
     - charts
@@ -288,6 +291,8 @@
       when: cloud_native_hybrid_cluster_autoscaler_setup
       tags: cluster-autoscaler
   when: cloud_provider == 'aws'
+  delegate_to: localhost
+  delegate_facts: true
   tags:
     - reconfigure
     - charts
@@ -307,4 +312,6 @@
         apply:
           tags: custom_tasks
       when: gitlab_charts_custom_tasks_file_path.stat.exists
+  delegate_to: localhost
+  delegate_facts: true
   tags: custom_tasks

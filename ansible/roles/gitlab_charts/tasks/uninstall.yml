@@ -1,6 +1,7 @@
 ---
 - name: Configure kubeconfig credentials
   import_tasks: kubeconfig.yml
+  delegate_to: localhost
 
 - name: Uninstall GitLab Charts
   kubernetes.core.helm:
@@ -8,3 +9,4 @@
     release_namespace: "{{ gitlab_charts_release_namespace }}"
     state: absent
     wait: true
+  delegate_to: localhost

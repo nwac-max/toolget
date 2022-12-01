@@ -8,6 +8,12 @@
       when: ansible_fqdn is not defined
       tags: always
 
-- hosts: localhost
+# Using the `gitaly_primary` hosts allows this to target
+# one 'bastion-like' host per site, if the playbook is targetting
+# multiple Geo sites at the same time.
+- hosts: gitaly_primary
+  serial: 1 # This role writes kubeconfig locally, so don't
+            # allow sites to be deployed in parallel
   roles:
-    - { role: gitlab_charts, when: "cloud_native_hybrid_environment" }
+    - role: gitlab_charts
+      when: cloud_native_hybrid_environment
