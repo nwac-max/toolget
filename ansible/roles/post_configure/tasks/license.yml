@@ -37,6 +37,8 @@
 
             print License.current.plan
           "
+      delegate_to: localhost
+      delegate_facts: true
       diff: false
       register: configure_license_response
 

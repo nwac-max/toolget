@@ -1,8 +1,3 @@
-- name: End run if running against Geo secondary site
-  meta: end_play
-  when:
-    - (geo_secondary_site_group_name in groups)
-
 - name: Wait for GitLab to be available
   uri:
     url: '{{ external_url_sanitised }}/-/readiness'
@@ -10,6 +5,7 @@
     timeout: 60
   register: result
   until: result.status == 200
+  delegate_to: localhost
   retries: 20
   delay: 5
   tags: healthcheck
@@ -37,6 +33,7 @@
         kind: Deployment
         label_selectors:
           - app in (task-runner, toolbox)
+      delegate_to: localhost
       register: toolbox_deployment_list
 
     - name: Save Toolbox deployment name
@@ -54,12 +51,17 @@
           type: Available
           status: "True"
         wait_timeout: 360
+      delegate_to: localhost
+      no_log: true
+      diff: false
 
     - name: Check for Toolbox pods
       kubernetes.core.k8s_info:
         kind: Pod
         label_selectors:
           - app in (task-runner, toolbox)
+      delegate_to: localhost
+      delegate_facts: true
       register: toolbox_pod_list
 
     - name: Save Toolbox pod name
@@ -77,6 +79,7 @@
           type: Ready
           status: "True"
         wait_timeout: 360
+      delegate_to: localhost
   when:
     - cloud_native_hybrid_environment
     - "'gitlab_rails' not in groups"

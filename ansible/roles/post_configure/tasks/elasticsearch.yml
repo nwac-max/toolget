@@ -29,6 +29,8 @@
           loop:
             - gitlab-rake gitlab:elastic:delete_index
             - gitlab-rake gitlab:elastic:clear_index_status
+          delegate_to: localhost
+          delegate_facts: true
           register: delete_result
           failed_when:
             - delete_result.rc != 0
@@ -61,6 +63,8 @@
                 ApplicationSetting.last.update(elasticsearch_indexing: false)
                 ApplicationSetting.last.update(elasticsearch_search: false)
               "
+          delegate_to: localhost
+          delegate_facts: true
           when:
             - toolbox_pod is defined
             - "'gitlab_rails' not in groups"
@@ -95,6 +99,8 @@
         namespace: "{{ gitlab_charts_release_namespace }}"
         command: |
           gitlab-rails runner 'print ApplicationSetting.last.attributes.select {|k,v| !k.include?("encrypted") }.to_json'
+      delegate_to: localhost
+      delegate_facts: true
       register: env_settings_response_pod
       when:
         - toolbox_pod is defined
@@ -134,6 +140,8 @@
             ApplicationSetting.last.update(elasticsearch_url: \"{{ advanced_search_hosts | join(',') }}\")
             ApplicationSetting.last.update(elasticsearch_indexing: true)
           "
+      delegate_to: localhost
+      delegate_facts: true
       register: elasticsearch_status_result
       retries: 5
       delay: 5
@@ -165,6 +173,8 @@
             pod: "{{ toolbox_pod }}"
             namespace: "{{ gitlab_charts_release_namespace }}"
             command: gitlab-rake gitlab:elastic:create_empty_index
+          delegate_to: localhost
+          delegate_facts: true
           when:
             - toolbox_pod is defined
             - "'gitlab_rails' not in groups"
@@ -183,6 +193,8 @@
             pod: "{{ toolbox_pod }}"
             namespace: "{{ gitlab_charts_release_namespace }}"
             command: gitlab-rake gitlab:elastic:index_projects
+          delegate_to: localhost
+          delegate_facts: true
           when:
             - toolbox_pod is defined
             - "'gitlab_rails' not in groups"
@@ -205,6 +217,8 @@
             pod: "{{ toolbox_pod }}"
             namespace: "{{ gitlab_charts_release_namespace }}"
             command: gitlab-rake gitlab:elastic:index_projects_status
+          delegate_to: localhost
+          delegate_facts: true
           register: index_status_result
           retries: 20
           delay: 10
@@ -238,6 +252,8 @@
         namespace: "{{ gitlab_charts_release_namespace }}"
         command: |
           gitlab-rails runner 'print ApplicationSetting.last.attributes.select {|k,v| !k.include?("encrypted") }.to_json'
+      delegate_to: localhost
+      delegate_facts: true
       register: env_settings_response_pod
       when:
         - toolbox_pod is defined
@@ -265,6 +281,8 @@
         pod: "{{ toolbox_pod }}"
         namespace: "{{ gitlab_charts_release_namespace }}"
         command: "gitlab-rails runner 'ApplicationSetting.last.update(elasticsearch_search: true)'"
+      delegate_to: localhost
+      delegate_facts: true
       when:
         - toolbox_pod is defined
         - "'gitlab_rails' not in groups"

@@ -12,10 +12,10 @@
         pod: "{{ toolbox_pod }}"
         namespace: "{{ gitlab_charts_release_namespace }}"
         command: "gitlab-rails runner 'ApplicationSetting.last.update(authorized_keys_enabled: false)'"
-      register: result
-      retries: 24
-      delay: 5
-      until: result is success
+      delegate_to: localhost
+      delegate_facts: true
+      register: disable_write_authorized_keys_result
+      until: disable_write_authorized_keys_result is success
       when:
         - toolbox_pod is defined
         - "'gitlab_rails' not in groups"

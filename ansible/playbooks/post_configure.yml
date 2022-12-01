@@ -8,6 +8,9 @@
       when: ansible_fqdn is not defined
       tags: always
 
-- hosts: localhost
+- hosts: gitaly_primary
+  serial: 1 # This role writes kubeconfig locally, so don't
+            # allow sites to be deployed in parallel
   roles:
-    - post_configure
+    - role: post_configure
+      when: '(geo_secondary_site_group_name in groups) or (cloud_native_hybrid_geo_role != "secondary")'
