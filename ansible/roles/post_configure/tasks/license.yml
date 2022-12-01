@@ -37,6 +37,7 @@
 
             print License.current.plan
           "
+      no_log: true
       delegate_to: localhost
       delegate_facts: true
       diff: false

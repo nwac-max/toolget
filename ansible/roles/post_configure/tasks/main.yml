@@ -26,7 +26,6 @@
         apply:
           become: false
           delegate_to: localhost
-          run_once: true
 
     - name: Check for Toolbox Deployment
       kubernetes.core.k8s_info:
