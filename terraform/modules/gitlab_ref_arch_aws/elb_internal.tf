@@ -50,6 +50,33 @@ resource "aws_lb_listener" "gitlab_internal_gitlab_rails" {
   }
 }
 
+resource "aws_lb_listener" "nlb-listener" {
+  # count = var.elb_internal_create && var.gitlab_rails_node_count > 0 ? 1 : 0
+
+  load_balancer_arn = aws_lb.gitlab_internal[0].arn
+  port              = 80
+  protocol          = "TCP"
+
+  default_action {
+    type             = "forward"
+    target_group_arn = aws_lb_target_group.nlb-alb.arn
+  }
+}
+
+
+# resource "aws_lb_listener" "nlb-listener-https" {
+#   # count = var.elb_internal_create && var.gitlab_rails_node_count > 0 ? 1 : 0
+
+#   load_balancer_arn = aws_lb.gitlab_internal[0].arn
+#   port              = 443
+#   protocol          = "TCP"
+
+#   default_action {
+#     type             = "forward"
+#     target_group_arn = aws_lb_target_group.nlb.arn
+#   }
+# }
+
 #NLB to ALB
 
 # resource "aws_lb_target_group" "nlb" {
