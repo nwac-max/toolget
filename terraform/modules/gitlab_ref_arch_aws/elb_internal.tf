@@ -1,3 +1,4 @@
+#NLB
 resource "aws_lb" "gitlab_internal" {
   count = var.elb_internal_create ? 1 : 0
 
@@ -9,12 +10,12 @@ resource "aws_lb" "gitlab_internal" {
   enable_cross_zone_load_balancing = true
 }
 
-# GitLab Rails
+# NLB to GitLab Rails
 resource "aws_lb_target_group" "gitlab_internal_gitlab_rails" {
   count = var.elb_internal_create && var.gitlab_rails_node_count > 0 ? 1 : 0
 
   name     = "${format("%.15s", var.prefix)}-int-gitlab-rails"
-  port     = 80
+  port     = 22
   protocol = "TCP"
   vpc_id   = coalesce(local.vpc_id, local.default_vpc_id)
 
@@ -40,7 +41,7 @@ resource "aws_lb_listener" "gitlab_internal_gitlab_rails" {
   count = var.elb_internal_create && var.gitlab_rails_node_count > 0 ? 1 : 0
 
   load_balancer_arn = aws_lb.gitlab_internal[0].arn
-  port              = 80
+  port              = 22
   protocol          = "TCP"
 
   default_action {
@@ -48,6 +49,109 @@ resource "aws_lb_listener" "gitlab_internal_gitlab_rails" {
     target_group_arn = aws_lb_target_group.gitlab_internal_gitlab_rails[0].arn
   }
 }
+
+#NLB to ALB
+
+# resource "aws_lb_target_group" "nlb" {
+#   name     = "${format("%.15s", var.prefix)}-int-nlb"
+#   port     = 443
+#   protocol = "TCP"
+#   target_type = "alb"
+#   vpc_id   = coalesce(local.vpc_id, local.default_vpc_id)
+
+#   health_check {
+#     path = "/-/health"
+#     port = 443
+#     healthy_threshold = 6
+#     unhealthy_threshold = 2
+#     timeout = 2
+#     interval = 5
+#     matcher = "200"  # has to be HTTPS 200 or fails
+#   }
+# }
+
+# resource "aws_lb_target_group_attachment" "nlb" {
+#   target_group_arn = aws_lb_target_group.nlb.arn
+#   target_id        = aws_lb.gitlab_frontend.arn
+#   port             = 443
+# }
+
+
+resource "aws_lb_target_group" "nlb-alb" {
+  name     = "${format("%.15s", var.prefix)}-int-nlb-alb"
+  port     = 80
+  protocol = "TCP"
+  target_type = "alb"
+  vpc_id   = coalesce(local.vpc_id, local.default_vpc_id)
+
+  health_check {
+    path = "/-/health"
+    port = 80
+    healthy_threshold = 6
+    unhealthy_threshold = 2
+    timeout = 2
+    interval = 5
+    matcher = "200"  # has to be HTTP 200 or fails
+  }
+}
+
+resource "aws_lb_target_group_attachment" "nlb-alb" {
+  target_group_arn = aws_lb_target_group.nlb-alb.arn
+  target_id        = aws_lb.gitlab_frontend.arn
+  port             = 80
+}
+
+#Application LB
+resource "aws_lb" "gitlab_frontend" {
+  name               =  "${format("%.28s", var.prefix)}-gitlab-frontend"
+  internal           = true
+  load_balancer_type = "application"
+  security_groups    = [aws_security_group.lb_sg.id]
+  subnets            = coalesce(local.backend_subnet_ids, local.default_subnet_ids)
+  enable_deletion_protection = true
+}
+
+#Application LB to Rails
+resource "aws_lb_target_group" "gitlab_frontend" {
+  name     = "${format("%.15s", var.prefix)}-gitlab-frontend"
+  port     = 80
+  protocol = "HTTP"
+  vpc_id   = coalesce(local.vpc_id, local.default_vpc_id)
+
+  health_check {
+    path = "/-/health"
+    port = 80
+    healthy_threshold = 6
+    unhealthy_threshold = 2
+    timeout = 2
+    interval = 5
+    matcher = "200"  # has to be HTTP 200 or fails
+  }
+}
+
+# listeners
+resource "aws_lb_listener" "alb" {
+ load_balancer_arn = aws_lb.gitlab_frontend.arn
+ port              = 80
+ protocol          = "HTTP"
+
+ default_action {
+   type             = "forward"
+   target_group_arn = aws_lb_target_group.gitlab_frontend.arn
+ }
+}
+
+# resource "aws_lb_listener" "nlb-alb" {
+#   load_balancer_arn = aws_lb.gitlab_frontend.arn
+#   port              = 443
+#   protocol          = "HTTPS"
+#  ssl_policy        = "ELBSecurityPolicy-2016-08"
+#   certificate_arn   = aws_iam_server_certificate.cert.arn#
+#   default_action {
+#     type             = "forward"
+#     target_group_arn = aws_lb_target_group.gitlab_frontend.arn
+#   }
+# }
 
 # PgBouncer
 resource "aws_lb_target_group" "gitlab_internal_pgbouncer" {

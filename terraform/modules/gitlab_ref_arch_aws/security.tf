@@ -49,6 +49,46 @@ resource "aws_security_group" "gitlab_internal_networking" {
   }
 }
 
+resource "aws_security_group" "lb_sg" {
+  # Allows for machine internal connections as well as outgoing internet access
+  # Avoid changes that cause replacement due to EKS Cluster issue
+  name   = "${var.prefix}-lb-sg"
+  vpc_id = data.aws_vpc.selected.id
+
+  ingress {
+    description = "Open internal networking for VMs"
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    self        = true
+    cidr_blocks = [data.aws_vpc.selected.cidr_block]
+  }
+
+  dynamic "ingress" {
+    for_each = range(var.peer_vpc_cidr != null ? 1 : 0)
+
+    content {
+      description = "Open internal peer networking for VMs"
+      from_port   = 0
+      to_port     = 0
+      protocol    = "-1"
+      cidr_blocks = ["0.0.0.0/0"]
+    }
+  }
+
+  egress {
+    description = "Open internet access for VMs"
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  tags = {
+    Name = "${var.prefix}-internal-networking"
+  }
+}
+
 resource "aws_security_group" "gitlab_external_ssh" {
   count = var.ssh_public_key != null || var.ssh_public_key_file != null ? 1 : 0
 
@@ -345,3 +385,5 @@ moved {
   from = aws_security_group.gitlab_opensearch_security_group
   to   = aws_security_group.gitlab_opensearch
 }
+
+

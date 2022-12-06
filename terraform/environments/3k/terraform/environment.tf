@@ -1,6 +1,7 @@
 module "gitlab_ref_arch_aws" {
   source = "../../../modules/gitlab_ref_arch_aws"
 
+  ami_id = "ami-0beaa649c482330f7"
   prefix         = var.prefix
   ssh_public_key = file(var.ssh_public_key_file)
 
