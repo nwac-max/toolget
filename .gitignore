@@ -10,17 +10,17 @@ logs/
 test.yml
 error-search.yml
 tmp/
-terraform/environments/*
-!terraform/environments/README.md
-ansible/environments/*
-!ansible/environments/README.md
-ansible/inventories/*
-!ansible/inventories/README.md
+# terraform/environments/*
+# !terraform/environments/README.md
+# ansible/environments/*
+# !ansible/environments/README.md
+# ansible/inventories/*
+# !ansible/inventories/README.md
 ansible/fact_cache
 keys/*
 !keys/README.md
-config/*
-!config/README.md
+# config/*
+# !config/README.md
 get-python-env
 /.bundle
 .idea
