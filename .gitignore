@@ -16,6 +16,7 @@ tmp/
 # !ansible/environments/README.md
 # ansible/inventories/*
 # !ansible/inventories/README.md
+ansible/environments/3k/inventory/passwords.yml
 ansible/fact_cache
 keys/*
 !keys/README.md

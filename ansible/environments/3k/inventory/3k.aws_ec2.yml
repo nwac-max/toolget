@@ -14,4 +14,5 @@ hostnames:
 compose:
   # Use the public IP address to connect to the host
   # (note: this does not modify inventory_hostname, which is set via I(hostnames))
+  # Set to private_ip_address to connect from within the network
   ansible_host: public_ip_address

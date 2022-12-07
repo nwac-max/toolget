@@ -1,7 +1,7 @@
 all:
   vars:
     # Ansible Settings
-    ansible_user: "ubuntu" # Typically ubuntu or ec2-user
+    ansible_user: "ec2-user" # Typically ubuntu or ec2-user
     ansible_ssh_private_key_file: "~/.ssh/id_ed25519"
 
     # Cloud Settings
@@ -12,15 +12,3 @@ all:
     prefix: "3k"
     external_url: "http://gitlab.gitlabproservices.com"
     #gitlab_license_file: "<gitlab_license_file_path>"
-
-    # Passwords / Secrets
-    gitlab_root_password: 
-    # grafana_password: '<grafana_password>'
-    postgres_password: 
-    # consul_database_password: '<consul_database_password>'
-    gitaly_token: 
-    # pgbouncer_password: '<pgbouncer_password>'
-    redis_password: 
-    praefect_external_token: 
-    praefect_internal_token: 
-    praefect_postgres_password: 
