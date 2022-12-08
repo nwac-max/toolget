@@ -1434,7 +1434,7 @@ variable "peer_vpc_cidr" {
 }
 
 # AWS Load Balancers
-## Internal
+## Internal Network LB
 variable "elb_internal_create" {
   type    = bool
   default = false
@@ -1444,6 +1444,21 @@ variable "elb_internal_praefect_port" {
   default = 2305
 }
 
+##External Netwrok LB
+variable "elb_external_create" {
+  type    = bool
+  default = false
+}
+
+##Application lb https listener certs
+variable "alb_ssl_policy" {
+  type = string
+  default = "ELBSecurityPolicy-FS-1-2-Res-2020-10"
+}
+
+variable "alb_cert_arn" {
+  type = string
+}
 
 variable "additional_tags" {
   type    = map(any)
