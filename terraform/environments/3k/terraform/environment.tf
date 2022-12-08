@@ -30,6 +30,8 @@ module "gitlab_ref_arch_aws" {
 
   elb_internal_create = true
   elb_external_create = true
+  alb_internal_create = true
+  
   # monitor_node_count    = 1
   # monitor_instance_type = "c5.xlarge"
 

@@ -1450,6 +1450,11 @@ variable "elb_external_create" {
   default = false
 }
 
+variable "alb_internal_create" {
+  type    = bool
+  default = false
+}
+
 # variable "alb_ssl_policy" {
 #   type = string
 #   default = "ELBSecurityPolicy-FS-1-2-Res-2020-10"

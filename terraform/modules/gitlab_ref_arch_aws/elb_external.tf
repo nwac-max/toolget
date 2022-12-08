@@ -1,7 +1,7 @@
 resource "aws_lb" "gitlab_external" {
   count = var.elb_external_create ? 1 : 0
 
-  name               = "${format("%.28s", var.prefix)}-int"
+  name               = "${format("%.28s", var.prefix)}-ext-nlb"
   load_balancer_type = "network"
   subnets            = coalesce(local.backend_subnet_ids, local.default_subnet_ids)
 
@@ -12,7 +12,7 @@ resource "aws_lb" "gitlab_external" {
 resource "aws_lb_target_group" "http_ext_gitlab" {
   count = var.elb_external_create && var.gitlab_rails_node_count > 0 ? 1 : 0
 
-  name     = "${format("%.15s", var.prefix)}-ext-gitlab-rails"
+  name     = "${format("%.15s", var.prefix)}-http-ext-gitlab"
   port     = 80
   target_type = "alb"
   protocol = "TCP"
@@ -33,8 +33,8 @@ resource "aws_lb_target_group_attachment" "http_ext_gitlab_rails" {
   count = var.elb_external_create ? var.gitlab_rails_node_count : 0
 
   target_group_arn = aws_lb_target_group.http_ext_gitlab[0].arn
-  # target_id        = module.gitlab_rails.instance_ids[count.index]
-  target_id        = aws_lb.gitlab_frontend.arn 
+  #target_id        = module.gitlab_rails.instance_ids[count.index]
+  target_id        = aws_lb.gitlab_frontend[0].arn 
   port             = 80
 }
 
@@ -98,7 +98,7 @@ resource "aws_lb_listener" "nlb-listener-http" {
 
 resource "aws_lb_target_group" "ssh_ext_gitlab" {
   count = var.elb_external_create && var.gitlab_rails_node_count > 0 ? 1 : 0
-  name     = "${format("%.15s", var.prefix)}-ext-gitlab-rails"
+  name     = "${format("%.15s", var.prefix)}-ssh-ext-gitlab"
   port     = 22
   protocol = "TCP"
   vpc_id   = coalesce(local.vpc_id, local.default_vpc_id)
@@ -113,7 +113,7 @@ resource "aws_lb_target_group" "ssh_ext_gitlab" {
 }
 
 resource "aws_lb_target_group_attachment" "ssh_ext_gitlab_rails" {
-  count = var.elb_internal_create ? var.gitlab_rails_node_count : 0
+  count = var.elb_external_create ? var.gitlab_rails_node_count : 0
   target_group_arn = aws_lb_target_group.ssh_ext_gitlab[0].arn
   target_id        = module.gitlab_rails.instance_ids[count.index]
 }
