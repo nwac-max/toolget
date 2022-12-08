@@ -1444,6 +1444,14 @@ variable "elb_internal_praefect_port" {
   default = 2305
 }
 
+# variable "alb_ssl_policy" {
+#   type = string
+#   default = "ELBSecurityPolicy-FS-1-2-Res-2020-10"
+# }
+
+# variable "alb_cert_arn" {
+#   type = string
+# }
 
 variable "additional_tags" {
   type    = map(any)

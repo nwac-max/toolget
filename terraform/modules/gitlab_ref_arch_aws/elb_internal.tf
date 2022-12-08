@@ -172,8 +172,8 @@ resource "aws_lb_listener" "alb" {
 #   load_balancer_arn = aws_lb.gitlab_frontend.arn
 #   port              = 443
 #   protocol          = "HTTPS"
-#  ssl_policy        = "ELBSecurityPolicy-2016-08"
-#   certificate_arn   = aws_iam_server_certificate.cert.arn#
+#   ssl_policy        = var.alb_ssl_policy
+#   certificate_arn   = var.alb_cert_arn
 #   default_action {
 #     type             = "forward"
 #     target_group_arn = aws_lb_target_group.gitlab_frontend.arn
