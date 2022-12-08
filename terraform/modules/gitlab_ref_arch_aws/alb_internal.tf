@@ -1,4 +1,4 @@
-#Application LB
+#Internal Application LB
 resource "aws_lb" "gitlab_frontend" {
   name               =  "${format("%.28s", var.prefix)}-gitlab-frontend"
   internal           = true
@@ -9,8 +9,8 @@ resource "aws_lb" "gitlab_frontend" {
 }
 
 #Application Load Balancer to Rails
-resource "aws_lb_target_group" "gitlab_frontend" {
-  name     = "${format("%.15s", var.prefix)}-gitlab-frontend"
+resource "aws_lb_target_group" "gitlab_frontend_http" {
+  name     = "${format("%.15s", var.prefix)}-gitlab-frontend-http"
   port     = 80
   protocol = "HTTP"
   vpc_id   = coalesce(local.vpc_id, local.default_vpc_id)
@@ -26,7 +26,37 @@ resource "aws_lb_target_group" "gitlab_frontend" {
   }
 }
 
-# listeners
+resource "aws_lb_target_group" "gitlab_frontend_https" {
+  name     = "${format("%.15s", var.prefix)}-gitlab-frontend-htpps"
+  port     = 443
+  protocol = "HTTPS"
+  vpc_id   = coalesce(local.vpc_id, local.default_vpc_id)
+
+  health_check {
+    path = "/-/health"
+    port = 443
+    healthy_threshold = 6
+    unhealthy_threshold = 2
+    timeout = 2
+    interval = 5
+    matcher = "200"  # has to be HTTP 200 or fails
+  }
+}
+
+resource "aws_lb_target_group_attachment" "gitlab_frontend_http" {
+  target_group_arn = aws_lb_target_group.gitlab_frontend_http.arn
+  target_id        = aws_lb.gitlab_frontend.arn
+  port             = 80
+}
+
+
+resource "aws_lb_target_group_attachment" "gitlab_frontend_https" {
+  target_group_arn = aws_lb_target_group.gitlab_frontend_https.arn
+  target_id        = aws_lb.gitlab_frontend.arn
+  port             = 443
+}
+
+# listeners 
 resource "aws_lb_listener" "alb-http" {
  load_balancer_arn = aws_lb.gitlab_frontend.arn
  port              = 80
