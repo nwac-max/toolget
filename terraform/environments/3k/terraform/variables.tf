@@ -1,5 +1,5 @@
 variable "prefix" {
-  default = "gitlab-test-3k"
+  default = "gitlab-ext-3k"
 }
 
 variable "region" {

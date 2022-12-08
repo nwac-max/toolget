@@ -29,7 +29,7 @@ module "gitlab_ref_arch_aws" {
   # haproxy_external_elastic_ip_allocation_ids = [var.external_ip_allocation]
 
   elb_internal_create = true
-
+  elb_external_create = true
   # monitor_node_count    = 1
   # monitor_instance_type = "c5.xlarge"
 
