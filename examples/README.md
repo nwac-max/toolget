@@ -1,5 +1,6 @@
 This folder contains various Reference Architecture based config examples for the GitLab Environment Toolkit:
 
+- [1k - GCP](1k_gcp) - A 1k Reference Architecture (Omnibus) on GCP.
 - [10k - AWS](10k_aws) - A 10k Reference Architecture (Omnibus) on AWS.
 - [10k - GCP](10k_gcp) - A 10k Reference Architecture (Omnibus) on GCP.
 - [10k Cloud Native Hybrid - AWS](10k_hybrid_aws_services) - A 10k Reference Architecture (Cloud Native Hybrid) on AWS with services (RDS, ElastiCache, NLB).
