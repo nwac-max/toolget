@@ -49,6 +49,22 @@ resource "aws_vpc" "gitlab_vpc" {
   }
 }
 
+## Transit Gateway attachment
+data "aws_ec2_transit_gateway" "default" {
+  count = var.enable_transit_gateway ? 1 : 0
+  filter {
+    name   = "owner-id"
+    values = [var.transit_gateway_account_id]
+  }
+}
+
+resource "aws_ec2_transit_gateway_vpc_attachment" "tgw_attachment_pub" {
+  count              = var.enable_transit_gateway ? 1 : 0
+  subnet_ids         = flatten([aws_subnet.gitlab_vpc_sn_pub[*].id])
+  transit_gateway_id = data.aws_ec2_transit_gateway.default[0].id
+  vpc_id             = aws_vpc.gitlab_vpc[0].id
+}
+
 ## Public Subnet(s)
 resource "aws_subnet" "gitlab_vpc_sn_pub" {
   count                   = local.create_network ? var.subnet_pub_count : 0
@@ -93,6 +109,15 @@ resource "aws_route" "gitlab_vpc_route_pub_igw" {
   route_table_id         = aws_route_table.gitlab_vpc_route_table_pub[0].id
   destination_cidr_block = "0.0.0.0/0" # Internet Access
   gateway_id             = aws_internet_gateway.gitlab_vpc_gw[0].id
+}
+
+# Route to destination VPC via Transit Gateway
+resource "aws_route" "gitlab_vpc_route_pub_tgw" {
+  count = local.create_network_routes ? min(var.subnet_pub_count, 1) : 0
+
+  route_table_id         = aws_route_table.gitlab_vpc_route_table_pub[0].id
+  destination_cidr_block = var.tgw_destination_vpc_cidr
+  transit_gateway_id     = data.aws_ec2_transit_gateway.default[0].id
 }
 
 resource "aws_route_table_association" "gitlab_vpc_route_table_association_pub" {
@@ -154,6 +179,15 @@ resource "aws_route" "gitlab_vpc_route_priv_nat" {
   route_table_id         = aws_route_table.gitlab_vpc_route_table_priv[count.index].id
   destination_cidr_block = "0.0.0.0/0" # Internet Access
   nat_gateway_id         = aws_nat_gateway.gitlab_vpc_sn_priv_ng[count.index].id
+}
+
+# Route to destination VPC via Transit Gateway
+resource "aws_route" "gitlab_vpc_route_priv_tgw" {
+  count = local.create_network_routes ? min(var.subnet_pub_count, var.subnet_priv_count) : 0
+
+  route_table_id         = aws_route_table.gitlab_vpc_route_table_priv[count.index].id
+  destination_cidr_block = var.tgw_destination_vpc_cidr
+  transit_gateway_id     = data.aws_ec2_transit_gateway.default[0].id
 }
 
 resource "aws_route_table_association" "gitlab_vpc_route_table_association_priv" {

@@ -1433,6 +1433,23 @@ variable "peer_vpc_cidr" {
   default     = null
 }
 
+## Transit Gateway
+variable "enable_transit_gateway" {
+  description = "True enables Transit Gateway configuration"
+  type        = bool
+  default     = false
+}
+variable "transit_gateway_account_id" {
+  description = "AWS Account ID where the shared Transit Gateway is placed in"
+  type        = string
+  default     = null
+}
+variable "tgw_destination_vpc_cidr" {
+  description = "CIDR for destination routing targets using Transit Gateway"
+  type        = string
+  default     = null
+}
+
 # AWS Load Balancers
 ## Internal
 variable "elb_internal_create" {
