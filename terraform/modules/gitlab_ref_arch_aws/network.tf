@@ -170,7 +170,7 @@ module "gitlab_aws_vpc_peering" {
 
   mode = local.create_peering ? "requester" : "accepter"
 
-  route_table_ids    = aws_route_table.gitlab_vpc_route_table_pub[*].id
+  route_table_ids    = concat(aws_route_table.gitlab_vpc_route_table_pub[*].id, aws_route_table.gitlab_vpc_route_table_priv[*].id)
   peer_connection_id = var.peer_connection_id
   peer_region        = var.peer_region
   peer_vpc_id        = var.peer_vpc_id
