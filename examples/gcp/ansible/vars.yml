@@ -22,6 +22,8 @@ all:
     gitaly_token: '<gitaly_token>'
     pgbouncer_password: '<pgbouncer_password>'
     redis_password: '<redis_password>'
+
+    # Only required when using Gitaly Cluster
     praefect_external_token: '<praefect_external_token>'
     praefect_internal_token: '<praefect_internal_token>'
     praefect_postgres_password: '<praefect_postgres_password>'
