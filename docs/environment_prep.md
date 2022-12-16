@@ -74,6 +74,7 @@ To create a Service Account, you need to have `admin` permissions in the GCP pro
 1. Assign the following [IAM roles](https://cloud.google.com/iam/docs/granting-changing-revoking-access#granting-console):
    - `Compute Admin`
    - `Kubernetes Engine Admin`
+   - `Compute OS Admin Login`
    - `Storage Admin` (Note - Not `Compute Storage Admin`)
    - `Service Account User` (Service Accounts)
 
@@ -103,6 +104,12 @@ for the account to enable SSH access to the created VMs on GCP, which is require
 
    ```terminal
    gcloud config set project <project-id>
+   ```
+
+1. Enable OS Login for your project
+
+   ```terminal
+   gcloud compute project-info add-metadata --metadata enable-oslogin=TRUE
    ```
 
 1. Login as the Service Account user via its key created in the last step
