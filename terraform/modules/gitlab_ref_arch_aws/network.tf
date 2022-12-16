@@ -4,6 +4,7 @@ locals {
   default_network  = !local.create_network && !local.existing_network
 
   create_network_routes = local.create_network && var.create_network_routes
+  create_tgw_routes     = var.enable_transit_gateway && local.create_network_routes
 
   create_peering = local.create_network && var.peer_vpc_id != null
   enable_peering = var.peer_connection_id != null && var.peer_vpc_cidr != null
@@ -113,7 +114,7 @@ resource "aws_route" "gitlab_vpc_route_pub_igw" {
 
 # Route to destination VPC via Transit Gateway
 resource "aws_route" "gitlab_vpc_route_pub_tgw" {
-  count = local.create_network_routes ? min(var.subnet_pub_count, 1) : 0
+  count = local.create_tgw_routes ? min(var.subnet_pub_count, 1) : 0
 
   route_table_id         = aws_route_table.gitlab_vpc_route_table_pub[0].id
   destination_cidr_block = var.tgw_destination_vpc_cidr
@@ -183,7 +184,7 @@ resource "aws_route" "gitlab_vpc_route_priv_nat" {
 
 # Route to destination VPC via Transit Gateway
 resource "aws_route" "gitlab_vpc_route_priv_tgw" {
-  count = local.create_network_routes ? min(var.subnet_pub_count, var.subnet_priv_count) : 0
+  count = local.create_tgw_routes ? min(var.subnet_pub_count, var.subnet_priv_count) : 0
 
   route_table_id         = aws_route_table.gitlab_vpc_route_table_priv[count.index].id
   destination_cidr_block = var.tgw_destination_vpc_cidr
