@@ -1350,6 +1350,11 @@ variable "ssh_allowed_ingress_cidr_blocks" {
   default = []
 }
 
+variable "rds_allowed_ingress_cidr_blocks" {
+  type    = list(any)
+  default = []
+}
+
 variable "external_ssh_port" {
   type    = number
   default = 2222

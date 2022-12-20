@@ -161,7 +161,7 @@ resource "aws_security_group_rule" "gitlab_rds" {
   from_port   = var.rds_postgres_port
   to_port     = var.rds_postgres_port
   protocol    = "tcp"
-  cidr_blocks = [data.aws_vpc.selected.cidr_block]
+  cidr_blocks = distinct(coalescelist([data.aws_vpc.selected.cidr_block], var.rds_allowed_ingress_cidr_blocks))
 }
 
 ### Praefect
