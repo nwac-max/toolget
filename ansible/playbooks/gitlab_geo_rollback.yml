@@ -1,0 +1,17 @@
+---
+- hosts: all:!gitlab_cluster:!ungrouped
+  become: true
+
+  roles:
+    - common_vars
+
+  tasks:
+    - name: Geo Rollback - Re-enable primary site
+      import_role:
+        name: gitlab_geo
+        tasks_from: rollback-reenable-primary
+
+    - name: Run GitLab Geo Recovery
+      include_role:
+        name: gitlab_geo
+        tasks_from: recovery
