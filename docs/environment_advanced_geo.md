@@ -351,6 +351,12 @@ Before performing a recovery the inventories must be updated to reflect each sit
 
 Once done you can perform the recovery process by running the command `ansible-playbook -i environments/my-geo-deployment/secondary/inventory -i environments/my-geo-deployment/<primary>/inventory playbooks/gitlab_geo_recovery.yml`
 
+### Rollback
+
+It is possible to rollback to the old Geo primary if no changes have been made to the new primary. This will re-enable the original primary site, and re-attach the original secondary to the primary site. This will return the state the installation it was in prior to failover. Using the original inventories run the following commands:
+1. `ansible-playbook -i environments/my-geo-deployment/<primary>/inventory playbooks/gitlab_geo_rollback.yml`
+1. `ansible-playbook -i environments/my-geo-deployment/secondary/inventory -i environments/my-geo-deployment/<primary>/inventory playbooks/gitlab_geo_recovery.yml`
+
 ### AWS RDS
 
 The failover and recovery process when using RDS is largely the same as the non RDS process. However it will also require the use of Terraform.
