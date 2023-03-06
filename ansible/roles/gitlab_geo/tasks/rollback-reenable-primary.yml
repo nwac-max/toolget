@@ -59,6 +59,7 @@
         kind: Deployment
         namespace: "{{ gitlab_charts_release_namespace }}"
         replicas: "{{ webservice_replicas }}"
+        wait_timeout: 300
 
     - name: Enable Sidekiq pods
       become: false
@@ -69,5 +70,6 @@
         kind: Deployment
         namespace: "{{ gitlab_charts_release_namespace }}"
         replicas: "{{ sidekiq_replicas }}"
+        wait_timeout: 300
   tags: disable-primary
   when: cloud_native_hybrid_geo
