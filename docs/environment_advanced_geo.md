@@ -354,6 +354,7 @@ Once done you can perform the recovery process by running the command `ansible-p
 ### Rollback
 
 It is possible to rollback to the old Geo primary if no changes have been made to the new primary. This will re-enable the original primary site, and re-attach the original secondary to the primary site. This will return the state the installation it was in prior to failover. Using the original inventories run the following commands:
+
 1. `ansible-playbook -i environments/my-geo-deployment/<primary>/inventory playbooks/gitlab_geo_rollback.yml`
 1. `ansible-playbook -i environments/my-geo-deployment/secondary/inventory -i environments/my-geo-deployment/<primary>/inventory playbooks/gitlab_geo_recovery.yml`
 
