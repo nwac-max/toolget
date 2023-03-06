@@ -60,7 +60,7 @@
         namespace: "{{ gitlab_charts_release_namespace }}"
         replicas: "{{ webservice_replicas }}"
 
-    - name: Disable Sidekiq pods
+    - name: Enable Sidekiq pods
       become: false
       delegate_to: localhost
       run_once: true
