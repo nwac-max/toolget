@@ -1,0 +1,104 @@
+- name: Install Cert-manager
+  block:
+    - name: Download cert-manager manifest
+      ansible.builtin.get_url:
+        url: "https://github.com/cert-manager/cert-manager/releases/download/{{ gitlab_operator_cert_manager_version }}/cert-manager.yaml"
+        dest: /tmp/cert-manager.yaml
+        mode: '0664'
+
+    - name: Apply cert-manager manifest to the cluster
+      kubernetes.core.k8s:
+        state: present
+        src: /tmp/cert-manager.yaml
+        namespace: "{{ gitlab_operator_release_namespace }}"
+
+    - name: Clean up cert-manager manifest
+      file:
+        path: /tmp/cert-manager.yaml
+        state: absent
+  when: external_url_ssl
+  tags:
+    - cert-manager
+    - reconfigure
+    - prerequisite
+
+# TODO Install the metrics server so the HorizontalPodAutoscalers can retrieve pod metrics.
+
+# TODO how to get gitlab_charts_version
+
+- name: Install GitLab Operator
+  block:
+    - name: Download GitLab Operator manifest
+      ansible.builtin.get_url:
+        url: "https://gitlab.com/api/v4/projects/18899486/packages/generic/gitlab-operator/{{ gitlab_operator_version }}/gitlab-operator-{{ gitlab_operator_platform }}-{{ gitlab_operator_version }}.yaml"
+        dest: /tmp/gitlab-operator.yaml
+        mode: '0664'
+
+    - name: Apply GitLab Operator manifest to the cluster
+      kubernetes.core.k8s:
+        state: present
+        src: /tmp/gitlab-operator.yaml
+        namespace: "{{ gitlab_operator_release_namespace }}"
+
+    - name: Clean up GitLab Operator manifest
+      file:
+        path: /tmp/gitlab-operator.yaml
+        state: absent
+  tags:
+    - reconfigure
+    - prerequisite
+
+- name: Lookup GitLab Chart values
+  set_fact:
+    gitlab_charts_values: "{{ lookup('template', 'templates/gitlab.yml.j2') | from_yaml }}"
+  tags:
+    - reconfigure
+    - charts
+    - charts_values
+
+- name: Check if custom GitLab Chart values are provided
+  stat:
+    path: "{{ gitlab_charts_custom_config_file }}"
+  register: custom_config_file
+  tags:
+    - reconfigure
+    - charts
+    - charts_values
+
+- name: Merge in custom GitLab Chart values if provided
+  set_fact:
+    gitlab_charts_values: "{{ gitlab_charts_values | combine(lookup('template', gitlab_charts_custom_config_file) | from_yaml, recursive=True) }}"
+  when: custom_config_file.stat.exists
+  tags:
+    - reconfigure
+    - charts
+    - charts_values
+
+- name: Show charts values if configured
+  debug:
+    msg: "{{ gitlab_charts_values }}"
+  when: gitlab_charts_show_values
+  tags:
+    - reconfigure
+    - charts
+    - charts_values
+
+- name: Deploy a GitLab instance using GitLab CR
+  k8s:
+    state: present
+    definition:
+      apiVersion: apps.gitlab.com/v1beta1
+      kind: GitLab
+      metadata:
+        name: gitlab #TODO update to var
+        namespace: "{{ gitlab_operator_release_namespace }}"
+      spec:
+        chart:
+          version: "{{ gitlab_charts_version }}"
+          values: "{{ gitlab_charts_values }}"
+  tags:
+    - reconfigure
+    - charts
+    - charts_values
+
+#TODO translate  kubectl -n gitlab-system get gitlab wait for "ready" or "Running" state

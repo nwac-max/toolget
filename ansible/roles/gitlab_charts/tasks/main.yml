@@ -8,6 +8,12 @@
     - kube-prometheus-stack
     - kubeconfig
 
+- name: Create GitLab namespace
+  kubernetes.core.k8s:
+    kind: Namespace
+    name: "{{ gitlab_charts_release_namespace }}"
+    state: present
+
 - name: Configure chart secrets
   import_tasks: secrets.yml
   tags:
@@ -142,96 +148,21 @@
     - charts_values
     - kube-prometheus-stack
 
-- name: Add GitLab Charts repo
-  kubernetes.core.helm_repository:
-    name: "{{ gitlab_charts_repo_name }}"
-    repo_url: "{{ gitlab_charts_repo_url }}"
+- name: Setup GitLab Charts
+  import_tasks: 'charts.yml'
+  when: gitlab_operator is not defined or not gitlab_operator
   tags:
     - reconfigure
     - charts
-
-- name: Update GitLab Charts repo
-  command: "helm repo update {{ gitlab_charts_repo_name }}"
-  tags:
-    - reconfigure
-    - charts
-
-- name: Get GitLab Charts version if App version specified
-  # Helm doesn't allow installs by app_version - https://github.com/helm/helm/issues/8194
-  block:
-    - name: Get all GitLab Charts versions
-      command: helm search repo gitlab/gitlab -l -o json
-      register: gitlab_charts_versions
-
-    - name: Match GitLab Charts version to App version
-      set_fact:
-        gitlab_charts_version: "{{ (gitlab_charts_versions.stdout | from_json | selectattr('name', 'equalto', 'gitlab/gitlab') | selectattr('app_version', 'equalto', gitlab_version))[0].version | default('', true) }}"
-
-    - name: Fail if GitLab Charts version can't be found
-      fail:
-        msg: "Charts version for {{ gitlab_version }} could not be found. Exiting..."
-      when: gitlab_charts_version == ''
-
-    - name: Show GitLab Charts Version
-      debug:
-        msg: "Charts version for {{ gitlab_version }} is {{ gitlab_charts_version }}"
-  when: gitlab_version != ""
-  tags:
-    - reconfigure
-    - charts
-    - charts_version
-
-- name: Lookup GitLab Chart values
-  set_fact:
-    gitlab_charts_values: "{{ lookup('template', 'templates/gitlab.yml.j2') | from_yaml }}"
-  tags:
-    - reconfigure
-    - charts
-    - charts_values
     - kube-prometheus-stack
-
-- name: Check if custom GitLab Chart values are provided
-  stat:
-    path: "{{ gitlab_charts_custom_config_file }}"
-  register: custom_config_file
-  tags:
-    - reconfigure
-    - charts
     - charts_values
-    - kube-prometheus-stack
 
-- name: Merge in custom GitLab Chart values if provided
-  set_fact:
-    gitlab_charts_values: "{{ gitlab_charts_values | combine(lookup('template', gitlab_charts_custom_config_file) | from_yaml, recursive=True) }}"
-  when: custom_config_file.stat.exists
+- name: Setup GitLab Operator
+  import_tasks: 'operator.yml'
+  when: gitlab_operator
   tags:
     - reconfigure
-    - charts
-    - charts_values
-    - kube-prometheus-stack
-
-- name: Show charts values if configured
-  debug:
-    msg: "{{ gitlab_charts_values }}"
-  when: gitlab_charts_show_values
-  tags:
-    - reconfigure
-    - charts
-    - charts_values
-    - kube-prometheus-stack
-
-- name: Install GitLab Charts
-  kubernetes.core.helm:
-    name: gitlab
-    chart_ref: "{{ gitlab_charts_repo_name }}/gitlab"
-    chart_version: "{{ gitlab_charts_version | default(None) }}"
-    release_namespace: "{{ gitlab_charts_release_namespace }}"
-    values: "{{ gitlab_charts_values }}"
-  register: helm_install_output
-  failed_when: "'FAILED' in helm_install_output.stderr"
-  tags:
-    - reconfigure
-    - charts
+    - operator
 
 - name: Setup Monitoring Charts if configured
   import_tasks: 'monitoring.yml'
