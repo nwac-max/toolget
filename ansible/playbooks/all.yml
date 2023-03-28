@@ -9,6 +9,7 @@
 - import_playbook: praefect_postgres.yml
 - import_playbook: praefect.yml
 - import_playbook: gitlab_rails.yml
+- import_playbook: gitlab_pages.yml
 - import_playbook: sidekiq.yml
 - import_playbook: gitlab_charts.yml
 - import_playbook: monitor.yml

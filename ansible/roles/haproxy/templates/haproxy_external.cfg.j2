@@ -1,7 +1,11 @@
 frontend http-in
     bind *:80
 {% if external_url_ssl and external_ssl_source != '' %}
+    {% if 'gitlab_pages' in groups %}
+    bind *:443 ssl crt /usr/local/etc/haproxy/{{ external_host }}.pem crt /usr/local/etc/haproxy/{{ external_pages_host }}.pem
+    {% else %}
     bind *:443 ssl crt /usr/local/etc/haproxy/{{ external_host }}.pem
+    {% endif %}
 
     http-request redirect scheme https unless { ssl_fc }
     http-request set-header X-Forwarded-Proto https if { ssl_fc }
@@ -16,6 +20,11 @@ frontend http-in
 {% if container_registry_enable %}
     acl gitlab-registry hdr(host) -i {{ container_registry_external_host }}
     use_backend gitlab-registry if gitlab-registry
+{% endif %}
+
+{% if 'gitlab_pages' in groups %}
+    acl acl_gitlab-pages hdr_dom(host) -i {{ external_pages_host }}
+    use_backend gitlab-pages if acl_gitlab-pages
 {% endif %}
 
     default_backend gitlab-rails
@@ -60,5 +69,15 @@ backend gitlab-registry
 
 {% for ip in gitlab_rails_int_addrs %}
     server gitlab-rails{{loop.index}} {{ ip }}:80
+{% endfor %}
+{% endif %}
+
+{% if 'gitlab_pages' in groups %}
+backend gitlab-pages
+    option tcp-check
+    option forwardfor
+
+{% for ip in gitlab_pages_int_addrs %}
+    server gitlab-pages{{loop.index}} {{ ip }}:80 check
 {% endfor %}
 {% endif %}

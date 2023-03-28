@@ -30,3 +30,38 @@
   loop:
     - { hostfile: "{{ external_ssl_files_host_certificate_file }}", targetfile: "/opt/haproxy/{{ external_host }}.pem" }
     - { hostfile: "{{ external_ssl_files_host_key_file }}", targetfile: "/opt/haproxy/{{ external_host }}.pem.key" }
+
+- name: Setup certificates for GitLab pages
+  when: external_pages_url_ssl
+  block:
+    - name: Check if External GitLab Pages SSL certificate is provided
+      stat:
+        path: "{{ external_ssl_files_pages_host_certificate_file }}"
+      delegate_to: localhost
+      become: false
+      register: ssl_pem
+
+    - name: Fail if External GitLab Pages SSL certificate is missing
+      fail:
+        msg: "External GitLab Pages SSL certificate file '{{ external_ssl_files_pages_host_certificate_file | basename }}' could not be found in path '{{ external_ssl_files_pages_host_certificate_file | realpath }}'. Check that the file is present as configured and run again. Exiting..."
+      when: not ssl_pem.stat.exists
+
+    - name: Check if External GitLab Pages SSL key is provided
+      stat:
+        path: "{{ external_ssl_files_pages_host_key_file }}"
+      delegate_to: localhost
+      become: false
+      register: ssl_key
+
+    - name: Fail if External GitLab Pages SSL key is missing
+      fail:
+        msg: "External GitLab Pages SSL key file '{{ external_ssl_files_pages_host_key_file | basename }}' could not be found in path '{{ external_ssl_files_pages_host_key_file | realpath }}'. Check that the file is present as configured and run again. Exiting..."
+      when: not ssl_key.stat.exists
+
+    - name: Copy over User provided GitLab Pages SSL Certificates
+      copy:
+        src: "{{ item.hostfile }}"
+        dest: "{{ item.targetfile }}"
+      loop:
+        - { hostfile: "{{ external_ssl_files_pages_host_certificate_file }}", targetfile: "/opt/haproxy/{{ external_pages_host }}.pem" }
+        - { hostfile: "{{ external_ssl_files_pages_host_key_file }}", targetfile: "/opt/haproxy/{{ external_pages_host }}.pem.key" }

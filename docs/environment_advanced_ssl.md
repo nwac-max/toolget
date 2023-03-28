@@ -79,6 +79,8 @@ If the files are stored in another location or have a different name, the follow
 
 - `external_ssl_files_host_certificate_file` - Set to the full file path of the certificate on the host machine running Ansible. Note that with this setting you can also pass in a path to a `.crt` file if desired as the contents are the same as a `.pem` file.
 - `external_ssl_files_host_key_file` - Set to the full file path of the key on the host machine running Ansible.
+- `external_ssl_files_pages_host_certificate_file` - Set to the full file path of the certificate to use for GitLab pages on the host machine running Ansible.
+- `external_ssl_files_pages_host_key_file` - Set to the full file path of the key to use for GitLab pages on the host machine running Ansible.
 
 Once the config is in place you're ready to [configure the environment](#configure-the-environment).
 

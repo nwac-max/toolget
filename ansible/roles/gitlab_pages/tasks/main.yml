@@ -1,0 +1,76 @@
+---
+- name: Propagate Secrets if existing
+  include_role:
+    name: common
+    tasks_from: secrets
+  when: gitlab_secrets_setup
+  tags:
+    - reconfigure
+    - secrets
+    - gitlab-secrets
+
+- name: Setup GitLab Pages config files
+  template:
+    src: templates/gitlab-pages.gitlab.rb.j2
+    dest: /etc/gitlab/gitlab.rb
+  register: result
+  retries: 3
+  until: result is success
+  tags: reconfigure
+
+- name: Configure Custom Config
+  block:
+    - name: Check if custom config exists
+      stat:
+        path: "{{ gitlab_pages_custom_config_file }}"
+      delegate_to: localhost
+      become: false
+      register: gitlab_pages_custom_config_file_path
+
+    - name: Setup Custom Config
+      template:
+        src: "{{ gitlab_pages_custom_config_file }}"
+        dest: "/etc/gitlab/gitlab.gitlab_pages.custom.rb"
+        mode: 0644
+      when: gitlab_pages_custom_config_file_path.stat.exists
+
+    - name: Remove old Custom Config if not configured
+      file:
+        path: "/etc/gitlab/gitlab.gitlab_pages.custom.rb"
+        state: absent
+      when: not gitlab_pages_custom_config_file_path.stat.exists
+  tags: reconfigure
+
+- name: Reconfigure all GitLab Pages
+  shell: gitlab-ctl reconfigure
+  register: result
+  retries: 3
+  until: result is success
+  tags: reconfigure
+
+- name: Restart GitLab
+  command: gitlab-ctl stop && gitlab-ctl start
+  register: result
+  retries: 2
+  until: result is success
+  tags:
+    - reconfigure
+    - restart
+
+- name: Propagate Secrets if new
+  include_role:
+    name: common
+    tasks_from: secrets
+  vars:
+    gitlab_secrets_reconfigure: true
+  when: gitlab_secrets_setup
+  tags:
+    - reconfigure
+    - secrets
+    - gitlab-secrets
+
+- name: Create skip-auto-reconfigure file
+  file:
+    path: /etc/gitlab/skip-auto-reconfigure
+    state: touch
+    mode: u=rw,g=r,o=r

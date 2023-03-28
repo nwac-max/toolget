@@ -1,0 +1,29 @@
+roles ['pages_role']
+
+external_url '{{ external_url_sanitised }}'
+pages_external_url '{{ external_pages_url_sanitised }}'
+
+gitlab_pages['gitlab_server'] = '{{ external_url_sanitised }}'
+gitlab_pages['artifacts_server_url'] = '{{ external_url_sanitised }}/api/v4'
+gitlab_pages['listen_proxy'] = 'localhost:8090'
+
+pages_nginx['enable'] = true
+pages_nginx['listen_port'] = 80
+{% if not external_pages_url_ssl %}
+pages_nginx['listen_https'] = false
+pages_nginx['redirect_http_to_https'] = false
+{% endif %}
+
+{% if gitlab_object_storage_type == 'object_storage' and cloud_provider != 'none' %}
+gitlab_pages['enable_disk'] = false
+gitlab_rails['pages_object_store_enabled'] = true
+gitlab_rails['pages_object_store_remote_directory'] = "{{ gitlab_object_storage_pages_bucket }}"
+gitlab_rails['object_store']['connection'] = {
+  {{ lookup('template', 'object_storage.' + cloud_provider + '.rb.j2') | indent(width=2) }}
+}
+{% endif %}
+
+custom_confs = Dir.glob(File.join("/etc/gitlab/", "gitlab.gitlab_pages.*.rb"))
+custom_confs.each { |conf|
+  from_file conf
+}

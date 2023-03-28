@@ -1,6 +1,9 @@
 roles ['application_role']
 
 external_url '{{ external_url_sanitised }}'
+{% if external_pages_url %}
+pages_external_url '{{ external_pages_url_sanitised }}'
+{% endif %}
 
 {% if gitlab_rails_webserver == 'puma' %}
 unicorn['enable'] = false
@@ -95,6 +98,7 @@ gitlab_rails['object_store']['objects']['lfs']['bucket'] = "{{ gitlab_object_sto
 gitlab_rails['object_store']['objects']['packages']['bucket'] = "{{ gitlab_object_storage_packages_bucket }}"
 gitlab_rails['object_store']['objects']['terraform_state']['bucket'] = "{{ gitlab_object_storage_terraform_state_bucket }}"
 gitlab_rails['object_store']['objects']['uploads']['bucket'] = "{{ gitlab_object_storage_uploads_bucket }}"
+gitlab_rails['object_store']['objects']['pages']['bucket'] = "{{ gitlab_object_storage_pages_bucket }}"
 
 {% if container_registry_enable %}
 registry['storage'] = {
@@ -123,6 +127,12 @@ consul['configuration'] = {
   retry_join: %w({{ (consul_int_addrs | join(' ')) }})
 }
 consul['monitoring_service_discovery'] = true
+{% endif %}
+
+{% if external_pages_url %}
+## Pages
+gitlab_pages['enable'] = false
+pages_nginx['enable'] = false
 {% endif %}
 
 node_exporter['listen_address'] = '0.0.0.0:9100'

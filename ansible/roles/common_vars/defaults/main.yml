@@ -49,6 +49,14 @@ external_ssl_letsencrypt_issuer_email: ""
 external_ssl_files_host_path: "{{ inventory_path }}/../files/certificates"
 external_ssl_files_host_certificate_file: "{{ external_ssl_files_host_path }}/{{ external_host }}.pem"
 external_ssl_files_host_key_file: "{{ external_ssl_files_host_path }}/{{ external_host }}.key"
+external_ssl_files_pages_host_certificate_file: "{{ external_ssl_files_host_path }}/{{ external_pages_host }}.pem"
+external_ssl_files_pages_host_key_file: "{{ external_ssl_files_host_path }}/{{ external_pages_host }}.key"
+
+### GitLab Pages
+external_pages_url: ""
+external_pages_host: "{{ external_pages_url | regex_replace('^https?:\/\/') }}"
+external_pages_url_sanitised: "{{ external_pages_url | regex_replace('\\/$', '') }}"
+external_pages_url_ssl: "{{ 'https' in external_pages_url }}"
 
 ## Load Balancers
 
@@ -122,6 +130,7 @@ gitlab_object_storage_packages_bucket: "{{ gitlab_object_storage_prefix }}-packa
 gitlab_object_storage_terraform_state_bucket: "{{ gitlab_object_storage_prefix }}-terraform-state"
 gitlab_object_storage_uploads_bucket: "{{ gitlab_object_storage_prefix }}-uploads"
 gitlab_object_storage_registry_bucket: "{{ gitlab_object_storage_prefix }}-registry"
+gitlab_object_storage_pages_bucket: "{{ gitlab_object_storage_prefix }}-pages"
 
 # Container Registry Settings
 container_registry_enable: "{{ (cloud_provider == 'aws' or cloud_provider == 'gcp') and external_url_ssl and external_ssl_source != '' }}"
@@ -255,6 +264,9 @@ redis_sentinel_port: 26379
 sidekiq_int_addrs: "{{ (groups['sidekiq'] | sort | map('extract', hostvars, internal_addr_lookup) | list) if 'sidekiq' in groups else [] }}"
 sidekiq_max_concurrency: 20
 
+# GitLab Pages
+gitlab_pages_int_addrs: "{{ (groups['gitlab_pages'] | map('extract', hostvars, internal_addr_lookup) | list) if 'gitlab_pages' in groups else '' }}"
+
 ################################################################################
 ## GitLab Component Settings (Non-Omnibus)
 ################################################################################
@@ -347,6 +359,7 @@ sidekiq_custom_config_file: "{{ inventory_path }}/../files/gitlab_configs/sideki
 monitor_custom_config_file: "{{ inventory_path }}/../files/gitlab_configs/monitor.rb.j2"
 gitlab_charts_custom_config_file: "{{ inventory_path }}/../files/gitlab_configs/gitlab_charts.yml.j2"
 kube_prometheus_stack_charts_custom_config_file: "{{ inventory_path }}/../files/gitlab_configs/kube_prometheus_stack_charts.yml.j2"
+gitlab_pages_custom_config_file: "{{ inventory_path }}/../files/gitlab_configs/gitlab_pages.rb.j2"
 
 ## Custom Tasks
 consul_custom_tasks_file: "{{ inventory_path }}/../files/gitlab_tasks/consul.yml"
