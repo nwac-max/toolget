@@ -14,6 +14,16 @@
 
     - name: Add GitLab repository GPG key
       block:
+        - name: Install gnupg if missing
+          apt:
+            name: "gnupg"
+            update_cache: true
+          register: result
+          retries: 20
+          delay: 5
+          until: result is success
+          when: ansible_facts['os_family'] == "Debian"
+
         - name: Add GitLab repository GPG key (Ubuntu)
           apt_key:
             url: https://packages.gitlab.com/gpg.key

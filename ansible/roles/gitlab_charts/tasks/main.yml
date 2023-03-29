@@ -288,6 +288,13 @@
                 tag: "v{{ cluster_info.version.server.kubernetes.major }}.{{ cluster_info.version.server.kubernetes.minor | regex_search('[0-9]+') }}.0"
               autoDiscovery:
                 clusterName: "{{ prefix }}"
+              rbac:
+                serviceAccount:
+                  annotations:
+                    eks.amazonaws.com/role-arn: "arn:aws:iam::{{ aws_caller_info.account }}:role/{{ prefix }}-eks-cluster-autoscaler-role"
+              extraArgs:
+                balance-similar-node-groups: true
+                skip-nodes-with-system-pods: false
               awsRegion: "{{ aws_region }}"
       when: cloud_native_hybrid_cluster_autoscaler_setup
       tags: cluster-autoscaler

@@ -8,6 +8,7 @@ secrets.auto.tfvars
 .terraform.lock.hcl
 logs/
 test.yml
+test*.yml
 error-search.yml
 tmp/
 terraform/environments/*

@@ -52,12 +52,6 @@ locals {
   gitlab_s3_policy_create          = length(var.object_storage_buckets) > 0
   gitlab_s3_registry_policy_create = length(var.object_storage_buckets) > 0 && contains(var.object_storage_buckets, "registry")
   gitlab_s3_kms_policy_create      = length(var.object_storage_buckets) > 0 && (var.object_storage_kms_key_arn != null || var.default_kms_key_arn != null)
-
-  gitlab_s3_policy_arns = flatten([
-    local.gitlab_s3_policy_create ? [aws_iam_policy.gitlab_s3_policy[0].arn] : [],
-    local.gitlab_s3_registry_policy_create ? [aws_iam_policy.gitlab_s3_registry_policy[0].arn] : [],
-    local.gitlab_s3_kms_policy_create ? [aws_iam_policy.gitlab_s3_kms_policy[0].arn] : []
-  ])
 }
 
 resource "aws_iam_policy" "gitlab_s3_policy" {
@@ -75,7 +69,7 @@ resource "aws_iam_policy" "gitlab_s3_policy" {
           "s3:DeleteObject",
         ]
         Effect   = "Allow"
-        Resource = concat([for bucket in aws_s3_bucket.gitlab_object_storage_buckets : bucket.arn], [for bucket in aws_s3_bucket.gitlab_object_storage_buckets : "${bucket.arn}/*"])
+        Resource = concat([for k,v in aws_s3_bucket.gitlab_object_storage_buckets : v.arn if k != "registry"], [for k,v in aws_s3_bucket.gitlab_object_storage_buckets : "${v.arn}/*" if k != "registry"])
       }
     ]
   })
@@ -93,20 +87,23 @@ resource "aws_iam_policy" "gitlab_s3_registry_policy" {
       # https://docs.docker.com/registry/storage-drivers/s3/#s3-permission-scopes
       {
         Action = [
-          "s3:ListMultipartUploadParts",
-          "s3:AbortMultipartUpload",
-        ]
-        Effect   = "Allow"
-        Resource = "${aws_s3_bucket.gitlab_object_storage_buckets["registry"].arn}/*"
-      },
-      {
-        Action = [
           "s3:ListBucket",
           "s3:GetBucketLocation",
           "s3:ListBucketMultipartUploads",
         ]
         Effect   = "Allow"
         Resource = aws_s3_bucket.gitlab_object_storage_buckets["registry"].arn
+      },
+      {
+        Action = [
+          "s3:PutObject",
+          "s3:GetObject",
+          "s3:DeleteObject",
+          "s3:ListMultipartUploadParts",
+          "s3:AbortMultipartUpload"
+        ]
+        Effect   = "Allow"
+        Resource = "${aws_s3_bucket.gitlab_object_storage_buckets["registry"].arn}/*"
       },
     ]
   })

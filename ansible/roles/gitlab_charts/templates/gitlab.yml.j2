@@ -24,6 +24,11 @@ gitlab:
       proxyBodySize: 0  # Bigger file uploads, e.g. imports
     nodeSelector:
       workload: webservice
+{% if cloud_provider == 'aws' %}
+    serviceAccount:
+      annotations:
+        eks.amazonaws.com/role-arn: "arn:aws:iam::{{ aws_caller_info.account }}:role/{{ prefix }}-eks-webservice-role"  # <---- BRITTLE - This is "guessing" the AWS IAM ARN of the role created in Terraform. Can change based on IAM name, GovCloud, etc...  Will not work if the IAM Role Name and service account name don't match what was configured in Terraform exactly (catch 22)
+{% endif %}
     metrics:
       enabled: true
       serviceMonitor:
@@ -55,6 +60,11 @@ gitlab:
       requests:
         cpu: "{{ gitlab_charts_sidekiq_requests_cpu }}"
         memory: "{{ gitlab_charts_sidekiq_requests_memory_gb }}G"
+{% if cloud_provider == 'aws' %}
+    serviceAccount:
+      annotations:
+        eks.amazonaws.com/role-arn: "arn:aws:iam::{{ aws_caller_info.account }}:role/{{ prefix }}-eks-sidekiq-role"
+{% endif %}
     metrics:
       enabled: true
       podMonitor:
@@ -103,6 +113,8 @@ global:
   # Deploy pods to Supporting node pool by default unless otherwise configured
   nodeSelector:
     workload: "support"
+  serviceAccount:
+    enabled: true
   appConfig:
 {% if cloud_provider != 'none' %}
     object_store:
@@ -368,6 +380,11 @@ registry:
   notificationSecret:
     secret: gitlab-registry-notification
     key: secret
+{% endif %}
+{% if cloud_provider == 'aws' %}
+  serviceAccount:
+    annotations:
+      eks.amazonaws.com/role-arn: "arn:aws:iam::{{ aws_caller_info.account }}:role/{{ prefix }}-eks-registry-role"
 {% endif %}
 {% else %}
   enabled: false
