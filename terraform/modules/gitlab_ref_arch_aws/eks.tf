@@ -55,8 +55,8 @@ resource "aws_eks_cluster" "gitlab_cluster" {
   }, var.additional_tags)
 
   depends_on = [
-    aws_iam_role_policy_attachment.amazon_eks_cluster_policy,
-    aws_iam_role_policy_attachment.amazon_eks_vpc_resource_controller,
+    aws_iam_role_policy_attachment.gitlab_eks_role_cluster_policy,
+    aws_iam_role_policy_attachment.gitlab_eks_role_vpc_resource_controller_policy,
   ]
 }
 
@@ -123,7 +123,7 @@ resource "aws_eks_node_group" "gitlab_webservice_pool" {
 
   # Create a unique name to allow nodepool replacements
   node_group_name_prefix = "gitlab_webservice_pool_"
-  node_role_arn          = aws_iam_role.gitlab_eks_node_role[0].arn
+  node_role_arn          = aws_iam_role.gitlab_eks_webservice_node_role[0].arn
   subnet_ids             = local.eks_backend_node_subnet_ids
   instance_types         = [var.webservice_node_pool_instance_type]
   disk_size              = local.eks_custom_ami ? null : var.webservice_node_pool_disk_size
@@ -143,14 +143,13 @@ resource "aws_eks_node_group" "gitlab_webservice_pool" {
     gitlab_node_type   = "webservice-pool"
 
     "k8s.io/cluster-autoscaler/${aws_eks_cluster.gitlab_cluster[0].name}" = "owned"
-    "k8s.io/cluster-autoscaler/enabled"                                   = "TRUE"
+    "k8s.io/cluster-autoscaler/enabled"                                   = "true"
   }, var.additional_tags)
 
+  # Ensure that IAM Role policies and Addons are created beforehand as required by EKS
   depends_on = [
-    aws_iam_role_policy_attachment.amazon_eks_worker_node_policy,
-    aws_iam_role_policy_attachment.amazon_ec2_container_registry_read_only,
-    aws_iam_role.gitlab_addon_vpc_cni_role,
-    # Don't create the node-pools until kube-proxy and vpc_cni plugins are created
+    aws_iam_role_policy_attachment.gitlab_eks_webservice_node_role_node_policy,
+    aws_iam_role_policy_attachment.gitlab_eks_webservice_node_role_ec2_container_registry_read_only_policy,
     aws_eks_addon.kube_proxy,
     aws_eks_addon.vpc_cni,
   ]
@@ -179,7 +178,6 @@ resource "aws_launch_template" "gitlab_sidekiq" {
   user_data = base64encode(templatefile("${path.module}/templates/userdata.sh.tpl", { cluster_name = aws_eks_cluster.gitlab_cluster[0].name }))
 }
 
-
 resource "aws_eks_node_group" "gitlab_sidekiq_pool" {
   count = min(var.sidekiq_node_pool_count + var.sidekiq_node_pool_max_count, 1)
 
@@ -200,7 +198,7 @@ resource "aws_eks_node_group" "gitlab_sidekiq_pool" {
 
   # Create a unique name to allow nodepool replacements
   node_group_name_prefix = "gitlab_sidekiq_pool_"
-  node_role_arn          = aws_iam_role.gitlab_eks_node_role[0].arn
+  node_role_arn          = aws_iam_role.gitlab_eks_sidekiq_node_role[0].arn
   subnet_ids             = local.eks_backend_node_subnet_ids
   instance_types         = [var.sidekiq_node_pool_instance_type]
   disk_size              = local.eks_custom_ami ? null : var.sidekiq_node_pool_disk_size
@@ -220,14 +218,13 @@ resource "aws_eks_node_group" "gitlab_sidekiq_pool" {
     gitlab_node_type   = "sidekiq-pool"
 
     "k8s.io/cluster-autoscaler/${aws_eks_cluster.gitlab_cluster[0].name}" = "owned"
-    "k8s.io/cluster-autoscaler/enabled"                                   = "TRUE"
+    "k8s.io/cluster-autoscaler/enabled"                                   = "true"
   }, var.additional_tags)
 
+  # Ensure that IAM Role policies and Addons are created beforehand as required by EKS
   depends_on = [
-    aws_iam_role_policy_attachment.amazon_eks_worker_node_policy,
-    aws_iam_role_policy_attachment.amazon_ec2_container_registry_read_only,
-    aws_iam_role.gitlab_addon_vpc_cni_role,
-    # Don't create the node-pools until kube-proxy and vpc_cni plugins are created
+    aws_iam_role_policy_attachment.gitlab_eks_sidekiq_node_role_node_policy,
+    aws_iam_role_policy_attachment.gitlab_eks_sidekiq_node_role_ec2_container_registry_read_only_policy,
     aws_eks_addon.kube_proxy,
     aws_eks_addon.vpc_cni,
   ]
@@ -274,7 +271,7 @@ resource "aws_eks_node_group" "gitlab_supporting_pool" {
 
   # Create a unique name to allow nodepool replacements
   node_group_name_prefix = "gitlab_supporting_pool_"
-  node_role_arn          = aws_iam_role.gitlab_eks_node_role[0].arn
+  node_role_arn          = aws_iam_role.gitlab_eks_supporting_node_role[0].arn
   subnet_ids             = local.eks_backend_node_subnet_ids
   instance_types         = [var.supporting_node_pool_instance_type]
   disk_size              = local.eks_custom_ami ? null : var.supporting_node_pool_disk_size
@@ -294,14 +291,13 @@ resource "aws_eks_node_group" "gitlab_supporting_pool" {
     gitlab_node_type   = "supporting-pool"
 
     "k8s.io/cluster-autoscaler/${aws_eks_cluster.gitlab_cluster[0].name}" = "owned"
-    "k8s.io/cluster-autoscaler/enabled"                                   = "TRUE"
+    "k8s.io/cluster-autoscaler/enabled"                                   = "true"
   }, var.additional_tags)
 
+  # Ensure that IAM Role policies and Addons are created beforehand as required by EKS
   depends_on = [
-    aws_iam_role_policy_attachment.amazon_eks_worker_node_policy,
-    aws_iam_role_policy_attachment.amazon_ec2_container_registry_read_only,
-    aws_iam_role.gitlab_addon_vpc_cni_role,
-    # Don't create the node-pools until kube-proxy and vpc_cni plugins are created
+    aws_iam_role_policy_attachment.gitlab_eks_supporting_node_role_node_policy,
+    aws_iam_role_policy_attachment.gitlab_eks_supporting_node_role_ec2_container_registry_read_only_policy,
     aws_eks_addon.kube_proxy,
     aws_eks_addon.vpc_cni,
   ]
@@ -313,115 +309,7 @@ resource "aws_eks_node_group" "gitlab_supporting_pool" {
   }
 }
 
-# Roles
-
-resource "aws_iam_role" "gitlab_eks_role" {
-  count = min(local.total_node_pool_count, 1)
-  name  = "${var.prefix}-eks-role"
-
-  assume_role_policy = jsonencode({
-    Version = "2012-10-17"
-    Statement = [
-      {
-        Action = "sts:AssumeRole"
-        Effect = "Allow"
-        Principal = {
-          Service = "eks.amazonaws.com"
-        }
-      },
-    ]
-  })
-
-  path                 = var.default_iam_identifier_path
-  permissions_boundary = var.default_iam_permissions_boundary_arn
-}
-
-resource "aws_iam_role" "gitlab_eks_node_role" {
-  count = min(local.total_node_pool_count, 1)
-  name  = "${var.prefix}-eks-node-role"
-
-  assume_role_policy = jsonencode({
-    Version = "2012-10-17"
-    Statement = [
-      {
-        Action = "sts:AssumeRole"
-        Effect = "Allow"
-        Principal = {
-          Service = "ec2.amazonaws.com"
-        }
-      },
-    ]
-  })
-
-  path                 = var.default_iam_identifier_path
-  permissions_boundary = var.default_iam_permissions_boundary_arn
-}
-
-# Policies
-
-resource "aws_iam_role_policy_attachment" "amazon_eks_cluster_policy" {
-  count      = min(local.total_node_pool_count, 1)
-  policy_arn = "arn:${local.aws_partition}:iam::aws:policy/AmazonEKSClusterPolicy"
-  role       = aws_iam_role.gitlab_eks_role[0].name
-}
-
-resource "aws_iam_role_policy_attachment" "amazon_eks_vpc_resource_controller" {
-  count      = min(local.total_node_pool_count, 1)
-  policy_arn = "arn:${local.aws_partition}:iam::aws:policy/AmazonEKSVPCResourceController"
-  role       = aws_iam_role.gitlab_eks_role[0].name
-}
-
-resource "aws_iam_role_policy_attachment" "amazon_eks_worker_node_policy" {
-  count      = min(local.total_node_pool_count, 1)
-  policy_arn = "arn:${local.aws_partition}:iam::aws:policy/AmazonEKSWorkerNodePolicy"
-  role       = aws_iam_role.gitlab_eks_node_role[0].name
-}
-
-resource "aws_iam_role_policy_attachment" "amazon_ec2_container_registry_read_only" {
-  count      = min(local.total_node_pool_count, 1)
-  policy_arn = "arn:${local.aws_partition}:iam::aws:policy/AmazonEC2ContainerRegistryReadOnly"
-  role       = aws_iam_role.gitlab_eks_node_role[0].name
-}
-
-## Cluster Autoscaler policy (Optional)
-resource "aws_iam_policy" "amazon_eks_node_autoscaler_policy" {
-  count = min(var.webservice_node_pool_max_count + var.sidekiq_node_pool_max_count + var.supporting_node_pool_max_count, 1)
-
-  name        = "${var.prefix}-eks-node-cluster-autoscaler"
-  description = "Policy for ${var.prefix} Cluster Autoscaler"
-  path        = var.default_iam_identifier_path
-
-  # kics: Terraform AWS - IAM policies allow all ('*') in a statement action - False positive, recommended by AWS for this specific policy.
-  # kics-scan ignore-block
-  policy = jsonencode({
-    Version = "2012-10-17"
-    Statement = [
-      {
-        Action = [
-          "autoscaling:DescribeAutoScalingGroups",
-          "autoscaling:DescribeAutoScalingInstances",
-          "autoscaling:DescribeLaunchConfigurations",
-          "autoscaling:DescribeTags",
-          "autoscaling:SetDesiredCapacity",
-          "autoscaling:TerminateInstanceInAutoScalingGroup",
-          "ec2:DescribeLaunchTemplateVersions"
-        ]
-        Effect   = "Allow"
-        Resource = "*"
-      },
-    ]
-  })
-}
-
-resource "aws_iam_role_policy_attachment" "amazon_eks_node_autoscaler_policy" {
-  count = min(var.webservice_node_pool_max_count + var.sidekiq_node_pool_max_count + var.supporting_node_pool_max_count, 1)
-
-  role       = aws_iam_role.gitlab_eks_node_role[0].name
-  policy_arn = aws_iam_policy.amazon_eks_node_autoscaler_policy[0].arn
-}
-
 # Addons
-
 ## kube_proxy
 data "aws_eks_addon_version" "kube_proxy" {
   count = var.eks_kube_proxy_version == "latest" ? min(local.total_node_pool_count, 1) : 0
@@ -486,40 +374,8 @@ resource "aws_eks_addon" "vpc_cni" {
 
   depends_on = [
     aws_eks_addon.kube_proxy,
-    # Note: To specify an existing IAM role, you must have an IAM OpenID Connect (OIDC) provider created for your cluster.
     aws_iam_openid_connect_provider.gitlab_cluster_openid
   ]
-}
-
-resource "aws_iam_role" "gitlab_addon_vpc_cni_role" {
-  count = min(local.total_node_pool_count, 1)
-  name  = "${var.prefix}-gitlab_addon_vpc_cni_role"
-
-  assume_role_policy = jsonencode({
-    Version = "2012-10-17"
-    Statement = [
-      {
-        Action    = "sts:AssumeRoleWithWebIdentity"
-        Effect    = "Allow"
-        Principal = { Federated = aws_iam_openid_connect_provider.gitlab_cluster_openid[count.index].arn }
-        Condition = {
-          "StringEquals" = {
-            "${replace(aws_iam_openid_connect_provider.gitlab_cluster_openid[count.index].url, "https://", "")}:sub" = "system:serviceaccount:kube-system:aws-node"
-          }
-        }
-      },
-    ]
-  })
-
-  path                 = var.default_iam_identifier_path
-  permissions_boundary = var.default_iam_permissions_boundary_arn
-}
-
-resource "aws_iam_role_policy_attachment" "gitlab_addon_vpc_cni_policy" {
-  count = min(local.total_node_pool_count, 1)
-
-  policy_arn = "arn:${local.aws_partition}:iam::aws:policy/AmazonEKS_CNI_Policy"
-  role       = aws_iam_role.gitlab_addon_vpc_cni_role[count.index].name
 }
 
 ## ebs_csi_driver
@@ -541,64 +397,8 @@ resource "aws_eks_addon" "ebs_csi_driver" {
   resolve_conflicts        = "OVERWRITE"
 
   depends_on = [
-    # Note: To specify an existing IAM role, you must have an IAM OpenID Connect (OIDC) provider created for your cluster.
     aws_iam_openid_connect_provider.gitlab_cluster_openid
   ]
-}
-
-resource "aws_iam_role" "gitlab_addon_ebs_csi_driver_role" {
-  count = min(local.total_node_pool_count, 1)
-  name  = "${var.prefix}-gitlab-addon-ebs-csi-driver-role"
-
-  assume_role_policy = jsonencode({
-    Version = "2012-10-17"
-    Statement = [
-      {
-        Action    = "sts:AssumeRoleWithWebIdentity"
-        Effect    = "Allow"
-        Principal = { Federated = aws_iam_openid_connect_provider.gitlab_cluster_openid[count.index].arn }
-        Condition = {
-          "StringEquals" = {
-            "${replace(aws_iam_openid_connect_provider.gitlab_cluster_openid[count.index].url, "https://", "")}:aud" = "sts.amazonaws.com",
-            "${replace(aws_iam_openid_connect_provider.gitlab_cluster_openid[count.index].url, "https://", "")}:sub" = "system:serviceaccount:kube-system:ebs-csi-controller-sa"
-          }
-        }
-      },
-    ]
-  })
-
-  path                 = var.default_iam_identifier_path
-  permissions_boundary = var.default_iam_permissions_boundary_arn
-}
-
-resource "aws_iam_role_policy_attachment" "gitlab_addon_ebs_csi_driver_policy" {
-  count = min(local.total_node_pool_count, 1)
-
-  policy_arn = "arn:${local.aws_partition}:iam::aws:policy/service-role/AmazonEBSCSIDriverPolicy"
-  role       = aws_iam_role.gitlab_addon_ebs_csi_driver_role[count.index].name
-}
-
-## IAM OIDC provider for required addons
-data "tls_certificate" "gitlab_cluster_oidc" {
-  count = min(local.total_node_pool_count, 1)
-
-  url = aws_eks_cluster.gitlab_cluster[0].identity[0].oidc[0].issuer
-}
-
-resource "aws_iam_openid_connect_provider" "gitlab_cluster_openid" {
-  count = min(local.total_node_pool_count, 1)
-
-  client_id_list  = ["sts.amazonaws.com"]
-  thumbprint_list = [data.tls_certificate.gitlab_cluster_oidc[count.index].certificates[0].sha1_fingerprint]
-  url             = aws_eks_cluster.gitlab_cluster[0].identity[0].oidc[0].issuer
-}
-
-# Object Storage Role Policy
-resource "aws_iam_role_policy_attachment" "gitlab_s3_eks_role_policy_attachment" {
-  count = min(local.total_node_pool_count, length(local.gitlab_s3_policy_arns))
-
-  policy_arn = local.gitlab_s3_policy_arns[count.index]
-  role       = aws_iam_role.gitlab_eks_node_role[0].name
 }
 
 output "kubernetes" {
@@ -607,9 +407,12 @@ output "kubernetes" {
     "kubernetes_cluster_version" = try(aws_eks_cluster.gitlab_cluster[0].version, "")
 
     # Expose All Roles created for EKS
-    "kubernetes_eks_role"           = try(aws_iam_role.gitlab_eks_role[0].name, "")
-    "kubernetes_eks_node_role"      = try(aws_iam_role.gitlab_eks_node_role[0].name, "")
-    "kubernetes_addon_vpc_cni_role" = try(aws_iam_role.gitlab_addon_vpc_cni_role[0].name, "")
+    "kubernetes_eks_role"                  = try(aws_iam_role.gitlab_eks_role[0].name, "")
+    "kubernetes_eks_webservice_role"       = try(aws_iam_role.gitlab_eks_webservice_node_role[0].name, "")
+    "kubernetes_eks_sidekiq_role"          = try(aws_iam_role.gitlab_eks_sidekiq_node_role[0].name, "")
+    "kubernetes_eks_supporting_role"       = try(aws_iam_role.gitlab_eks_supporting_node_role[0].name, "")
+    "kubernetes_addon_vpc_cni_role"        = try(aws_iam_role.gitlab_addon_vpc_cni_role[0].name, "")
+    "kubernetes_addon_ebs_csi_driver_role" = try(aws_iam_role.gitlab_addon_ebs_csi_driver_role[0].name, "")
 
     # Provide the OIDC information to be used outside of this module (e.g. IAM role for other K8s components)
     "kubernetes_cluster_oidc_issuer_url" = try(aws_eks_cluster.gitlab_cluster[0].identity[0].oidc[0].issuer, "")
@@ -621,8 +424,9 @@ output "kubernetes" {
     "kubernetes_sidekiq_node_group_ami_release_version"    = try(aws_eks_node_group.gitlab_sidekiq_pool[0].release_version, "")
     "kubernetes_supporting_node_group_ami_release_version" = try(aws_eks_node_group.gitlab_supporting_pool[0].release_version, "")
 
-    "kubernetes_addon_kube_proxy_version" = try(aws_eks_addon.kube_proxy[0].addon_version, "")
-    "kubernetes_addon_coredns_version"    = try(aws_eks_addon.coredns[0].addon_version, "")
-    "kubernetes_addon_vpc_cni_version"    = try(aws_eks_addon.vpc_cni[0].addon_version, "")
+    "kubernetes_addon_kube_proxy_version"     = try(aws_eks_addon.kube_proxy[0].addon_version, "")
+    "kubernetes_addon_coredns_version"        = try(aws_eks_addon.coredns[0].addon_version, "")
+    "kubernetes_addon_vpc_cni_version"        = try(aws_eks_addon.vpc_cni[0].addon_version, "")
+    "kubernetes_addon_ebs_csi_driver_version" = try(aws_eks_addon.ebs_csi_driver[0].addon_version, "")
   }
 }

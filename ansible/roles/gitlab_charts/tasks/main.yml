@@ -288,6 +288,9 @@
               autoDiscovery:
                 clusterName: "{{ prefix }}"
               awsRegion: "{{ aws_region }}"
+              extraArgs:  # https://docs.aws.amazon.com/eks/latest/userguide/autoscaling.html
+                balance-similar-node-groups: true
+                skip-nodes-with-system-pods: false
       when: cloud_native_hybrid_cluster_autoscaler_setup
       tags: cluster-autoscaler
   when: cloud_provider == 'aws'
