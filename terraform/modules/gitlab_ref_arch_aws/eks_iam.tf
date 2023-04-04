@@ -175,12 +175,9 @@ resource "aws_iam_role_policy_attachment" "gitlab_eks_supporting_node_role_clust
 resource "aws_iam_policy" "amazon_eks_cluster_autoscaler_policy" {
   count = min(var.webservice_node_pool_max_count + var.sidekiq_node_pool_max_count + var.supporting_node_pool_max_count, 1)
 
-  name        = "${var.prefix}-eks-cluster-autoscaler"
-  # description = "Policy for ${var.prefix} Cluster Autoscaler"
-  path        = var.default_iam_identifier_path
+  name = "${var.prefix}-eks-cluster-autoscaler"
+  path = var.default_iam_identifier_path
 
-  # kics: Terraform AWS - IAM policies allow all ('*') in a statement action - False positive, recommended by AWS for this specific policy.
-  # kics-scan ignore-block
   policy = jsonencode({
     Version = "2012-10-17"
     Statement = [
