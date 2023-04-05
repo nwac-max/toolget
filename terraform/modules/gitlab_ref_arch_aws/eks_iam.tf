@@ -191,7 +191,7 @@ resource "aws_iam_policy" "amazon_eks_cluster_autoscaler_policy" {
         Condition = {
           "StringEquals" = {
             "aws:ResourceTag/k8s.io/cluster-autoscaler/${aws_eks_cluster.gitlab_cluster[0].name}" = "owned"
-            "autoscaling:ResourceTag/k8s.io/cluster-autoscaler/enabled" = "true"
+            "autoscaling:ResourceTag/k8s.io/cluster-autoscaler/enabled"                           = "true"
           }
         }
       },

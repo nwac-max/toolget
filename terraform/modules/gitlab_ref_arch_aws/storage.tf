@@ -69,7 +69,7 @@ resource "aws_iam_policy" "gitlab_s3_policy" {
           "s3:DeleteObject",
         ]
         Effect   = "Allow"
-        Resource = concat([for k,v in aws_s3_bucket.gitlab_object_storage_buckets : v.arn if k != "registry"], [for k,v in aws_s3_bucket.gitlab_object_storage_buckets : "${v.arn}/*" if k != "registry"])
+        Resource = concat([for k, v in aws_s3_bucket.gitlab_object_storage_buckets : v.arn if k != "registry"], [for k, v in aws_s3_bucket.gitlab_object_storage_buckets : "${v.arn}/*" if k != "registry"])
       }
     ]
   })
