@@ -9,6 +9,7 @@
 - [GitLab Environment Toolkit - Advanced - Component Cloud Services / Custom (Load Balancers, PostgreSQL, Redis)](environment_advanced_services.md)
 - [GitLab Environment Toolkit - Advanced - SSL](environment_advanced_ssl.md)
 - [GitLab Environment Toolkit - Advanced - Network Setup](environment_advanced_network.md)
+- [GitLab Environment Toolkit - Advanced - FIPS-compliant / FedRAMP](environment_advanced_fips.md)
 - [GitLab Environment Toolkit - Advanced - Geo](environment_advanced_geo.md)
 - [GitLab Environment Toolkit - Advanced - Monitoring](environment_advanced_monitoring.md)
 - [**GitLab Environment Toolkit - Upgrades (Toolkit, Environment)**](environment_upgrades.md)
