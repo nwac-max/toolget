@@ -13,10 +13,8 @@
 - [GitLab Environment Toolkit - Advanced - Geo](environment_advanced_geo.md)
 - [GitLab Environment Toolkit - Advanced - Monitoring](environment_advanced_monitoring.md)
 - [GitLab Environment Toolkit - Upgrades (Toolkit, Environment)](environment_upgrades.md)
-- [GitLab Environment Toolkit - Legacy Setups](environment_legacy.md)
 - [GitLab Environment Toolkit - Considerations After Deployment - Backups, Security](environment_post_considerations.md)
 - [GitLab Environment Toolkit - Troubleshooting](environment_troubleshooting.md)
-
 
 On this page we'll detail provisioning and configuration of [FIPS-compliant GitLab](https://docs.gitlab.com/ee/development/fips_compliance.html). We recommend you only do follow this setup if you have a good working knowledge of both the Toolkit.
 
@@ -38,7 +36,7 @@ If you are doing a Cloud Native or Cloud Native - Hybrid installation, you will 
 
 The minimal `gitlab_charts.yml.j2` that worked was:
 
-```
+```yaml
 global:
   image:
     pullPolicy: Always  # You can drop this if you're using release tags.
