@@ -16,7 +16,7 @@
 - [GitLab Environment Toolkit - Considerations After Deployment - Backups, Security](environment_post_considerations.md)
 - [GitLab Environment Toolkit - Troubleshooting](environment_troubleshooting.md)
 
-On this page we'll detail provisioning and configuration of [FIPS-compliant GitLab](https://docs.gitlab.com/ee/development/fips_compliance.html). We recommend you only do follow this setup if you have a good working knowledge of both the Toolkit.
+On this page we'll detail provisioning and configuration of a [FIPS-compliant GitLab](https://docs.gitlab.com/ee/development/fips_compliance.html) deployment. We recommend you only follow this setup if you have a good working knowledge of both the Toolkit and FIPS.
 
 [[_TOC_]]
 
