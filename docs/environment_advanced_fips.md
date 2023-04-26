@@ -32,7 +32,7 @@ Deploying FIPS-compliant GitLab follows the same process as normal GitLab with o
 
 If you are doing an Omnibus or Cloud Native - Hybrid installation, follow you will need to apply the [changes to your `vars.yml`](https://docs.gitlab.com/ee/development/fips_compliance.html#ansible-specify-the-fips-omnibus-builds) to use the Omnibus FIPS images.
 
-If you are doing a Cloud Native or Cloud Native - Hybrid installation, you will need to follow a modified approach following [the guide on using ubi images](https://docs.gitlab.com/ee/development/fips_compliance.html#ansible-use-ubi-images). Instead of creating a new `charts.yml` file and referencing it with `gitlab_charts_custom_config_file`, [sample values](https://gitlab.com/gitlab-org/charts/gitlab/tree/master/examples/fips/values.yaml?_gl=1*ou201l*_ga*MTY5OTc1NTk4LjE2NjYzNjgxMTQ.*_ga_ENFH3X7M5Y*MTY4MTk0ODMzMS4yOC4wLjE2ODE5NDgzMzEuMC4wLjA.). You put the contents of the `charts.yml` file into a `gitlab_charts.yml.j2` file, [instructions](https://gitlab.com/gitlab-org/gitlab-environment-toolkit/-/blob/main/docs/environment_advanced.md#helm).
+If you are doing a Cloud Native or Cloud Native - Hybrid installation, you will need to follow a modified approach following [the guide on using ubi images](https://docs.gitlab.com/ee/development/fips_compliance.html#ansible-use-ubi-images). Instead of creating a new `charts.yml` file and referencing it with `gitlab_charts_custom_config_file`, [sample values](https://gitlab.com/gitlab-org/charts/gitlab/tree/master/examples/fips/values.yaml). You put the contents of the `charts.yml` file into a `gitlab_charts.yml.j2` file, [instructions](https://gitlab.com/gitlab-org/gitlab-environment-toolkit/-/blob/main/docs/environment_advanced.md#helm).
 
 The minimal `gitlab_charts.yml.j2` that worked was:
 
@@ -53,4 +53,4 @@ nginx-ingress:
 
 ```
 
-Please review the [sample](https://gitlab.com/gitlab-org/charts/gitlab/tree/master/examples/fips/values.yaml?_gl=1*ou201l*_ga*MTY5OTc1NTk4LjE2NjYzNjgxMTQ.*_ga_ENFH3X7M5Y*MTY4MTk0ODMzMS4yOC4wLjE2ODE5NDgzMzEuMC4wLjA.) for other configuration values you may need for your specific instance.
+Please review the [sample](https://gitlab.com/gitlab-org/charts/gitlab/tree/master/examples/fips/values.yaml) for other configuration values you may need for your specific instance.
