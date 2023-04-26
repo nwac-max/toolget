@@ -28,6 +28,38 @@ Deploying FIPS-compliant GitLab follows the same process as normal GitLab with o
 
 [The Terraform steps for using a fips ami](https://docs.gitlab.com/ee/development/fips_compliance.html#terraform-use-a-fips-ami), you need to create a `data.tf` with the config provided and make the recommended adjustments to your `environments.tf`.
 
+The `data.tf` I used was:
+```tf
+data "aws_ami" "ubuntu_20_04_fips" {
+  count = 1
+
+  most_recent = true
+
+  filter {
+    name   = "name"
+    values = ["ubuntu-pro-fips-server/images/hvm-ssd/ubuntu-focal-20.04-amd64-pro-fips-server-*"]
+  }
+
+  filter {
+    name   = "virtualization-type"
+    values = ["hvm"]
+  }
+
+  owners = ["aws-marketplace"]
+}
+```
+
+and in `environments.tf`, I added:
+```tf
+module "gitlab_ref_arch_aws" {
+  source = "../../modules/gitlab_ref_arch_aws"
+
+  prefix = var.prefix
+  ami_id = data.aws_ami.ubuntu_20_04_fips[0].id
+  ...
+}
+```
+
 ### Ansible
 
 If you are doing an Omnibus or Cloud Native - Hybrid installation, follow you will need to apply the [changes to your `vars.yml`](https://docs.gitlab.com/ee/development/fips_compliance.html#ansible-specify-the-fips-omnibus-builds) to use the Omnibus FIPS images.
