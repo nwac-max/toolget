@@ -4,6 +4,9 @@
     - name: Populate service facts
       service_facts:
 
+    - name: Populate package facts
+      package_facts:
+
     - name: Set Internal Hostname to match inventory
       hostname:
         name: "{{ inventory_hostname }}"
@@ -14,7 +17,17 @@
 
     - name: Add GitLab repository GPG key
       block:
-        - name: Add GitLab repository GPG key (Ubuntu)
+        - name: Install gnupg (Debian)
+          apt:
+            name: "gnupg"
+            update_cache: true
+          register: result
+          retries: 20
+          delay: 5
+          until: result is success
+          when: ansible_facts['distribution'] == "Debian"
+
+        - name: Add GitLab repository GPG key (Ubuntu / Debian)
           apt_key:
             url: https://packages.gitlab.com/gpg.key
             state: present
@@ -75,6 +88,7 @@
 
     - name: Setup NFS
       import_tasks: nfs.yml
+      when: gitlab_nfs_setup
       tags: nfs
 
     # Create select GitLab folders if missing. Allows for setup before reconfigure.
@@ -116,21 +130,19 @@
       tags: reconfigure
 
     - name: Unlock GitLab package installs
-      command: "{{ 'yum versionlock delete' if ansible_facts['os_family'] == 'RedHat' else 'apt-mark unhold' }} {{ gitlab_edition }}"
+      command: "{{ 'yum versionlock delete' if ansible_facts['os_family'] == 'RedHat' else 'aptitude unhold' }} {{ gitlab_edition }}"
       retries: 5
       delay: 5
-      register: result
-      failed_when:
-        - result.rc != 0
-        - ('no matches' not in result.stderr)
-        - ('Unable to locate package' not in result.stderr)
-      when: omnibus_node
+      until: result is success
+      when:
+        - omnibus_node
+        - "'gitlab-ee' in packages"
 
     - name: Install GitLab package via repo if configured
       block:
         # Removes the official release repo if it's present as we typically want to stick with Nightly
         # Prevents apt from switching to the release channel (when an official release is younger than nightly)
-        - name: Ensure only GitLab Nightly apt repo is installed unless specified otherwise (Ubuntu)
+        - name: Ensure only GitLab Nightly apt repo is installed unless specified otherwise (Ubuntu / Debian)
           file:
             path: '/etc/apt/sources.list.d/gitlab_{{ gitlab_edition }}.list'
             state: absent
@@ -146,7 +158,8 @@
             force: true
           register: repo_file_download
           retries: 20
-          delay: 30
+          delay: 5
+          until: repo_file_download is success
 
         - name: Check if repo list file exists
           stat:
@@ -194,7 +207,7 @@
           copy:
             src: "{{ gitlab_deb_host_path }}"
             dest: "{{ gitlab_deb_target_path }}"
-            mode: 0755
+            mode: "0755"
             force: true
           when:
             - omnibus_node
@@ -225,7 +238,7 @@
           copy:
             src: "{{ gitlab_rpm_host_path }}"
             dest: "{{ gitlab_rpm_target_path }}"
-            mode: 0755
+            mode: "0755"
             force: true
           when:
             - omnibus_node
@@ -241,7 +254,7 @@
       when: ansible_facts['os_family'] == 'RedHat'
 
     - name: Lock GitLab package updates
-      command: "{{ 'yum versionlock' if ansible_facts['os_family'] == 'RedHat' else 'apt-mark hold' }} {{ gitlab_edition }}"
+      command: "{{ 'yum versionlock' if ansible_facts['os_family'] == 'RedHat' else 'aptitude hold' }} {{ gitlab_edition }}"
       register: result
       retries: 2
       delay: 10

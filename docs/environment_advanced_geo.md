@@ -12,7 +12,6 @@
 - [**GitLab Environment Toolkit - Advanced - Geo**](environment_advanced_geo.md)
 - [GitLab Environment Toolkit - Advanced - Monitoring](environment_advanced_monitoring.md)
 - [GitLab Environment Toolkit - Upgrades (Toolkit, Environment)](environment_upgrades.md)
-- [GitLab Environment Toolkit - Legacy Setups](environment_legacy.md)
 - [GitLab Environment Toolkit - Considerations After Deployment - Backups, Security](environment_post_considerations.md)
 - [GitLab Environment Toolkit - Troubleshooting](environment_troubleshooting.md)
 
@@ -74,8 +73,6 @@ Next you need to add 2 new labels that helps to identify the machines as belongi
 The recommended way to do this is to first set them in the `variables.tf` file, for example:
 
 :information_source:&nbsp; The configurations below are needed on all geo sites.
-
-:information_source:&nbsp; When using repmgr on the secondary site the `node_count` in `postgres.tf` should be set to 1 for the secondary site's config. When using Patroni, this can be left at its original value.
 
 ```tf
 variable "geo_site" {
