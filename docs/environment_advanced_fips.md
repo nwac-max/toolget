@@ -1,4 +1,4 @@
-# Advanced - FIPS-compliant / FedRAMP
+# Advanced - FIPS-compliant / FedRAMP-compliant GitLab
 
 - [GitLab Environment Toolkit - Quick Start Guide](environment_quick_start_guide.md)
 - [GitLab Environment Toolkit - Preparing the environment](environment_prep.md)
