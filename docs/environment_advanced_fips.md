@@ -29,6 +29,7 @@ Deploying FIPS-compliant GitLab follows the same process as normal GitLab with o
 [The Terraform steps for using a fips ami](https://docs.gitlab.com/ee/development/fips_compliance.html#terraform-use-a-fips-ami), you need to create a `data.tf` with the config provided and make the recommended adjustments to your `environments.tf`.
 
 The `data.tf` I used was:
+
 ```tf
 data "aws_ami" "ubuntu_20_04_fips" {
   count = 1
@@ -50,6 +51,7 @@ data "aws_ami" "ubuntu_20_04_fips" {
 ```
 
 and in `environments.tf`, I added:
+
 ```tf
 module "gitlab_ref_arch_aws" {
   source = "../../modules/gitlab_ref_arch_aws"
