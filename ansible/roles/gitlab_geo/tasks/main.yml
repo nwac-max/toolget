@@ -95,7 +95,18 @@
   tags:
     - redeploy-secondary-charts
     - secondary
-  when: secondary_cloud_native_hybrid_geo
+  when:
+    - secondary_cloud_native_hybrid_geo
+    - gitlab_operator is not defined or not gitlab_operator
+
+- name: Redeploy GitLab Operator for Cloud Native Hybrid environments
+  import_tasks: redeploy-secondary-operator.yml
+  tags:
+    - redeploy-secondary-operator
+    - secondary
+  when:
+    - secondary_cloud_native_hybrid_geo
+    - gitlab_operator
 
 - name: Restart backend app servers on primary site
   command: gitlab-ctl restart

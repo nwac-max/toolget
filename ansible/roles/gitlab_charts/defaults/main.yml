@@ -7,7 +7,7 @@ gitlab_charts_show_values: false
 gitlab_operator: false
 gitlab_operator_cert_manager_version: 'v1.11.0'
 gitlab_operator_release_namespace: 'gitlab-system' # TODO is it hardcoded? update gitlab_charts_release_namespace in secrets
-gitlab_operator_version: '0.17.3' # TODO fetch latest unless specified otherwise
+gitlab_operator_version: '0.19.0' # TODO fetch latest unless specified otherwise
 gitlab_operator_platform: 'kubernetes'
 
 gcp_object_storage_key: "{{ (lookup('file', gcp_service_account_host_file) | string) if cloud_provider == 'gcp' else '' }}"
