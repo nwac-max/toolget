@@ -26,13 +26,13 @@ Deploying FIPS-compliant GitLab follows the same process as normal GitLab with o
 
 ## Amazon Web Services (AWS)
 
-### Omnibus
+### Omnibus (AWS)
 
 #### Terraform
 
-[The Terraform steps for using a fips ami](https://docs.gitlab.com/ee/development/fips_compliance.html#terraform-use-a-fips-ami), you need to create a `data.tf` with the config provided and make the recommended adjustments to your `environments.tf`.
+The Terraform steps for using a [FIPS AMI](https://docs.gitlab.com/ee/development/fips_compliance.html#terraform-use-a-fips-ami), you need to create a `data.tf` with the config provided and make the recommended adjustments to your `environments.tf`.
 
-The `data.tf` I used was:
+Create `data.tf` file with FIPS AMI configuration:
 
 ```tf
 data "aws_ami" "ubuntu_20_04_fips" {
@@ -54,7 +54,7 @@ data "aws_ami" "ubuntu_20_04_fips" {
 }
 ```
 
-and in `environments.tf`, I added:
+Update `environment.tf` file with the following:
 
 ```tf
 module "gitlab_ref_arch_aws" {
@@ -66,7 +66,7 @@ module "gitlab_ref_arch_aws" {
 }
 ```
 
-#### Ansible
+#### Ansible (AWS)
 
 you will need to apply the [changes to your `vars.yml`](https://docs.gitlab.com/ee/development/fips_compliance.html#ansible-specify-the-fips-omnibus-builds) to use the Omnibus FIPS images.
 
