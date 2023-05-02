@@ -24,9 +24,11 @@ On this page we'll detail provisioning and configuration of a [FIPS-compliant Gi
 
 Deploying FIPS-compliant GitLab follows the same process as normal GitLab with only minor modifications to the configuration files. [The instructions for setting up FIPS-compatible Gitlab](https://docs.gitlab.com/ee/development/fips_compliance.html#install-gitlab-with-fips-compliance). The current supported configuration is [Cloud Native Hybrid on AWS](https://docs.gitlab.com/ee/development/fips_compliance.html#prerequisites).
 
-## Omnibus
+## Amazon Web Services (AWS)
 
-### Terraform
+### Omnibus
+
+#### Terraform
 
 [The Terraform steps for using a fips ami](https://docs.gitlab.com/ee/development/fips_compliance.html#terraform-use-a-fips-ami), you need to create a `data.tf` with the config provided and make the recommended adjustments to your `environments.tf`.
 
@@ -64,17 +66,17 @@ module "gitlab_ref_arch_aws" {
 }
 ```
 
-### Ansible
+#### Ansible
 
 you will need to apply the [changes to your `vars.yml`](https://docs.gitlab.com/ee/development/fips_compliance.html#ansible-specify-the-fips-omnibus-builds) to use the Omnibus FIPS images.
 
-## Cloud Native - Hybrid
+### Cloud Native - Hybrid
 
-### Terraform
+#### Terraform
 
 Follow the same steps in the [Omnibus terraform section](#terraform)
 
-### Ansible
+#### Ansible
 
 You will need to follow a modified approach following [the guide on using ubi images](https://docs.gitlab.com/ee/development/fips_compliance.html#ansible-use-ubi-images). Instead of creating a new `charts.yml` file and referencing it with `gitlab_charts_custom_config_file`, [sample values](https://gitlab.com/gitlab-org/charts/gitlab/tree/master/examples/fips/values.yaml). You put the contents of the `charts.yml` file into a `gitlab_charts.yml.j2` file, [instructions](https://gitlab.com/gitlab-org/gitlab-environment-toolkit/-/blob/main/docs/environment_advanced.md#helm).
 
