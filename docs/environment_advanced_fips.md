@@ -16,7 +16,7 @@
 - [GitLab Environment Toolkit - Considerations After Deployment - Backups, Security](environment_post_considerations.md)
 - [GitLab Environment Toolkit - Troubleshooting](environment_troubleshooting.md)
 
-On this page we'll detail provisioning and configuration of a [FIPS-compliant GitLab](https://docs.gitlab.com/ee/development/fips_compliance.html) deployment. We recommend you only follow this setup if you have a good working knowledge of both the Toolkit and FIPS-compliant GitLab.
+On this page we'll detail provisioning and configuration of a FIPS-compliant GitLab deployment. We recommend you only follow this setup if you have a good working knowledge of both the Toolkit and how to setup a [FIPS-compliant GitLab](https://docs.gitlab.com/ee/development/fips_compliance.html).
 
 [[_TOC_]]
 
@@ -99,4 +99,4 @@ nginx-ingress:
 
 ```
 
-Please review the [sample](https://gitlab.com/gitlab-org/charts/gitlab/tree/master/examples/fips/values.yaml) for other configuration values you may need for your specific instance.
+You can review more [example charts values](https://gitlab.com/gitlab-org/charts/gitlab/tree/master/examples/fips/values.yaml) that might be needed depending on your specific requirements. 
