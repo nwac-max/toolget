@@ -70,6 +70,14 @@ module "gitlab_ref_arch_aws" {
 
 you will need to apply the [changes to your `vars.yml`](https://docs.gitlab.com/ee/development/fips_compliance.html#ansible-specify-the-fips-omnibus-builds) to use the Omnibus FIPS images.
 
+The `vars.yml` changes are:
+
+```yaml
+    # use FIPS version
+    gitlab_repo_script_url: "https://packages.gitlab.com/install/repositories/gitlab/gitlab-fips/script.deb.sh"
+    gitlab_edition: "gitlab-fips"
+```
+
 ### Cloud Native - Hybrid
 
 #### Terraform
