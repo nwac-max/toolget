@@ -22,7 +22,7 @@ On this page we'll detail provisioning and configuration of a [FIPS-compliant Gi
 
 ## Setup
 
-Deploying FIPS-compliant GitLab follows the same process as normal GitLab with only minor modifications to the configuration files. [The instructions for setting up FIPS-compatible Gitlab](https://docs.gitlab.com/ee/development/fips_compliance.html#install-gitlab-with-fips-compliance). The current supported configuration is [Cloud Native Hybrid on AWS](https://docs.gitlab.com/ee/development/fips_compliance.html#prerequisites).
+Deploying FIPS-compliant GitLab follows the same process as normal GitLab with only minor modifications to the configuration files. [The instructions for setting up FIPS-compatible Gitlab](https://docs.gitlab.com/ee/development/fips_compliance.html#install-gitlab-with-fips-compliance). The current supported configuration is Cloud Native Hybrid on AWS.
 
 ## Amazon Web Services (AWS)
 
