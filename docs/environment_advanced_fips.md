@@ -82,7 +82,50 @@ The `vars.yml` changes are:
 
 #### Terraform
 
-Follow the same steps in the [Omnibus terraform section](#terraform)
+Follow the steps to [build a custom EKS AMI](https://docs.gitlab.com/ee/development/fips_compliance.html#build-a-custom-eks-ami).
+
+Add the EKS AMI to your `variables.tf`:
+
+```tf
+variable "eks_ami_id" {
+  default = "ami-0a25e760cd00b027e"
+}
+```
+
+Create `data.tf` file with FIPS AMI configuration:
+
+```tf
+data "aws_ami" "ubuntu_20_04_fips" {
+  count = 1
+
+  most_recent = true
+
+  filter {
+    name   = "name"
+    values = ["ubuntu-pro-fips-server/images/hvm-ssd/ubuntu-focal-20.04-amd64-pro-fips-server-*"]
+  }
+
+  filter {
+    name   = "virtualization-type"
+    values = ["hvm"]
+  }
+
+  owners = ["aws-marketplace"]
+}
+```
+
+Update `environment.tf` file with the following:
+
+```tf
+module "gitlab_ref_arch_aws" {
+  source = "../../modules/gitlab_ref_arch_aws"
+
+  prefix = var.prefix
+  ami_id = data.aws_ami.ubuntu_20_04_fips[0].id
+  eks_ami_id = var.eks_ami_id
+  ...
+}
+```
 
 #### Ansible
 
