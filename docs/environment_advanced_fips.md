@@ -131,7 +131,7 @@ module "gitlab_ref_arch_aws" {
 
 You will need to follow a modified approach following [the guide on using ubi images](https://docs.gitlab.com/ee/development/fips_compliance.html#ansible-use-ubi-images). Instead of creating a new `charts.yml` file and referencing it with `gitlab_charts_custom_config_file`, [sample values](https://gitlab.com/gitlab-org/charts/gitlab/tree/master/examples/fips/values.yaml). To configure GitLab charts to use FIPS images, you need to provide custom Chart values using [Custom Config for Helm](https://gitlab.com/gitlab-org/gitlab-environment-toolkit/-/blob/main/docs/environment_advanced.md#helm).
 
-The minimal `gitlab_charts.yml.j2` that worked was:
+The minimal `gitlab_charts.yml.j2` that I used:
 
 ```yaml
 global:
