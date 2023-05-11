@@ -1,4 +1,4 @@
-# Advanced - FIPS-compliant / FedRAMP-compliant GitLab
+# Advanced - FIPS-enabled GitLab
 
 - [GitLab Environment Toolkit - Quick Start Guide](environment_quick_start_guide.md)
 - [GitLab Environment Toolkit - Preparing the environment](environment_prep.md)
@@ -16,13 +16,13 @@
 - [GitLab Environment Toolkit - Considerations After Deployment - Backups, Security](environment_post_considerations.md)
 - [GitLab Environment Toolkit - Troubleshooting](environment_troubleshooting.md)
 
-On this page we'll detail provisioning and configuration of a FIPS-compliant GitLab deployment. We recommend you only follow this setup if you have a good working knowledge of both the Toolkit and how to setup a [FIPS-compliant GitLab](https://docs.gitlab.com/ee/development/fips_compliance.html).
+On this page we'll detail provisioning and configuration of a FIPS-enabled GitLab that can be utilized for development and testing. We recommend you only follow this setup if you have a good working knowledge of both the Toolkit and how to setup a [FIPS-enabled GitLab](https://docs.gitlab.com/ee/development/fips_compliance.html).
 
 [[_TOC_]]
 
 ## Setup
 
-Deploying FIPS-compliant GitLab follows the same process as normal GitLab with only minor modifications to the configuration files. [The instructions for setting up FIPS-compatible Gitlab](https://docs.gitlab.com/ee/development/fips_compliance.html#install-gitlab-with-fips-compliance). The current supported configuration is Cloud Native Hybrid on AWS.
+Deploying a FIPS-enabled GitLab follows the same process as normal GitLab with only minor modifications to the configuration files. [The instructions for setting up a FIPS-enabled Gitlab](https://docs.gitlab.com/ee/development/fips_compliance.html#install-gitlab-with-fips-compliance). The current supported configuration is Cloud Native Hybrid on AWS.
 
 ## Amazon Web Services (AWS)
 
