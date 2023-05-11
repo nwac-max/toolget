@@ -159,6 +159,7 @@ resource "aws_eks_node_group" "gitlab_webservice_pool" {
     ignore_changes = [
       scaling_config[0].desired_size,
     ]
+    create_before_destroy = true
   }
 }
 
@@ -236,6 +237,7 @@ resource "aws_eks_node_group" "gitlab_sidekiq_pool" {
     ignore_changes = [
       scaling_config[0].desired_size,
     ]
+    create_before_destroy = true
   }
 }
 
@@ -310,6 +312,7 @@ resource "aws_eks_node_group" "gitlab_supporting_pool" {
     ignore_changes = [
       scaling_config[0].desired_size,
     ]
+    create_before_destroy = true
   }
 }
 
