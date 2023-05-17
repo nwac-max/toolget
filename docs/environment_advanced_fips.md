@@ -97,7 +97,7 @@ all:
 
 ##### Terraform: Use a custom EKS AMI
 
-Now you can set the custom EKS AMI.
+1. Follow [these](https://docs.gitlab.com/ee/development/fips_compliance.html#build-a-custom-eks-ami) steps to create a custom EKS AMI
 
 1. In `environment.tf`, add `eks_ami_id = var.eks_ami_id` so you can pass this variable to the
    AWS reference architecture module. For example, in
@@ -113,12 +113,11 @@ Now you can set the custom EKS AMI.
      ....
    ```
 
-1. In `variables.tf`, define a `eks_ami_id` with the AMI ID in the
-   previous step:
+1. In `variables.tf`, define a `eks_ami_id` with the custom EKS AMI ID:
 
    ```tf
    variable "eks_ami_id" {
-     default = "ami-0a25e760cd00b027e"
+     default = "<EKS_AMI_ID>"
    }
    ```
 
