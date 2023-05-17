@@ -22,7 +22,7 @@ On this page we'll detail provisioning and configuration of a FIPS-enabled GitLa
 
 ## Setup
 
-Deploying a FIPS-enabled GitLab follows the same process as normal GitLab with only minor modifications to the configuration files. [The instructions for setting up a FIPS-enabled Gitlab](https://docs.gitlab.com/ee/development/fips_compliance.html#install-gitlab-with-fips-compliance). The current supported configuration is Cloud Native Hybrid on AWS.
+Deploying a FIPS-enabled GitLab follows the same process as normal GitLab with modifications to the configuration files. [The instructions for setting up a FIPS-enabled Gitlab](https://docs.gitlab.com/ee/development/fips_compliance.html#install-gitlab-with-fips-compliance). The current supported configuration is Cloud Native Hybrid on AWS.
 
 ## Amazon Web Services (AWS)
 
@@ -30,124 +30,161 @@ Deploying a FIPS-enabled GitLab follows the same process as normal GitLab with o
 
 #### Terraform
 
-The Terraform steps for using a [FIPS AMI](https://docs.gitlab.com/ee/development/fips_compliance.html#terraform-use-a-fips-ami), you need to create a `data.tf` with the config provided and make the recommended adjustments to your `environments.tf`.
 
-Create `data.tf` file with FIPS AMI configuration:
+1. Follow the guide to set up Terraform and Ansible.
+1. After [step 2b](https://gitlab.com/gitlab-org/gitlab-environment-toolkit/-/blob/main/docs/environment_quick_start_guide.md#2b-setup-config),
+   create a `data.tf` in your environment (for example, `gitlab-environment-toolkit/terraform/environments/gitlab-10k/inventory/data.tf`):
 
-```tf
-data "aws_ami" "ubuntu_20_04_fips" {
-  count = 1
+   ```tf
+   data "aws_ami" "ubuntu_20_04_fips" {
+     count = 1
 
-  most_recent = true
+     most_recent = true
 
-  filter {
-    name   = "name"
-    values = ["ubuntu-pro-fips-server/images/hvm-ssd/ubuntu-focal-20.04-amd64-pro-fips-server-*"]
-  }
+     filter {
+       name   = "name"
+       values = ["ubuntu-pro-fips-server/images/hvm-ssd/ubuntu-focal-20.04-amd64-pro-fips-server-*"]
+     }
 
-  filter {
-    name   = "virtualization-type"
-    values = ["hvm"]
-  }
+     filter {
+       name   = "virtualization-type"
+       values = ["hvm"]
+     }
 
-  owners = ["aws-marketplace"]
-}
-```
+     owners = ["aws-marketplace"]
+   }
+   ```
 
-Update `environment.tf` file with the following:
+1. Add the custom `ami_id` to use this AMI in `environment.tf`. For
+   example, in `gitlab-environment-toolkit/terraform/environments/gitlab-10k/inventory/environment.tf`:
 
-```tf
-module "gitlab_ref_arch_aws" {
-  source = "../../modules/gitlab_ref_arch_aws"
+   ```tf
+   module "gitlab_ref_arch_aws" {
+     source = "../../modules/gitlab_ref_arch_aws"
 
-  prefix = var.prefix
-  ami_id = data.aws_ami.ubuntu_20_04_fips[0].id
-  ...
-}
-```
+     prefix = var.prefix
+     ami_id = data.aws_ami.ubuntu_20_04_fips[0].id
+     ...
+   ```
+
+NOTE:
+GET does not allow the AMI to change on EC2 instances after it has
+been deployed via `terraform apply`. Since an AMI change would tear down
+an instance, this would result in data loss: not only would disks be
+destroyed, but also GitLab secrets would be lost. There is a [Terraform lifecycle rule](https://gitlab.com/gitlab-org/gitlab-environment-toolkit/blob/2aaeaff8ac8067f23cd7b6bb5bf131061649089d/terraform/modules/gitlab_aws_instance/main.tf#L40)
+to ignore AMI changes.
+
 
 #### Ansible (AWS)
 
-you will need to apply the [changes to your `vars.yml`](https://docs.gitlab.com/ee/development/fips_compliance.html#ansible-specify-the-fips-omnibus-builds) to use the Omnibus FIPS images.
-
-The `vars.yml` changes are:
+The standard Omnibus GitLab releases build their own OpenSSL library, which is
+not FIPS-validated. However, we have nightly builds that create Omnibus packages
+that link against the operating system's OpenSSL library. To use this package,
+update the `gitlab_edition` and `gitlab_repo_script_url` fields in the Ansible
+`vars.yml`. For example, you might modify
+`gitlab-environment-toolkit/ansible/environments/gitlab-10k/inventory/vars.yml`
+in this way:
 
 ```yaml
-    # use FIPS version
+all:
+  vars:
+    ...
     gitlab_repo_script_url: "https://packages.gitlab.com/install/repositories/gitlab/gitlab-fips/script.deb.sh"
     gitlab_edition: "gitlab-fips"
 ```
 
 ### Cloud Native - Hybrid
 
-#### Terraform
+##### Terraform: Use a custom EKS AMI
 
-Follow the steps to [build a custom EKS AMI](https://docs.gitlab.com/ee/development/fips_compliance.html#build-a-custom-eks-ami).
+Now you can set the custom EKS AMI.
 
-Add the EKS AMI to your `variables.tf`:
+1. In `environment.tf`, add `eks_ami_id = var.eks_ami_id` so you can pass this variable to the
+   AWS reference architecture module. For example, in
+   `gitlab-environment-toolkit/terraform/environments/gitlab-10k/inventory/environment.tf`:
 
-```tf
-variable "eks_ami_id" {
-  default = "ami-0a25e760cd00b027e"
-}
-```
+   ```tf
+   module "gitlab_ref_arch_aws" {
+     source = "../../modules/gitlab_ref_arch_aws"
 
-Create `data.tf` file with FIPS AMI configuration:
+     prefix = var.prefix
+     ami_id = data.aws_ami.ubuntu_20_04_fips[0].id
+     eks_ami_id = var.eks_ami_id
+     ....
+   ```
 
-```tf
-data "aws_ami" "ubuntu_20_04_fips" {
-  count = 1
+1. In `variables.tf`, define a `eks_ami_id` with the AMI ID in the
+   previous step:
 
-  most_recent = true
+   ```tf
+   variable "eks_ami_id" {
+     default = "ami-0a25e760cd00b027e"
+   }
+   ```
 
-  filter {
-    name   = "name"
-    values = ["ubuntu-pro-fips-server/images/hvm-ssd/ubuntu-focal-20.04-amd64-pro-fips-server-*"]
-  }
-
-  filter {
-    name   = "virtualization-type"
-    values = ["hvm"]
-  }
-
-  owners = ["aws-marketplace"]
-}
-```
-
-Update `environment.tf` file with the following:
-
-```tf
-module "gitlab_ref_arch_aws" {
-  source = "../../modules/gitlab_ref_arch_aws"
-
-  prefix = var.prefix
-  ami_id = data.aws_ami.ubuntu_20_04_fips[0].id
-  eks_ami_id = var.eks_ami_id
-  ...
-}
-```
 
 #### Ansible
 
-You will need to follow a modified approach following [the guide on using ubi images](https://docs.gitlab.com/ee/development/fips_compliance.html#ansible-use-ubi-images). Instead of creating a new `charts.yml` file and referencing it with `gitlab_charts_custom_config_file`, [sample values](https://gitlab.com/gitlab-org/charts/gitlab/tree/master/examples/fips/values.yaml). To configure GitLab charts to use FIPS images, you need to provide custom Chart values using [Custom Config for Helm](https://gitlab.com/gitlab-org/gitlab-environment-toolkit/-/blob/main/docs/environment_advanced.md#helm).
+CNG uses a Helm Chart to manage which container images to deploy. By default, GET
+deploys the latest released versions that use Debian-based containers.
 
-The minimal `gitlab_charts.yml.j2` that I used:
+To switch to UBI-based containers, edit the Ansible `vars.yml` to use custom
+Charts variables:
+
+```yaml
+all:
+  vars:
+    ...
+    gitlab_charts_custom_config_file: '/path/to/gitlab-environment-toolkit/ansible/environments/gitlab-10k/inventory/charts.yml'
+```
+
+Now create `charts.yml` in the location specified above and specify tags with a `-fips` suffix.
+
+See our [Charts documentation on FIPS](https://docs.gitlab.com/charts/advanced/fips/index.html) for more details, including
+an [example values file](https://gitlab.com/gitlab-org/charts/gitlab/blob/master/examples/fips/values.yaml) as a reference.
+
+You can also use release tags, but the versioning is tricky because each
+component may use its own versioning scheme. For example, for GitLab v15.2:
 
 ```yaml
 global:
   image:
-    pullPolicy: Always  # You can drop this if you're using release tags.
     tagSuffix: -fips
-
-
-nginx-ingress:
-  controller:
+  certificates:
     image:
-      # NGINX Ingress controller fork:
-      #   https://gitlab.com/gitlab-org/cloud-native/charts/gitlab-ingress-nginx:
-      repository: registry.gitlab.com/gitlab-org/cloud-native/charts/gitlab-ingress-nginx/controller
-      digest: "" #empty to use the tag rather than the digest
+      tag: 20211220-r0
+  kubectl:
+    image:
+      tag: 1.18.20
 
+gitlab:
+  gitaly:
+    image:
+      tag: v15.2.0
+  gitlab-exporter:
+    image:
+      tag: 11.17.1
+  gitlab-shell:
+    image:
+      tag: v14.9.0
+  gitlab-mailroom:
+    image:
+      tag: v15.2.0
+  gitlab-pages:
+    image:
+      tag: v1.61.0
+  migrations:
+    image:
+      tag: v15.2.0
+  sidekiq:
+    image:
+      tag: v15.2.0
+  toolbox:
+    image:
+      tag: v15.2.0
+  webservice:
+    image:
+      tag: v15.2.0
+    workhorse:
+      tag: v15.2.0
 ```
-
-You can review more [example charts values](https://gitlab.com/gitlab-org/charts/gitlab/tree/master/examples/fips/values.yaml) that might be needed depending on your specific requirements. 
