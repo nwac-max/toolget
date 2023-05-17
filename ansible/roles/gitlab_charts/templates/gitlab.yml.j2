@@ -310,16 +310,8 @@ global:
   registry:
 {% if container_registry_enable %}
     enabled: true
-{% if container_registry_notification_token is defined %}
-    notificationSecret:
-      secret: gitlab-registry-notification
-      key: secret
-{% endif %}
 {% else %}
-# TODO is version check needed - could be fine for < 16.0? as it will be ignored
-{% if not (gitlab_version != '' and gitlab_version is version('16.0', '<')) %}
     enabled: false
-{% endif %}
 {% endif %}
 {% if cloud_native_hybrid_geo %}
   geo:
@@ -377,6 +369,11 @@ registry:
     key: config
 {% if cloud_provider == 'gcp' %}
     extraKey: key.json
+{% endif %}
+{% if container_registry_notification_token is defined %}
+  notificationSecret:
+    secret: gitlab-registry-notification
+    key: secret
 {% endif %}
 {% else %}
   enabled: false
