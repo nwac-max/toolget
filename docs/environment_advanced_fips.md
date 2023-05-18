@@ -65,6 +65,7 @@ Deploying a FIPS-enabled GitLab follows the same process as normal GitLab with m
      prefix = var.prefix
      ami_id = data.aws_ami.ubuntu_20_04_fips[0].id
      ...
+   }
    ```
 
 NOTE:
