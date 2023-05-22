@@ -78,13 +78,7 @@ to ignore AMI changes.
 
 #### Ansible (AWS)
 
-The standard Omnibus GitLab releases build their own OpenSSL library, which is
-not FIPS-validated. However, we have nightly builds that create Omnibus packages
-that link against the operating system's OpenSSL library. To use this package,
-update the `gitlab_edition` and `gitlab_repo_script_url` fields in the Ansible
-`vars.yml`. For example, you might modify
-`gitlab-environment-toolkit/ansible/environments/gitlab-10k/inventory/vars.yml`
-in this way:
+To use FIPS compliant Omnibus packages update the `gitlab_edition` and `gitlab_repo_script_url` fields in the `vars.yml`:
 
 ```yaml
 all:
@@ -96,7 +90,7 @@ all:
 
 ### Cloud Native - Hybrid
 
-##### Terraform: Use a custom EKS AMI
+##### Terraform - Use a custom EKS AMI
 
 1. Follow [these](https://docs.gitlab.com/ee/development/fips_compliance.html#build-a-custom-eks-ami) steps to create a custom EKS AMI
 
@@ -125,66 +119,28 @@ all:
 
 #### Ansible
 
-CNG uses a Helm Chart to manage which container images to deploy. By default, GET
-deploys the latest released versions that use Debian-based containers.
+In order to use FIPS enabled pods, follow the [instructions for custom charts](enviornment_advanced.md#helm).
 
-To switch to UBI-based containers, edit the Ansible `vars.yml` to use custom
-Charts variables:
+You will need to populate your `gitlab_charts.yml.j2` with to specify tags with a `-fips` suffix.
 
-```yaml
-all:
-  vars:
-    ...
-    gitlab_charts_custom_config_file: '/path/to/gitlab-environment-toolkit/ansible/environments/gitlab-10k/inventory/charts.yml'
-```
-
-Now create `charts.yml` in the location specified above and specify tags with a `-fips` suffix.
-
-See our [Charts documentation on FIPS](https://docs.gitlab.com/charts/advanced/fips/index.html) for more details, including
-an [example values file](https://gitlab.com/gitlab-org/charts/gitlab/blob/master/examples/fips/values.yaml) as a reference.
-
-You can also use release tags, but the versioning is tricky because each
-component may use its own versioning scheme. For example, for GitLab v15.2:
+A minimal set for specifying the latest version of images:
 
 ```yaml
 global:
   image:
+    pullPolicy: Always  # You can drop this if you're using release tags.
     tagSuffix: -fips
-  certificates:
-    image:
-      tag: 20211220-r0
-  kubectl:
-    image:
-      tag: 1.18.20
 
-gitlab:
-  gitaly:
+
+nginx-ingress:
+  controller:
     image:
-      tag: v15.2.0
-  gitlab-exporter:
-    image:
-      tag: 11.17.1
-  gitlab-shell:
-    image:
-      tag: v14.9.0
-  gitlab-mailroom:
-    image:
-      tag: v15.2.0
-  gitlab-pages:
-    image:
-      tag: v1.61.0
-  migrations:
-    image:
-      tag: v15.2.0
-  sidekiq:
-    image:
-      tag: v15.2.0
-  toolbox:
-    image:
-      tag: v15.2.0
-  webservice:
-    image:
-      tag: v15.2.0
-    workhorse:
-      tag: v15.2.0
+      # NGINX Ingress controller fork:
+      #   https://gitlab.com/gitlab-org/cloud-native/charts/gitlab-ingress-nginx:
+      repository: registry.gitlab.com/gitlab-org/cloud-native/charts/gitlab-ingress-nginx/controller
+      digest: "" #empty to use the tag rather than the digest
+
 ```
+
+This specifies using the `-fips` tagged images and updates the nginx ingress controller
+See the [FIPS complaince page](https://docs.gitlab.com/ee/development/fips_compliance.html#ansible-use-ubi-images) for more information on configuration options
