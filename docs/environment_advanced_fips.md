@@ -28,8 +28,7 @@ Deploying a FIPS-enabled GitLab follows the same process as normal GitLab with m
 
 ### Omnibus (AWS)
 
-#### Terraform
-
+#### Terraform - Use FIPS AMI
 
 1. Follow the guide to set up Terraform and Ansible.
 1. After [step 2b](https://gitlab.com/gitlab-org/gitlab-environment-toolkit/-/blob/main/docs/environment_quick_start_guide.md#2b-setup-config),
