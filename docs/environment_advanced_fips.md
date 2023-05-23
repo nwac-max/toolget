@@ -142,4 +142,4 @@ nginx-ingress:
 ```
 
 This specifies using the `-fips` tagged images and updates the nginx ingress controller
-See the [FIPS complaince page](https://docs.gitlab.com/ee/development/fips_compliance.html#ansible-use-ubi-images) for more information on configuration options
+See the [FIPS compliance page](https://docs.gitlab.com/ee/development/fips_compliance.html#ansible-use-ubi-images) for more information on configuration options
