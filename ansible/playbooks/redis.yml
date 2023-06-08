@@ -15,3 +15,7 @@
   roles:
     - redis
   become: true
+  environment:
+    HTTP_PROXY: "{{ proxy_host }}"
+    HTTPS_PROXY: "{{ proxy_host }}"
+    NO_PROXY: "{{ no_proxy }}"

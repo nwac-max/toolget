@@ -11,3 +11,8 @@
 - hosts: localhost
   roles:
     - { role: gitlab_charts, when: "cloud_native_hybrid_environment" }
+  environment:
+    HTTP_PROXY: "{{ proxy_host }}"
+    HTTPS_PROXY: "{{ proxy_host }}"
+    K8S_AUTH_PROXY: "{{ proxy_host }}"
+    NO_PROXY: "{{ no_proxy }}"

@@ -15,6 +15,11 @@
         name: gitlab_geo
         tasks_from: failover-disable-primary
       tags: disable-primary
+      environment:
+        HTTP_PROXY: "{{ proxy_host }}"
+        HTTPS_PROXY: "{{ proxy_host }}"
+        K8S_AUTH_PROXY: "{{ proxy_host }}"
+        NO_PROXY: "{{ no_proxy }}"
 
 - hosts: all:!gitlab_cluster:!ungrouped
   become: true
@@ -29,3 +34,8 @@
         name: gitlab_geo
         tasks_from: failover-promote-secondary
       tags: promote-secondary
+      environment:
+        HTTP_PROXY: "{{ proxy_host }}"
+        HTTPS_PROXY: "{{ proxy_host }}"
+        K8S_AUTH_PROXY: "{{ proxy_host }}"
+        NO_PROXY: "{{ no_proxy }}"

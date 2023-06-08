@@ -10,3 +10,8 @@
       import_role:
         name: gitlab_geo
         tasks_from: recovery
+      environment:
+        HTTP_PROXY: "{{ proxy_host }}"
+        HTTPS_PROXY: "{{ proxy_host }}"
+        K8S_AUTH_PROXY: "{{ proxy_host }}"
+        NO_PROXY: "{{ no_proxy }}"
