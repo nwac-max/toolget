@@ -14,12 +14,18 @@ resource "google_storage_bucket" "gitlab_object_storage_buckets" {
   labels = var.object_storage_labels
 }
 
-resource "google_storage_bucket_iam_binding" "gitlab_object_storage_buckets_binding" {
-  for_each = google_storage_bucket.gitlab_object_storage_buckets
-  bucket   = each.value.name
-  role     = "roles/storage.objectAdmin"
+resource "google_storage_bucket_iam_member" "gitlab_rails_object_storage_buckets_member" {
+  for_each = var.gitlab_rails_node_count > 0 ? google_storage_bucket.gitlab_object_storage_buckets : tomap({})
 
-  members = [
-    "projectEditor:${var.project}",
-  ]
+  bucket = each.value.name
+  role   = "roles/storage.objectAdmin"
+  member = "serviceAccount:${module.gitlab_rails.service_account_email}"
+}
+
+resource "google_storage_bucket_iam_member" "gitlab_sidekiq_object_storage_buckets_member" {
+  for_each = var.sidekiq_node_count > 0 ? google_storage_bucket.gitlab_object_storage_buckets : tomap({})
+
+  bucket = each.value.name
+  role   = "roles/storage.objectAdmin"
+  member = "serviceAccount:${module.sidekiq.service_account_email}"
 }

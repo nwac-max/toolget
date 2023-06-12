@@ -17,6 +17,12 @@ module "gitlab_rails" {
   zones             = var.zones
   setup_external_ip = var.setup_external_ips
 
+  iam_roles = [
+    {
+      role = "roles/iam.serviceAccountTokenCreator"
+    }
+  ]
+
   geo_site       = var.geo_site
   geo_deployment = var.geo_deployment
 

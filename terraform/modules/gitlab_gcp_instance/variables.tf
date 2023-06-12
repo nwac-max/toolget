@@ -46,9 +46,18 @@ variable "label_secondaries" {
   default = false
 }
 
-variable "scopes" {
+variable "iam_scopes" {
   type    = list(string)
-  default = []
+  default = ["cloud-platform"]
+}
+#variable "iam_roles" {
+#  type    = list(string)
+#  default = [] 
+#}
+
+variable "iam_roles" {
+  type    = any
+  default = [] 
 }
 
 variable "geo_site" {

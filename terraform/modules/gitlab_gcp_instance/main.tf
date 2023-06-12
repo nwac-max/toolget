@@ -9,39 +9,6 @@ terraform {
   }
 }
 
-locals {
-  node_data_disks = flatten([
-    for i in range(var.node_count) :
-    [
-      for data_disk in var.disks : {
-        device_name = try(data_disk.name, data_disk.device_name)
-        size        = lookup(data_disk, "size", var.disk_size)
-        type        = lookup(data_disk, "type", var.disk_type)
-        node_num    = i
-        zone        = var.zones == null ? null : element(var.zones, i)
-      }
-    ]
-  ])
-  name_prefix = var.name_override == null ? "${var.prefix}-${var.node_type}" : var.name_override
-}
-
-resource "google_compute_disk" "gitlab" {
-  for_each = { for d in local.node_data_disks : "${d.device_name}-${d.node_num}" => d }
-  name     = "${local.name_prefix}-${each.value.device_name}-${each.value.node_num}"
-  type     = each.value.type
-  size     = each.value.size
-  zone     = each.value.zone
-}
-
-resource "google_compute_address" "gitlab" {
-  count = length(var.external_ips) == 0 && var.setup_external_ip ? var.node_count : 0
-  name  = "${local.name_prefix}-ip-${count.index + 1}"
-}
-
-locals {
-  external_ips = length(var.external_ips) == 0 ? google_compute_address.gitlab[*].address : var.external_ips
-}
-
 resource "google_compute_instance" "gitlab" {
   count        = var.node_count
   name         = "${local.name_prefix}-${count.index + 1}"
@@ -89,8 +56,18 @@ resource "google_compute_instance" "gitlab" {
     }
   }
 
-  service_account {
-    scopes = concat(["storage-rw"], var.scopes)
+  #service_account {
+  #  email  = local.service_account_create ? google_service_account.gitlab[0].email : null
+  #  scopes = var.iam_scopes
+  #}
+
+  dynamic "service_account" {
+    for_each = range(local.service_account_create ? 1 : 0)
+
+    content {
+      email = google_service_account.gitlab[0].email
+      scopes = var.iam_scopes
+    }
   }
 
   lifecycle {
@@ -107,4 +84,67 @@ resource "google_compute_instance" "gitlab" {
       device_name = attached_disk.value["device_name"]
     }
   }
+}
+
+locals {
+  name_prefix = var.name_override == null ? "${var.prefix}-${var.node_type}" : var.name_override
+
+  external_ips = length(var.external_ips) == 0 ? google_compute_address.gitlab[*].address : var.external_ips
+
+  service_account_create = var.node_count > 0 && length(var.iam_roles) > 0
+
+  node_data_disks = flatten([
+    for i in range(var.node_count) :
+    [
+      for data_disk in var.disks : {
+        device_name = try(data_disk.name, data_disk.device_name)
+        size        = lookup(data_disk, "size", var.disk_size)
+        type        = lookup(data_disk, "type", var.disk_type)
+        node_num    = i
+        zone        = var.zones == null ? null : element(var.zones, i)
+      }
+    ]
+  ])
+}
+
+## Service Account
+resource "google_service_account" "gitlab" {
+  count = local.service_account_create ? 1 : 0
+
+  # Ensure account ID is 30 characters or less by trimming and only using alnum characters
+  account_id   = format("%.10s-%.20s", replace("${var.prefix}", "/\\W/", ""), replace("${var.node_type}", "/\\W/", ""))
+  display_name = "${local.name_prefix}"
+}
+
+resource "google_project_iam_member" "gitlab" {
+  count = local.service_account_create ? length(var.iam_roles) : 0
+
+  project = google_service_account.gitlab[0].project
+  member  = "serviceAccount:${google_service_account.gitlab[0].email}"
+  role    = var.iam_roles[count.index].role
+
+  dynamic "condition" {
+    for_each = range(can(var.iam_roles[count.index].condition) ? 1 : 0)
+
+    content {
+      title       = var.iam_roles[count.index].condition.title
+      description = lookup(var.iam_roles[count.index].condition, "description", null)
+      expression  = var.iam_roles[count.index].condition.expression
+    }
+  }
+}
+
+## Data Disks
+resource "google_compute_disk" "gitlab" {
+  for_each = { for d in local.node_data_disks : "${d.device_name}-${d.node_num}" => d }
+  name     = "${local.name_prefix}-${each.value.device_name}-${each.value.node_num}"
+  type     = each.value.type
+  size     = each.value.size
+  zone     = each.value.zone
+}
+
+## External IP
+resource "google_compute_address" "gitlab" {
+  count = length(var.external_ips) == 0 && var.setup_external_ip ? var.node_count : 0
+  name  = "${local.name_prefix}-ip-${count.index + 1}"
 }

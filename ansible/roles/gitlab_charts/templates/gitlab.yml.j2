@@ -385,9 +385,6 @@ registry:
   storage:
     secret: gitlab-container-registry-object-storage-key
     key: config
-{% if cloud_provider == 'gcp' %}
-    extraKey: key.json
-{% endif %}
 {% else %}
   enabled: false
 {% endif %}
