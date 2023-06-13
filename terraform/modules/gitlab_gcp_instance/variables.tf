@@ -50,14 +50,9 @@ variable "iam_scopes" {
   type    = list(string)
   default = ["cloud-platform"]
 }
-#variable "iam_roles" {
-#  type    = list(string)
-#  default = [] 
-#}
-
 variable "iam_roles" {
   type    = any
-  default = [] 
+  default = []
 }
 
 variable "geo_site" {

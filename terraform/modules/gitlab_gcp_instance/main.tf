@@ -56,16 +56,11 @@ resource "google_compute_instance" "gitlab" {
     }
   }
 
-  #service_account {
-  #  email  = local.service_account_create ? google_service_account.gitlab[0].email : null
-  #  scopes = var.iam_scopes
-  #}
-
   dynamic "service_account" {
     for_each = range(local.service_account_create ? 1 : 0)
 
     content {
-      email = google_service_account.gitlab[0].email
+      email  = google_service_account.gitlab[0].email
       scopes = var.iam_scopes
     }
   }
@@ -113,7 +108,7 @@ resource "google_service_account" "gitlab" {
 
   # Ensure account ID is 30 characters or less by trimming and only using alnum characters
   account_id   = format("%.10s-%.20s", replace("${var.prefix}", "/\\W/", ""), replace("${var.node_type}", "/\\W/", ""))
-  display_name = "${local.name_prefix}"
+  display_name = local.name_prefix
 }
 
 resource "google_project_iam_member" "gitlab" {
