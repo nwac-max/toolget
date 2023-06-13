@@ -83,7 +83,7 @@ resource "google_container_node_pool" "gitlab_webservice_pool" {
     disk_size_gb = coalesce(var.webservice_node_pool_disk_size, var.default_disk_size)
 
     service_account = google_service_account.gitlab_gke_webservice_service_account[0].email
-    oauth_scopes = [ "https://www.googleapis.com/auth/cloud-platform" ]  # https://cloud.google.com/compute/docs/access/create-enable-service-accounts-for-instances#best_practices
+    oauth_scopes = [ "https://www.googleapis.com/auth/cloud-platform" ] # https://cloud.google.com/compute/docs/access/create-enable-service-accounts-for-instances#best_practices
 
     shielded_instance_config {
       enable_secure_boot = var.machine_secure_boot
@@ -152,7 +152,7 @@ resource "google_container_node_pool" "gitlab_sidekiq_pool" {
     disk_size_gb = coalesce(var.sidekiq_node_pool_disk_size, var.default_disk_size)
 
     service_account = google_service_account.gitlab_gke_sidekiq_service_account[0].email
-    oauth_scopes = [ "https://www.googleapis.com/auth/cloud-platform" ]  # https://cloud.google.com/compute/docs/access/create-enable-service-accounts-for-instances#best_practices
+    oauth_scopes = [ "https://www.googleapis.com/auth/cloud-platform" ] # https://cloud.google.com/compute/docs/access/create-enable-service-accounts-for-instances#best_practices
 
     shielded_instance_config {
       enable_secure_boot = var.machine_secure_boot
@@ -221,7 +221,7 @@ resource "google_container_node_pool" "gitlab_supporting_pool" {
     disk_size_gb = coalesce(var.supporting_node_pool_disk_size, var.default_disk_size)
 
     service_account = google_service_account.gitlab_gke_supporting_service_account[0].email
-    oauth_scopes = [ "https://www.googleapis.com/auth/cloud-platform" ]  # https://cloud.google.com/compute/docs/access/create-enable-service-accounts-for-instances#best_practices
+    oauth_scopes = [ "https://www.googleapis.com/auth/cloud-platform" ] # https://cloud.google.com/compute/docs/access/create-enable-service-accounts-for-instances#best_practices
 
     shielded_instance_config {
       enable_secure_boot = var.machine_secure_boot
