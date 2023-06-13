@@ -6,7 +6,7 @@ resource "google_storage_bucket" "gitlab_object_storage_buckets" {
   force_destroy = var.object_storage_force_destroy
 
   uniform_bucket_level_access = true
-  public_access_prevention    = true
+  public_access_prevention    = "enforced"
 
   versioning {
     enabled = var.object_storage_versioning
