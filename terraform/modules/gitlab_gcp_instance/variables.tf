@@ -48,7 +48,7 @@ variable "label_secondaries" {
 
 variable "iam_scopes" {
   type    = list(string)
-  default = ["cloud-platform"]
+  default = ["cloud-platform"]  # https://cloud.google.com/compute/docs/access/create-enable-service-accounts-for-instances#best_practices
 }
 variable "iam_roles" {
   type    = any

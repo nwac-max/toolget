@@ -107,7 +107,7 @@ resource "google_service_account" "gitlab" {
   count = local.service_account_create ? 1 : 0
 
   # Ensure account ID is 30 characters or less by trimming and only using alnum characters
-  account_id   = format("%.10s-%.20s", replace("${var.prefix}", "/\\W/", ""), replace("${var.node_type}", "/\\W/", ""))
+  account_id   = format("%.10s-%.20s", replace(var.prefix, "/\\W/", ""), replace(var.node_type, "/\\W/", ""))
   display_name = local.name_prefix
 }
 
