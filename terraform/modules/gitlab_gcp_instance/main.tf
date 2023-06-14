@@ -56,13 +56,9 @@ resource "google_compute_instance" "gitlab" {
     }
   }
 
-  dynamic "service_account" {
-    for_each = range(local.service_account_create ? 1 : 0)
-
-    content {
-      email  = google_service_account.gitlab[0].email
-      scopes = var.iam_scopes
-    }
+  service_account {
+    email  = google_service_account.gitlab[0].email
+    scopes = var.iam_scopes
   }
 
   lifecycle {
@@ -86,8 +82,6 @@ locals {
 
   external_ips = length(var.external_ips) == 0 ? google_compute_address.gitlab[*].address : var.external_ips
 
-  service_account_create = var.node_count > 0 && length(var.iam_roles) > 0
-
   node_data_disks = flatten([
     for i in range(var.node_count) :
     [
@@ -104,7 +98,7 @@ locals {
 
 ## Service Account
 resource "google_service_account" "gitlab" {
-  count = local.service_account_create ? 1 : 0
+  count = min(var.node_count, 1)
 
   # Ensure account ID is 30 characters or less by trimming and only using alnum characters
   account_id   = format("%.10s-%.20s", replace(var.prefix, "/\\W/", ""), replace(var.node_type, "/\\W/", ""))
@@ -112,7 +106,7 @@ resource "google_service_account" "gitlab" {
 }
 
 resource "google_project_iam_member" "gitlab" {
-  count = local.service_account_create ? length(var.iam_roles) : 0
+  count = var.node_count > 0 ? length(var.iam_roles) : 0
 
   project = google_service_account.gitlab[0].project
   member  = "serviceAccount:${google_service_account.gitlab[0].email}"
