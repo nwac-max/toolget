@@ -12,7 +12,6 @@
 - [GitLab Environment Toolkit - Advanced - Geo](environment_advanced_geo.md)
 - [GitLab Environment Toolkit - Advanced - Monitoring](environment_advanced_monitoring.md)
 - [GitLab Environment Toolkit - Upgrades (Toolkit, Environment)](environment_upgrades.md)
-- [GitLab Environment Toolkit - Legacy Setups](environment_legacy.md)
 - [GitLab Environment Toolkit - Considerations After Deployment - Backups, Security](environment_post_considerations.md)
 - [GitLab Environment Toolkit - Troubleshooting](environment_troubleshooting.md)
 
@@ -62,6 +61,8 @@ Each environment is recommended to have its own project on GCP for various reaso
 
 Existing projects can also be used, but this should be checked with the Project's stakeholders as this will affect things such as total CPU quotas for example.
 
+:information_source:&nbsp; Ensure that you have the [Service Usage API](https://console.cloud.google.com/apis/api/serviceusage.googleapis.com/overview) and [Compute Engine API](https://console.developers.google.com/apis/api/compute.googleapis.com/overview) enabled.
+
 ### 3. Setup Provider Authentication - GCP Service Account
 
 Authentication with GCP directly is done with a [Service Account](https://cloud.google.com/iam/docs/understanding-service-accounts), which is required by both Terraform and Ansible.
@@ -103,6 +104,12 @@ for the account to enable SSH access to the created VMs on GCP, which is require
 
    ```terminal
    gcloud config set project <project-id>
+   ```
+
+1. Enable OS Login by setting the metadata `enable-oslogin=TRUE`. This can either be set [project-wide](https://cloud.google.com/compute/docs/metadata/setting-custom-metadata#set-projectwide) or [per instance](https://cloud.google.com/compute/docs/metadata/setting-custom-metadata#set-custom), once the instances have been provisioned by Terraform. To set the metadata project-wide, run the following command:
+
+   ```terminal
+   gcloud compute project-info add-metadata --metadata enable-oslogin=TRUE
    ```
 
 1. Login as the Service Account user via its key created in the last step
@@ -148,9 +155,9 @@ After the Bucket is created this is all that's required for now. We'll configure
 
 A static IP can be generated in GCP as follows:
 
-- Reserve a static external IP address in your project [as detailed in the GCP docs](https://cloud.google.com/compute/docs/ip-addresses/reserve-static-external-ip-address)
-- Use the default options when given a choice
-- Ensure IP has unique name
+- Reserve a static external IP address in your project [as detailed in the GCP docs](https://cloud.google.com/compute/docs/ip-addresses/reserve-static-external-ip-address).
+- Use the default options when given a choice and ensure the IP is **regional**.
+- Ensure IP has a unique name.
 
 Once the IP is available take note of it for later.
 
@@ -248,7 +255,7 @@ After the container is created this is all that's required for now. We'll config
 A static IP can be generated in Azure as follows:
 
 - Reserve a static external IP address in your resource group [as detailed in the Azure docs](https://docs.microsoft.com/en-us/azure/virtual-network/create-public-ip-portal?tabs=option-create-public-ip-standard-zones)
-- Make sure to select the _[Standard SKU](https://docs.microsoft.com/en-us/azure/virtual-network/public-ip-addresses#standard)_ to ensure that the allocation is static
+- Make sure to select the _[Standard SKU](https://learn.microsoft.com/en-us/azure/virtual-network/ip-services/create-public-ip-portal?tabs=option-1-create-public-ip-standard#create-a-standard-sku-public-ip-address)_ to ensure that the allocation is static
 
 Once the IP is available take note of its name for later.
 

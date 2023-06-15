@@ -12,7 +12,6 @@
 - [GitLab Environment Toolkit - Advanced - Geo](environment_advanced_geo.md)
 - [GitLab Environment Toolkit - Advanced - Monitoring](environment_advanced_monitoring.md)
 - [GitLab Environment Toolkit - Upgrades (Toolkit, Environment)](environment_upgrades.md)
-- [GitLab Environment Toolkit - Legacy Setups](environment_legacy.md)
 - [GitLab Environment Toolkit - Considerations After Deployment - Backups, Security](environment_post_considerations.md)
 - [GitLab Environment Toolkit - Troubleshooting](environment_troubleshooting.md)
 
@@ -20,7 +19,7 @@ On this page you'll find a Quick Start Guide where we go through the steps with 
 
 For the purpose of this guide we'll go through the steps required for one of the more common setups - An [Omnibus 10k Reference Architecture](https://docs.gitlab.com/ee/administration/reference_architectures/10k_users.html) on Amazon Web Services (AWS).
 
-:information_source:&nbsp; This quick guide won't cover all the potential options available and assumes a working knowledge of Terraform, Ansible and GitLab. It's recommended you still read the docs in full to ensure the environment is configured as per your requirements.
+:information_source:&nbsp; This quick guide won't cover all the potential options available and assumes a good working knowledge of Terraform, Ansible and GitLab. It's recommended you still read the docs in full to ensure the environment is configured as per your requirements.
 
 [[_TOC_]]
 
@@ -111,13 +110,13 @@ Config is recommended to be placed in a new folder named after the environment u
 
 First we need to install Terraform. To easily switch between Terraform versions we recommend installing with [`asdf`](https://asdf-vm.com/#/) as follows:
 
-1. Install `asdf` as per its [documentation](https://asdf-vm.com/#/core-manage-asdf?id=install)
+1. Install `asdf` as per its [documentation](https://asdf-vm.com/guide/getting-started.html)
 1. Add the Terraform asdf plugin, the intended version and set it to be the main on your PATH:
 
     ```sh
     asdf plugin add terraform
-    asdf install terraform 1.1.0
-    asdf global terraform 1.1.0
+    asdf install terraform 1.2.0
+    asdf global terraform 1.2.0
     ```
 
 Terraform should now be installed and ready on your `PATH`.
@@ -298,7 +297,7 @@ First we need to install Ansible. There are various ways to install Ansible, we 
 1. Install Ansible Galaxy Collections and Roles:
 
     ```sh
-    ansible-galaxy install -r ansible/requirements/ansible-galaxy-requirements.yml
+    ansible-galaxy install -r ansible/requirements/ansible-galaxy-requirements.yml --force
     ```
 
 1. Install OpenSSH Client if not already installed as per your OS.
@@ -343,7 +342,7 @@ Next is the Environment config file that contains all the config for configuring
 
 <details><summary>Environment - <code>gitlab-environment-toolkit/ansible/environments/&#60;ENV_NAME&#62;/inventory/vars.yml</code></summary>
 
-:information_source:&nbsp; [As mentioned earlier in this guide](#select-passwords--tokens) all `<*_PASSWORD>` and `<*_TOKEN>` entries should be replaced with your own.
+:information_source:&nbsp; [As mentioned earlier in this guide](#select-passwords-tokens) all `<*_PASSWORD>` and `<*_TOKEN>` entries should be replaced with your own.
 
 ```yaml
 all:

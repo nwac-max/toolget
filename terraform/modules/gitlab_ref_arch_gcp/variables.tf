@@ -15,7 +15,7 @@ variable "geo_deployment" {
 # GCP Settings
 variable "machine_image" {
   type    = string
-  default = "ubuntu-1804-lts"
+  default = "ubuntu-2004-lts"
 }
 
 variable "default_disk_size" {
@@ -230,6 +230,27 @@ variable "monitor_disk_size" {
   default = null
 }
 variable "monitor_disks" {
+  type    = list(any)
+  default = []
+}
+
+variable "opensearch_vm_node_count" {
+  type    = number
+  default = 0
+}
+variable "opensearch_vm_machine_type" {
+  type    = string
+  default = ""
+}
+variable "opensearch_vm_disk_type" {
+  type    = string
+  default = "pd-ssd"
+}
+variable "opensearch_vm_disk_size" {
+  type    = string
+  default = "500"
+}
+variable "opensearch_vm_disks" {
   type    = list(any)
   default = []
 }

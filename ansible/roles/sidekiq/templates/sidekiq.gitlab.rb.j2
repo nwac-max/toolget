@@ -9,10 +9,7 @@ alertmanager['enable'] = false
 grafana['enable'] = false
 gitlab_exporter['enable'] = false
 nginx['enable'] = false
-
-{% if gitlab_version == '' or gitlab_version is version('13.5', '>') %}
 gitlab_kas['enable'] = false
-{% endif %}
 
 external_url '{{ external_url_sanitised }}'
 
@@ -32,13 +29,15 @@ user['gid'] = 9000
 web_server['uid'] = 9001
 web_server['gid'] = 9001
 
-# Monitoring
+{% if 'consul' in groups %}
+# Consul Agent (Monitoring Auto Discovery)
 consul['enable'] = true
 consul['configuration'] = {
   bind_addr: '{{ ansible_default_ipv4.address }}',
-  retry_join: %w({{ (consul_int_addrs | join(' ')) if 'consul' in groups else consul_single_server_int_addr }})
+  retry_join: %w({{ (consul_int_addrs | join(' ')) }})
 }
 consul['monitoring_service_discovery'] = true
+{% endif %}
 
 node_exporter['listen_address'] = '0.0.0.0:9100'
 
@@ -47,11 +46,10 @@ node_exporter['listen_address'] = '0.0.0.0:9100'
 
 {% if gitlab_object_storage_type == 'object_storage' and cloud_provider != 'none' %}
 gitlab_rails['object_store']['enabled'] = true
-gitlab_rails['object_store']['proxy_download'] = true
 
 ### Provider-specific connection settings
 gitlab_rails['object_store']['connection'] = {
-  {{ lookup('template', 'object_storage.' + cloud_provider + '.rb.j2') | indent(width=2) }}
+  {{ lookup('template', 'object_storage/' + cloud_provider + '.rb.j2') | indent(width=2) }}
 }
 
 gitlab_rails['object_store']['objects']['artifacts']['bucket'] = "{{ gitlab_object_storage_artifacts_bucket }}"
@@ -64,7 +62,7 @@ gitlab_rails['object_store']['objects']['uploads']['bucket'] = "{{ gitlab_object
 
 ## Object Storage - separated backups storage
 gitlab_rails['backup_upload_connection'] = {
-  {{ lookup('template', 'object_storage.' + cloud_provider + '.rb.j2') | indent(width=2) }}
+  {{ lookup('template', 'object_storage/' + cloud_provider + '.rb.j2') | indent(width=2) }}
 }
 gitlab_rails['backup_upload_remote_directory'] = "{{ gitlab_object_storage_backups_bucket }}"
 {% elif gitlab_object_storage_type == 'nfs'%}
@@ -84,24 +82,29 @@ gitlab_rails['redis_host'] = '{{ redis_host }}'
 gitlab_rails['redis_port'] = '{{ redis_port }}'
 gitlab_rails['redis_password'] = '{{ redis_password }}'
 gitlab_rails['redis_ssl'] = {{ redis_external_ssl | lower }}
+gitlab_rails['redis_enable_client'] = {{ redis_external_enable_client | lower }}
 
 {% elif redis_cache_external and redis_persistent_external %}
 ### Separate Queues
-gitlab_rails['redis_cache_instance'] = '{{ "rediss" if redis_external_ssl else "redis" }}://:{{ redis_cache_password}}@{{ redis_cache_host }}:{{ redis_cache_port }}'
-gitlab_rails['redis_queues_instance'] = '{{ "rediss" if redis_external_ssl else "redis" }}://:{{ redis_persistent_password}}@{{ redis_persistent_host }}:{{ redis_persistent_port }}'
-gitlab_rails['redis_shared_state_instance'] = '{{ "rediss" if redis_external_ssl else "redis" }}://:{{ redis_persistent_password}}@{{ redis_persistent_host }}:{{ redis_persistent_port }}'
-gitlab_rails['redis_actioncable_instance'] = '{{ "rediss" if redis_external_ssl else "redis" }}://:{{ redis_persistent_password}}@{{ redis_persistent_host }}:{{ redis_persistent_port }}'
+#### Default
+gitlab_rails['redis_host'] = '{{ redis_persistent_host }}'
+gitlab_rails['redis_port'] = '{{ redis_persistent_port }}'
+gitlab_rails['redis_password'] = '{{ redis_persistent_password }}'
+gitlab_rails['redis_ssl'] = {{ redis_persistent_external_ssl | lower }}
+
+#### Cache
+gitlab_rails['redis_cache_instance'] = '{{ "rediss" if redis_cache_external_ssl else "redis" }}://:{{ redis_cache_password}}@{{ redis_cache_host }}:{{ redis_cache_port }}'
 
 {% elif 'redis' in groups %}
 ## Redis Omnibus - Separate Node(s)
-### Combined Queues
+### Single Node - Combined Queues
 {% if groups['redis'] | length == 1 %}
-#### Separate Single Node
 gitlab_rails['redis_port'] = '{{ redis_port }}'
 gitlab_rails['redis_host'] = '{{ redis_host }}'
 gitlab_rails['redis_password'] = '{{ redis_password }}'
+
 {% elif groups['redis'] | length > 1 %}
-#### Separate Multi Node
+### Multi Node - Combined Queues
 redis['master_name'] = 'gitlab-redis'
 redis['master_password'] = '{{ redis_password }}'
 
@@ -111,31 +114,23 @@ gitlab_rails['redis_sentinels'] = [
 {% endfor %}
 ]
 {% endif %}
-{% elif 'redis_cache' in groups and 'redis_persistent' in groups %}
-### Separate Queues
-#### Separate Multi Node
-gitlab_rails['redis_cache_instance'] = 'redis://:{{ redis_cache_password }}@gitlab-redis-cache'
-gitlab_rails['redis_queues_instance'] = 'redis://:{{ redis_persistent_password }}@gitlab-redis-persistent'
-gitlab_rails['redis_shared_state_instance'] = 'redis://:{{ redis_persistent_password }}@gitlab-redis-persistent'
-gitlab_rails['redis_actioncable_instance'] = 'redis://:{{ redis_persistent_password }}@gitlab-redis-persistent'
 
+{% elif 'redis_cache' in groups and 'redis_persistent' in groups %}
+### Multi Node - Separate Queues
+#### Default
+redis['master_name'] = 'gitlab-redis-persistent'
+redis['master_password'] = '{{ redis_persistent_password }}'
+
+gitlab_rails['redis_sentinels'] = [
+{% for ip in redis_persistent_int_addrs %}
+  {host: '{{ ip }}', port: {{ redis_sentinel_port }}},
+{% endfor %}
+]
+
+#### Cache
+gitlab_rails['redis_cache_instance'] = 'redis://:{{ redis_cache_password }}@gitlab-redis-cache'
 gitlab_rails['redis_cache_sentinels'] = [
 {% for ip in redis_cache_int_addrs %}
-  {host: '{{ ip }}', port: {{ redis_sentinel_port }}},
-{% endfor %}
-]
-gitlab_rails['redis_queues_sentinels'] = [
-{% for ip in redis_persistent_int_addrs %}
-  {host: '{{ ip }}', port: {{ redis_sentinel_port }}},
-{% endfor %}
-]
-gitlab_rails['redis_shared_state_sentinels'] = [
-{% for ip in redis_persistent_int_addrs %}
-  {host: '{{ ip }}', port: {{ redis_sentinel_port }}},
-{% endfor %}
-]
-gitlab_rails['redis_actioncable_sentinels'] = [
-{% for ip in redis_persistent_int_addrs %}
   {host: '{{ ip }}', port: {{ redis_sentinel_port }}},
 {% endfor %}
 ]
@@ -169,11 +164,6 @@ gitlab_rails['auto_migrate'] = false
 gitlab_rails['env'] = {
   # Sidekiq Memory Killer - Disabled by default due to https://gitlab.com/gitlab-org/gitlab/-/issues/225909
   "SIDEKIQ_MEMORY_KILLER_MAX_RSS" => {{ sidekiq_memory_killer_max_rss }}
-
-{% if 'jaeger' in groups %}
-  # Jaeger
-  "GITLAB_TRACING" => "opentracing://jaeger?http_endpoint=http%3A%2F%2F{{ jaeger_int_addr }}%3A14268%2Fapi%2Ftraces&sampler=const&sampler_param=0.1"
-{% endif %}
 }
 
 # Gitaly
@@ -198,6 +188,10 @@ git_data_dirs({
   "storage{{loop.index + 1}}" => { 'gitaly_address' => "{{ 'tls' if gitaly_ssl else 'tcp' }}://{{ gitaly_secondary_ip }}:{{ gitaly_ssl_port if gitaly_ssl else '8075' }}" },
 {% endfor %}
 })
+{% endif %}
+
+{% if container_registry_enable %}
+registry_external_url "{{ container_registry_external_url }}"
 {% endif %}
 
 geo_confs = Dir.glob(File.join("/etc/gitlab/", "gitlab.geo.*.rb"))

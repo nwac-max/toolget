@@ -12,13 +12,12 @@
 - [GitLab Environment Toolkit - Advanced - Geo](environment_advanced_geo.md)
 - [GitLab Environment Toolkit - Advanced - Monitoring](environment_advanced_monitoring.md)
 - [GitLab Environment Toolkit - Upgrades (Toolkit, Environment)](environment_upgrades.md)
-- [GitLab Environment Toolkit - Legacy Setups](environment_legacy.md)
 - [GitLab Environment Toolkit - Considerations After Deployment - Backups, Security](environment_post_considerations.md)
 - [GitLab Environment Toolkit - Troubleshooting](environment_troubleshooting.md)
 
 The Toolkit aims to enable you to configure SSL encryption for your GitLab environment.
 
-Encryption is an involved area that can become complex with various ways to configure depending on your requirements. With GitLab there are two general areas of Encryption the Toolkit seeks to enable you to configure - External and Internal SSL:
+Encryption is an complex area that can become complex with various ways to configure depending on your requirements. With GitLab there are two general areas of Encryption the Toolkit seeks to enable you to configure - External and Internal SSL:
 
 - External SSL - Where external connections to the main URL are encrypted. Also called External SSL Termination.
 - Internal SSL - Where internal connections between GitLab components are encrypted.
@@ -114,7 +113,7 @@ Once the config is in place you're ready to [configure the environment](#configu
 
 ### Configure the environment
 
-With the files and config in place all that's left is to update the environment. This can be done [the same as a normal environment update](environment_configure.md#3-configure-update).
+With the files and config in place all that's left is to update the environment. This can be done [the same as a normal environment update](environment_configure.md#4-configure).
 
 As an alternative you can also just reconfigure the specific nodes, depending on the type of environment, that will avoid doing a version update of GitLab as follows:
 
@@ -123,7 +122,7 @@ As an alternative you can also just reconfigure the specific nodes, depending on
 
 ## Internal SSL
 
-Unlike External SSL, Internal SSL is typically more involved. This is due to both servers and clients needing to be configured as well as each GitLab component, some being third party, each having their own implementations and options.
+Unlike External SSL, Internal SSL is typically more complex. This is due to both servers and clients needing to be configured as well as each GitLab component, some being third party, each having their own implementations and options.
 
 Due to this, how the Toolkit approaches Internal SSL varies depending on the component, and it's implementation as follows:
 
@@ -143,7 +142,7 @@ When preparing the certificates the following conditions should be met:
 - Certificates are in the `.pem` format and Keys in the `.pem` or `.key` format.
 - Certificates must contain a Subject Alternative Name (SAN) as Common Name (CN) use only is deprecated.
 - The files will be copied to each component node group. As such the SAN entries should either match each node group machine's specific hostname or be an appropriate wildcard.
-  - :information_source:&nbsp; The Toolkit by default uses IPs for internal connections. [However, this can be switched to use internal hostnames as discovered by Ansible](environment_advanced_network.md#configuring-internal-connection-type-ips--hostnames) which is generally preferred for Internal SSL.
+  - :information_source:&nbsp; The Toolkit by default uses IPs for internal connections. [However, this can be switched to use internal hostnames as discovered by Ansible](environment_advanced_network.md#configuring-internal-connection-type-ips-hostnames) which is generally preferred for Internal SSL.
   - :information_source:&nbsp; Terraform output contains the Hostnames / IPs for you to configure your certificates with.
 - For GitLab components to verify each certificate you will need either the CA file for your certificates or to upload the certificate itself to client components. Further guidance on this is given later.
 

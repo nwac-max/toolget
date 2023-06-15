@@ -1,8 +1,8 @@
 include:
-  - template: Security/Dependency-Scanning.gitlab-ci.yml
-  - template: Security/Secret-Detection.gitlab-ci.yml
-  - template: Security/Container-Scanning.gitlab-ci.yml
-  - template: Security/SAST-IaC.latest.gitlab-ci.yml
+  - template: Jobs/Dependency-Scanning.latest.gitlab-ci.yml
+  - template: Jobs/Secret-Detection.latest.gitlab-ci.yml
+  - template: Jobs/Container-Scanning.latest.gitlab-ci.yml
+  - template: Jobs/SAST-IaC.latest.gitlab-ci.yml
   - project: 'gitlab-org/quality/pipeline-common'
     file:
       - '/ci/danger-review.yml'
@@ -47,8 +47,6 @@ gemnasium-dependency_scanning:
     - !reference [.on_merge_request_and_merged_events, rules]
 
 gemnasium-python-dependency_scanning:
-  variables:
-    DS_MAJOR_VERSION: 2-python-3.9
   rules:
     - !reference [.on_merge_request_and_merged_events, rules]
 
@@ -92,7 +90,7 @@ check:tflint:
     name: ghcr.io/terraform-linters/tflint:latest
     entrypoint: [""]
   script:
-    - find terraform/modules/* -type d -prune -not -path templates -print0 | xargs -0 -n1 -I % sh -c "printf '\n%\n' && tflint -c .tflint.hcl %"
+    - find terraform/modules/* -type d -prune -not -path templates -print0 | xargs -0 -n1 -I % sh -c "printf '\n%\n' && tflint -c $PWD/.tflint.hcl --chdir %"
   rules:
     - !reference [.on_merge_request_and_merged_events_except_schedule_and_tag, rules]
 
@@ -107,6 +105,7 @@ check:ansible-lint:
     - ansible-lint
   rules:
     - !reference [.on_merge_request_and_merged_events_except_schedule_and_tag, rules]
+  retry: 2
 
 check:markdownlint:
   stage: test
@@ -122,10 +121,10 @@ check:markdownlint:
 check:markdown-link-check:
   stage: test
   image:
-    name: ghcr.io/tcort/markdown-link-check
+    name: ghcr.io/tcort/markdown-link-check:3.11.0
     entrypoint: [""]
   script:
-    - find *.md docs/*.md -print0 | xargs -0 -n1 /src/markdown-link-check
+    - /src/markdown-link-check *.md docs/*.md
   rules:
     - !reference [.on_merge_request_and_merged_events_except_schedule_and_tag, rules]
   retry: 2

@@ -20,6 +20,11 @@ gitlab_rails['initial_root_password'] = "{{ gitlab_root_password }}"
 {% endif %}
 gitlab_rails['gitlab_shell_ssh_port'] = "{{ gitlab_shell_ssh_port }}"
 
+{% if gitlab_shell_ssh_daemon == 'gitlab-sshd' %}
+gitlab_sshd['enable'] = true
+gitlab_sshd['listen_address'] ="[::]:{{ gitlab_shell_ssh_port }}"
+{% endif %}
+
 # Ensure UIDs and GIDs match between servers for permissions via NFS
 user['uid'] = 9000
 user['gid'] = 9000
@@ -81,11 +86,10 @@ gitlab_rails['external_diffs_when'] = 'outdated'
 
 {% if gitlab_object_storage_type == 'object_storage' and cloud_provider != 'none' %}
 gitlab_rails['object_store']['enabled'] = true
-gitlab_rails['object_store']['proxy_download'] = true
 
 ### Provider-specific connection settings
 gitlab_rails['object_store']['connection'] = {
-  {{ lookup('template', 'object_storage.' + cloud_provider + '.rb.j2') | indent(width=2) }}
+  {{ lookup('template', 'object_storage/' + cloud_provider + '.rb.j2') | indent(width=2) }}
 }
 
 gitlab_rails['object_store']['objects']['artifacts']['bucket'] = "{{ gitlab_object_storage_artifacts_bucket }}"
@@ -98,13 +102,13 @@ gitlab_rails['object_store']['objects']['uploads']['bucket'] = "{{ gitlab_object
 
 {% if container_registry_enable %}
 registry['storage'] = {
-  {{ lookup('template', 'registry.object_storage.' + cloud_provider + '.rb.j2') | indent(width=2) }}
+  {{ lookup('template', 'object_storage/registry.' + cloud_provider + '.rb.j2') | indent(width=2) }}
 }
 {% endif %}
 
 ## Object Storage - separated backups storage
 gitlab_rails['backup_upload_connection'] = {
-  {{ lookup('template', 'object_storage.' + cloud_provider + '.rb.j2') | indent(width=2) }}
+  {{ lookup('template', 'object_storage/' + cloud_provider + '.rb.j2') | indent(width=2) }}
 }
 gitlab_rails['backup_upload_remote_directory'] = "{{ gitlab_object_storage_backups_bucket }}"
 {% elif gitlab_object_storage_type == 'nfs'%}
@@ -115,18 +119,15 @@ gitlab_rails['shared_path'] = '{{ gitlab_nfs_path }}/shared'
 gitlab_ci['builds_directory'] = '{{ gitlab_nfs_path }}/builds'
 {% endif %}
 
-# Monitoring
+{% if 'consul' in groups %}
+# Consul Agent (Monitoring Auto Discovery)
 consul['enable'] = true
 consul['configuration'] = {
   bind_addr: '{{ ansible_default_ipv4.address }}',
-{% if 'consul' not in groups and consul_single_server_target_group in group_names %}
-  server: true,
-  bootstrap_expect: 1    # Non HA leader (Monitoring only)
-{% else %}
-  retry_join: %w({{ (consul_int_addrs | join(' ')) if 'consul' in groups else consul_single_server_int_addr }})
-{% endif -%}
+  retry_join: %w({{ (consul_int_addrs | join(' ')) }})
 }
 consul['monitoring_service_discovery'] = true
+{% endif %}
 
 node_exporter['listen_address'] = '0.0.0.0:9100'
 gitlab_workhorse['prometheus_listen_addr'] = '0.0.0.0:9229'
@@ -146,25 +147,29 @@ gitlab_rails['redis_host'] = '{{ redis_host }}'
 gitlab_rails['redis_port'] = '{{ redis_port }}'
 gitlab_rails['redis_password'] = '{{ redis_password }}'
 gitlab_rails['redis_ssl'] = {{ redis_external_ssl | lower }}
+gitlab_rails['redis_enable_client'] = {{ redis_external_enable_client | lower }}
 
 {% elif redis_cache_external and redis_persistent_external %}
 ### Separate Queues
-gitlab_rails['redis_cache_instance'] = '{{ "rediss" if redis_external_ssl else "redis" }}://:{{ redis_cache_password}}@{{ redis_cache_host }}:{{ redis_cache_port }}'
-gitlab_rails['redis_queues_instance'] = '{{ "rediss" if redis_external_ssl else "redis" }}://:{{ redis_persistent_password}}@{{ redis_persistent_host }}:{{ redis_persistent_port }}'
-gitlab_rails['redis_shared_state_instance'] = '{{ "rediss" if redis_external_ssl else "redis" }}://:{{ redis_persistent_password}}@{{ redis_persistent_host }}:{{ redis_persistent_port }}'
-gitlab_rails['redis_actioncable_instance'] = '{{ "rediss" if redis_external_ssl else "redis" }}://:{{ redis_persistent_password}}@{{ redis_persistent_host }}:{{ redis_persistent_port }}'
+#### Default
+gitlab_rails['redis_host'] = '{{ redis_persistent_host }}'
+gitlab_rails['redis_port'] = '{{ redis_persistent_port }}'
+gitlab_rails['redis_password'] = '{{ redis_persistent_password }}'
+gitlab_rails['redis_ssl'] = {{ redis_persistent_external_ssl | lower }}
+
+#### Cache
+gitlab_rails['redis_cache_instance'] = '{{ "rediss" if redis_cache_external_ssl else "redis" }}://:{{ redis_cache_password}}@{{ redis_cache_host }}:{{ redis_cache_port }}'
 
 {% elif 'redis' in groups %}
 ## Redis Omnibus - Separate Node(s)
-### Combined Queues
+### Single Node - Combined Queues
 {% if groups['redis'] | length == 1 %}
-#### Separate Single Node
 gitlab_rails['redis_host'] = '{{ redis_host }}'
 gitlab_rails['redis_port'] = '{{ redis_port }}'
 gitlab_rails['redis_password'] = '{{ redis_password }}'
 
 {% elif groups['redis'] | length > 1 %}
-#### Separate Multi Node
+### Multi Node - Combined Queues
 redis['master_name'] = 'gitlab-redis'
 redis['master_password'] = '{{ redis_password }}'
 
@@ -176,30 +181,21 @@ gitlab_rails['redis_sentinels'] = [
 {% endif %}
 
 {% elif 'redis_cache' in groups and 'redis_persistent' in groups %}
-### Separate Queues
-#### Separate Multi Node
-gitlab_rails['redis_cache_instance'] = 'redis://:{{ redis_cache_password }}@gitlab-redis-cache'
-gitlab_rails['redis_queues_instance'] = 'redis://:{{ redis_persistent_password }}@gitlab-redis-persistent'
-gitlab_rails['redis_shared_state_instance'] = 'redis://:{{ redis_persistent_password }}@gitlab-redis-persistent'
-gitlab_rails['redis_actioncable_instance'] = 'redis://:{{ redis_persistent_password }}@gitlab-redis-persistent'
+### Multi Node - Separate Queues
+#### Default
+redis['master_name'] = 'gitlab-redis-persistent'
+redis['master_password'] = '{{ redis_persistent_password }}'
 
+gitlab_rails['redis_sentinels'] = [
+{% for ip in redis_persistent_int_addrs %}
+  {host: '{{ ip }}', port: {{ redis_sentinel_port }}},
+{% endfor %}
+]
+
+#### Cache
+gitlab_rails['redis_cache_instance'] = 'redis://:{{ redis_cache_password }}@gitlab-redis-cache'
 gitlab_rails['redis_cache_sentinels'] = [
 {% for ip in redis_cache_int_addrs %}
-  {host: '{{ ip }}', port: {{ redis_sentinel_port }}},
-{% endfor %}
-]
-gitlab_rails['redis_queues_sentinels'] = [
-{% for ip in redis_persistent_int_addrs %}
-  {host: '{{ ip }}', port: {{ redis_sentinel_port }}},
-{% endfor %}
-]
-gitlab_rails['redis_shared_state_sentinels'] = [
-{% for ip in redis_persistent_int_addrs %}
-  {host: '{{ ip }}', port: {{ redis_sentinel_port }}},
-{% endfor %}
-]
-gitlab_rails['redis_actioncable_sentinels'] = [
-{% for ip in redis_persistent_int_addrs %}
   {host: '{{ ip }}', port: {{ redis_sentinel_port }}},
 {% endfor %}
 ]
@@ -234,14 +230,15 @@ sidekiq['queue_groups'] = [
 {% if db_migrate is defined and db_migrate == true %}
 gitlab_rails['db_host'] = '{{ postgres_migrations_host }}'
 gitlab_rails['db_port'] = '{{ postgres_migrations_port }}'
+gitlab_rails['auto_migrate'] = {{ (('gitlab_rails_primary' in group_names) and (geo_secondary_site_group_name not in groups)) | lower }}
 {% else %}
 gitlab_rails['db_host'] = '{{ postgres_host }}'
 gitlab_rails['db_port'] = '{{ postgres_port }}'
+gitlab_rails['auto_migrate'] = false
 {% endif %}
 gitlab_rails['db_username'] = '{{ postgres_username }}'
 gitlab_rails['db_password'] = '{{ postgres_password }}'
 gitlab_rails['db_database'] = '{{ postgres_database_name }}'
-gitlab_rails['auto_migrate'] = {{ (('gitlab_rails_primary' in group_names) and (geo_secondary_site_group_name not in groups)) | lower }}
 
 {% if postgres_load_balancing_hosts | length > 0 %}
 gitlab_rails['db_load_balancing'] = { 'hosts' => {{ postgres_load_balancing_hosts }} }
@@ -254,18 +251,16 @@ postgresql['enable'] = false
 {% if 'pgbouncer' not in groups or (db_migrate is defined and db_migrate == true) %}
 gitlab_rails['db_host'] = '{{ postgres_migrations_host }}'
 gitlab_rails['db_port'] = '{{ postgres_migrations_port }}'
-gitlab_rails['db_password'] = '{{ postgres_password }}'
-gitlab_rails['auto_migrate'] = {{ ('gitlab_rails_primary' in group_names) | lower }}
+gitlab_rails['auto_migrate'] = {{ (('gitlab_rails_primary' in group_names) and (geo_secondary_site_group_name not in groups)) | lower }}
 {% else %}
 gitlab_rails['db_host'] = "{{ internal_lb_host }}"
 gitlab_rails['db_port'] = 6432
-gitlab_rails['db_password'] = '{{ postgres_password }}'
 gitlab_rails['auto_migrate'] = false
+{% endif %}
+gitlab_rails['db_password'] = '{{ postgres_password }}'
 
 {% if groups['postgres'] | length > 1 %}
 gitlab_rails['db_load_balancing'] = { 'hosts' => {{ postgres_int_addrs }} }
-{% endif %}
-
 {% endif %}
 
 {% else %}
@@ -285,18 +280,9 @@ prometheus['enable'] = false
 grafana['enable'] = false
 {% endif %}
 
-gitlab_rails['env'] = {
-{%- if 'jaeger' in groups %}
-  "GITLAB_TRACING" => "opentracing://jaeger?http_endpoint=http%3A%2F%2F{{ jaeger_int_addr }}%3A14268%2Fapi%2Ftraces&sampler=const&sampler_param=0.1",
-{% endif %}
-}
-
 gitlab_workhorse['env'] = {
 {%- if geo_disable_secondary_proxying %}
   "GEO_SECONDARY_PROXY" => "0",
-{% endif %}
-{%- if 'jaeger' in groups %}
-"GITLAB_TRACING" => "opentracing://jaeger?http_endpoint=http%3A%2F%2F{{ jaeger_int_addr }}%3A14268%2Fapi%2Ftraces&sampler=const&sampler_param=0.1",
 {% endif %}
 }
 
@@ -324,7 +310,15 @@ git_data_dirs({
 {% else %}
 ## Gitaly - Local
 gitaly['enable'] = true
+
+{% if gitlab_version == '' or gitlab_version is version('15.10', '>=') %}
+gitaly['configuration'] = {
+  prometheus_listen_addr: '0.0.0.0:9236',
+}
+{% else %}
 gitaly['prometheus_listen_addr'] = "0.0.0.0:9236"
+{% endif %}
+
 {% endif %}
 
 geo_confs = Dir.glob(File.join("/etc/gitlab/", "gitlab.geo.*.rb"))

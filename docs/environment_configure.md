@@ -12,7 +12,6 @@
 - [GitLab Environment Toolkit - Advanced - Geo](environment_advanced_geo.md)
 - [GitLab Environment Toolkit - Advanced - Monitoring](environment_advanced_monitoring.md)
 - [GitLab Environment Toolkit - Upgrades (Toolkit, Environment)](environment_upgrades.md)
-- [GitLab Environment Toolkit - Legacy Setups](environment_legacy.md)
 - [GitLab Environment Toolkit - Considerations After Deployment - Backups, Security](environment_post_considerations.md)
 - [GitLab Environment Toolkit - Troubleshooting](environment_troubleshooting.md)
 
@@ -20,11 +19,13 @@ With [Ansible](https://docs.ansible.com/ansible/latest/index.html), you can auto
 
 The Toolkit provides multiple curated [Ansible Playbooks and Roles](../ansible) that will install and configure GitLab as per the [Reference Architectures](https://docs.gitlab.com/ee/administration/reference_architectures/).
 
+:information_source:&nbsp; It's recommended that users have a good working knowledge of Ansible and GitLab administration before proceeding. This documentation assumes this throughout.
+
 [[_TOC_]]
 
 ## Overview
 
-Installing and configuring GitLab automatically is the most involved part of the process, as such Ansible is the most involved part of the Toolkit as a result. It's worth highlighting then how it works at a high level before we detail the steps on how to set up and use it.
+Installing and configuring GitLab automatically is the most complex part of the process, as such Ansible is the most complex part of the Toolkit as a result. It's worth highlighting then how it works at a high level before we detail the steps on how to set up and use it.
 
 ### Playbooks and Roles
 
@@ -66,9 +67,9 @@ Hopefully with this overview its clearer how Ansible in the Toolkit works. Below
 
 ## 1. Install Ansible
 
-The Toolkit requires Ansible to be installed. We recommend [Ansible `6.0` or higher](https://docs.ansible.com/ansible/devel/reference_appendices/release_and_maintenance.html#ansible-community-changelogs) but versions containing [`ansible-core 2.12` upwards](https://docs.ansible.com/ansible/devel/reference_appendices/release_and_maintenance.html#ansible-core-changelogs) should continue to work if desired.
+The Toolkit requires Ansible to be installed. We follow the [Ansible lifecycle](https://docs.ansible.com/ansible/latest/reference_appendices/release_and_maintenance.html#ansible-community-changelogs) and aim to support the latest maintained version, in this case Ansible `7.0` or higher (`ansible-core 2.14`).
 
-Whatever version you chose will have a corresponding Python version requirement. For Ansible `6.x`, [Python `3.8` or higher is required](https://docs.ansible.com/ansible/latest/installation_guide/intro_installation.html#control-node-requirements). Refer to the corresponding release notes for Ansible to verify the required Python version.
+:information_source:&nbsp; Ansible itself typically has requirements on what Python version is installed on the control node. Whatever version you chose will have a corresponding Python version requirement. **For Ansible `7.x` (`ansible-core 2.14`), [Python `3.9` or higher is required](https://docs.ansible.com/ansible/latest/installation_guide/intro_installation.html#control-node-requirements)**. Note that this Python requirement also applies to the box actually running Ansible and not for the target boxes - Typically the latest available version from the OS is sufficient for the latter.
 
 When choosing an [Ansible control node](https://docs.ansible.com/ansible/latest/installation_guide/intro_installation.html#control-node-requirements), we recommend that it's in the same or near location as the environment being built to avoid network slowdown. Additionally, if you plan to use a cloud machine as a control node it is _not_ recommended to use [burstable instances](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/burstable-performance-instances.html) as they can lead to inconsistent behaviour.
 
@@ -101,7 +102,7 @@ If installing Ansible locally, we recommend using this approach as your local en
 1. Install Ansible Galaxy Collections and Roles:
 
     ```sh
-    ansible-galaxy install -r ansible/requirements/ansible-galaxy-requirements.yml
+    ansible-galaxy install -r ansible/requirements/ansible-galaxy-requirements.yml --force
     ```
 
 1. Install OpenSSH Client if not already installed as per your OS.
@@ -127,7 +128,7 @@ To do this you only have to run the following before proceeding:
 1. Install Ansible Galaxy Collections and Roles:
 
     ```sh
-    ansible-galaxy install -r ansible/requirements/ansible-galaxy-requirements.yml
+    ansible-galaxy install -r ansible/requirements/ansible-galaxy-requirements.yml --force
     ```
 
 1. Install OpenSSH Client if not already installed as per your OS.
@@ -251,7 +252,7 @@ compose:
 
 Finally, the last thing to configure is authentication. This is required to allow Ansible to access AWS to build its dynamic inventory.
 
-Ansible provides several ways to authenticate with [AWS](https://docs.ansible.com/ansible/latest/collections/amazon/aws/aws_ec2_inventory.html#id3), you can select any method that is desired.
+Ansible provides several ways to authenticate with [AWS](https://docs.ansible.com/ansible/latest/collections/amazon/aws/aws_ec2_inventory.html#parameters), you can select any method that is desired.
 
 All the methods given involve the AWS Access Key you generated previously. We've found that the easiest and secure way to do this is with the official [environment variables](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#environment-variables):
 
@@ -390,7 +391,7 @@ Passwords and Secrets settings are what they suggest - all the various passwords
 - `praefect_external_token` **_Gitaly Cluster only_** - Sets the [external access token for Gitaly Cluster and Praefect](https://docs.gitlab.com/ee/administration/gitaly/praefect.html#secrets).
 - `praefect_internal_token` **_Gitaly Cluster only_** - Sets the [internal access token for Gitaly Cluster and Praefect](https://docs.gitlab.com/ee/administration/gitaly/praefect.html#secrets).
 - `praefect_postgres_password` **_Gitaly Cluster only_** - Sets the [password for Praefect's database user](https://docs.gitlab.com/ee/administration/gitaly/praefect.html#secrets).
-- `gitaly_token` **_Gitaly Sharded only_** - Sets the [shared authentication token for Gitaly](https://docs.gitlab.com/ee/administration/gitaly/#configure-authentication). Only used in [Gitaly Sharded](environment_advanced.md#gitaly-setups---cluster-or-sharded) setups.
+- `gitaly_token` **_Gitaly Sharded only_** - Sets the [shared authentication token for Gitaly](https://docs.gitlab.com/ee/administration/gitaly/#configure-gitaly). Only used in [Gitaly Sharded](environment_advanced.md#gitaly-setups-cluster-or-sharded) setups.
 
 #### Notable Optional Config
 
@@ -408,10 +409,10 @@ The package can be installed via two different methods - Repository or Direct. B
 
 The main method for installing the GitLab Omnibus package is from the [official repository](https://packages.gitlab.com/gitlab/gitlab-ee). This is the default method the Toolkit will look to use to both install and upgrade the package on subsequent runs.
 
-This method can be customised in several ways via the following variables in your [`vars.yml`](#environment-config---varsyml) file as follows:
+This method can be customised in several ways via the following variables in your [`vars.yml`](#environment-config-varsyml) file as follows:
 
 - `gitlab_version` - Sets the GitLab version to be installed from the repo. This should be set to the full semantic version, e.g. `14.0.0`. If left unset the Toolkit will look to install the latest version. Optional, default is `''`.
-- `gitlab_edition` - Sets the GitLab edition to install, i.e. CE or EE. If left unset the Toolkit will look to install the EE edition as recommended for the Reference Architectures. Optional, default is `gitlab-ee`.
+- `gitlab_edition` - Sets the GitLab edition to install, i.e. CE or EE. If left unset the Toolkit will look to install the EE edition as recommended for the Reference Architectures. Note that several components of the GitLab architecture are only available in the EE package such as Consul, PgBouncer and Patroni (Postgres HA), CE can only be configured on environments that don't have these components such as the [1k](https://docs.gitlab.com/ee/administration/reference_architectures/1k_users.html) and [2k](https://docs.gitlab.com/ee/administration/reference_architectures/2k_users.html) Reference Architectures. Optional, default is `gitlab-ee`.
 - `gitlab_repo_script_url` - The URL of the installation script to use to set up the repo. Should only be changed if a custom repo is to be used. Optional, defaults to the official GitLab repository installation script for the selected `gitlab_edition` and OS. Can also be specified via the environment variable `GITLAB_REPO_SCRIPT_URL`.
 - `gitlab_repo_package` - The full name of the GitLab package to be installed from the repo. Should only be changed if a custom package is to be used. Optional, defaults to the official package name for the selected `gitlab_edition` and `gitlab_version` (if specified). Can also be specified via the environment variable `GITLAB_REPO_PACKAGE`.
 
@@ -419,7 +420,7 @@ This method can be customised in several ways via the following variables in you
 
 The GitLab Omnibus package can also be installed directly, for example a `.deb` or `.rpm` file. This is an alternative method for installing GitLab when access to a repo isn't desired. In this setup the file must be provided to the Toolkit locally or from a reachable URL.
 
-This method can be customised in several ways via the following variables in your [`vars.yml`](#environment-config---varsyml) file as follows:
+This method can be customised in several ways via the following variables in your [`vars.yml`](#environment-config-varsyml) file as follows:
 
 - `gitlab_deb_host_path` / `gitlab_rpm_host_path` - The local path of the installation file the Toolkit should use. Should not be used if file is to be downloaded from a URL via `gitlab_*_download_url`. Optional, default is `''`. Can also be specified via the environment variable `GITLAB_HOST_DEB_PATH` / `GITLAB_HOST_RPM_PATH`.
 - `gitlab_deb_download_url` / `gitlab_rpm_download_url` - The remote URL of the installation file the Toolkit should use. Should not be used if the file is to be copied locally via `gitlab_*_host_path`. Optional, default is `''`. Can also be specified via the environment variable `GITLAB_DEB_DOWNLOAD_URL` / `GITLAB_RPM_DOWNLOAD_URL`.
@@ -429,6 +430,14 @@ This method can be customised in several ways via the following variables in you
 ##### Object Storage Prefix
 
 If the `object_storage_prefix` variable was used in Terraform to change what prefix is used for the buckets then this should also be configured in Ansible via `gitlab_object_storage_prefix`.
+
+##### SSH Server Daemon
+
+GitLab offers two server options for providing [SSH git operations](https://docs.gitlab.com/ee/development/gitlab_shell/features.html#git-operations) - `openssh` or [`gitlab-sshd`](https://docs.gitlab.com/ee/administration/operations/gitlab_sshd.html). The latter being a bespoke offering that provides additional features.
+
+By default `openssh` will be used, but you can switch over to `gitlab-sshd` via the following variable in [`vars.yml`](#environment-config-varsyml) file:
+
+- `gitlab_shell_ssh_daemon` - Configures what SSH server daemon GitLab should set up and use for Git operations. Options are `openssh` or `gitlab-sshd`. Default is `openssh`.
 
 #### Full config list and further examples
 
@@ -455,7 +464,7 @@ There are numerous available [Lookup plugins](https://docs.ansible.com/ansible/l
 
 It's possible to set your passwords as Environment Variables and then configure the Toolkit to pull these in at runtime via the [`env lookup` plugin](https://docs.ansible.com/ansible/latest/collections/ansible/builtin/env_lookup.html).
 
-For example if you set an environment variable containing the GitLab Rails password named `GITLAB_RAILS_PASSWORD` Ansible can be configured to use this as follows in your [`vars.yml`](#environment-config---varsyml) file:
+For example if you set an environment variable containing the GitLab Rails password named `GITLAB_RAILS_PASSWORD` Ansible can be configured to use this as follows in your [`vars.yml`](#environment-config-varsyml) file:
 
 ```yaml
 gitlab_rails_password: "{{ lookup('env', 'GITLAB_RAILS_PASSWORD') }}"
@@ -465,7 +474,7 @@ This option is particularly useful for usage in CI, where passing variables in v
 
 ##### Secret Managers
 
-There are several plugins available for well known Secret Managers such as [AWS Secret Manager](https://docs.ansible.com/ansible/latest/collections/amazon/aws/aws_secret_lookup.html#ansible-collections-amazon-aws-aws-secret-lookup) or [HashiCorp Vault](https://docs.ansible.com/ansible/latest/collections/community/hashi_vault/hashi_vault_lookup.html#ansible-collections-community-hashi-vault-hashi-vault-lookup).
+There are several plugins available for well known Secret Managers such as [AWS Secret Manager](https://docs.ansible.com/ansible/latest/collections/amazon/aws/aws_secret_lookup.html) or [HashiCorp Vault](https://docs.ansible.com/ansible/latest/collections/community/hashi_vault/hashi_vault_lookup.html).
 
 These sorts of plugins will typically need authentication configured, which is usually done via environment variables (refer to each plugin's docs for more info).
 
@@ -556,15 +565,11 @@ First, installing the Collection is done as standard via the `ansible-galaxy` co
 ansible-galaxy collection install git+https://gitlab.com/gitlab-org/gitlab-environment-toolkit.git#/ansible/
 ```
 
-Once installed you can then run the Collection in [several possible ways](https://docs.ansible.com/ansible/latest/user_guide/collections_using.html#using-collections-in-a-playbook). As an example you can run the `all` playbook directly via the collection name as follows:
+Once installed you can then run the Collection in [several possible ways](https://docs.ansible.com/ansible/latest/user_guide/collections_using.html). As an example you can run the `all` playbook directly via the collection name as follows:
 
 ```shell
 ansible-playbook -i environments/50k/inventory gitlab.gitlab_environment_toolkit.all
 ```
-
-### Running with ansible-deployer (optional)
-
-An alternative way to run the playbooks is with the [`ansible-deployer`](https://gitlab.com/gitlab-org/quality/get-ansible-deployer) script. This script will run multiple playbooks in parallel where possible while maintaining the required run order.
 
 ## Steps after deployment
 

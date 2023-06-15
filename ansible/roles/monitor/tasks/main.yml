@@ -15,6 +15,7 @@
     monitor_custom_dashboards_path: "{{ role_path }}"
   loop:
     - { display_name: 'GitLab Environment Toolkit', folder: 'files' }
+  when: monitor_install_bundled_grafana
   tags:
     - reconfigure
     - dashboards
@@ -22,9 +23,17 @@
 - name: Import custom Grafana dashboards
   include_tasks: dashboard_import.yml
   loop: "{{ monitor_custom_dashboards }}"
+  when: monitor_install_bundled_grafana
   tags:
     - reconfigure
     - dashboards
+
+- name: Import custom Prometheus rules
+  include_tasks: rule_import.yml
+  loop: "{{ monitor_custom_rules }}"
+  tags:
+    - reconfigure
+    - rules
 
 - name: Setup GitLab config file
   template:
@@ -45,7 +54,7 @@
       template:
         src: "{{ monitor_custom_config_file }}"
         dest: "/etc/gitlab/gitlab.monitor.custom.rb"
-        mode: 0644
+        mode: "0644"
       when: monitor_custom_config_file_path.stat.exists
 
     - name: Remove old Custom Config if not configured

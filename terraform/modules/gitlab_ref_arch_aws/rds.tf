@@ -108,16 +108,16 @@ resource "aws_db_instance" "gitlab_read_replica" {
   port     = var.rds_postgres_read_replica_port
   multi_az = var.rds_postgres_read_replica_multi_az
 
-  db_subnet_group_name = aws_db_subnet_group.gitlab[0].name
   vpc_security_group_ids = [
     aws_security_group.gitlab_rds[0].id
   ]
 
+  iam_database_authentication_enabled = aws_db_instance.gitlab[0].iam_database_authentication_enabled
+
   parameter_group_name = aws_db_parameter_group.gitlab[0].name
-  replicate_source_db  = aws_db_instance.gitlab[0].arn
+  replicate_source_db  = aws_db_instance.gitlab[0].identifier
   apply_immediately    = true
 
-  allocated_storage     = aws_db_instance.gitlab[0].allocated_storage
   max_allocated_storage = aws_db_instance.gitlab[0].max_allocated_storage
   storage_encrypted     = true
   kms_key_id            = aws_db_instance.gitlab[0].kms_key_id

@@ -9,10 +9,7 @@ alertmanager['enable'] = false
 grafana['enable'] = false
 gitlab_exporter['enable'] = false
 nginx['enable'] = false
-
-{% if gitlab_version == '' or gitlab_version is version('13.5', '>') %}
 gitlab_kas['enable'] = false
-{% endif %}
 
 # Prevent database connections during 'gitlab-ctl reconfigure'
 gitlab_rails['rake_cache_clear'] = false
@@ -20,6 +17,69 @@ gitlab_rails['auto_migrate'] = false
 
 gitlab_rails['internal_api_url'] = '{{ gitaly_callback_internal_api_url }}'
 
+{% if 'consul' in groups %}
+# Consul Agent (Monitoring Auto Discovery)
+consul['enable'] = true
+consul['configuration'] = {
+  bind_addr: '{{ ansible_default_ipv4.address }}',
+  retry_join: %w({{ (consul_int_addrs | join(' ')) }})
+}
+consul['monitoring_service_discovery'] = true
+{% endif %}
+
+node_exporter['listen_address'] = '0.0.0.0:9100'
+
+# Gitaly Config
+{% if gitlab_version == '' or gitlab_version is version('15.10', '>=') %}
+gitaly['configuration'] = {
+{% if gitaly_ssl %}
+  tls_listen_addr: '0.0.0.0:{{ gitaly_ssl_port }}',
+  tls: {
+    certificate_path: '/etc/gitlab/ssl/gitaly_cert.pem',
+    key_path: '/etc/gitlab/ssl/gitaly_key.pem',
+  },
+{% else %}
+  listen_addr: '0.0.0.0:8075',
+{% endif %}
+
+  pack_objects_cache: {
+    enabled: {{ gitaly_pack_objects_cache | lower }},
+  },
+  gitaly_ruby: {
+    num_workers: {{ gitaly_ruby_num_workers }}
+  },
+  prometheus_listen_addr: '0.0.0.0:9236',
+
+{% if 'praefect' in groups %}
+  auth: {
+    token: '{{ praefect_internal_token }}',
+  },
+  storage: [
+    {
+      name: 'gitaly-{{ gitaly_number }}',
+      path: '{{ gitaly_cluster_storage_path }}/repositories'
+    }
+  ],
+{% else %}
+  auth: {
+    token: '{{ gitaly_token }}',
+  },
+  storage: [
+{% if 'gitaly_primary' in group_names %}
+    {
+      name: 'default',
+      path: '{{ gitaly_sharded_storage_path }}/default/repositories'
+    },
+{% endif %}
+    {
+      name: 'storage{{ gitaly_number }}',
+      path: '{{ gitaly_sharded_storage_path }}/storage{{ gitaly_number }}/repositories'
+    }
+  ],
+{% endif %}
+}
+
+{% else %}
 {% if gitaly_ssl %}
 gitaly['tls_listen_addr'] = "0.0.0.0:{{ gitaly_ssl_port }}"
 gitaly['certificate_path'] = "/etc/gitlab/ssl/gitaly_cert.pem"
@@ -28,30 +88,8 @@ gitaly['key_path'] = "/etc/gitlab/ssl/gitaly_key.pem"
 gitaly['listen_addr'] = "0.0.0.0:8075"
 {% endif %}
 
-gitaly['prometheus_grpc_latency_buckets'] = [0.001, 0.005, 0.025, 0.1, 0.5, 1.0, 10.0, 30.0, 60.0, 300.0, 1500.0]
-gitaly['ruby_num_workers'] = {{ gitaly_ruby_num_workers }}
-
 gitaly['pack_objects_cache_enabled'] = {{ gitaly_pack_objects_cache | lower }}
-
-{% if 'jaeger' in groups %}
-gitaly['env'] = {
-  "GITLAB_TRACING" => "opentracing://jaeger?http_endpoint=http%3A%2F%2F{{ jaeger_int_addr }}%3A14268%2Fapi%2Ftraces&sampler=const&sampler_param=0.1"
-}
-{% endif %}
-
-consul['enable'] = true
-consul['configuration'] = {
-  bind_addr: '{{ ansible_default_ipv4.address }}',
-{% if 'consul' not in groups and consul_single_server_target_group in group_names %}
-  server: true,
-  bootstrap_expect: 1    # Non HA leader (Monitoring only)
-{% else %}
-  retry_join: %w({{ (consul_int_addrs | join(' ')) if 'consul' in groups else consul_single_server_int_addr }})
-{% endif -%}
-}
-consul['monitoring_service_discovery'] = true
-
-node_exporter['listen_address'] = '0.0.0.0:9100'
+gitaly['ruby_num_workers'] = {{ gitaly_ruby_num_workers }}
 gitaly['prometheus_listen_addr'] = "0.0.0.0:9236"
 
 {% if 'praefect' in groups %}
@@ -72,6 +110,8 @@ git_data_dirs({
 {% endif %}
   "storage{{ gitaly_number }}" => { 'path' => "{{ gitaly_sharded_storage_path }}/storage{{ gitaly_number }}" },
 })
+{% endif %}
+
 {% endif %}
 
 custom_confs = Dir.glob(File.join("/etc/gitlab/", "gitlab.gitaly.*.rb"))

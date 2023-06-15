@@ -12,7 +12,6 @@
 - [**GitLab Environment Toolkit - Advanced - Geo**](environment_advanced_geo.md)
 - [GitLab Environment Toolkit - Advanced - Monitoring](environment_advanced_monitoring.md)
 - [GitLab Environment Toolkit - Upgrades (Toolkit, Environment)](environment_upgrades.md)
-- [GitLab Environment Toolkit - Legacy Setups](environment_legacy.md)
 - [GitLab Environment Toolkit - Considerations After Deployment - Backups, Security](environment_post_considerations.md)
 - [GitLab Environment Toolkit - Troubleshooting](environment_troubleshooting.md)
 
@@ -74,8 +73,6 @@ Next you need to add 2 new labels that helps to identify the machines as belongi
 The recommended way to do this is to first set them in the `variables.tf` file, for example:
 
 :information_source:&nbsp; The configurations below are needed on all geo sites.
-
-:information_source:&nbsp; When using repmgr on the secondary site the `node_count` in `postgres.tf` should be set to 1 for the secondary site's config. When using Patroni, this can be left at its original value.
 
 ```tf
 variable "geo_site" {
@@ -282,7 +279,7 @@ Once done we can then run the command `ansible-playbook -i environments/my-geo-d
 
 Once complete the 2 sites will now be part of the same Geo deployment.
 
-:information_source:&nbsp; When setting up multiple Geo secondaries you will need to rerun the above command replacing the secondary path for each secondary inventory. After the first run the primary will be setup and its tasks can be skipped for each consecutive secondary with the following command `ansible-playbook -i environments/my-geo-deployment/<secondary>/inventory -i environments/my-geo-deployment/<primary>/inventory playbooks/gitlab-geo.yml -t secondary`. Each consecutive site can also be added in parallel by running the command from multiple terminals.
+:information_source:&nbsp; When setting up multiple Geo secondaries you will need to rerun the above command replacing the secondary path for each secondary inventory. After the first run the primary will be setup and its tasks can be skipped for each consecutive secondary with the following command `ansible-playbook -i environments/my-geo-deployment/<secondary>/inventory -i environments/my-geo-deployment/<primary>/inventory playbooks/gitlab_geo.yml -t secondary`. Each consecutive site can also be added in parallel by running the command from multiple terminals.
 
 ## Geo Proxying for Secondary Sites with a Unified URL
 
@@ -380,3 +377,9 @@ The RDS recovery process involves deleting the old primary RDS instance, this is
 - Set `rds_postgres_kms_key_arn` to the KMS key used for the primary site's RDS instance.
 - Remove `rds_postgres_password`.
 - Remove `rds_postgres_backup_retention_period`.
+
+## Container Registry Replication
+
+To enable Container registry replication you will need to define `container_registry_token` in your `vars.yml` file. For Cloud Native Hybrid environments you will need to specify this setting in both the primary and secondary inventories. For Omnibus environments you can specify it in just the primary inventory.
+
+- `container_registry_token` - Secret value for the container registry authorization header and for the Geo event notification endpoint to use. Value should be a case-sensitive alphanumeric string that starts with a letter.

@@ -16,8 +16,9 @@ cloud_provider: ''
 cloud_provider_labels_name: "{{ 'labels' if cloud_provider == 'gcp' else 'tags' }}"
 
 internal_addr_use_hostnames: false
-internal_ip_lookup: {gcp: ['networkInterfaces', 0, 'networkIP'], azure: ['private_ipv4_addresses', 0], aws: ['private_ip_address'], none: ['ansible_default_ipv4', 'address']}
-internal_addr_lookup: "{{ ['ansible_facts', 'fqdn'] if internal_addr_use_hostnames else internal_ip_lookup[cloud_provider] }}"
+internal_ip_lookup: {gcp: ['networkInterfaces', 0, 'networkIP'], aws: ['private_ip_address'], azure: ['private_ipv4_addresses', 0], none: ['ansible_default_ipv4', 'address']}
+internal_hostname_lookup: {gcp: ['ansible_facts', 'fqdn'], aws: ['private_dns_name'], azure: ['ansible_facts', 'fqdn'], none: ['ansible_facts', 'fqdn']}
+internal_addr_lookup: "{{ internal_hostname_lookup[cloud_provider] if internal_addr_use_hostnames else internal_ip_lookup[cloud_provider] }}"
 
 ## GCP
 gcp_service_account_host_file: "{{ service_account_file | default('', true) }}"
@@ -72,14 +73,14 @@ omnibus_node: true
 
 ## When setting a specific version for upgrading to, review [standard GitLab Upgrade rules still apply](https://docs.gitlab.com/ee/update/#upgrade-paths)
 gitlab_version: ""
-## Alternatively set to "gitlab-ce" to install the Community Edition
+## Alternatively set to "gitlab-ce" to install the Community Edition (Does not work for environments with Consul, PGBouncer or Patroni - 3k+)
 gitlab_edition: "gitlab-ee"
 
-gitlab_node_type: "{{ lookup('vars', cloud_provider_labels_name, default = {}).gitlab_node_type | default('', true) | replace('-', '_') }}"
-gitlab_node_role: "{{ (gitlab_node_type if 'redis' not in gitlab_node_type else 'redis') | replace('-', '_') }}"
+gitlab_node_type: "{{ lookup('vars', cloud_provider_labels_name, default = {}).gitlab_node_type | default((group_names | reject('match', '.*_primary|.*_secondary') | first), true) | replace('-', '_') }}"
 
 ## Set to env var, package with version wildcard or just latest
-gitlab_repo_package: "{{ lookup('env','GITLAB_REPO_PACKAGE') | default(gitlab_edition + '=' + gitlab_version + '*' if gitlab_version != '' else gitlab_edition, true) }}"
+gitlab_repo_package_version_syntax: "{{ '-' if ansible_facts['os_family'] == 'RedHat' else '=' }}"
+gitlab_repo_package: "{{ lookup('env','GITLAB_REPO_PACKAGE') | default(gitlab_edition + gitlab_repo_package_version_syntax + gitlab_version + '*' if gitlab_version != '' else gitlab_edition, true) }}"
 ## Select the nightly build by setting GITLAB_REPO_SCRIPT_URL to "https://packages.gitlab.com/install/repositories/gitlab/nightly-builds/script.deb.sh"
 gitlab_repo_script_name: {Debian: 'script.deb.sh', RedHat: 'script.rpm.sh'}
 gitlab_repo_script_url: "{{ lookup('env','GITLAB_REPO_SCRIPT_URL') | default('https://packages.gitlab.com/install/repositories/gitlab/' + gitlab_edition + '/' + gitlab_repo_script_name[ansible_facts['os_family']], true) }}"
@@ -103,7 +104,9 @@ gitlab_rpm_target_path: "{{ lookup('env','GITLAB_TARGET_RPM_PATH') | default('/t
 
 gitlab_admin_email: "admin@example.com"
 
+gitlab_shell_ssh_daemon: "openssh"  # openssh or gitlab-sshd
 gitlab_shell_ssh_port: "2222"
+gitlab_shell_ssh_key_path: "{{ '/var/opt/gitlab/gitlab-sshd' if gitlab_shell_ssh_daemon == 'gitlab-sshd' else '/etc/ssh/' }}"
 
 gitlab_secrets_setup: true
 
@@ -136,12 +139,8 @@ container_registry_external_host: "{{ container_registry_external_url | regex_re
 consul_int_addrs: "{{ (groups['consul'] | sort | map('extract', hostvars, internal_addr_lookup) | list) if 'consul' in groups else [] }}"
 consul_additional_config: ''
 
-## Non HA (Monitoring only)
-consul_single_server_target_group: "{{ groups.keys() | select('match', 'gitaly_primary|gitlab_rails_primary') | first }}"
-consul_single_server_int_addr: "{{ groups[consul_single_server_target_group] | map('extract', hostvars, internal_addr_lookup) | join('') }}"
-
 # GitLab Rails (Application nodes)
-gitlab_rails_int_addrs: "{{ (groups['gitlab_rails'] | sort | map('extract', hostvars, internal_addr_lookup) | list) if 'gitlab_rails_primary' in groups else [] }}"
+gitlab_rails_int_addrs: "{{ (groups['gitlab_rails'] | sort | map('extract', hostvars, internal_addr_lookup) | list) if 'gitlab_rails' in groups else [] }}"
 gitlab_rails_monitoring_cidr_blocks: ['0.0.0.0/0']
 gitlab_rails_nginx_real_ip_trusted_cidr_blocks: []
 
@@ -161,9 +160,9 @@ postgres_admin_password: "{{ postgres_password }}"
 postgres_database_name: "gitlabhq_production"
 postgres_load_balancing_hosts: []
 postgres_external: "{{ 'postgres' not in groups and postgres_host != '' }}"
+postgres_external_prep: true
 
 ## Postgres Omnibus
-postgres_replication_manager: "{{ 'patroni' if ((groups['postgres'] is defined) and (groups['postgres'] | length > 0)) else 'none' }}"
 postgres_trust_auth_cidr_blocks: ['0.0.0.0/0']
 postgres_md5_auth_cidr_blocks: ['0.0.0.0/0']
 
@@ -196,24 +195,30 @@ praefect_ssl: "{{ praefect_ssl_cert_file != '' and praefect_ssl_key_file != '' }
 ## Praefect Postgres
 praefect_postgres_int_addr: "{{ (groups['praefect_postgres'] | map('extract', hostvars, internal_addr_lookup) | join('')) if 'praefect_postgres_primary' in groups else '' }}"
 praefect_postgres_host: "{{ praefect_postgres_int_addr if praefect_postgres_int_addr != '' else postgres_host }}"
-praefect_postgres_port: '5432'
+praefect_postgres_port: 5432
 praefect_postgres_cache_host: "{{ praefect_postgres_host }}"
-praefect_postgres_cache_port: '5432'
+praefect_postgres_cache_port: 5432
 praefect_postgres_migrations_host: "{{ praefect_postgres_host }}"
-praefect_postgres_migrations_port: '5432'
+praefect_postgres_migrations_port: 5432
 praefect_postgres_username: "praefect"
 praefect_postgres_password: ""
 praefect_postgres_admin_username: "{{ praefect_postgres_username if praefect_postgres_host != postgres_host else postgres_admin_username }}"
 praefect_postgres_admin_password: "{{ praefect_postgres_password if praefect_postgres_host != postgres_host else postgres_admin_password }}"
 praefect_postgres_database_name: "praefect_production"
 praefect_postgres_external: "{{ 'praefect_postgres' not in groups and praefect_postgres_host != '' }}"
+praefect_postgres_external_prep: "{{ true if praefect_postgres_host != postgres_host else postgres_external_prep }}"
 
 # GitLab Monitor
 monitor_int_addr: "{{ (groups['monitor'] | sort | map('extract', hostvars, internal_addr_lookup) | join('')) if 'monitor' in groups else '' }}"
 monitor_int_ip: "{{ (groups['monitor'] | sort | map('extract', hostvars, internal_ip_lookup[cloud_provider]) | join('')) if 'monitor' in groups else '' }}"
+monitor_prometheus_scrape_config_setup: true
+monitor_enable_deprecated_grafana: true
+monitor_install_bundled_grafana: "{{ monitor_enable_deprecated_grafana }}"
 monitor_custom_dashboards: []
 monitor_custom_dashboards_path: "{{ inventory_path }}/../files/grafana"
 monitor_custom_prometheus_scrape_config: ''
+monitor_custom_rules: []
+monitor_custom_rules_path: "{{ inventory_path }}/../files/prometheus"
 
 # GitLab Redis
 ## Combined
@@ -224,6 +229,9 @@ redis_host: "{{ redis_primary_int_addr }}"
 redis_password: ""
 redis_port: 6379
 redis_external: "{{ 'redis' not in groups and redis_host != '' }}"
+redis_external_ssl: "{{ cloud_provider == 'aws' }}"
+# https://docs.gitlab.com/omnibus/settings/redis.html#using-google-cloud-memorystore
+redis_external_enable_client: "{{ cloud_provider != 'gcp' }}"
 
 ## Cache
 redis_cache_primary_int_addr: "{{ (groups['redis_cache_primary'] | sort | map('extract', hostvars, internal_addr_lookup) | join('')) if 'redis_cache' in groups else '' }}"
@@ -233,6 +241,7 @@ redis_cache_host: "{{ redis_cache_primary_int_addr }}"
 redis_cache_password: "{{ redis_password }}"
 redis_cache_port: "{{ redis_port }}"
 redis_cache_external: "{{ 'redis_cache' not in groups and redis_cache_host != '' }}"
+redis_cache_external_ssl: "{{ redis_external_ssl }}"
 
 ## Persistent
 redis_persistent_primary_int_addr: "{{ (groups['redis_persistent_primary'] | sort | map('extract', hostvars, internal_addr_lookup) | join('')) if 'redis_persistent' in groups else '' }}"
@@ -242,11 +251,12 @@ redis_persistent_host: "{{ redis_persistent_primary_int_addr }}"
 redis_persistent_password: "{{ redis_password }}"
 redis_persistent_port: "{{ redis_port }}"
 redis_persistent_external: "{{ 'redis_persistent' not in groups and redis_persistent_host != '' }}"
+redis_persistent_external_ssl: "{{ redis_external_ssl }}"
 
 redis_sentinel_port: 26379
-redis_external_ssl: "{{ cloud_provider == 'aws' }}"
 
 # Sidekiq
+sidekiq_int_addrs: "{{ (groups['sidekiq'] | sort | map('extract', hostvars, internal_addr_lookup) | list) if 'sidekiq' in groups else [] }}"
 sidekiq_max_concurrency: 20
 
 ################################################################################
@@ -256,7 +266,8 @@ sidekiq_max_concurrency: 20
 # GitLab NFS
 gitlab_nfs_target_group: "{{ 'gitlab_nfs' if 'gitlab_nfs' in groups else (groups.keys() | select('match', 'gitaly_primary|gitlab_rails_primary') | first) }}"
 gitlab_nfs_int_addr: "{{ groups[gitlab_nfs_target_group] | map('extract', hostvars, internal_addr_lookup) | join('') }}"
-gitlab_nfs_path: "/mnt/gitlab-nfs"
+gitlab_nfs_path: "{{ '/mnt/gitlab-nfs' if cloud_provider != 'azure' else '/srv/gitlab-nfs' }}"
+gitlab_nfs_setup: true
 
 # Search
 elasticsearch_clean_install: "{{ lookup('env','ELASTICSEARCH_CLEAN_INSTALL') | default('false', true) }}"
@@ -264,11 +275,11 @@ elastic_primary_int_addr: "{{ (groups['elastic_primary'] | sort | map('extract',
 elastic_int_addrs: "{{ (groups['elastic'] | sort | map('extract', hostvars, internal_addr_lookup) | list) if 'elastic' in groups else [] }}"
 elasticsearch_urls: "{{ (elastic_int_addrs | map('regex_replace', '^(.*)$', 'http://\\1:9200') | list) if elastic_int_addrs | length > 0 else [] }}"
 
-advanced_search_hosts: "{{ elasticsearch_urls }}"
-advanced_search_external: "{{ 'elastic' not in groups and advanced_search_hosts != [] }}"
+opensearch_int_addrs: "{{ (groups['opensearch'] | sort | map('extract', hostvars, internal_addr_lookup) | list) if 'opensearch' in groups else [] }}"
+opensearch_urls: "{{ (opensearch_int_addrs | map('regex_replace', '^(.*)$', 'http://\\1:9200') | list) if opensearch_int_addrs | length > 0 else [] }}"
 
-# Jaeger Distributed Tracing
-jaeger_int_addr: "{{ (groups['jaeger'] | sort | map('extract', hostvars, internal_addr_lookup) | join('')) if 'jaeger' in groups else '' }}"
+advanced_search_hosts: "{{ opensearch_urls if 'opensearch' in groups else elasticsearch_urls }}"
+advanced_search_external: "{{ 'elastic' not in groups and advanced_search_hosts != [] }}"
 
 ################################################################################
 ## GitLab Cloud Native Hybrid Settings (Helm)
@@ -282,6 +293,7 @@ kubeconfig_setup: false
 
 # Geo
 cloud_native_hybrid_geo: false
+primary_cloud_native_hybrid_geo: "{{ cloud_native_hybrid_geo and geo_primary_site_group_name + '_gitlab_rails_primary' not in groups }}"
 secondary_cloud_native_hybrid_geo: "{{ cloud_native_hybrid_geo and geo_secondary_site_group_name + '_gitlab_rails_primary' not in groups }}"
 cloud_native_hybrid_geo_role: ""
 
@@ -310,7 +322,9 @@ gitlab_charts_sidekiq_min_replicas: ""
 kube_prometheus_stack_charts_namespace: monitoring
 kube_prometheus_stack_charts_storage_size: 100Gi
 kube_prometheus_stack_charts_storage_class: ""
-kube_prometheus_stack_charts_app_version: "0.57.0"
+kube_prometheus_stack_charts_app_version: "v0.63.0"
+kube_prometheus_stack_charts_grafana_image_tag: "7.5.17"
+kube_prometheus_stack_charts_prometheus_scrape_config_setup: true
 
 kube_prometheus_stack_charts_custom_dashboards_path: "{{ inventory_path }}/../files/grafana"
 kube_prometheus_stack_charts_custom_dashboards: []
@@ -337,6 +351,7 @@ gitlab_rails_custom_config_file: "{{ inventory_path }}/../files/gitlab_configs/g
 sidekiq_custom_config_file: "{{ inventory_path }}/../files/gitlab_configs/sidekiq.rb.j2"
 monitor_custom_config_file: "{{ inventory_path }}/../files/gitlab_configs/monitor.rb.j2"
 gitlab_charts_custom_config_file: "{{ inventory_path }}/../files/gitlab_configs/gitlab_charts.yml.j2"
+kube_prometheus_stack_charts_custom_config_file: "{{ inventory_path }}/../files/gitlab_configs/kube_prometheus_stack_charts.yml.j2"
 
 ## Custom Tasks
 consul_custom_tasks_file: "{{ inventory_path }}/../files/gitlab_tasks/consul.yml"
@@ -379,7 +394,7 @@ monitor_custom_files_paths: []
 gitlab_subscription_activation_code: ""
 
 gitlab_license_file: ""
-gitlab_license_text: "{{ lookup('file', gitlab_license_file) if gitlab_license_file else '' }}"
+gitlab_license_text: "{{ lookup('file', gitlab_license_file) if gitlab_license_file != '' else '' }}"
 
 ################################################################################
 ## GitLab Geo Settings
@@ -398,7 +413,7 @@ geo_secondary_site_group_name: "geo_secondary_site"
 geo_primary_site_name: "Primary Site"
 geo_secondary_site_name: "Secondary Site"
 
-geo_replication_slot_modifier: "{{ 2 if geo_primary_site_group_name in group_names else 1 }}"
+geo_replication_slot_modifier: "{{ 2 if geo_primary_site_group_name in group_names or geo_secondary_site_group_name in group_names else 1 }}"
 geo_primary_site_postgres_group_name: "{% if geo_primary_site_group_name + '_postgres_primary' in groups %}{{ geo_primary_site_group_name }}_postgres_primary{% elif geo_primary_site_group_name + '_gitlab_rails_primary' in groups %}{{ geo_primary_site_group_name }}_gitlab_rails_primary{% elif 'postgres_primary' in groups%}postgres_primary{% else %}gitlab_rails_primary{% endif %}"
 geo_primary_site_postgres_int_ip: "{{ (groups[geo_primary_site_postgres_group_name] | sort | map('extract', hostvars, internal_ip_lookup[cloud_provider]) | join('')) }}"
 geo_secondary_site_postgres_group_name: "{% if geo_secondary_site_group_name + '_postgres_primary' in groups %}{{ geo_secondary_site_group_name }}_postgres_primary{% elif geo_secondary_site_group_name + '_gitlab_rails_primary' in groups %}{{ geo_secondary_site_group_name }}_gitlab_rails_primary{% else %}{% endif %}"

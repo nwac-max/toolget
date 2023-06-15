@@ -413,6 +413,44 @@ variable "monitor_iam_instance_policy_arns" {
   default = []
 }
 
+# Opensearch (self-managed)
+variable "opensearch_vm_node_count" {
+  type    = number
+  default = 0
+}
+variable "opensearch_vm_instance_type" {
+  type    = string
+  default = ""
+}
+variable "opensearch_vm_disk_type" {
+  type    = string
+  default = null
+}
+variable "opensearch_vm_disk_size" {
+  type    = string
+  default = "500"
+}
+variable "opensearch_vm_disk_encrypt" {
+  type    = bool
+  default = null
+}
+variable "opensearch_vm_disk_delete_on_termination" {
+  type    = bool
+  default = true
+}
+variable "opensearch_vm_disk_kms_key_arn" {
+  type    = string
+  default = null
+}
+variable "opensearch_vm_data_disks" {
+  type    = any
+  default = []
+}
+variable "opensearch_vm_iam_instance_policy_arns" {
+  type    = list(string)
+  default = []
+}
+
 variable "pgbouncer_node_count" {
   type    = number
   default = 0
@@ -864,7 +902,7 @@ variable "rds_postgres_database_name" {
 }
 variable "rds_postgres_version" {
   type    = string
-  default = "12"
+  default = "13"
 }
 variable "rds_postgres_auto_minor_version_upgrade" {
   type    = bool
@@ -960,7 +998,7 @@ variable "rds_praefect_postgres_database_name" {
 }
 variable "rds_praefect_postgres_version" {
   type    = string
-  default = "12"
+  default = "13"
 }
 variable "rds_praefect_postgres_auto_minor_version_upgrade" {
   type    = bool
@@ -1052,7 +1090,7 @@ variable "rds_geo_tracking_postgres_database_name" {
 }
 variable "rds_geo_tracking_postgres_version" {
   type    = string
-  default = "12"
+  default = "13"
 }
 variable "rds_geo_tracking_postgres_auto_minor_version_upgrade" {
   type    = bool
@@ -1334,32 +1372,7 @@ variable "opensearch_tags" {
 }
 
 # Networking
-## Default network
-variable "default_allowed_ingress_cidr_blocks" {
-  type    = list(string)
-  default = ["0.0.0.0/0"]
-}
-
-variable "http_allowed_ingress_cidr_blocks" {
-  type    = list(any)
-  default = []
-}
-
-variable "ssh_allowed_ingress_cidr_blocks" {
-  type    = list(any)
-  default = []
-}
-
-variable "external_ssh_port" {
-  type    = number
-  default = 2222
-}
-variable "external_ssh_allowed_ingress_cidr_blocks" {
-  type    = list(any)
-  default = []
-}
-
-## Create new network
+## Created
 variable "create_network" {
   type    = bool
   default = false
@@ -1397,7 +1410,7 @@ variable "availability_zones" {
   default = []
 }
 
-## Existing network
+## Existing
 variable "vpc_id" {
   type    = string
   default = null
@@ -1448,6 +1461,62 @@ variable "tgw_destination_vpc_cidr" {
   description = "CIDR for destination routing targets using Transit Gateway"
   type        = string
   default     = null
+}
+
+## Security Groups
+variable "default_allowed_ingress_cidr_blocks" {
+  type    = list(string)
+  default = ["0.0.0.0/0"]
+}
+
+variable "http_allowed_ingress_cidr_blocks" {
+  type    = list(any)
+  default = []
+}
+variable "external_ssh_allowed_ingress_cidr_blocks" {
+  type    = list(any)
+  default = []
+}
+
+variable "ssh_allowed_ingress_cidr_blocks" {
+  type    = list(any)
+  default = []
+}
+variable "external_ssh_port" {
+  type    = number
+  default = 2222
+}
+
+### Services (Internal)
+variable "rds_postgres_allowed_ingress_cidr_blocks" {
+  type    = list(any)
+  default = []
+}
+variable "rds_praefect_postgres_allowed_ingress_cidr_blocks" {
+  type    = list(any)
+  default = []
+}
+variable "rds_geo_tracking_postgres_allowed_ingress_cidr_blocks" {
+  type    = list(any)
+  default = []
+}
+
+variable "elasticache_redis_allowed_ingress_cidr_blocks" {
+  type    = list(any)
+  default = []
+}
+variable "elasticache_redis_cache_allowed_ingress_cidr_blocks" {
+  type    = list(any)
+  default = []
+}
+variable "elasticache_redis_persistent_allowed_ingress_cidr_blocks" {
+  type    = list(any)
+  default = []
+}
+
+variable "opensearch_allowed_ingress_cidr_blocks" {
+  type    = list(any)
+  default = []
 }
 
 # AWS Load Balancers

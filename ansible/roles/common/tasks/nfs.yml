@@ -23,7 +23,7 @@
   block:
     - name: Configure Node Exporter if dedicated NFS server
       include_role:
-        name: cloudalchemy.node_exporter
+        name: geerlingguy.node_exporter
       when: "'gitlab_nfs' in group_names"
 
     - name: Install NFS Server
@@ -54,7 +54,8 @@
       service:
         name: "{{ 'nfs-server' if ansible_facts['os_family'] == 'RedHat' else 'nfs-kernel-server' }}"
         state: restarted
-  when: gitlab_nfs_int_addr == ansible_default_ipv4.address or gitlab_nfs_int_addr == ansible_fqdn
+        enabled: true
+  when: gitlab_nfs_int_addr == ansible_default_ipv4.address or gitlab_nfs_int_addr == (private_dns_name if cloud_provider == 'aws' else ansible_fqdn)
 
 - name: Clear any files incorrectly at mount location
   block:
@@ -77,5 +78,5 @@
     src: "{{ gitlab_nfs_int_addr }}:{{ gitlab_nfs_path }}"
     path: "{{ gitlab_nfs_path }}"
   when:
-    - not (gitlab_nfs_int_addr == ansible_default_ipv4.address or gitlab_nfs_int_addr == ansible_fqdn)
+    - not (gitlab_nfs_int_addr == ansible_default_ipv4.address or gitlab_nfs_int_addr == (private_dns_name if cloud_provider == 'aws' else ansible_fqdn))
     - omnibus_node

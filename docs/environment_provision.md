@@ -12,7 +12,6 @@
 - [GitLab Environment Toolkit - Advanced - Geo](environment_advanced_geo.md)
 - [GitLab Environment Toolkit - Advanced - Monitoring](environment_advanced_monitoring.md)
 - [GitLab Environment Toolkit - Upgrades (Toolkit, Environment)](environment_upgrades.md)
-- [GitLab Environment Toolkit - Legacy Setups](environment_legacy.md)
 - [GitLab Environment Toolkit - Considerations After Deployment - Backups, Security](environment_post_considerations.md)
 - [GitLab Environment Toolkit - Troubleshooting](environment_troubleshooting.md)
 
@@ -20,11 +19,13 @@ With [Terraform](https://www.terraform.io/), you can automatically provision mac
 
 The Toolkit provides multiple curated [Terraform Modules](../terraform/modules) that will provision the machines for a GitLab environment as per the [Reference Architectures](https://docs.gitlab.com/ee/administration/reference_architectures/).
 
+:information_source:&nbsp; It's recommended that users have a good working knowledge of Terraform and GitLab administration before proceeding. This documentation assumes this throughout.
+
 [[_TOC_]]
 
 ## 1. Install Terraform
 
-For the Toolkit we Terraform `v1.1.0` or higher is required.
+For the Toolkit Terraform `v1.2.0` or higher is required.
 
 Terraform generally works best when all users for an environment are using the same major version due to its State. As such it's recommended that all users sync on the same version of Terraform when working against the same environment and any Terraform upgrades are done in unison.
 
@@ -42,15 +43,15 @@ Installing Terraform with a version manager such as `asdf` has several benefits:
 - The Terraform version can be specified in a `.tool-versions` file which `asdf` will look for and automatically switch to.
 - Being able to switch Terraform versions is particularly useful if you're using the Toolkit to manage multiple environments where versions differ.
 
-Installing Terraform with `asdf` is done as follows (using `v1.1.0` as an example):
+Installing Terraform with `asdf` is done as follows (using `v1.2.0` as an example):
 
-1. Install `asdf` as per its [documentation](https://asdf-vm.com/#/core-manage-asdf?id=install)
+1. Install `asdf` as per its [documentation](https://asdf-vm.com/guide/getting-started.html)
 1. Add the Terraform asdf plugin, the intended version and set it to be the main on your PATH:
 
     ```sh
     asdf plugin add terraform
-    asdf install terraform 1.1.0
-    asdf global terraform 1.1.0
+    asdf install terraform 1.2.0
+    asdf global terraform 1.2.0
     ```
 
 With the above completed Terraform should now be available on your command line. You can check this by running `terraform version`.
@@ -61,7 +62,7 @@ Before you start setting up the config you should select a Terraform Module sour
 
 Terraform can retrieve Modules from various [sources](https://www.terraform.io/language/modules/sources). The Toolkit's Modules are available from Local paths, Git URL or this Project's Terraform Module Registry.
 
-:information_source:&nbsp; These docs assume the Local method is being used but any of these sources can be used as desired.
+:information_source:&nbsp; This documentation assume the Local method is being used but any of these sources can be used as desired.
 
 Below we detail each source and how to configure them:
 
@@ -120,13 +121,9 @@ The `ref_arch` modules configure not only the VMs required for the environment b
 - `environment.tf` - `ref_arch` module configuration (machine count or sizes for example).
 - `variables.tf` - Variable definitions.
 
-Each of the above files must be set in the same folder for Terraform to merge. Due to relative path requirements in Terraform we recommend you create these in a unique folder for your environment under the provided [`terraform/environments` folder](../terraform/environments), e.g. `terraform/environments/<env_name>`. These docs will assume this is the case from now on.
+Each of the above files must be set in the same folder for Terraform to merge. Due to relative path requirements in Terraform we recommend you create these in a unique folder for your environment under the provided [`terraform/environments` folder](../terraform/environments), e.g. `terraform/environments/<env_name>`. This documentation will assume this is the case from now on.
 
 In this step there are sections for each supported host provider on how to configure the above files. Follow the section for your selected provider and then move onto the next step.
-
-## Config Examples
-
-[Full config examples are available for select Reference Architectures](../examples). The rest of this section will describe what the config does and how to use it.
 
 ### Google Cloud Platform (GCP)
 
@@ -284,7 +281,7 @@ Next in the file are the various machine settings, separated the same as the Ref
 
 In addition to the above, the following optional settings are also available:
 
-- `machine_image` - The [GCP machine image name](https://cloud.google.com/compute/docs/images/os-details) to use for the VMs. Ubuntu 18.04+ and RHEL 8 images are supported at this time. Defaults to `ubuntu-1804-lts`
+- `machine_image` - The [GCP machine image name](https://cloud.google.com/compute/docs/images/os-details) to use for the VMs. Ubuntu 20.04+, Debian 11 and RHEL 8 images are supported at this time. Defaults to `ubuntu-2004-lts`
 - `machine_secure_boot` - Controls whether [Secure Boot](https://cloud.google.com/security/shielded-cloud/shielded-vm#secure-boot) is enabled on the VMs. Can only be enabled for OS Images that support the `Shielded VM` feature. Defaults to `false`.
 - `object_storage_location` - The [GCS Location](https://cloud.google.com/storage/docs/locations) buckets are created in. Refer to the [Object Storage Location (GCP)](#object-storage-location-gcp) below for more info.
 - `object_storage_force_destroy` - Controls whether Terraform can delete all objects (including any locked objects) from the bucket so that the bucket can be destroyed without error. Consider setting this value to `false` for production systems. Defaults to `true`.
@@ -298,11 +295,11 @@ In addition to the above, the following optional settings are also available:
 
 ##### Configure Machine OS Image (GCP)
 
-By default, the Toolkit will configure machines using Ubuntu 18.04.
+By default, the Toolkit will configure machines using Ubuntu 20.04.
 
-However, this can be changed via the `machine_image` in the [module's environment config file](#configure-module-settings-environmenttf) to the [machine image name as given by GCP](https://cloud.google.com/compute/docs/images/os-details), e.g. `ubuntu-1804-lts` or `rhel-8`.
+However, this can be changed via the `machine_image` in the [module's environment config file](#configure-module-settings-environmenttf) to the [machine image name as given by GCP](https://cloud.google.com/compute/docs/images/os-details), e.g. `ubuntu-2204-lts` or `rhel-8`.
 
-:information_source:&nbsp; The Toolkit currently supports Ubuntu 18.04+ and RHEL 8 images at this time.
+:information_source:&nbsp; The Toolkit currently supports Ubuntu 20.04+, Debian 11 and RHEL 8 images at this time.
 
 :exclamation:&nbsp; **{-After deployment, this value shouldn't be changed as this would trigger a full rebuild (as it's treated as the base disk) and lead to data loss-}**. [Upgrading the OS should be done directly on the machines via their standard process](environment_upgrades.md#avoid-changing-machine-os-image).
 
@@ -427,7 +424,7 @@ provider "aws" {
 
 - `terraform` - The main Terraform config block.
   - `backend "s3"` - The [`s3` backend](https://www.terraform.io/docs/language/settings/backends/s3.html) config block.
-    - `bucket` - The name of the bucket [previously created](environment_prep.md#3-setup-terraform-state-storage-s3) to store the State.
+    - `bucket` - The name of the bucket [previously created](environment_prep.md#3-setup-terraform-state-storage-aws-s3) to store the State.
     - `key` - The file path and name to store the state in (example: `path/to/my/key`- [must not start with '/'](https://github.com/hashicorp/terraform/blob/main/internal/backend/remote-state/s3/backend.go#L30-L41)).
     - `region` - The AWS region of the bucket.
   - `required_providers` - Config block for the required provider(s) Terraform needs to download and use.
@@ -522,11 +519,11 @@ Next in the file are the various machine settings, separated the same as the Ref
 
 ##### Configure Machine OS Image (AWS)
 
-By default, the Toolkit will configure machines using the latest Ubuntu 18.04 AMI.
+By default, the Toolkit will configure machines using the latest Ubuntu 20.04 AMI.
 
 However, this can be changed via the `ami_id` setting in the [module's environment config file](#configure-module-settings-environmenttf). [Refer to the AWS docs on how to find the specific AMI ID you require](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/finding-an-ami.html).
 
-:information_source:&nbsp; The Toolkit currently supports Ubuntu 18.04+, RHEL 8 and Amazon Linux 2 images at this time.
+:information_source:&nbsp; The Toolkit currently supports Ubuntu 20.04+, Debian 11, RHEL 8 and Amazon Linux 2 images at this time.
 
 :exclamation:&nbsp; **{-After deployment, this value shouldn't be changed as this would trigger a full rebuild (as it's treated as the base disk) and lead to data loss-}**. [Upgrading the OS should be done directly on the machines via their standard process](environment_upgrades.md#avoid-changing-machine-os-image).
 
@@ -769,13 +766,13 @@ Next in the file are the various machine settings, separated the same as the Ref
 
 ##### Configure Machine OS Image (Azure)
 
-By default, the Toolkit will configure machines using the latest Ubuntu 18.04 AMI.
+By default, the Toolkit will configure machines using the latest Ubuntu 20.04 AMI.
 
 However, this can be changed via the `source_image_reference` dictionary setting in the [module's environment config file](#configure-module-settings-environmenttf). [Refer to the Azure docs on how to find the specific source image details you require](https://docs.microsoft.com/en-us/azure/virtual-machines/linux/cli-ps-findimage).
 
 When the image has been selected the setting will need the `publisher`, `offer`, `sku` and `version` fields set. For example:
 
-:information_source:&nbsp; The Toolkit currently supports Ubuntu 18.04+ and RHEL 8 images at this time.
+:information_source:&nbsp; The Toolkit currently supports Ubuntu 20.04+, Debian 11 and RHEL 8 images at this time.
 
 :exclamation:&nbsp; **{-After deployment, this value shouldn't be changed as this would trigger a full rebuild (as it's treated as the base disk) and lead to data loss-}**. [Upgrading the OS should be done directly on the machines via their standard process](environment_upgrades.md#avoid-changing-machine-os-image).
 
@@ -786,7 +783,7 @@ module "gitlab_ref_arch_azure" {
   source_image_reference = {
     "publisher" = "Canonical"
     "offer"     = "UbuntuServer"
-    "sku"       = "18.04-LTS"
+    "sku"       = "20.04-LTS"
     "version"   = "latest"
   }
 
@@ -847,6 +844,10 @@ module "gitlab_ref_arch_aws" {
 ```
 
 Any Terraform Data Source can be used similarly. Refer to the specific Data Source docs for more info.
+
+### Config Examples
+
+[Full config examples are available for select Reference Architectures](../examples). The rest of this section will describe what the config does and how to use it.
 
 ## 4. Run the GitLab Environment Toolkit's Docker container (optional)
 
