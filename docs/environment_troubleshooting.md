@@ -225,6 +225,26 @@ if yum list installed gitlab-runner; then yum clean all ; yum makecache; fi
 
 After the cache is reset the setup should work again as normal.
 
+### Failed to start nfs-server.service: Transaction order is cyclic
+
+This was observed on certain unsupported operating systems. To avoid this error,
+please check [GitLab Environment Toolkit requirements](../README.md#requirements).
+
+```text
+TASK [common : Restart nfs server] ***************************************************************************************************************************
+fatal: [gitlab-nfs-1]: FAILED! => changed=false
+  msg: |-
+    Unable to start service nfs-server: Failed to start nfs-server.service: Transaction order is cyclic. See system logs for details.
+    See system logs and 'systemctl status nfs-server.service' for details.
+```
+
+1. Access the NFS instance 
+1. Comment out `/etc/exports` by prepanding `#` to the line
+1. Reload the Systemd units and start the NFS daemon: `systemctl daemon-reload && systemctl start nfs-server`
+1. The NFS daemon should start without any issues at this point
+1. Re-activate the `/etc/exports` entry by removing the `#` from the beginning of the line
+1. Restart the NFS daemon: `systemctl start nfs-server`
+
 ## Cloud Native Hybrid
 
 In this section are troubleshooting steps for some common Cloud Native Hybrid environment issues.
