@@ -17,11 +17,7 @@ module "sidekiq" {
   zones             = var.zones
   setup_external_ip = var.setup_external_ips
 
-  iam_roles = [
-    {
-      role = "roles/iam.serviceAccountTokenCreator"
-    }
-  ]
+  service_account_prefix = var.service_account_prefix
 
   geo_site       = var.geo_site
   geo_deployment = var.geo_deployment

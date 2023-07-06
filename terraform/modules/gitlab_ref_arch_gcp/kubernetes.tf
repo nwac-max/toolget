@@ -259,15 +259,8 @@ resource "google_service_account" "gitlab_gke_webservice_service_account" {
   count = min(var.webservice_node_pool_count + var.webservice_node_pool_max_count, 1)
 
   # Ensure account ID is 30 characters or less by trimming and only using alnum characters
-  account_id   = "${format("%.15s", replace(var.prefix, "/\\W/", ""))}-gke-webservice"
+  account_id   = "${var.service_account_prefix}-gke-webservice"
   display_name = "${var.prefix}-gke-webservice"
-}
-resource "google_project_iam_member" "gitlab_gke_webservice_service_account_token_role" {
-  count = min(var.webservice_node_pool_count + var.webservice_node_pool_max_count, 1)
-
-  project = google_service_account.gitlab_gke_webservice_service_account[0].project
-  member  = "serviceAccount:${google_service_account.gitlab_gke_webservice_service_account[0].email}"
-  role    = "roles/iam.serviceAccountTokenCreator"
 }
 
 ### Sidekiq
@@ -275,15 +268,8 @@ resource "google_service_account" "gitlab_gke_sidekiq_service_account" {
   count = min(var.sidekiq_node_pool_count + var.sidekiq_node_pool_max_count, 1)
 
   # Ensure account ID is 30 characters or less by trimming and only using alnum characters
-  account_id   = "${format("%.15s", replace(var.prefix, "/\\W/", ""))}-gke-sidekiq"
+  account_id   = "${var.service_account_prefix}-gke-sidekiq"
   display_name = "${var.prefix}-gke-sidekiq"
-}
-resource "google_project_iam_member" "gitlab_gke_sidekiq_service_account_token_role" {
-  count = min(var.sidekiq_node_pool_count + var.sidekiq_node_pool_max_count, 1)
-
-  project = google_service_account.gitlab_gke_sidekiq_service_account[0].project
-  member  = "serviceAccount:${google_service_account.gitlab_gke_sidekiq_service_account[0].email}"
-  role    = "roles/iam.serviceAccountTokenCreator"
 }
 
 ### Supporting
@@ -291,15 +277,8 @@ resource "google_service_account" "gitlab_gke_supporting_service_account" {
   count = min(var.supporting_node_pool_count + var.supporting_node_pool_max_count, 1)
 
   # Ensure account ID is 30 characters or less by trimming and only using alnum characters
-  account_id   = "${format("%.15s", replace(var.prefix, "/\\W/", ""))}-gke-supporting"
+  account_id   = "${var.service_account_prefix}-gke-supporting"
   display_name = "${var.prefix}-gke-supporting"
-}
-resource "google_project_iam_member" "gitlab_gke_supporting_service_account_token_role" {
-  count = min(var.supporting_node_pool_count + var.supporting_node_pool_max_count, 1)
-
-  project = google_service_account.gitlab_gke_supporting_service_account[0].project
-  member  = "serviceAccount:${google_service_account.gitlab_gke_supporting_service_account[0].email}"
-  role    = "roles/iam.serviceAccountTokenCreator"
 }
 
 ## Firewall

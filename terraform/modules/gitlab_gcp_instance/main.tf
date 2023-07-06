@@ -58,7 +58,7 @@ resource "google_compute_instance" "gitlab" {
 
   service_account {
     email  = google_service_account.gitlab[0].email
-    scopes = var.iam_scopes
+    scopes = var.service_account_iam_scopes
   }
 
   lifecycle {
@@ -100,27 +100,8 @@ locals {
 resource "google_service_account" "gitlab" {
   count = min(var.node_count, 1)
 
-  # Ensure account ID is 30 characters or less by trimming and only using alnum characters
-  account_id   = format("%.10s-%.20s", replace(var.prefix, "/\\W/", ""), replace(var.node_type, "/\\W/", ""))
+  account_id   = "${var.service_account_prefix}-${var.node_type}"
   display_name = local.name_prefix
-}
-
-resource "google_project_iam_member" "gitlab" {
-  count = var.node_count > 0 ? length(var.iam_roles) : 0
-
-  project = google_service_account.gitlab[0].project
-  member  = "serviceAccount:${google_service_account.gitlab[0].email}"
-  role    = var.iam_roles[count.index].role
-
-  dynamic "condition" {
-    for_each = range(can(var.iam_roles[count.index].condition) ? 1 : 0)
-
-    content {
-      title       = var.iam_roles[count.index].condition.title
-      description = lookup(var.iam_roles[count.index].condition, "description", null)
-      expression  = var.iam_roles[count.index].condition.expression
-    }
-  }
 }
 
 ## Data Disks
