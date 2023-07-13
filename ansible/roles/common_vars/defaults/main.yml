@@ -23,6 +23,7 @@ internal_addr_lookup: "{{ internal_hostname_lookup[cloud_provider] if internal_a
 ## GCP
 gcp_project: "{{ project_name | default('', true) }}"
 gcp_zone: ""
+gcp_service_account_prefix: "gl"
 
 ## AWS
 aws_region: ""

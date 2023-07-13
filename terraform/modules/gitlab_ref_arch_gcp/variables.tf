@@ -414,6 +414,16 @@ variable "sidekiq_disks" {
 
 # Kubernetes \ Helm
 
+variable "gke_release_channel" {
+  type    = string
+  default = "STABLE"
+}
+variable "gke_gitlab_charts_namespace" {
+  type    = string
+  default = "default"
+}
+
+## Webservice
 variable "webservice_node_pool_count" {
   type    = number
   default = 0
@@ -440,6 +450,7 @@ variable "webservice_node_pool_min_count" {
   default = 0
 }
 
+## Sidekiq
 variable "sidekiq_node_pool_count" {
   type    = number
   default = 0
@@ -466,6 +477,7 @@ variable "sidekiq_node_pool_min_count" {
   default = 0
 }
 
+## Supporting
 variable "supporting_node_pool_count" {
   type    = number
   default = 0
@@ -570,15 +582,6 @@ variable "supporting_node_pool_max_count" {
 variable "supporting_node_pool_min_count" {
   type    = number
   default = 0
-}
-
-variable "cluster_release_channel" {
-  type    = string
-  default = "STABLE"
-}
-variable "cluster_enable_workload_identity" {
-  type    = bool
-  default = false
 }
 
 # Networking
