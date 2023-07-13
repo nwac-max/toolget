@@ -66,8 +66,8 @@ gitlab:
     registry:
       enabled: false
 {% endif %}
-{% if cloud_provider == 'aws' or (cloud_provider == 'gcp' and gcp_backups_service_account_key_file != '') %}
   "{{ 'task-runner' if ((gitlab_version != '') and (gitlab_version is version('14.5', '<'))) else 'toolbox' }}":
+{% if cloud_provider == 'aws' or (cloud_provider == 'gcp' and gcp_backups_service_account_key_file != '') %}
     backups:
       objectStorage:
         {{ lookup('template', 'object_storage/task_runner_backups_object_storage.' + cloud_provider + '.yml.j2') | indent(width=8) }}
