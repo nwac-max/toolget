@@ -1,0 +1,15 @@
+# ---
+# - import_playbook: common.yml
+
+
+
+---
+- name: Transfer and execute a script.
+  hosts: server
+  user: test_user
+  tasks:
+     - name: Transfer the script
+       copy: src=../../scripts/verify_fips/ dest=~/ mode=0777
+
+     - name: Execute the script
+       command: sh ~/verify_fips/verify_fips.sh
