@@ -1,8 +1,3 @@
-# ---
-# - import_playbook: common.yml
-
-
-
 ---
 - name: Transfer and execute a script.
   hosts: server
