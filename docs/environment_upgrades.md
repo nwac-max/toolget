@@ -23,7 +23,7 @@ On this page we'll detail how both work. **It's worth noting this guide is suppl
 
 ## Toolkit Upgrades
 
-Before running any upgrades for your environment we recommend using the latest version of the Toolkit. This will ensure that the latest GitLab config is used when updating and will avoid any issues.
+Before running any upgrades for your environment we recommend using the latest tagged version of the Toolkit. This will ensure that the latest GitLab config is used when updating and will avoid any issues.
 
 When updating the Toolkit, we recommend checking the [Toolkit's release notes](https://gitlab.com/gitlab-org/gitlab-environment-toolkit/-/releases) for any called out breaking or config changes to ensure no issues occur on upgrade.
 
