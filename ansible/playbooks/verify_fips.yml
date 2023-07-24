@@ -2,9 +2,14 @@
 - name: Transfer and execute a script.
   hosts: server
   user: test_user
+  vars:
+    source_path: ../../scripts/verify_fips/ .
   tasks:
      - name: Transfer the script
-       copy: src=../../scripts/verify_fips/ dest=~/ mode=0777
+       ansible.builtin.copy:
+       src: "{{ source_path }}" 
+       dest: ~/
+       mode: "0777"
 
      - name: Execute the script
        command: sh ~/verify_fips/verify_fips.sh
