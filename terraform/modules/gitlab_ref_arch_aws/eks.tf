@@ -15,7 +15,10 @@ locals {
   eks_cluster_subnet_ids      = !local.default_network ? local.all_subnet_ids : local.eks_default_subnet_ids
   eks_backend_node_subnet_ids = !local.default_network ? local.backend_subnet_ids : local.eks_default_subnet_ids
 
-  eks_node_group_ami_id = var.eks_ami_id != null ? var.eks_ami_id : (var.eks_node_group_ami_release_version == "latest" ? nonsensitive(data.aws_ssm_parameter.eks_ami_recommended_image_id[0].value) : null)
+  # AMI selection
+  eks_custom_ami                 = var.eks_custom_ami_id != null
+  eks_ami_type                   = !local.eks_custom_ami ? var.eks_default_ami_type : "CUSTOM"
+  eks_node_group_release_version = !local.eks_custom_ami ? (var.eks_node_group_ami_release_version == "latest" ? nonsensitive(data.aws_ssm_parameter.eks_ami_release_version[0].value) : var.eks_node_group_ami_release_version) : null
 }
 
 # Cluster
@@ -81,10 +84,10 @@ resource "aws_kms_alias" "gitlab_cluster_key" {
 
 # Node Pools
 ## Default EKS AL2 Image ID
-data "aws_ssm_parameter" "eks_ami_recommended_image_id" {
-  count = var.eks_ami_id == null && var.eks_node_group_ami_release_version == "latest" ? min(local.total_node_pool_count, 1) : 0
+data "aws_ssm_parameter" "eks_ami_release_version" {
+  count = var.eks_node_group_ami_release_version == "latest" ? min(local.total_node_pool_count, 1) : 0
 
-  name = "/aws/service/eks/optimized-ami/${aws_eks_cluster.gitlab_cluster[0].version}/amazon-linux-2/recommended/image_id"
+  name = "/aws/service/eks/optimized-ami/${aws_eks_cluster.gitlab_cluster[0].version}/amazon-linux-2/recommended/release_version"
 }
 
 ## Webservice
@@ -92,7 +95,7 @@ resource "aws_launch_template" "gitlab_webservice" {
   count = min(var.webservice_node_pool_count + var.webservice_node_pool_max_count, 1)
 
   name     = "${var.prefix}-eks-webservice-launch-template"
-  image_id = local.eks_node_group_ami_id
+  image_id = var.eks_custom_ami_id
 
   instance_type = var.webservice_node_pool_instance_type
 
@@ -134,7 +137,7 @@ resource "aws_launch_template" "gitlab_webservice" {
 
   update_default_version = true
 
-  user_data = base64encode(templatefile("${path.module}/templates/userdata.sh.tpl", { cluster_name = aws_eks_cluster.gitlab_cluster[0].name }))
+  user_data = var.eks_custom_ami_id != null ? base64encode(templatefile("${path.module}/templates/userdata.sh.tpl", { cluster_name = aws_eks_cluster.gitlab_cluster[0].name })) : null
 }
 
 resource "aws_eks_node_group" "gitlab_webservice_pool" {
@@ -149,7 +152,8 @@ resource "aws_eks_node_group" "gitlab_webservice_pool" {
     id      = aws_launch_template.gitlab_webservice[0].id
     version = aws_launch_template.gitlab_webservice[0].latest_version
   }
-  ami_type = "CUSTOM"
+  ami_type        = local.eks_ami_type
+  release_version = local.eks_node_group_release_version
 
   scaling_config {
     desired_size = local.webservice_node_pool_autoscaling ? var.webservice_node_pool_min_count : var.webservice_node_pool_count
@@ -190,7 +194,7 @@ resource "aws_launch_template" "gitlab_sidekiq" {
   count = min(var.sidekiq_node_pool_count + var.sidekiq_node_pool_max_count, 1)
 
   name     = "${var.prefix}-eks-sidekiq-launch-template"
-  image_id = local.eks_node_group_ami_id
+  image_id = var.eks_custom_ami_id
 
   instance_type = var.sidekiq_node_pool_instance_type
 
@@ -232,7 +236,7 @@ resource "aws_launch_template" "gitlab_sidekiq" {
 
   update_default_version = true
 
-  user_data = base64encode(templatefile("${path.module}/templates/userdata.sh.tpl", { cluster_name = aws_eks_cluster.gitlab_cluster[0].name }))
+  user_data = var.eks_custom_ami_id != null ? base64encode(templatefile("${path.module}/templates/userdata.sh.tpl", { cluster_name = aws_eks_cluster.gitlab_cluster[0].name })) : null
 }
 
 resource "aws_eks_node_group" "gitlab_sidekiq_pool" {
@@ -247,7 +251,8 @@ resource "aws_eks_node_group" "gitlab_sidekiq_pool" {
     id      = aws_launch_template.gitlab_sidekiq[0].id
     version = aws_launch_template.gitlab_sidekiq[0].latest_version
   }
-  ami_type = "CUSTOM"
+  ami_type        = local.eks_ami_type
+  release_version = local.eks_node_group_release_version
 
   scaling_config {
     desired_size = local.sidekiq_node_pool_autoscaling ? var.sidekiq_node_pool_min_count : var.sidekiq_node_pool_count
@@ -288,7 +293,7 @@ resource "aws_launch_template" "gitlab_supporting" {
   count = min(var.supporting_node_pool_count + var.supporting_node_pool_max_count, 1)
 
   name     = "${var.prefix}-eks-supporting-launch-template"
-  image_id = local.eks_node_group_ami_id
+  image_id = var.eks_custom_ami_id
 
   instance_type = var.supporting_node_pool_instance_type
 
@@ -330,7 +335,7 @@ resource "aws_launch_template" "gitlab_supporting" {
 
   update_default_version = true
 
-  user_data = base64encode(templatefile("${path.module}/templates/userdata.sh.tpl", { cluster_name = aws_eks_cluster.gitlab_cluster[0].name }))
+  user_data = var.eks_custom_ami_id != null ? base64encode(templatefile("${path.module}/templates/userdata.sh.tpl", { cluster_name = aws_eks_cluster.gitlab_cluster[0].name })) : null
 }
 
 resource "aws_eks_node_group" "gitlab_supporting_pool" {
@@ -345,7 +350,8 @@ resource "aws_eks_node_group" "gitlab_supporting_pool" {
     id      = aws_launch_template.gitlab_supporting[0].id
     version = aws_launch_template.gitlab_supporting[0].latest_version
   }
-  ami_type = "CUSTOM"
+  ami_type        = local.eks_ami_type
+  release_version = local.eks_node_group_release_version
 
   scaling_config {
     desired_size = local.supporting_node_pool_autoscaling ? var.supporting_node_pool_min_count : var.supporting_node_pool_count
