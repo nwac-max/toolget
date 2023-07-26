@@ -739,10 +739,6 @@ variable "eks_enabled_cluster_log_types" {
 }
 
 ### AMI
-variable "eks_default_ami_type" {
-  type    = string
-  default = "AL2_x86_64"
-}
 variable "eks_ami_id" {
   type    = string
   default = null
