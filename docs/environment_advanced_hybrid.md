@@ -227,11 +227,19 @@ However, you can also specify the version as well as control upgrades if desired
 
 - `eks_version` - The Kubernetes version that the cluster should use if direct control is desired. Increase this value to perform an upgrade directly. Note that when set this also upgrades the Node Group VM's to use the latest AMI version for the cluster (see below for more info). Default is `null`.
 
-##### EKS Component Version Management - Node Group AMI / Addons
+##### EKS Node Group AMI Version
 
-When AWS releases a new version of EKS Node Group [AMIs](https://docs.aws.amazon.com/eks/latest/userguide/eks-linux-ami-versions.html) (OS Version) or Addons for the EKS Cluster version, it doesn't automatically upgrade them. To help with this the Toolkit can manage these upgrades for you.
+There are a multitude of ways in AWS EKS to define what AMI Node Group VMs use and how to manage them. The Toolkit does this in an opinionated fashion via the [Launch Template](https://docs.aws.amazon.com/eks/latest/userguide/launch-templates.html) approach for various reasons such as more flexibility and more graceful upgrade paths.
 
-:information_source:&nbsp; Note that it isn't the same as EKS Cluster version (although a new Cluster version will typically come with new versions for its dependents) as AWS may still release versions of these components for the current Cluster.
+Launch Templates require an AMI ID to be set that in turn will be used by the Node Group VMs. By default, the Toolkit will look to use the latest recommended x86 based AMI ID version that's compatible with the AWS EKS Cluster version. Note that if a new compatible recommended AMI version is released for the EKS cluster it will be upgraded on the next Terraform run in a [graceful fashion](https://docs.aws.amazon.com/eks/latest/userguide/managed-node-update-behavior.html).
+
+As an alternative however it's also possible to specify an [EKS optimized AMI ID](https://docs.aws.amazon.com/eks/latest/userguide/retrieve-ami-id.html) directly. When this is set the AMI will effectively be pinned and no upgrades will occur until the AMI is updated. This is in Terraform as follows in your [`environment.tf`](environment_provision.md#configure-module-settings-environmenttf) file:
+
+- `eks_ami_id` - The [EKS optimized AMI ID](https://docs.aws.amazon.com/eks/latest/userguide/retrieve-ami-id.html) that should be used in the Node Group VMs. This AMI must be EKS Optimized ([Pre-built](https://docs.aws.amazon.com/eks/latest/userguide/eks-optimized-amis.html) or [Custom](https://docs.aws.amazon.com/eks/latest/userguide/eks-ami-build-scripts.html)), Linux based (Bottlerocket is not supported) and compatible with the AWS EKS version. Optional, default is `null`.
+
+##### EKS Addon Versions
+
+When AWS releases new Addon versions for the EKS Cluster version, it doesn't automatically upgrade them. To help with this the Toolkit can manage these upgrades for you.
 
 It's recommended to manage these versions via the Toolkit to ensure Terraform is aware of them in its state to avoid any issues. As such, there are variables available for each to control what version they run on along with the option to just select whatever is the latest with the following caveats:
 
@@ -241,7 +249,6 @@ It's recommended to manage these versions via the Toolkit to ensure Terraform is
 
 The variables to configure each can be set in Terraform as follows in your [`environment.tf`](environment_provision.md#configure-module-settings-environmenttf) file:
 
-- `eks_node_group_ami_release_version` - The [AMI release version](https://docs.aws.amazon.com/eks/latest/userguide/eks-linux-ami-versions.html) to use for the EKS Node Group VMs. Can either be set to a specific version or just `latest` for the most up-to-date version. Defaults to `null`.
 - `eks_kube_proxy_version` - Version to use for the [EKS Kube Proxy addon](https://docs.aws.amazon.com/eks/latest/userguide/managing-kube-proxy.html). Can either be set to a specific version or just `latest` for the most up-to-date version. Defaults to `null`.
 - `eks_coredns_version` - Version to use for the [EKS CoreDNS addon](https://docs.aws.amazon.com/eks/latest/userguide/managing-coredns.html). Can either be set to a specific version or just `latest` for the most up-to-date version. Defaults to `null`.
 - `eks_vpc_cni_version` - Version to use for the [EKS VPC CNI addon](https://docs.aws.amazon.com/eks/latest/userguide/managing-vpc-cni.html). Can either be set to a specific version or just `latest` for the most up-to-date version. Defaults to `null`.

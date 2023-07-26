@@ -16,7 +16,7 @@ locals {
   eks_backend_node_subnet_ids = !local.default_network ? local.backend_subnet_ids : local.eks_default_subnet_ids
 
   # AMI selection
-  eks_node_group_ami_id = var.eks_ami_id != null ? var.eks_ami_id : nonsensitive(data.aws_ssm_parameter.eks_ami_recommended_image_id[0].value)
+  eks_node_group_ami_id = var.eks_ami_id == null ? nonsensitive(data.aws_ssm_parameter.eks_ami_recommended_image_id[0].value) : var.eks_ami_id
 }
 
 # Cluster
@@ -83,7 +83,7 @@ resource "aws_kms_alias" "gitlab_cluster_key" {
 # Node Pools
 ## Default EKS AL2 Image ID
 data "aws_ssm_parameter" "eks_ami_recommended_image_id" {
-  count = var.eks_ami_id == null && var.eks_node_group_ami_release_version == "latest" ? min(local.total_node_pool_count, 1) : 0
+  count = var.eks_ami_id == null ? min(local.total_node_pool_count, 1) : 0
 
   name = "/aws/service/eks/optimized-ami/${aws_eks_cluster.gitlab_cluster[0].version}/amazon-linux-2/recommended/image_id"
 }

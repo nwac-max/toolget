@@ -720,10 +720,6 @@ variable "eks_version" {
   type    = string
   default = null
 }
-variable "eks_ami_id" {
-  type    = string
-  default = null
-}
 variable "eks_default_subnet_count" {
   type    = number
   default = 2
@@ -742,7 +738,12 @@ variable "eks_enabled_cluster_log_types" {
   default     = []
 }
 
-## Node Group / Addons Versions
+## Node Group AMI Version
+variable "eks_ami_id" {
+  type    = string
+  default = null
+}
+## Node Group Addon Versions
 variable "eks_kube_proxy_version" {
   type    = string
   default = null
