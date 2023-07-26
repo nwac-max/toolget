@@ -743,16 +743,12 @@ variable "eks_default_ami_type" {
   type    = string
   default = "AL2_x86_64"
 }
-variable "eks_custom_ami_id" {
+variable "eks_ami_id" {
   type    = string
   default = null
 }
 
 ## Node Group / Addons Versions
-variable "eks_node_group_ami_release_version" {
-  type    = string
-  default = null
-}
 variable "eks_kube_proxy_version" {
   type    = string
   default = null
