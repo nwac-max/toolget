@@ -720,6 +720,10 @@ variable "eks_version" {
   type    = string
   default = null
 }
+variable "eks_ami_id" {
+  type    = string
+  default = null
+}
 variable "eks_default_subnet_count" {
   type    = number
   default = 2
@@ -736,12 +740,6 @@ variable "eks_enabled_cluster_log_types" {
   description = "Array of types of values to be logged to CloudWatch Logs. For possible values, visit https://docs.aws.amazon.com/eks/latest/userguide/control-plane-logs.html"
   type        = list(string)
   default     = []
-}
-
-### AMI
-variable "eks_ami_id" {
-  type    = string
-  default = null
 }
 
 ## Node Group / Addons Versions
