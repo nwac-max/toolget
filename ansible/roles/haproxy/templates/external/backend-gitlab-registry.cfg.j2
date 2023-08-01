@@ -1,0 +1,8 @@
+{% if container_registry_enable %}
+backend gitlab-registry
+    option forwardfor
+
+{% for ip in gitlab_rails_int_addrs %}
+    server gitlab-rails{{loop.index}} {{ ip }}:80
+{% endfor %}
+{% endif %}

@@ -20,6 +20,11 @@
     state: directory
   tags: reconfigure
 
+- name: Create /opt/haproxy/external directory
+  file:
+    path: /opt/haproxy/external
+    state: directory
+
 - name: Configure External SSL
   block:
     - name: Configure Let's Encrypt certificates
@@ -42,10 +47,25 @@
   when: "'haproxy_external' in group_names"
   tags: reconfigure
 
-- name: Create /opt/haproxy/haproxy.cfg file
-  template:
-    src: templates/haproxy.cfg.j2
-    dest: /opt/haproxy/haproxy.cfg
+- name: Assemble HAProxy configs
+  block:
+    - name: Copy static cfgs to /opt/haproxy/
+      copy:
+        src: "{{ role_path }}/files/cfg/global.cfg"
+        dest: /opt/haproxy/global.cfg
+
+    - name: Create external configs from templates
+      template:
+        src: "{{ item }}"
+        dest: /opt/haproxy/external/{{ item | basename | regex_replace('\.j2$', '') }}
+      with_fileglob:
+        -  "{{ role_path }}/templates/external/*"
+
+    - name: Create /opt/haproxy/haproxy.cfg file
+      template:
+        src: templates/haproxy.cfg.j2
+        dest: /opt/haproxy/other.cfg
+
   tags: reconfigure
 
 - name: Start HAProxy Internal Docker
@@ -79,6 +99,10 @@
     restart_policy: unless-stopped
     state: started
     ports: ['80:80', '443:443', '1936:1936', "{{ gitlab_shell_ssh_port }}:{{ gitlab_shell_ssh_port }}"]
+    entrypoint: ["docker-entrypoint.sh",
+        "-f","/usr/local/etc/haproxy/global.cfg",
+        "-f","/usr/local/etc/haproxy/external/",
+        "-f","/usr/local/etc/haproxy/other.cfg"]
     volumes:
       - /opt/haproxy:/usr/local/etc/haproxy:ro
     sysctls:

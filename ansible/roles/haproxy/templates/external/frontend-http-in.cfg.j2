@@ -1,0 +1,21 @@
+frontend http-in
+    bind *:80
+{% if external_url_ssl and external_ssl_source != '' %}
+    bind *:443 ssl crt /usr/local/etc/haproxy/{{ external_host }}.pem
+
+    http-request redirect scheme https unless { ssl_fc }
+    http-request set-header X-Forwarded-Proto https if { ssl_fc }
+    http-request set-header X-Forwarded-Ssl on if { ssl_fc }
+{% endif %}
+
+{% if 'monitor' in groups and monitor_install_bundled_grafana %}
+    acl grafana path_beg -i /-/grafana
+    use_backend grafana if grafana
+{% endif %}
+
+{% if container_registry_enable %}
+    acl gitlab-registry hdr(host) -i {{ container_registry_external_host }}
+    use_backend gitlab-registry if gitlab-registry
+{% endif %}
+
+    default_backend gitlab-rails

@@ -1,0 +1,7 @@
+{% if 'monitor' in groups and monitor_install_bundled_grafana %}
+backend grafana
+    option httpchk GET /-/grafana/api/health
+    option forwardfor
+
+    server grafana {{ monitor_int_addr }}:80 check
+{% endif %}

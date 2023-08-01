@@ -1,0 +1,7 @@
+frontend gitlab-ssh-in
+    bind *:{{ gitlab_shell_ssh_port }}
+    mode tcp
+    option tcplog
+    option clitcpka
+
+    default_backend gitlab-rails-ssh
