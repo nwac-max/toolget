@@ -80,9 +80,6 @@ grafana['dashboards'] = [
   },
 {% endfor %}
 ]
-{% elif monitor_install_bundled_grafana is false and ((gitlab_version != '') and (gitlab_version is version('16.3', '<'))) %}
-grafana['enable'] = false
-{% else %}
 {% endif %}
 {# End Grafana section #}
 
