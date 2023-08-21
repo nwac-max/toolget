@@ -69,26 +69,15 @@ Once completed, Grafana will be available at the address `<ENVIRONMENT_URL>/-/gr
 
 ### Deprecated Omnibus-bundled Grafana
 
-As of GitLab 16.0, [Omnibus-bundled Grafana has been deprecated](https://docs.gitlab.com/ee/administration/monitoring/performance/grafana_configuration.html#deprecation-of-bundled-grafana), and it is scheduled for removal from Omnibus in 16.3.
+As of GitLab `16.0`, [Omnibus-bundled Grafana has been deprecated](https://docs.gitlab.com/ee/administration/monitoring/performance/grafana_configuration.html#deprecation-of-bundled-grafana), and it is scheduled for removal from Omnibus in 16.3. When deploying a version from 16.0 upwards Grafana will be removed accordingly by default and users are encouraged to deploy a [separate version](https://docs.gitlab.com/ee/administration/monitoring/performance/grafana_configuration.html#switch-to-new-grafana-instance)
 
-To prevent the unexpected removal of Grafana instances for existing users with monitoring enabled, GET currently enables the [temporary workaround in Omnibus](https://docs.gitlab.com/ee/administration/monitoring/performance/grafana_configuration.html#temporary-workaround) by default, but new users are encouraged to disable it as detailed below. This workaround will only be available for GitLab version 16.2 and earlier.
-
-All users are urged to find [an alternative option to Omnibus-bundled Grafana](https://docs.gitlab.com/ee/administration/monitoring/performance/grafana_configuration.html#switch-to-new-grafana-instance), and can investigate [custom tasks in GET](environment_advanced.md#custom-tasks) as a means of installing an alternate visualization solution.
-
-Disabling the bundled Grafana will not affect Prometheus or Consul. If the monitoring role is enabled, metrics will still be collected, but will not have a visualization solution unless an alternate is provided.
-
-To disable Omnibus-bundled Grafana, include the following in your Ansible [`vars.yml`](environment_configure.md#environment-config-varsyml) file:
+For users who still wish to deploy the deprecated version with GitLab `16.0` up to `16.2` it can be forced via the following variable in your Ansible [`vars.yml`](environment_configure.md#environment-config-varsyml) file:
 
 ```yml
-monitor_enable_deprecated_grafana: false
+monitor_enable_deprecated_grafana: true
 ```
 
-Then run `ansible-playbook` with the intended environment's inventory against the `monitor.yml` and `haproxy.yml` playbooks.
-
-```yml
-ansible-playbook -i environments/<ENV_NAME>/inventory playbooks/monitor.yml
-ansible-playbook -i environments/<ENV_NAME>/inventory playbooks/haproxy.yml
-```
+However, please note that this setting must be disabled and the Toolkit run again before upgrading to `16.3` else a deprecation check block will occur when attempting to upgrade that will require fixing the config manually.
 
 ## Cloud Native Hybrid (`kube-prometheus-stack`)
 
