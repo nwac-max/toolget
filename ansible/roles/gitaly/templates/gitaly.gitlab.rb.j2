@@ -6,9 +6,6 @@ sidekiq['enable'] = false
 gitlab_workhorse['enable'] = false
 prometheus['enable'] = false
 alertmanager['enable'] = false
-{% if ((gitlab_version != '') and (gitlab_version is version('16.3', '<'))) %}
-grafana['enable'] = false
-{% endif %}
 gitlab_exporter['enable'] = false
 nginx['enable'] = false
 gitlab_kas['enable'] = false
