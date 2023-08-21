@@ -31,8 +31,11 @@ prometheus['rules_files'] = [
 {# Grafana section #}
 {% if monitor_install_bundled_grafana %}
 # Grafana
+{% if monitor_enable_deprecated_grafana %}
+# Only required for 16.0 through 16.2
 grafana['enable'] = true
 grafana['enable_deprecated_service'] = true
+{% endif %}
 
 grafana['env'] = {
   'GF_SERVER_ROOT_URL' => '{{ external_url_sanitised }}/-/grafana'

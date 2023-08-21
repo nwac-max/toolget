@@ -273,9 +273,6 @@ postgresql['version'] = {{ postgres_version }}
 {% if 'monitor' in groups %}
 ## Monitor - Separate Node(s)
 prometheus['enable'] = false
-{% if monitor_install_bundled_grafana %}
-grafana['enable'] = false
-{% endif %}
 {% endif %}
 
 gitlab_workhorse['env'] = {
