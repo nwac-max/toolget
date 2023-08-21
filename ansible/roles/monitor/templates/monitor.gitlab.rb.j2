@@ -31,7 +31,7 @@ prometheus['rules_files'] = [
 {# Grafana section #}
 {% if monitor_install_bundled_grafana %}
 # Grafana
-{% if monitor_enable_deprecated_grafana %}
+{% if monitor_enable_deprecated_grafana and (gitlab_version != '' and gitlab_version is version('16.0', '>=') and gitlab_version is version('16.0', '<=')) %}
 # Only required for 16.0 through 16.2
 grafana['enable'] = true
 grafana['enable_deprecated_service'] = true
