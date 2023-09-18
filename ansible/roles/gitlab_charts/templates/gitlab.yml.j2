@@ -18,12 +18,23 @@ gitlab:
     workerProcesses: "{{ gitlab_charts_webservice_requests_cpu }}"
     ingress:
       proxyBodySize: 0  # Bigger file uploads, e.g. imports
+{% if cloud_native_hybrid_geo_role == 'primary' %}
+      useGeoClass: true
+    extraIngress:
+      enabled: true
+      hostname: {{ geo_primary_internal_url | regex_replace('^https?:\/\/') }}
+      useGeoClass: true
+{% elif cloud_native_hybrid_geo_role == 'secondary' %}
+    extraIngress:
+      enabled: true
+      hostname: {{ geo_secondary_internal_url | regex_replace('^https?:\/\/') }}
+{% endif %}
     nodeSelector:
       workload: webservice
 {% if cloud_provider == 'aws' %}
     serviceAccount:
       annotations:
-        eks.amazonaws.com/role-arn: "{{ aws_caller_arn_prefix }}:role/{{ prefix }}-eks-webservice-role" 
+        eks.amazonaws.com/role-arn: "{{ aws_caller_arn_prefix }}:role/{{ prefix }}-eks-webservice-role"
 {% endif %}
     metrics:
       enabled: true
@@ -446,3 +457,8 @@ prometheus:
 # https://docs.gitlab.com/ee/ci/runners/#configuring-runners-in-gitlab
 gitlab-runner:
   install: false
+
+{% if cloud_native_hybrid_geo_role == 'primary' %}
+nginx-ingress-geo:
+  enabled: true
+{% endif %}
