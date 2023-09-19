@@ -952,6 +952,25 @@ variable "rds_postgres_read_replica_multi_az" {
   default = false
 }
 
+variable "rds_postgres_timeouts" {
+  description = "RDS Postgres timeout values"
+  type = object({
+    # See https://docs.gitlab.com/ee/administration/troubleshooting/postgresql.html for
+    # more information on these values
+    idle_in_transaction_session_timeout = optional(number, 60000)
+    statement_timeout                   = optional(number, 15000)
+    deadlock_timeout                    = optional(number, 5000)
+  })
+
+  default = {}
+}
+
+variable "rds_postgres_extra_params" {
+  description = "Additional parameters for the RDS Postgres aws_db_parameter_group. Advanced setting, leave default or use at own risk."
+  type        = map(any)
+  default     = {}
+}
+
 ## Praefect PostgreSQL
 variable "rds_praefect_postgres_instance_type" {
   type    = string

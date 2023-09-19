@@ -41,6 +41,29 @@ resource "aws_db_parameter_group" "gitlab" {
     value = 1000
   }
 
+  parameter {
+    name  = "statement_timeout"
+    value = var.rds_postgres_timeouts.statement_timeout
+  }
+
+  parameter {
+    name  = "idle_in_transaction_session_timeout"
+    value = var.rds_postgres_timeouts.idle_in_transaction_session_timeout
+  }
+
+  parameter {
+    name  = "deadlock_timeout"
+    value = var.rds_postgres_timeouts.deadlock_timeout
+  }
+
+  dynamic "parameter" {
+    for_each = var.rds_postgres_extra_params
+    content {
+      name  = parameter.key
+      value = parameter.value
+    }
+  }
+
   lifecycle {
     create_before_destroy = true
   }
