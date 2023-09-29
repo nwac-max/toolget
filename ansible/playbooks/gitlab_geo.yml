@@ -3,3 +3,8 @@
   roles:
     - gitlab_geo
   become: true
+  environment:
+    HTTP_PROXY: "{{ proxy_host }}"
+    HTTPS_PROXY: "{{ proxy_host }}"
+    K8S_AUTH_PROXY: "{{ proxy_host }}"
+    NO_PROXY: "{{ no_proxy }}"

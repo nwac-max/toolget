@@ -5,3 +5,7 @@
   become: true
   roles:
     - gitlab_rails
+  environment:
+    HTTP_PROXY: "{{ proxy_host }}"
+    HTTPS_PROXY: "{{ proxy_host }}"
+    NO_PROXY: "{{ no_proxy }}"

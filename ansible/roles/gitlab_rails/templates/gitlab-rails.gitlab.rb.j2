@@ -74,10 +74,31 @@ registry_external_url "{{ container_registry_external_url }}"
 
 registry_nginx['listen_port'] = 80
 registry_nginx['listen_https'] = false
+
+{% if proxy_host %}
+registry['env'] = {
+    "http_proxy" => "{{ proxy_host }}",
+    "https_proxy" => "{{ proxy_host }}",
+    "no_proxy" => "{{ no_proxy }}"
+}
+{% endif %}
 {% else %}
 registry['enable'] = false
 {% endif %}
 
+{% if proxy_host %}
+gitlab_rails['env'] = {
+    "http_proxy" => "{{ proxy_host }}",
+    "https_proxy" => "{{ proxy_host }}",
+    "no_proxy" => "{{ no_proxy }}"
+}
+
+gitlab_workhorse['env'] = {
+    "http_proxy" => "{{ proxy_host }}",
+    "https_proxy" => "{{ proxy_host }}",
+    "no_proxy" => "{{ no_proxy }}"
+}
+{% endif %}
 # Storage Config
 ## Object Storage - consolidated object storage configuration
 

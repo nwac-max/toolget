@@ -87,6 +87,14 @@ gitaly['key_path'] = "/etc/gitlab/ssl/gitaly_key.pem"
 gitaly['listen_addr'] = "0.0.0.0:8075"
 {% endif %}
 
+{% if proxy_host %}
+gitaly['env'] = {
+    "http_proxy" => "{{ proxy_host }}",
+    "https_proxy" => "{{ proxy_host }}",
+    "no_proxy" => "{{ no_proxy }}"
+}
+{% endif %}
+
 gitaly['pack_objects_cache_enabled'] = {{ gitaly_pack_objects_cache | lower }}
 gitaly['ruby_num_workers'] = {{ gitaly_ruby_num_workers }}
 gitaly['prometheus_listen_addr'] = "0.0.0.0:9236"

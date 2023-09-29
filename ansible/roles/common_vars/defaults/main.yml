@@ -62,6 +62,10 @@ internal_lb_host: "{{ haproxy_internal_int_addr }}"
 ## Offline setup
 offline_setup: false
 
+## HTTP/HTTPS proxy
+proxy_host: ""
+no_proxy: "127.0.0.1"
+
 ################################################################################
 ## GitLab Install Settings
 ################################################################################
