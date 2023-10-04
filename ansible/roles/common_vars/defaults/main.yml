@@ -276,6 +276,7 @@ opensearch_urls: "{{ (opensearch_int_addrs | map('regex_replace', '^(.*)$', 'htt
 
 advanced_search_hosts: "{{ opensearch_urls if 'opensearch' in groups else elasticsearch_urls }}"
 advanced_search_external: "{{ 'elastic' not in groups and advanced_search_hosts != [] }}"
+advanced_search_enable: true
 
 ################################################################################
 ## GitLab Cloud Native Hybrid Settings (Helm)
