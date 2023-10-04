@@ -15,6 +15,7 @@ module "gitlab_rails" {
   disk_delete_on_termination = var.gitlab_rails_disk_delete_on_termination != null ? var.gitlab_rails_disk_delete_on_termination : var.default_disk_delete_on_termination
   data_disks                 = var.gitlab_rails_data_disks
   subnet_ids                 = local.backend_subnet_ids
+  iam_profile_name           = var.default_iam_profile_name == null ? (var.gitlab_rails_iam_profile_name == null ? null : var.gitlab_rails_iam_profile_name ) : var.default_iam_profile_name
 
   iam_instance_policy_arns = flatten([
     local.gitlab_s3_policy_create ? [aws_iam_policy.gitlab_s3_policy[0].arn] : [],
@@ -29,9 +30,11 @@ module "gitlab_rails" {
 
   ssh_key_name = try(aws_key_pair.ssh_key[0].key_name, null)
   security_group_ids = flatten([
-    aws_security_group.gitlab_internal_networking.id,
+    try(aws_security_group.gitlab_internal_networking[0].id, ""),
     try(aws_security_group.gitlab_external_ssh[0].id, null),
-    var.gitlab_rails_security_group_ids
+    var.gitlab_rails_security_group_ids,
+    var.default_custom_security_group_ids,
+    var.gitlab_rails_custom_security_group_ids,
   ])
 
   geo_site       = var.geo_site

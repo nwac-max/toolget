@@ -15,6 +15,7 @@ module "redis" {
   disk_delete_on_termination = var.redis_disk_delete_on_termination != null ? var.redis_disk_delete_on_termination : var.default_disk_delete_on_termination
   data_disks                 = var.redis_data_disks
   subnet_ids                 = local.backend_subnet_ids
+  iam_profile_name           = var.default_iam_profile_name == null ? (var.redis_iam_profile_name == null ? null : var.redis_iam_profile_name ) : var.default_iam_profile_name
 
   iam_instance_policy_arns = flatten([
     var.default_iam_instance_policy_arns,
@@ -24,10 +25,12 @@ module "redis" {
   iam_permissions_boundary_arn = var.default_iam_permissions_boundary_arn
 
   ssh_key_name = try(aws_key_pair.ssh_key[0].key_name, null)
-  security_group_ids = [
-    aws_security_group.gitlab_internal_networking.id,
-    try(aws_security_group.gitlab_external_ssh[0].id, null)
-  ]
+  security_group_ids = flatten([
+    try(aws_security_group.gitlab_internal_networking[0].id, ""),
+    try(aws_security_group.gitlab_external_ssh[0].id, null),
+    var.default_custom_security_group_ids,
+    var.redis_custom_security_group_ids,
+  ])
 
   geo_site       = var.geo_site
   geo_deployment = var.geo_deployment
@@ -58,6 +61,7 @@ module "redis_cache" {
   disk_delete_on_termination = var.redis_cache_disk_delete_on_termination != null ? var.redis_cache_disk_delete_on_termination : var.default_disk_delete_on_termination
   data_disks                 = var.redis_cache_data_disks
   subnet_ids                 = local.backend_subnet_ids
+  iam_profile_name           = var.default_iam_profile_name == null ? (var.redis_cache_iam_profile_name == null ? null : var.redis_cache_iam_profile_name ) : var.default_iam_profile_name
 
   iam_instance_policy_arns = flatten([
     var.default_iam_instance_policy_arns,
@@ -67,10 +71,12 @@ module "redis_cache" {
   iam_permissions_boundary_arn = var.default_iam_permissions_boundary_arn
 
   ssh_key_name = try(aws_key_pair.ssh_key[0].key_name, null)
-  security_group_ids = [
-    aws_security_group.gitlab_internal_networking.id,
-    try(aws_security_group.gitlab_external_ssh[0].id, null)
-  ]
+  security_group_ids = flatten([
+    try(aws_security_group.gitlab_internal_networking[0].id, ""),
+    try(aws_security_group.gitlab_external_ssh[0].id, null),
+    var.default_custom_security_group_ids,
+    var.redis_cache_custom_security_group_ids,
+  ])
 
   geo_site       = var.geo_site
   geo_deployment = var.geo_deployment
@@ -99,6 +105,7 @@ module "redis_persistent" {
   disk_delete_on_termination = var.redis_persistent_disk_delete_on_termination != null ? var.redis_persistent_disk_delete_on_termination : var.default_disk_delete_on_termination
   data_disks                 = var.redis_persistent_data_disks
   subnet_ids                 = local.backend_subnet_ids
+  iam_profile_name           = var.default_iam_profile_name == null ? (var.redis_persistent_iam_profile_name == null ? null : var.redis_persistent_iam_profile_name ) : var.default_iam_profile_name
 
   iam_instance_policy_arns = flatten([
     var.default_iam_instance_policy_arns,
@@ -108,10 +115,12 @@ module "redis_persistent" {
   iam_permissions_boundary_arn = var.default_iam_permissions_boundary_arn
 
   ssh_key_name = try(aws_key_pair.ssh_key[0].key_name, null)
-  security_group_ids = [
-    aws_security_group.gitlab_internal_networking.id,
-    try(aws_security_group.gitlab_external_ssh[0].id, null)
-  ]
+  security_group_ids = flatten([
+    try(aws_security_group.gitlab_internal_networking[0].id, ""),
+    try(aws_security_group.gitlab_external_ssh[0].id, null),
+    var.default_custom_security_group_ids,
+    var.redis_persistent_custom_security_group_ids,
+  ])
 
   geo_site       = var.geo_site
   geo_deployment = var.geo_deployment

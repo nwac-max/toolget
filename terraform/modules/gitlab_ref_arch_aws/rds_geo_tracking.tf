@@ -62,9 +62,11 @@ resource "aws_db_instance" "gitlab_geo_tracking" {
   iam_database_authentication_enabled = true
 
   db_subnet_group_name = aws_db_subnet_group.gitlab_geo[0].name
-  vpc_security_group_ids = [
-    aws_security_group.gitlab_rds_geo_tracking[0].id
-  ]
+  vpc_security_group_ids = flatten([
+    aws_security_group.gitlab_rds_geo_tracking[0].id,
+    var.default_custom_security_group_ids,
+    var.rds_geo_tracking_custom_security_group_ids,
+  ])
 
   parameter_group_name = aws_db_parameter_group.gitlab_geo_tracking[0].name
   apply_immediately    = true
@@ -106,9 +108,11 @@ resource "aws_db_instance" "gitlab_geo_tracking_read_replica" {
   port     = var.rds_geo_tracking_postgres_read_replica_port
   multi_az = var.rds_geo_tracking_postgres_read_replica_multi_az
 
-  vpc_security_group_ids = [
-    aws_security_group.gitlab_rds_geo_tracking[0].id
-  ]
+  vpc_security_group_ids = flatten([
+    aws_security_group.gitlab_rds_geo_tracking[0].id,
+    var.default_custom_security_group_ids,
+    var.rds_geo_tracking_custom_security_group_ids,
+  ])
 
   iam_database_authentication_enabled = aws_db_instance.gitlab_geo_tracking[0].iam_database_authentication_enabled
 

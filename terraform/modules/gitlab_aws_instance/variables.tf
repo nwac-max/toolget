@@ -36,6 +36,11 @@ variable "iam_identifier_path" {
   default = null
 }
 
+variable "iam_profile_name" {
+  type    = string
+  default = null
+}
+
 variable "instance_type" {
   type    = string
   default = "t3.micro"
@@ -108,5 +113,15 @@ variable "additional_tags" {
 
 variable "disk_delete_on_termination" {
   type    = bool
+  default = null
+}
+
+variable "create_iam_roles" {
+  type    = bool
+  default = true
+}
+
+variable "gitlab_dlm_custom_role_name" {
+  type    = string
   default = null
 }

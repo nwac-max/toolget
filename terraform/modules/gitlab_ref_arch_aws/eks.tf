@@ -36,9 +36,11 @@ resource "aws_eks_cluster" "gitlab_cluster" {
     endpoint_private_access = true
     subnet_ids              = local.eks_cluster_subnet_ids
 
-    security_group_ids = [
-      aws_security_group.gitlab_internal_networking.id,
-    ]
+    security_group_ids = flatten([
+      try(aws_security_group.gitlab_internal_networking[0].id, ""),
+      var.default_custom_security_group_ids,
+      var.eks_custom_security_group_ids
+    ])
   }
 
   dynamic "encryption_config" {
@@ -108,10 +110,12 @@ resource "aws_launch_template" "gitlab_webservice" {
     }
   }
 
-  vpc_security_group_ids = [
+  vpc_security_group_ids = flatten([
     aws_eks_cluster.gitlab_cluster[0].vpc_config[0].cluster_security_group_id,
-    aws_security_group.gitlab_internal_networking.id,
-  ]
+    try(aws_security_group.gitlab_internal_networking[0].id, ""),
+    var.default_custom_security_group_ids,
+    var.eks_custom_security_group_ids
+  ])
 
   # Enforce IMDSv2 - https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/launch_template#metadata-options
   metadata_options {
@@ -212,10 +216,12 @@ resource "aws_launch_template" "gitlab_sidekiq" {
     }
   }
 
-  vpc_security_group_ids = [
+  vpc_security_group_ids = flatten([
     aws_eks_cluster.gitlab_cluster[0].vpc_config[0].cluster_security_group_id,
-    aws_security_group.gitlab_internal_networking.id,
-  ]
+    try(aws_security_group.gitlab_internal_networking[0].id, ""),
+    var.default_custom_security_group_ids,
+    var.eks_custom_security_group_ids,
+  ])
 
   # Enforce IMDSv2 - https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/launch_template#metadata-options
   metadata_options {
@@ -316,10 +322,12 @@ resource "aws_launch_template" "gitlab_supporting" {
     }
   }
 
-  vpc_security_group_ids = [
+  vpc_security_group_ids = flatten([
     aws_eks_cluster.gitlab_cluster[0].vpc_config[0].cluster_security_group_id,
-    aws_security_group.gitlab_internal_networking.id,
-  ]
+    try(aws_security_group.gitlab_internal_networking[0].id, ""),
+    var.default_custom_security_group_ids,
+    var.eks_custom_security_group_ids,
+  ])
 
   # Enforce IMDSv2 - https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/launch_template#metadata-options
   metadata_options {

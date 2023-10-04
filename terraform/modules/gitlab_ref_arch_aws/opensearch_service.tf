@@ -35,7 +35,11 @@ resource "aws_opensearch_domain" "gitlab" {
   vpc_options {
     subnet_ids = local.opensearch_service_subnet_ids
 
-    security_group_ids = [aws_security_group.gitlab_opensearch_service[0].id]
+    security_group_ids = flatten([
+      aws_security_group.gitlab_opensearch_service[0].id,
+      var.default_custom_security_group_ids,
+      var.opensearch_service_custom_security_group_ids,
+      ])
   }
 
   ebs_options {

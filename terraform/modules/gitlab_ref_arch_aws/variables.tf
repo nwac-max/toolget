@@ -60,6 +60,105 @@ variable "default_iam_identifier_path" {
   default = null
 }
 
+variable "create_iam_roles" {
+  type    = bool
+  default = true
+}
+variable "default_iam_profile_name" {
+  type    = string
+  default = null
+}
+
+variable "consul_iam_profile_name" {
+  type    = string
+  default = null
+}
+
+variable "gitaly_iam_profile_name" {
+  type    = string
+  default = null
+}
+
+variable "gitlab_nfs_iam_profile_name" {
+  type    = string
+  default = null
+}
+
+variable "gitlab_rails_iam_profile_name" {
+  type    = string
+  default = null
+}
+
+variable "haproxy_internal_iam_profile_name" {
+  type    = string
+  default = null
+}
+
+variable "haproxy_external_iam_profile_name" {
+  type    = string
+  default = null
+}
+
+variable "monitor_iam_profile_name" {
+  type    = string
+  default = null
+}
+
+variable "opensearch_iam_profile_name" {
+  type    = string
+  default = null
+}
+
+variable "pgbouncer_iam_profile_name" {
+  type    = string
+  default = null
+}
+
+variable "postgres_iam_profile_name" {
+  type    = string
+  default = null
+}
+
+variable "praefect_postgres_iam_profile_name" {
+  type    = string
+  default = null
+}
+
+variable "praefect_iam_profile_name" {
+  type    = string
+  default = null
+}
+
+variable "redis_iam_profile_name" {
+  type    = string
+  default = null
+}
+
+variable "redis_cache_iam_profile_name" {
+  type    = string
+  default = null
+}
+
+variable "redis_persistent_iam_profile_name" {
+  type    = string
+  default = null
+}
+
+variable "sidekiq_iam_profile_name" {
+  type    = string
+  default = null
+}
+
+variable "gitlab_s3_replication_custom_role_name" {
+  type    = string
+  default = null
+}
+
+variable "gitlab_dlm_custom_role_name" {
+  type    = string
+  default = null
+}
+
 variable "ssh_public_key" {
   type    = string
   default = null
@@ -261,6 +360,154 @@ variable "gitlab_rails_iam_instance_policy_arns" {
 }
 variable "gitlab_rails_security_group_ids" {
   description = "List of additional Security Group IDs to apply to GitLab Rails nodes"
+  type        = list(string)
+  default     = []
+}
+
+variable "create_security_groups" {
+  type    = bool
+  default = true
+}
+
+variable "default_custom_security_group_ids" {
+  description = "List of Security Group IDs for every instance"
+  type        = list(string)
+  default     = []
+}
+
+variable "consul_custom_security_group_ids" {
+  description = "List of Security Group IDs for Consul"
+  type        = list(string)
+  default     = []
+}
+
+variable "eks_custom_security_group_ids" {
+  description = "List of Security Group IDs for EKS"
+  type        = list(string)
+  default     = []
+}
+
+variable "elasticache_custom_security_group_ids" {
+  description = "List of Security Group IDs for elasticache"
+  type        = list(string)
+  default     = []
+}
+
+variable "internal_lb_custom_security_group_ids" {
+  description = "List of Security Group IDs for the internal lb"
+  type        = list(string)
+  default     = []
+}
+
+variable "gitaly_custom_security_group_ids" {
+  description = "List of Security Group IDs for Gitaly"
+  type        = list(string)
+  default     = []
+}
+variable "gitlab_nfs_custom_security_group_ids" {
+  description = "List of Security Group IDs GitLab NFS"
+  type        = list(string)
+  default     = []
+}
+
+variable "gitlab_rails_custom_security_group_ids" {
+  description = "List of Security Group IDs for GitLab Rails"
+  type        = list(string)
+  default     = []
+}
+
+variable "haproxy_external_custom_security_group_ids" {
+  description = "List of Security Group IDs for External HAProxy"
+  type        = list(string)
+  default     = []
+}
+
+variable "haproxy_internal_custom_security_group_ids" {
+  description = "List of Security Group IDs for Internal HAProxy"
+  type        = list(string)
+  default     = []
+}
+
+variable "monitor_custom_security_group_ids" {
+  description = "List of Security Group IDs for Monitor node"
+  type        = list(string)
+  default     = []
+}
+
+variable "opensearch_service_custom_security_group_ids" {
+  description = "List of Security Group IDs for OpenSearch Service"
+  type        = list(string)
+  default     = []
+}
+
+variable "opensearch_vm_custom_security_group_ids" {
+  description = "List of Security Group IDs for OpenSearch VM"
+  type        = list(string)
+  default     = []
+}
+
+variable "pgbouncer_custom_security_group_ids" {
+  description = "List of Security Group IDs for PGBouncer"
+  type        = list(string)
+  default     = []
+}
+
+variable "postgres_custom_security_group_ids" {
+  description = "List of Security Group IDs for Postgresql"
+  type        = list(string)
+  default     = []
+}
+
+variable "praefect_postgres_custom_security_group_ids" {
+  description = "List of Security Group IDs for Praefect Postgresql"
+  type        = list(string)
+  default     = []
+}
+
+variable "praefect_custom_security_group_ids" {
+  description = "List of Security Group IDs for Praefect"
+  type        = list(string)
+  default     = []
+}
+
+variable "rds_geo_tracking_custom_security_group_ids" {
+  description = "List of additional Security Group IDs"
+  type        = list(string)
+  default     = []
+}
+
+variable "rds_praefect_custom_security_group_ids" {
+  description = "List of Security Group IDs for Praefect RDS"
+  type        = list(string)
+  default     = []
+}
+
+variable "rds_custom_security_group_ids" {
+  description = "List of Security Group IDs for RDS"
+  type        = list(string)
+  default     = []
+}
+
+variable "redis_custom_security_group_ids" {
+  description = "List of additional Security Group IDs"
+  type        = list(string)
+  default     = []
+}
+
+variable "redis_cache_custom_security_group_ids" {
+  description = "List of additional Security Group IDs"
+  type        = list(string)
+  default     = []
+}
+
+variable "redis_persistent_custom_security_group_ids" {
+  description = "List of additional Security Group IDs"
+  type        = list(string)
+  default     = []
+}
+
+variable "sidekiq_custom_security_group_ids" {
+  description = "List of Security Group IDs for Sidekiq"
   type        = list(string)
   default     = []
 }

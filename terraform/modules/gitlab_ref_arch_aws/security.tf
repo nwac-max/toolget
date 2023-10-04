@@ -13,6 +13,7 @@ data "aws_vpc" "selected" {
 resource "aws_security_group" "gitlab_internal_networking" {
   # Allows for machine internal connections as well as outgoing internet access
   # Avoid changes that cause replacement due to EKS Cluster issue
+  count = var.create_security_groups ? 1 : 0
   name   = "${var.prefix}-internal-networking"
   vpc_id = data.aws_vpc.selected.id
 
@@ -52,7 +53,7 @@ resource "aws_security_group" "gitlab_internal_networking" {
 # External
 resource "aws_security_group" "gitlab_external_ssh" {
   # Create only if no created or existing private subnets and if a SSH key has been passed
-  count = (var.subnet_priv_count == 0 && var.subnet_priv_ids == null) && var.ssh_public_key != null ? 1 : 0
+  count = (var.subnet_priv_count == 0 && var.subnet_priv_ids == null) && var.ssh_public_key != null && var.create_security_groups ? 1 : 0
 
   name_prefix = "${var.prefix}-external-ssh-"
   vpc_id      = data.aws_vpc.selected.id
@@ -77,7 +78,7 @@ resource "aws_security_group" "gitlab_external_ssh" {
 }
 
 resource "aws_security_group" "gitlab_external_git_ssh" {
-  count = min(var.haproxy_external_node_count, 1)
+  count = var.create_security_groups ? min(var.haproxy_external_node_count, 1) : 0
 
   name_prefix = "${var.prefix}-external-git-ssh-"
   vpc_id      = data.aws_vpc.selected.id
@@ -105,7 +106,7 @@ resource "aws_security_group" "gitlab_external_git_ssh" {
 # kics: Terraform AWS - HTTP Port Open - Context dependent, only allowed on HAProxy External
 # kics-scan ignore-block
 resource "aws_security_group" "gitlab_external_http_https" {
-  count = min(var.haproxy_external_node_count + var.monitor_node_count, 1)
+  count = var.create_security_groups ? min(var.haproxy_external_node_count + var.monitor_node_count, 1) : 0
 
   name_prefix = "${var.prefix}-external-http-https-"
   vpc_id      = data.aws_vpc.selected.id
@@ -139,7 +140,7 @@ resource "aws_security_group" "gitlab_external_http_https" {
 ## AWS RDS
 ### GitLab
 resource "aws_security_group" "gitlab_rds" {
-  count = local.rds_postgres_create ? 1 : 0
+  count = local.rds_postgres_create && var.create_security_groups ? 1 : 0
 
   name_prefix = "${var.prefix}-rds-"
   vpc_id      = data.aws_vpc.selected.id
@@ -154,16 +155,16 @@ resource "aws_security_group" "gitlab_rds" {
 }
 
 resource "aws_vpc_security_group_ingress_rule" "gitlab_rds_internal_networking" {
-  count = local.rds_postgres_create ? 1 : 0
+  count = local.rds_postgres_create && var.create_security_groups ? 1 : 0
 
   security_group_id = aws_security_group.gitlab_rds[0].id
 
-  description = "Enable internal access to RDS from ${aws_security_group.gitlab_internal_networking.name} security group"
+  description = "Enable internal access to RDS from ${try(aws_security_group.gitlab_internal_networking[0].name, "")} security group"
   from_port   = var.rds_postgres_port
   to_port     = var.rds_postgres_port
   ip_protocol = "tcp"
 
-  referenced_security_group_id = aws_security_group.gitlab_internal_networking.id
+  referenced_security_group_id = try(aws_security_group.gitlab_internal_networking[0].id, "")
 
   tags = {
     Name = "${var.prefix}-rds-internal-networking"
@@ -171,7 +172,7 @@ resource "aws_vpc_security_group_ingress_rule" "gitlab_rds_internal_networking" 
 }
 
 resource "aws_vpc_security_group_ingress_rule" "gitlab_rds_cidr" {
-  for_each = local.rds_postgres_create ? toset(var.rds_postgres_allowed_ingress_cidr_blocks) : []
+  for_each = local.rds_postgres_create && var.create_security_groups ? toset(var.rds_postgres_allowed_ingress_cidr_blocks) : []
 
   security_group_id = aws_security_group.gitlab_rds[0].id
 
@@ -189,7 +190,7 @@ resource "aws_vpc_security_group_ingress_rule" "gitlab_rds_cidr" {
 
 ### Praefect
 resource "aws_security_group" "gitlab_rds_praefect" {
-  count = local.rds_praefect_postgres_create ? 1 : 0
+  count = local.rds_praefect_postgres_create && var.create_security_groups ? 1 : 0
 
   name_prefix = "${var.prefix}-rds-praefect-"
   vpc_id      = data.aws_vpc.selected.id
@@ -204,16 +205,16 @@ resource "aws_security_group" "gitlab_rds_praefect" {
 }
 
 resource "aws_vpc_security_group_ingress_rule" "gitlab_rds_praefect_internal_networking" {
-  count = local.rds_praefect_postgres_create ? 1 : 0
+  count = local.rds_praefect_postgres_create && var.create_security_groups ? 1 : 0
 
   security_group_id = aws_security_group.gitlab_rds_praefect[0].id
 
-  description = "Enable internal access to Praefect RDS from ${aws_security_group.gitlab_internal_networking.name} security group"
+  description = "Enable internal access to Praefect RDS from ${try(aws_security_group.gitlab_internal_networking[0].name, "")} security group"
   from_port   = var.rds_praefect_postgres_port
   to_port     = var.rds_praefect_postgres_port
   ip_protocol = "tcp"
 
-  referenced_security_group_id = aws_security_group.gitlab_internal_networking.id
+  referenced_security_group_id = try(aws_security_group.gitlab_internal_networking[0].id, "")
 
   tags = {
     Name = "${var.prefix}-rds-praefect-internal-networking"
@@ -221,7 +222,7 @@ resource "aws_vpc_security_group_ingress_rule" "gitlab_rds_praefect_internal_net
 }
 
 resource "aws_vpc_security_group_ingress_rule" "gitlab_rds_praefect_cidr" {
-  for_each = local.rds_praefect_postgres_create ? toset(var.rds_praefect_postgres_allowed_ingress_cidr_blocks) : []
+  for_each = local.rds_praefect_postgres_create && var.create_security_groups ? toset(var.rds_praefect_postgres_allowed_ingress_cidr_blocks) : []
 
   security_group_id = aws_security_group.gitlab_rds_praefect[0].id
 
@@ -239,7 +240,7 @@ resource "aws_vpc_security_group_ingress_rule" "gitlab_rds_praefect_cidr" {
 
 ### Geo Tracking
 resource "aws_security_group" "gitlab_rds_geo_tracking" {
-  count = local.rds_geo_tracking_postgres_create ? 1 : 0
+  count = local.rds_geo_tracking_postgres_create && var.create_security_groups ? 1 : 0
 
   name_prefix = "${var.prefix}-rds-geo-tracking-"
   vpc_id      = data.aws_vpc.selected.id
@@ -254,16 +255,16 @@ resource "aws_security_group" "gitlab_rds_geo_tracking" {
 }
 
 resource "aws_vpc_security_group_ingress_rule" "gitlab_rds_geo_tracking_internal_networking" {
-  count = local.rds_geo_tracking_postgres_create ? 1 : 0
+  count = local.rds_geo_tracking_postgres_create && var.create_security_groups ? 1 : 0
 
   security_group_id = aws_security_group.gitlab_rds_geo_tracking[0].id
 
-  description = "Enable internal access to Geo Tracking RDS from ${aws_security_group.gitlab_internal_networking.name} security group"
+  description = "Enable internal access to Geo Tracking RDS from ${try(aws_security_group.gitlab_internal_networking[0].name, "")} security group"
   from_port   = var.rds_geo_tracking_postgres_port
   to_port     = var.rds_geo_tracking_postgres_port
   ip_protocol = "tcp"
 
-  referenced_security_group_id = aws_security_group.gitlab_internal_networking.id
+  referenced_security_group_id = try(aws_security_group.gitlab_internal_networking[0].id, "")
 
   tags = {
     Name = "${var.prefix}-rds-geo-tracking-internal-networking"
@@ -271,7 +272,7 @@ resource "aws_vpc_security_group_ingress_rule" "gitlab_rds_geo_tracking_internal
 }
 
 resource "aws_vpc_security_group_ingress_rule" "gitlab_rds_geo_tracking_cidr" {
-  for_each = local.rds_geo_tracking_postgres_create ? toset(var.rds_geo_tracking_postgres_allowed_ingress_cidr_blocks) : []
+  for_each = local.rds_geo_tracking_postgres_create && var.create_security_groups ? toset(var.rds_geo_tracking_postgres_allowed_ingress_cidr_blocks) : []
 
   security_group_id = aws_security_group.gitlab_rds_geo_tracking[0].id
 
@@ -290,7 +291,7 @@ resource "aws_vpc_security_group_ingress_rule" "gitlab_rds_geo_tracking_cidr" {
 ## AWS Elasticache
 ### Redis (Combined)
 resource "aws_security_group" "gitlab_elasticache_redis" {
-  count = min(var.elasticache_redis_node_count, 1)
+  count = var.create_security_groups ? min(var.elasticache_redis_node_count, 1) : 0
 
   name_prefix = "${var.prefix}-elasticache-redis-"
   vpc_id      = data.aws_vpc.selected.id
@@ -305,16 +306,16 @@ resource "aws_security_group" "gitlab_elasticache_redis" {
 }
 
 resource "aws_vpc_security_group_ingress_rule" "gitlab_elasticache_redis_internal_networking" {
-  count = min(var.elasticache_redis_node_count, 1)
+  count = var.create_security_groups ? min(var.elasticache_redis_node_count, 1) : 0
 
   security_group_id = aws_security_group.gitlab_elasticache_redis[0].id
 
-  description = "Enable internal access to ElastiCache Redis from ${aws_security_group.gitlab_internal_networking.name} security group"
+  description = "Enable internal access to ElastiCache Redis from ${try(aws_security_group.gitlab_internal_networking[0].name, "")} security group"
   from_port   = var.elasticache_redis_port
   to_port     = var.elasticache_redis_port
   ip_protocol = "tcp"
 
-  referenced_security_group_id = aws_security_group.gitlab_internal_networking.id
+  referenced_security_group_id = try(aws_security_group.gitlab_internal_networking[0].id, "")
 
   tags = {
     Name = "${var.prefix}-elasticache-redis-internal-networking"
@@ -322,7 +323,7 @@ resource "aws_vpc_security_group_ingress_rule" "gitlab_elasticache_redis_interna
 }
 
 resource "aws_vpc_security_group_ingress_rule" "gitlab_elasticache_redis_cidr" {
-  for_each = var.elasticache_redis_node_count > 0 ? toset(var.elasticache_redis_allowed_ingress_cidr_blocks) : []
+  for_each = var.elasticache_redis_node_count > 0 && var.create_security_groups ? toset(var.elasticache_redis_allowed_ingress_cidr_blocks) : []
 
   security_group_id = aws_security_group.gitlab_elasticache_redis[0].id
 
@@ -344,7 +345,7 @@ locals {
 }
 
 resource "aws_security_group" "gitlab_elasticache_redis_cache" {
-  count = min(var.elasticache_redis_cache_node_count, 1)
+  count = var.create_security_groups ? min(var.elasticache_redis_cache_node_count, 1) : 0
 
   name_prefix = "${var.prefix}-elasticache-redis-cache-"
   vpc_id      = data.aws_vpc.selected.id
@@ -359,16 +360,16 @@ resource "aws_security_group" "gitlab_elasticache_redis_cache" {
 }
 
 resource "aws_vpc_security_group_ingress_rule" "gitlab_elasticache_redis_cache_internal_networking" {
-  count = min(var.elasticache_redis_cache_node_count, 1)
+  count = var.create_security_groups ? min(var.elasticache_redis_cache_node_count, 1) : 0
 
   security_group_id = aws_security_group.gitlab_elasticache_redis_cache[0].id
 
-  description = "Enable internal access to ElastiCache Redis Cache from ${aws_security_group.gitlab_internal_networking.name} security group"
+  description = "Enable internal access to ElastiCache Redis Cache from ${try(aws_security_group.gitlab_internal_networking[0].name, "")} security group"
   from_port   = local.elasticache_redis_cache_port
   to_port     = local.elasticache_redis_cache_port
   ip_protocol = "tcp"
 
-  referenced_security_group_id = aws_security_group.gitlab_internal_networking.id
+  referenced_security_group_id = try(aws_security_group.gitlab_internal_networking[0].id, "")
 
   tags = {
     Name = "${var.prefix}-elasticache-redis-cache-internal-networking"
@@ -376,7 +377,7 @@ resource "aws_vpc_security_group_ingress_rule" "gitlab_elasticache_redis_cache_i
 }
 
 resource "aws_vpc_security_group_ingress_rule" "gitlab_elasticache_redis_cache_cidr" {
-  for_each = var.elasticache_redis_cache_node_count > 0 ? toset(local.elasticache_redis_cache_allowed_ingress_cidr_blocks) : []
+  for_each = var.elasticache_redis_cache_node_count > 0 && var.create_security_groups ? toset(local.elasticache_redis_cache_allowed_ingress_cidr_blocks) : []
 
   security_group_id = aws_security_group.gitlab_elasticache_redis_cache[0].id
 
@@ -398,7 +399,7 @@ locals {
 }
 
 resource "aws_security_group" "gitlab_elasticache_redis_persistent" {
-  count = min(var.elasticache_redis_persistent_node_count, 1)
+  count = var.create_security_groups ? min(var.elasticache_redis_persistent_node_count, 1) : 0
 
   name_prefix = "${var.prefix}-elasticache-redis-persistent-"
   vpc_id      = data.aws_vpc.selected.id
@@ -413,16 +414,16 @@ resource "aws_security_group" "gitlab_elasticache_redis_persistent" {
 }
 
 resource "aws_vpc_security_group_ingress_rule" "gitlab_elasticache_redis_persistent_internal_networking" {
-  count = min(var.elasticache_redis_persistent_node_count, 1)
+  count = var.create_security_groups ? min(var.elasticache_redis_persistent_node_count, 1) : 0
 
   security_group_id = aws_security_group.gitlab_elasticache_redis_persistent[0].id
 
-  description = "Enable internal access to ElastiCache Redis Persistent from ${aws_security_group.gitlab_internal_networking.name} security group"
+  description = "Enable internal access to ElastiCache Redis Persistent from ${try(aws_security_group.gitlab_internal_networking[0].name, "")} security group"
   from_port   = local.elasticache_redis_persistent_port
   to_port     = local.elasticache_redis_persistent_port
   ip_protocol = "tcp"
 
-  referenced_security_group_id = aws_security_group.gitlab_internal_networking.id
+  referenced_security_group_id = try(aws_security_group.gitlab_internal_networking[0].id, "")
 
   tags = {
     Name = "${var.prefix}-elasticache-redis-persistent-internal-networking"
@@ -430,7 +431,7 @@ resource "aws_vpc_security_group_ingress_rule" "gitlab_elasticache_redis_persist
 }
 
 resource "aws_vpc_security_group_ingress_rule" "gitlab_elasticache_redis_persistent_cidr" {
-  for_each = var.elasticache_redis_persistent_node_count > 0 ? toset(local.elasticache_redis_persistent_allowed_ingress_cidr_blocks) : []
+  for_each = var.elasticache_redis_persistent_node_count > 0 && var.create_security_groups? toset(local.elasticache_redis_persistent_allowed_ingress_cidr_blocks) : []
 
   security_group_id = aws_security_group.gitlab_elasticache_redis_persistent[0].id
 
@@ -448,7 +449,7 @@ resource "aws_vpc_security_group_ingress_rule" "gitlab_elasticache_redis_persist
 
 ## AWS OpenSearch
 resource "aws_security_group" "gitlab_opensearch_service" {
-  count = min(var.opensearch_service_node_count, 1)
+  count = var.create_security_groups ? min(var.opensearch_service_node_count, 1) : 0
 
   name_prefix = "${var.prefix}-opensearch-service-"
   vpc_id      = data.aws_vpc.selected.id
@@ -463,16 +464,16 @@ resource "aws_security_group" "gitlab_opensearch_service" {
 }
 
 resource "aws_vpc_security_group_ingress_rule" "gitlab_opensearch_service_internal_networking" {
-  count = min(var.opensearch_service_node_count, 1)
+  count = var.create_security_groups ? min(var.opensearch_service_node_count, 1) : 0
 
   security_group_id = aws_security_group.gitlab_opensearch_service[0].id
 
-  description = "Enable internal access to AWS OpenSearch from ${aws_security_group.gitlab_internal_networking.name} security group"
+  description = "Enable internal access to AWS OpenSearch from ${try(aws_security_group.gitlab_internal_networking[0].name, "")} security group"
   from_port   = 443
   to_port     = 443
   ip_protocol = "tcp"
 
-  referenced_security_group_id = aws_security_group.gitlab_internal_networking.id
+  referenced_security_group_id = try(aws_security_group.gitlab_internal_networking[0].id, "")
 
   tags = {
     Name = "${var.prefix}-opensearch-service-internal-networking"
@@ -480,7 +481,7 @@ resource "aws_vpc_security_group_ingress_rule" "gitlab_opensearch_service_intern
 }
 
 resource "aws_vpc_security_group_ingress_rule" "gitlab_opensearch_service_cidr" {
-  for_each = var.opensearch_service_node_count > 0 ? toset(var.opensearch_service_allowed_ingress_cidr_blocks) : []
+  for_each = var.opensearch_service_node_count > 0 && var.create_security_groups ? toset(var.opensearch_service_allowed_ingress_cidr_blocks) : []
 
   security_group_id = aws_security_group.gitlab_opensearch_service[0].id
 

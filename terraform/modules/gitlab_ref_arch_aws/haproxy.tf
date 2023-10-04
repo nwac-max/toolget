@@ -14,6 +14,7 @@ module "haproxy_external" {
   disk_kms_key_arn           = var.haproxy_external_disk_kms_key_arn != null ? var.haproxy_external_disk_kms_key_arn : var.default_kms_key_arn
   disk_delete_on_termination = var.haproxy_external_disk_delete_on_termination != null ? var.haproxy_external_disk_delete_on_termination : var.default_disk_delete_on_termination
   data_disks                 = var.haproxy_external_data_disks
+  iam_profile_name           = var.default_iam_profile_name == null ? (var.haproxy_external_iam_profile_name == null ? null : var.haproxy_external_iam_profile_name ) : var.default_iam_profile_name
 
   iam_instance_policy_arns = flatten([
     var.default_iam_instance_policy_arns,
@@ -27,12 +28,14 @@ module "haproxy_external" {
   elastic_ip_allocation_ids = var.haproxy_external_elastic_ip_allocation_ids
 
   ssh_key_name = try(aws_key_pair.ssh_key[0].key_name, null)
-  security_group_ids = [
-    aws_security_group.gitlab_internal_networking.id,
+  security_group_ids = flatten([
+    try(aws_security_group.gitlab_internal_networking[0].id, ""),
     try(aws_security_group.gitlab_external_ssh[0].id, null),
     try(aws_security_group.gitlab_external_git_ssh[0].id, null),
-    try(aws_security_group.gitlab_external_http_https[0].id, null)
-  ]
+    try(aws_security_group.gitlab_external_http_https[0].id, null),
+    var.default_custom_security_group_ids,
+    var.haproxy_external_custom_security_group_ids,
+  ])
 
   geo_site       = var.geo_site
   geo_deployment = var.geo_deployment
@@ -59,6 +62,7 @@ module "haproxy_internal" {
   disk_delete_on_termination = var.haproxy_internal_disk_delete_on_termination != null ? var.haproxy_internal_disk_delete_on_termination : var.default_disk_delete_on_termination
   data_disks                 = var.haproxy_internal_data_disks
   subnet_ids                 = local.backend_subnet_ids
+  iam_profile_name           = var.default_iam_profile_name == null ? (var.haproxy_internal_iam_profile_name == null ? null : var.haproxy_internal_iam_profile_name ) : var.default_iam_profile_name
 
   iam_instance_policy_arns = flatten([
     var.default_iam_instance_policy_arns,
@@ -68,10 +72,12 @@ module "haproxy_internal" {
   iam_permissions_boundary_arn = var.default_iam_permissions_boundary_arn
 
   ssh_key_name = try(aws_key_pair.ssh_key[0].key_name, null)
-  security_group_ids = [
-    aws_security_group.gitlab_internal_networking.id,
-    try(aws_security_group.gitlab_external_ssh[0].id, null)
-  ]
+  security_group_ids = flatten([
+    try(aws_security_group.gitlab_internal_networking[0].id, ""),
+    try(aws_security_group.gitlab_external_ssh[0].id, null),
+    var.default_custom_security_group_ids,
+    var.haproxy_internal_custom_security_group_ids,
+  ])
 
   geo_site       = var.geo_site
   geo_deployment = var.geo_deployment

@@ -38,9 +38,11 @@ resource "aws_elasticache_replication_group" "gitlab_redis" {
   snapshot_window          = var.elasticache_redis_snapshot_window
 
   subnet_group_name = aws_elasticache_subnet_group.gitlab[0].name
-  security_group_ids = [
-    aws_security_group.gitlab_elasticache_redis[0].id
-  ]
+  security_group_ids = flatten([
+    try(aws_security_group.gitlab_elasticache_redis[0].id, ""),
+    var.default_custom_security_group_ids,
+    var.elasticache_custom_security_group_ids,
+  ])
 
   tags = var.elasticache_redis_tags
 }
@@ -109,9 +111,11 @@ resource "aws_elasticache_replication_group" "gitlab_redis_cache" {
   snapshot_window          = local.elasticache_redis_cache_snapshot_window
 
   subnet_group_name = aws_elasticache_subnet_group.gitlab[0].name
-  security_group_ids = [
-    aws_security_group.gitlab_elasticache_redis_cache[0].id
-  ]
+  security_group_ids = flatten([
+    try(aws_security_group.gitlab_elasticache_redis[0].id, ""),
+    var.default_custom_security_group_ids,
+    var.elasticache_custom_security_group_ids,
+  ])
 
   tags = var.elasticache_redis_cache_tags
 }
@@ -162,9 +166,11 @@ resource "aws_elasticache_replication_group" "gitlab_redis_persistent" {
   snapshot_window          = local.elasticache_redis_persistent_snapshot_window
 
   subnet_group_name = aws_elasticache_subnet_group.gitlab[0].name
-  security_group_ids = [
-    aws_security_group.gitlab_elasticache_redis_persistent[0].id
-  ]
+  security_group_ids = flatten([
+    try(aws_security_group.gitlab_elasticache_redis[0].id, ""),
+    var.default_custom_security_group_ids,
+    var.elasticache_custom_security_group_ids,
+  ])
 
   tags = var.elasticache_redis_persistent_tags
 }

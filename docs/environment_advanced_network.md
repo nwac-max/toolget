@@ -260,14 +260,38 @@ There are several possible combinations supported. The Toolkit will dynamically 
 
 ### Custom Security Groups
 
-The Toolkit manages all the [Security Groups](https://docs.aws.amazon.com/vpc/latest/userguide/VPC_SecurityGroups.html) required for the environment.
+By default, the Toolkit manages all the [Security Groups](https://docs.aws.amazon.com/vpc/latest/userguide/VPC_SecurityGroups.html) required for the environment.
 
-In some advanced cases additional security group configuration may be desired depending on the setup, such as allowing access to nodes from custom load balancers or direct access to web frontends.
+#### Additional Security Groups
+
+In some advanced cases, additional security group configuration may be desired depending on the setup, such as allowing access to nodes from custom load balancers or direct access to web frontends.
 
 For these scenarios the Toolkit supports customisation of node Security groups as follows via the [module's environment config file](environment_provision.md#configure-module-settings-environmenttf):
 
 - `gitlab_rails_security_group_ids` - A list of additional Security Groups IDs for the GitLab Rails nodes. Optional, default is `[]`.
 - `monitor_security_group_ids` - A list of additional Security Groups IDs for the Monitor node(s). Optional, default is `[]`.
+
+#### User Provided Security Groups
+
+There are some situations where creating Security Groups is not authorized and must be completed by an outside process. In this case, you can provide Security Group IDs. Currently, this is only available for AWS. This is a very advanced configuration and requires a significant amount of planning. 
+
+To prevent GET from creating security groups, we will need to set `create_security_groups = false`, default is *true*.
+
+To use the same security group for everything, the `default_custom_security_groups_ids` variable is available. Please note, this is a list and multiple ids can be added.
+
+To add a different security to resources, you will use `*_custom_security_group_ids`, replacing the star with the resource name. Available resource names are `consul`, `eks`, `elasticache`, `internal_lb`, `gitaly`, `gitlab_nfs`, `gitlab_rails`, `haproxy_external`, `haproxy_internal`, `monitor`, `opensearch_service`, `opensearch_vm`, `pgbouncer`, `postgres`, `praefect_postgres`, `praefect`, `rds_geo_tracking`, `rds_praefect`, `rds`, `redis`, `redis_cache`, `redis_persistent`, and `sidekiq`
+
+### Custom IAM Roles
+
+By default, the Toolkit manages all the [IAM Roles](https://docs.aws.amazon.com/vpc/latest/userguide/security-iam.html) and policies required for the environment.
+
+There are some situations where creating IAM Roles and/or policies in not permitted and must be completed by and outside process. In this case, you can provide IAM Role names. Currently, this is only available for AWS. This is a very advanced configuration and requires a significant amount of planning.
+
+To prevent GET from creating IAM roles and policies, we will need to set `create_iam_roles = false`, default is *true*.
+
+To add the same IAM profile to all instances, the `default_iam_profile_name` variable is available.
+
+To add a different IAM profile to instances by GitLab service, you will use `*_iam_profile_name`, replacing the star with the service name. Available service names are `consul`, `gitaly`, `gitlab_nfs`, `gitlab_rails`, `ha_proxy_external`, `haproxy_internal`, `monitor`, `opensearch`, `pgbouncer`, `postgres`, `praefect_postgres`, `praefect`, `redis`, `redis_cache`,`redis_persistent`, and `sidekiq`.
 
 ## Disable External IPs (Azure)
 

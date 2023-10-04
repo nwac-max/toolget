@@ -15,6 +15,7 @@ module "monitor" {
   disk_delete_on_termination = var.monitor_disk_delete_on_termination != null ? var.monitor_disk_delete_on_termination : var.default_disk_delete_on_termination
   data_disks                 = var.monitor_data_disks
   subnet_ids                 = local.backend_subnet_ids
+  iam_profile_name           = var.default_iam_profile_name == null ? (var.monitor_iam_profile_name == null ? null : var.monitor_iam_profile_name ) : var.default_iam_profile_name
 
   iam_instance_policy_arns = flatten([
     var.default_iam_instance_policy_arns,
@@ -25,9 +26,11 @@ module "monitor" {
 
   ssh_key_name = try(aws_key_pair.ssh_key[0].key_name, null)
   security_group_ids = flatten([
-    aws_security_group.gitlab_internal_networking.id,
+    try(aws_security_group.gitlab_internal_networking[0].id, ""),
     try(aws_security_group.gitlab_external_ssh[0].id, null),
-    var.monitor_security_group_ids
+    var.monitor_security_group_ids,
+    var.default_custom_security_group_ids,
+    var.monitor_custom_security_group_ids,
   ])
 
   geo_site       = var.geo_site

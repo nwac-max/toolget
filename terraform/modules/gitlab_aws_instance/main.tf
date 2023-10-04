@@ -15,7 +15,7 @@ resource "aws_instance" "gitlab" {
   ami                    = var.ami_id
   key_name               = var.ssh_key_name
   vpc_security_group_ids = compact(var.security_group_ids)
-  iam_instance_profile   = length(var.iam_instance_policy_arns) > 0 ? aws_iam_instance_profile.gitlab[0].name : null
+  iam_instance_profile   = length(var.iam_instance_policy_arns) > 0 && var.iam_profile_name == null ? aws_iam_instance_profile.gitlab[0].name : var.iam_profile_name
 
   subnet_id = var.subnet_ids != null ? element(tolist(var.subnet_ids), count.index) : null
 
@@ -69,14 +69,14 @@ resource "aws_eip_association" "gitlab" {
 
 # IAM Instance Profile
 resource "aws_iam_instance_profile" "gitlab" {
-  count = var.node_count > 0 && length(var.iam_instance_policy_arns) > 0 ? 1 : 0
+  count = var.node_count > 0 && length(var.iam_instance_policy_arns) > 0 && var.create_iam_roles ? 1 : 0
   name  = "${var.prefix}-${var.node_type}-profile"
   path  = var.iam_identifier_path
   role  = aws_iam_role.gitlab[0].name
 }
 
 resource "aws_iam_role" "gitlab" {
-  count = var.node_count > 0 && length(var.iam_instance_policy_arns) > 0 ? 1 : 0
+  count = var.node_count > 0 && length(var.iam_instance_policy_arns) > 0 && var.create_iam_roles ? 1 : 0
   name  = "${var.prefix}-${var.node_type}-role"
 
   assume_role_policy = jsonencode({
@@ -98,8 +98,13 @@ resource "aws_iam_role" "gitlab" {
 }
 
 resource "aws_iam_role_policy_attachment" "gitlab" {
-  count = var.node_count > 0 ? length(var.iam_instance_policy_arns) : 0
+  count = var.node_count > 0 && var.create_iam_roles ? length(var.iam_instance_policy_arns) : 0
 
   role       = aws_iam_role.gitlab[0].name
   policy_arn = var.iam_instance_policy_arns[count.index]
+}
+
+data "aws_iam_role" "gitlab_custom_role_name" {
+  count = var.iam_profile_name != null ? 1 : 0
+  name = var.iam_profile_name
 }

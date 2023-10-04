@@ -6,9 +6,11 @@ resource "aws_lb" "gitlab_internal_lb" {
   internal           = true
   subnets            = coalesce(local.backend_subnet_ids, local.default_subnet_ids)
 
-  security_groups = [
-    aws_security_group.gitlab_internal_networking.id
-  ]
+  security_groups = flatten([
+    try(aws_security_group.gitlab_internal_networking[0].id, ""),
+    var.default_custom_security_group_ids,
+    var.internal_lb_custom_security_group_ids
+  ])
 
   enable_cross_zone_load_balancing = true
 }
