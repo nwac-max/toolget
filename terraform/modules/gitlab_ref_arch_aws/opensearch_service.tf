@@ -11,7 +11,7 @@ resource "aws_iam_service_linked_role" "gitlab_opensearch_role" {
 resource "aws_opensearch_domain" "gitlab" {
   count = min(var.opensearch_service_node_count, 1)
 
-  domain_name    = format("%.28s", var.prefix)
+  domain_name    = "${format("%.11s", var.prefix)}-advanced-search"
   engine_version = var.opensearch_service_engine_version
 
   cluster_config {
