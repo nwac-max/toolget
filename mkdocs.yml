@@ -1,0 +1,20 @@
+site_name: GitLab Environment Toolkit
+theme: mkdocs
+nav:
+  - Home: "README.md"
+  - 'Quick Start Guide': "environment_quick_start_guide.md"
+  - 'User Guide':
+    - 'Preparing the Environment': "environment_prep.md"
+    - 'Provisioning the Environment': "environment_provision.md"
+    - 'Configuring the Environment': "environment_configure.md"
+    - Advanced:
+      - 'Custom Config+': "environment_advanced.md"
+      - 'Cloud Native Hybrid': "environment_advanced_hybrid.md"
+      - Geo: "environment_advanced_geo.md"
+  - 'Developer Guide':
+    - 'Contributing': "CONTRIBUTING.md"
+    - 'Technical Design': "TECHNICAL_DESIGN.md"
+
+# plugins:
+#   - build_plantuml
+#   TODO: https://github.com/quantorconsulting/mkdocs_build_plantuml, extract plantuml docs into build process and swap to the generated svg inline

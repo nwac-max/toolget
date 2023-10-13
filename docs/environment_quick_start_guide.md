@@ -1,27 +1,10 @@
 # Quick Start Guide
 
-- [**GitLab Environment Toolkit - Quick Start Guide**](environment_quick_start_guide.md)
-- [GitLab Environment Toolkit - Preparing the environment provider](environment_prep.md)
-- [GitLab Environment Toolkit - Provisioning the environment with Terraform](environment_provision.md)
-- [GitLab Environment Toolkit - Configuring the environment with Ansible](environment_configure.md)
-- [GitLab Environment Toolkit - Advanced - Custom Config / Tasks / Files, Data Disks, Advanced Search, Container Registry and more](environment_advanced.md)
-- [GitLab Environment Toolkit - Advanced - Cloud Native Hybrid](environment_advanced_hybrid.md)
-- [GitLab Environment Toolkit - Advanced - Component Cloud Services / Custom (Load Balancers, PostgreSQL, Redis)](environment_advanced_services.md)
-- [GitLab Environment Toolkit - Advanced - SSL](environment_advanced_ssl.md)
-- [GitLab Environment Toolkit - Advanced - Network Setup](environment_advanced_network.md)
-- [GitLab Environment Toolkit - Advanced - Geo](environment_advanced_geo.md)
-- [GitLab Environment Toolkit - Advanced - Monitoring](environment_advanced_monitoring.md)
-- [GitLab Environment Toolkit - Upgrades (Toolkit, Environment)](environment_upgrades.md)
-- [GitLab Environment Toolkit - Considerations After Deployment - Backups, Security](environment_post_considerations.md)
-- [GitLab Environment Toolkit - Troubleshooting](environment_troubleshooting.md)
-
 On this page you'll find a Quick Start Guide where we go through the steps with examples on how to set up a GitLab environment required with the Toolkit.
 
 For the purpose of this guide we'll go through the steps required for one of the more common setups - An [Omnibus 10k Reference Architecture](https://docs.gitlab.com/ee/administration/reference_architectures/10k_users.html) on Amazon Web Services (AWS). This will be done by running the Toolkit natively from source via a Git checkout.
 
 :information_source:&nbsp; This quick guide won't cover all the potential options available and assumes a good working knowledge of Terraform, Ansible and GitLab. It's recommended you still read the docs in full to ensure the environment is configured as per your requirements.
-
-[[_TOC_]]
 
 ## Prerequisites
 
