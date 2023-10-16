@@ -441,6 +441,7 @@ gitlab_secrets_json: "{{ lookup('file', gitlab_secrets_file) | from_json if gitl
 
 gitlab_ssh_host_keys_folder: ""
 gitlab_registry_key_file: ""
+gitlab_psql_crt_file: ""
 
 # Geo Tracking Postgres
 geo_tracking_postgres_host: "{% if geo_secondary_praefect_postgres_host != '' and postgres_external %}{{ geo_secondary_praefect_postgres_host }}{% elif cloud_native_hybrid_geo and postgres_external %}{{ praefect_postgres_host }}{% else %}{{ geo_secondary_site_postgres_int_ip }}{% endif %}"
