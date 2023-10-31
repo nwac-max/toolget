@@ -609,6 +609,7 @@ output "kubernetes" {
     # Expose All Roles created for EKS
     "kubernetes_eks_role"           = try(aws_iam_role.gitlab_eks_role[0].name, "")
     "kubernetes_eks_node_role"      = try(aws_iam_role.gitlab_eks_node_role[0].name, "")
+    "kubernetes_eks_node_role_arn"  = try(aws_iam_role.gitlab_eks_node_role[0].arn, "")
     "kubernetes_addon_vpc_cni_role" = try(aws_iam_role.gitlab_addon_vpc_cni_role[0].name, "")
 
     # Provide the OIDC information to be used outside of this module (e.g. IAM role for other K8s components)
