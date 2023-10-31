@@ -75,7 +75,7 @@
   when:
     - container_registry_enable
 
-- name: Redeploy Secondary Charts -Add GitLab Charts repo
+- name: Redeploy Secondary Charts Add GitLab Charts repo
   become: false
   delegate_to: localhost
   run_once: true
