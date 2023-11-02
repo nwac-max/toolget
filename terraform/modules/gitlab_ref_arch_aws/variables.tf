@@ -903,7 +903,7 @@ variable "rds_postgres_default_subnet_count" {
 }
 variable "rds_postgres_iops" {
   type    = number
-  default = 1000
+  default = null
 }
 variable "rds_postgres_storage_type" {
   type    = string
@@ -999,7 +999,7 @@ variable "rds_praefect_postgres_default_subnet_count" {
 }
 variable "rds_praefect_postgres_iops" {
   type    = number
-  default = 1000
+  default = null
 }
 variable "rds_praefect_postgres_storage_type" {
   type    = string
@@ -1091,7 +1091,7 @@ variable "rds_geo_tracking_default_subnet_count" {
 }
 variable "rds_geo_tracking_postgres_iops" {
   type    = number
-  default = 1000
+  default = null
 }
 variable "rds_geo_tracking_postgres_storage_type" {
   type    = string
@@ -1324,7 +1324,7 @@ variable "opensearch_service_volume_type" {
 }
 variable "opensearch_service_volume_iops" {
   type    = number
-  default = 1000
+  default = null
 }
 variable "opensearch_service_multi_az" {
   type    = bool
@@ -1445,6 +1445,12 @@ variable "ssh_allowed_ingress_cidr_blocks" {
 variable "external_ssh_port" {
   type    = number
   default = 2222
+}
+
+variable "internal_allowed_ingress_security_group_ids" {
+  description = "List of additional Security Group IDs to allow access to Internal Networking group"
+  type        = list(string)
+  default     = []
 }
 
 ### Services (Internal)
