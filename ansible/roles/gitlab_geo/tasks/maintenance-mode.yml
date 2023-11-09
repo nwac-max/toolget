@@ -15,11 +15,17 @@
 
 - name: Maintenance Mode - Set Maintenance mode to {{ maintenance_mode_state }} for Cloud Native Hybrid environments
   block:
+    - name: Keep track of retries for setting maintenance mode # Until https://github.com/ansible/ansible/pull/62151 is merged
+      set_fact:
+        retry_count: "{{ 0 if retry_count is undefined else retry_count | int + 1 }}"
+
     - name: Maintenance Mode - Configure kubeconfig credentials for Geo primary site
       become: false
       delegate_to: localhost
       run_once: true
       import_tasks: kubeconfig.yml
+
+    - include_tasks: task-runner-pod.yml
 
     - name: Maintenance Mode - Set Maintenance Mode for Cloud Native Hybrid environments
       become: false
@@ -33,3 +39,8 @@
           gitlab-rails runner "::Gitlab::CurrentSettings.update!(maintenance_mode: {{ maintenance_mode_state | lower }}, maintenance_mode_message: \"{{ maintenance_mode_message }}\")"
   when:
     - cloud_native_hybrid_geo
+  rescue:
+    - fail:
+        msg: Maximum retries for setting maintenance mode reached
+      when: retry_count | int == 5
+    - include_tasks: maintenance-mode.yml
