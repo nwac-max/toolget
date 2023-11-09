@@ -5,7 +5,7 @@
     kind: Deployment
     label_selectors:
       - app in (task-runner, toolbox)
-    wait: yes
+    wait: true
     wait_sleep: 10
     wait_timeout: 120
     wait_condition:

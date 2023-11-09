@@ -23,7 +23,8 @@
         geo_site_gcp_zone: "{{ geo_secondary_site_gcp_zone }}"
         geo_site_aws_region: "{{ geo_secondary_site_aws_region }}"
 
-    - include_tasks: task-runner-pod.yml
+    - name: Get task-runner pod name
+      include_tasks: task-runner-pod.yml
 
     - name: Failover Promote Secondary - Promote to Primary Site
       become: false

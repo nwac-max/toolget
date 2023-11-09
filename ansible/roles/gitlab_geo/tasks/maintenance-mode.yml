@@ -25,7 +25,8 @@
       run_once: true
       import_tasks: kubeconfig.yml
 
-    - include_tasks: task-runner-pod.yml
+    - name: Get task-runner pod name
+      include_tasks: task-runner-pod.yml
 
     - name: Maintenance Mode - Set Maintenance Mode for Cloud Native Hybrid environments
       become: false
@@ -40,7 +41,9 @@
   when:
     - cloud_native_hybrid_geo
   rescue:
-    - fail:
+    - name: Handle retries
+      fail:
         msg: Maximum retries for setting maintenance mode reached
       when: retry_count | int == 5
-    - include_tasks: maintenance-mode.yml
+    - name: Re-run maintenance-mode
+      include_tasks: maintenance-mode.yml

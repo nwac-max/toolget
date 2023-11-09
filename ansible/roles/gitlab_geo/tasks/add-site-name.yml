@@ -17,8 +17,9 @@
         geo_site_gcp_project: "{{ geo_primary_site_gcp_project }}"
         geo_site_gcp_zone: "{{ geo_primary_site_gcp_zone }}"
         geo_site_aws_region: "{{ geo_primary_site_aws_region }}"
-    
-    - include_tasks: task-runner-pod.yml
+
+    - name: Get task-runner pod name
+      include_tasks: task-runner-pod.yml
 
     - name: Add Site Name - Add Geo secondary site to tracking db for Cloud Native Hybrid environments
       become: false
