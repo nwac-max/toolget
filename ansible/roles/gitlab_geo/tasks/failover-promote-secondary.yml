@@ -23,6 +23,8 @@
         geo_site_gcp_zone: "{{ geo_secondary_site_gcp_zone }}"
         geo_site_aws_region: "{{ geo_secondary_site_aws_region }}"
 
+    - include_tasks: task-runner-pod.yml
+    
     - name: Promote to Primary Site
       become: false
       delegate_to: localhost

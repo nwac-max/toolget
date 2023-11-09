@@ -1,0 +1,29 @@
+- name: Kubeconfig - Check task runner deployment
+  delegate_to: localhost
+  become: false
+  no_log: false
+  kubernetes.core.k8s_info:
+    kind: Deployment
+    label_selectors:
+      - app in (task-runner, toolbox)
+    wait: yes
+    wait_sleep: 10
+    wait_timeout: 120
+    wait_condition:
+      type: Progressing
+      status: "True"
+  register: task_runner_deployment_info
+
+- name: Kubeconfig - Fetch task runner pod
+  delegate_to: localhost
+  become: false
+  kubernetes.core.k8s_info:
+    kind: Pod
+    label_selectors:
+      - app in (task-runner, toolbox)
+  register: task_runner_info
+  when: task_runner_deployment_info
+
+- name: Save Task Runner pod name
+  set_fact:
+    task_runner_pod: "{{ task_runner_info | json_query('resources[0].metadata.name') }}"
