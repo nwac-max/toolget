@@ -36,7 +36,7 @@
     - name: Get task-runner pod name
       include_tasks: task-runner-pod.yml
 
-    - name: Primary App Servers Hybrid - Set Primary site
+    - name: Primary App Servers - Set Primary site
       become: false
       delegate_to: localhost
       run_once: true
