@@ -23,6 +23,8 @@ resource "google_container_cluster" "gitlab_cluster" {
   network    = local.vpc_name
   subnetwork = local.subnet_name
 
+  deletion_protection = var.cluster_deletion_protection
+
   # Require VPC Native cluster
   # https://registry.terraform.io/providers/hashicorp/google/latest/docs/guides/using_gke_with_terraform#vpc-native-clusters
   # Blank block enables this and picks at random

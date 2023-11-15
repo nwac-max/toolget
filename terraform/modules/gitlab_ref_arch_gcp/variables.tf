@@ -720,6 +720,12 @@ variable "supporting_node_pool_min_count" {
   default = 0
 }
 
+variable "cluster_deletion_protection" {
+  description = "Use this to disable deletion protection on the GKE cluster by setting it to `false`. By default this is set to `true`, which will prevent deletion."
+  type        = bool
+  default     = true
+}
+
 variable "cluster_release_channel" {
   type    = string
   default = "STABLE"
