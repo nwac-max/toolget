@@ -74,8 +74,6 @@ To create and manage Service Accounts, you need to set the following IAM permiss
 
 With the above set create the Service Account as follows:
 
-1. Access GCP's [Service Accounts](https://console.cloud.google.com/iam-admin/serviceaccounts) page.
-1. Ensure that the correct project is selected in the dropdown at the top of the page.
 1. Create an account with a descriptive name like `gitlab-qa`.
 1. Assign the following [IAM roles](https://cloud.google.com/iam/docs/granting-changing-revoking-access#granting-console):
    - `Compute Admin`
@@ -84,6 +82,21 @@ With the above set create the Service Account as follows:
    - `Service Account Admin`
    - `Service Account User`
    - `Compute Network Admin` (Only required when deploying [Google Cloud SQL](environment_advanced_services.md#gcp-cloud-sql))
+
+This can be done by accessing GCP's [Service Accounts](https://console.cloud.google.com/iam-admin/serviceaccounts) page and
+ensuring that the correct project is selected in the dropdown at the top of the page. Or as follows:
+
+```terminal
+export GCP_SVC_ACC="gitlab-qa@${GCP_PROJECT_ID}.iam.gserviceaccount.com"
+gcloud iam service-accounts create "gitlab-qa" "--project=${GCP_PROJECT_ID}"
+gcloud projects add-iam-policy-binding ${GCP_PROJECT_ID} "--member=serviceAccount:${GCP_SVC_ACC}" --role=roles/compute.admin
+gcloud projects add-iam-policy-binding ${GCP_PROJECT_ID} "--member=serviceAccount:${GCP_SVC_ACC}" --role=roles/container.admin
+gcloud projects add-iam-policy-binding ${GCP_PROJECT_ID} "--member=serviceAccount:${GCP_SVC_ACC}" --role=roles/storage.admin
+
+gcloud projects add-iam-policy-binding ${GCP_PROJECT_ID} "--member=serviceAccount:${GCP_SVC_ACC}" --role=roles/iam.serviceAccountAdmin
+gcloud projects add-iam-policy-binding ${GCP_PROJECT_ID} "--member=serviceAccount:${GCP_SVC_ACC}" --role=roles/iam.serviceAccountUser
+gcloud projects add-iam-policy-binding ${GCP_PROJECT_ID} "--member=serviceAccount:${GCP_SVC_ACC}" --role=roles/compute.networkAdmin
+```
 
 Take note of the Service Account email address, which will be used in the next step.
 
