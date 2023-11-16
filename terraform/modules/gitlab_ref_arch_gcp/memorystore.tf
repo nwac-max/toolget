@@ -1,5 +1,9 @@
 data "google_compute_network" "gitlab_network" {
   name = local.vpc_name
+
+  depends_on = [
+    google_compute_network.gitlab_vpc
+  ]
 }
 
 resource "google_redis_instance" "gitlab_redis" {
