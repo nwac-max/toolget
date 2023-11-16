@@ -165,6 +165,14 @@ A static IP can be generated in GCP as follows:
 - Use the default options when given a choice and ensure the IP is **regional**.
 - Ensure IP has a unique name.
 
+```terminal
+# Create external IP address
+export GCP_STATIC_IP=<env_shortname>-ext-ip
+export REGION=us-west1
+gcloud compute addresses create $GCP_STATIC_IP --region $REGION
+
+# Fetch static IP for later
+gcloud compute addresses list --filter="name=($GCP_STATIC_IP)"
 Once the IP is available take note of it for later.
 
 ## Amazon Web Services (AWS)
