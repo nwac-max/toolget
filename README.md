@@ -195,9 +195,12 @@ Due to complexities, permutations or areas best left to be configured directly w
 - Direct OmniAuth and Email support
 - DNS server management
 - Full GitLab agent server for Kubernetes (KAS) setup
-- [Downgrades](https://docs.gitlab.com/ee/update/package/downgrade.html)
 
 Some of the above areas are better tackled via [Custom Config](docs/environment_advanced.md#custom-config).
+
+#### Downgrades
+
+Downgrades should be performed manually by following the [GitLab downgrade docs](https://docs.gitlab.com/ee/update/package/downgrade.html). After downgrading the package on all nodes, you should [manually specify the GitLab version installed by GET](https://gitlab.com/gitlab-org/gitlab-environment-toolkit/-/blob/main/docs/environment_configure.md#repository) to get back in sync.
 
 ### Contributions
 
