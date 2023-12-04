@@ -393,6 +393,7 @@ gitlab_license_text: "{{ lookup('file', gitlab_license_file) if gitlab_license_f
 
 maintenance_mode_message: "GitLab is undergoing maintenance"
 
+geo_external_ip: ""
 geo_primary_external_url: "{{ external_url }}"
 geo_primary_internal_url: "{{ geo_primary_external_url | default('') }}"
 geo_secondary_external_url: "{{ secondary_external_url if secondary_external_url is defined }}"

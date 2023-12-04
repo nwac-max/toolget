@@ -248,6 +248,9 @@ global:
   hosts:
 {% if cloud_provider != 'aws' %}
     externalIP: "{{ external_ip }}"
+{% if geo_external_ip is defined and geo_external_ip != '' %}
+    externalGeoIP: "{{ geo_external_ip }}"
+{% endif %}
 {% endif %}
     domain: "{{ external_host }}"
     https: {{ external_url_ssl | lower }}
@@ -415,6 +418,8 @@ nginx-ingress:
       enabled: true
       serviceMonitor:
         enabled: true
+    config:
+      use-forwarded-headers: true
 {% if aws_allocation_ids != "" %}
     service:
       annotations:
@@ -427,8 +432,6 @@ nginx-ingress:
 {% if external_url_ssl and external_ssl_source == 'letsencrypt' %}
 certmanager:
   install: true
-  extraArgs:
-    - --acme-http01-solver-nameservers="194.145.240.6:53"
 certmanager-issuer:
   email: "{{ external_ssl_letsencrypt_issuer_email }}"
 {% else %}
