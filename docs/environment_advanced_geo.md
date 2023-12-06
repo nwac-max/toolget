@@ -456,7 +456,7 @@ As the primary site is not managed by the Toolkit, you'll need to follow the [Se
 The below settings will need to be added to the secondary sites inventory:
 
 - `geo_primary_secrets_file` - Path to the downloaded primary sites `gitlab-secrets.json`, can be provided instead of `geo_primary_secrets_json`.
-- `geo_primary_secrets_json` - Contents of the downloaded primary sites `gitlab-secrets.json`, can be provided instead of `gitlab_custom_secrets_file`.
+- `geo_primary_secrets_json` - Contents of the downloaded primary sites `gitlab-secrets.json`, can be provided instead of `geo_primary_secrets_file`.
 - `geo_primary_ssh_host_keys_folder` - Path to a folder that contains the downloaded primary sites ssh host keys.
 - `geo_primary_registry_key_file` - Path to the downloaded primary sites `gitlab-registry.key`, only required if using the container registry.
 - `geo_primary_psql_crt_file` - Path to the downloaded primary sites PostgreSQL `server.crt`
