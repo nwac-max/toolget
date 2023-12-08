@@ -416,7 +416,7 @@ resource "aws_eks_addon" "kube_proxy" {
 
   cluster_name  = aws_eks_cluster.gitlab_cluster[0].name
   addon_name    = "kube-proxy"
-  addon_version = var.eks_kube_proxy_version == "latest" ? data.aws_eks_addon_version.kube_proxy[0].version : var.eks_kube_proxy_version
+  addon_version = lookup(var.dedicated_eks_addons_versions[aws_eks_cluster.gitlab_cluster[0].name], "kube-proxy", var.eks_kube_proxy_version)
 
   resolve_conflicts_on_create = "OVERWRITE"
   resolve_conflicts_on_update = "OVERWRITE"
@@ -463,7 +463,7 @@ resource "aws_eks_addon" "vpc_cni" {
 
   cluster_name             = aws_eks_cluster.gitlab_cluster[0].name
   addon_name               = "vpc-cni"
-  addon_version            = var.eks_vpc_cni_version == "latest" ? data.aws_eks_addon_version.vpc_cni[0].version : var.eks_vpc_cni_version
+  addon_version            = lookup(var.dedicated_eks_addons_versions[aws_eks_cluster.gitlab_cluster[0].name], "vpc-cni", var.eks_vpc_cni_version)
   service_account_role_arn = aws_iam_role.gitlab_addon_vpc_cni_role[count.index].arn
 
   resolve_conflicts_on_create = "OVERWRITE"
