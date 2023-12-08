@@ -769,6 +769,13 @@ variable "eks_ebs_csi_driver_version" {
   default = null
 }
 
+# var name deliberately specific
+# this is a temporary solution, we want to get rid of it
+variable "dedicated_eks_addons_versions" {
+  type    = map(any)
+  default = null
+}
+
 ## Namespaces
 variable "eks_gitlab_charts_namespace" {
   type    = string
