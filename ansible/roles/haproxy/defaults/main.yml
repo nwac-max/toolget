@@ -1,3 +1,3 @@
 ---
 
-haproxy_docker_image: haproxy:alpine
+haproxy_docker_image: "{{ lookup('env','HAPROXY_DOCKER_IMAGE') | default('haproxy:lts-alpine', true) }}"
