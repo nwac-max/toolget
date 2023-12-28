@@ -1,0 +1,75 @@
+---
+- hosts: 127.0.0.1
+  connection: local
+  tasks:
+    - name: Generate Certs
+      command: ruby generate.rb
+      args:
+        chdir: "{{ lookup('env', 'PWD') }}/environments/fips-rat-gcp/files/certificate_generation"
+
+# copy to rails servers
+- hosts: gitlab_rails,sidekiq
+  become: true
+  tasks: 
+    - name: Copy fips.csr
+      copy:
+        src: "{{ lookup('env', 'PWD') }}/environments/fips-rat-gcp/files/certificate_generation/fips.csr"
+        dest: "/etc/ssl/"
+        mode: '0400'
+    - name: Copy fips.key
+      copy:
+        src: "{{ lookup('env', 'PWD') }}/environments/fips-rat-gcp/files/certificate_generation/fips.key"
+        dest: "/etc/ssl/"
+        mode: '0400'
+    - name: Copy fips.pem
+      copy:
+        src: "{{ lookup('env', 'PWD') }}/environments/fips-rat-gcp/files/certificate_generation/fips.crt"
+        dest: "/etc/gitlab/trusted-certs/"
+        mode: '0400'
+    - name: check results
+      command: "ls -al /etc/ssl/"
+      register: fips_status
+    - debug: var=fips_status.stdout_lines
+    - name: reconfigure servers
+      command: "sudo gitlab-ctl reconfigure"
+    - name: restart servers
+      command: "sudo gitlab-ctl restart"
+    - name: check status
+      command: "sudo gitlab-ctl status"
+      register: fips_status
+    - debug: var=fips_status.stdout_lines
+
+# copy to db servers - sets owner
+- hosts: postgres
+  become: true
+  tasks: 
+    - name: Copy fips.csr
+      copy:
+        src: "{{ lookup('env', 'PWD') }}/environments/fips-rat-gcp/files/certificate_generation/fips.csr"
+        dest: "/etc/ssl/"
+        mode: '0400'
+        owner: 'gitlab-psql'
+    - name: Copy fips.key
+      copy:
+        src: "{{ lookup('env', 'PWD') }}/environments/fips-rat-gcp/files/certificate_generation/fips.key"
+        dest: "/etc/ssl/"
+        mode: '0400'
+        owner: 'gitlab-psql'
+    - name: Copy fips.pem
+      copy:
+        src: "{{ lookup('env', 'PWD') }}/environments/fips-rat-gcp/files/certificate_generation/fips.crt"
+        dest: "/etc/gitlab/trusted-certs/"
+        mode: '0400'
+        owner: 'gitlab-psql'
+    - name: check results
+      command: "ls -al /etc/ssl/"
+      register: fips_status
+    - debug: var=fips_status.stdout_lines
+    - name: reconfigure servers
+      command: "sudo gitlab-ctl reconfigure"
+    - name: restart servers
+      command: "sudo gitlab-ctl restart"
+    - name: check status
+      command: "sudo gitlab-ctl status"
+      register: fips_status
+    - debug: var=fips_status.stdout_lines
