@@ -611,4 +611,4 @@ After the config has been set up you're now ready to provision the environment. 
 
 ## Next Steps
 
-After the above steps have been completed you can proceed to [Configuring the environment with Ansible](environment_configure.md).
+After the above steps have been completed you can proceed to [Configuring the environment with Ansible](azure/environment_configure.md).

@@ -110,4 +110,4 @@ Once the IP is available take note of its name for later.
 
 ## Next Steps
 
-After the above steps have been completed you can proceed to [Provisioning the environment with Terraform](environment_provision.md).
+After the above steps have been completed you can proceed to [Provisioning the environment with Terraform](azure/environment_provision.md).
