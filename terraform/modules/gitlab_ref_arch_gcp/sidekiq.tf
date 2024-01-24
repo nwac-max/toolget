@@ -17,7 +17,8 @@ module "sidekiq" {
   zones             = var.zones
   setup_external_ip = var.setup_external_ips
 
-  service_account_prefix = var.service_account_prefix
+  service_account_prefix       = var.service_account_prefix
+  service_account_user_members = var.service_account_user_members
 
   geo_site       = var.geo_site
   geo_deployment = var.geo_deployment

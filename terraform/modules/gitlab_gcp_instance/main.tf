@@ -75,6 +75,11 @@ resource "google_compute_instance" "gitlab" {
       device_name = attached_disk.value["device_name"]
     }
   }
+
+  depends_on = [
+    google_service_account.gitlab[0],
+    google_service_account_iam_binding.gitlab_user_members[0]
+  ]
 }
 
 locals {
@@ -102,6 +107,14 @@ resource "google_service_account" "gitlab" {
 
   account_id   = "${var.service_account_prefix}-${var.node_type}"
   display_name = local.name_prefix
+}
+resource "google_service_account_iam_binding" "gitlab_user_members" {
+  count = min(var.node_count, 1)
+
+  service_account_id = google_service_account.gitlab[0].name
+  role               = "roles/iam.serviceAccountUser"
+
+  members = var.service_account_user_members
 }
 
 ## Data Disks

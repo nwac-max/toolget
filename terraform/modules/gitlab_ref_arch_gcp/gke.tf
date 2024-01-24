@@ -19,9 +19,10 @@ resource "google_container_cluster" "gitlab_cluster" {
   remove_default_node_pool = true
   initial_node_count       = 1
   enable_shielded_nodes    = true
-
-  network    = local.vpc_name
-  subnetwork = local.subnet_name
+  node_config {
+    # Temporary service account for initial node pool
+    service_account = google_service_account.gitlab_gke_supporting_service_account[0].email
+  }
 
   # Require VPC Native cluster
   # https://registry.terraform.io/providers/hashicorp/google/latest/docs/guides/using_gke_with_terraform#vpc-native-clusters
@@ -80,6 +81,17 @@ resource "google_container_cluster" "gitlab_cluster" {
     gitlab_node_prefix = var.prefix
     gitlab_node_type   = "gitlab-cluster"
   }
+
+  lifecycle {
+    ignore_changes = [
+      node_config,
+    ]
+  }
+
+  depends_on = [
+    google_service_account.gitlab_gke_supporting_service_account[0],
+    google_service_account_iam_binding.gitlab_gke_supporting_service_account_user_members[0]
+  ]
 }
 
 resource "google_container_node_pool" "gitlab_webservice_pool" {
@@ -154,6 +166,11 @@ resource "google_container_node_pool" "gitlab_webservice_pool" {
       initial_node_count,
     ]
   }
+
+  depends_on = [
+    google_service_account.gitlab_gke_webservice_service_account[0],
+    google_service_account_iam_binding.gitlab_gke_webservice_service_account_user_members[0]
+  ]
 }
 
 resource "google_container_node_pool" "gitlab_sidekiq_pool" {
@@ -228,6 +245,11 @@ resource "google_container_node_pool" "gitlab_sidekiq_pool" {
       initial_node_count,
     ]
   }
+
+  depends_on = [
+    google_service_account.gitlab_gke_sidekiq_service_account[0],
+    google_service_account_iam_binding.gitlab_gke_sidekiq_service_account_user_members[0]
+  ]
 }
 
 resource "google_container_node_pool" "gitlab_supporting_pool" {
@@ -302,6 +324,11 @@ resource "google_container_node_pool" "gitlab_supporting_pool" {
       initial_node_count,
     ]
   }
+
+  depends_on = [
+    google_service_account.gitlab_gke_supporting_service_account[0],
+    google_service_account_iam_binding.gitlab_gke_supporting_service_account_user_members[0]
+  ]
 }
 
 ## Service Accounts
@@ -313,6 +340,14 @@ resource "google_service_account" "gitlab_gke_webservice_service_account" {
   account_id   = "${var.service_account_prefix}-gke-webservice"
   display_name = "${var.prefix}-gke-webservice"
 }
+resource "google_service_account_iam_binding" "gitlab_gke_webservice_service_account_user_members" {
+  count = min(var.webservice_node_pool_count + var.webservice_node_pool_max_count, 1)
+
+  service_account_id = google_service_account.gitlab_gke_webservice_service_account[0].name
+  role               = "roles/iam.serviceAccountUser"
+
+  members = var.service_account_user_members
+}
 
 ### Sidekiq
 resource "google_service_account" "gitlab_gke_sidekiq_service_account" {
@@ -322,6 +357,14 @@ resource "google_service_account" "gitlab_gke_sidekiq_service_account" {
   account_id   = "${var.service_account_prefix}-gke-sidekiq"
   display_name = "${var.prefix}-gke-sidekiq"
 }
+resource "google_service_account_iam_binding" "gitlab_gke_sidekiq_service_account_user_members" {
+  count = min(var.sidekiq_node_pool_count + var.sidekiq_node_pool_max_count, 1)
+
+  service_account_id = google_service_account.gitlab_gke_sidekiq_service_account[0].name
+  role               = "roles/iam.serviceAccountUser"
+
+  members = var.service_account_user_members
+}
 
 ### Supporting
 resource "google_service_account" "gitlab_gke_supporting_service_account" {
@@ -330,6 +373,14 @@ resource "google_service_account" "gitlab_gke_supporting_service_account" {
   # Ensure account ID is 30 characters or less by trimming and only using alnum characters
   account_id   = "${var.service_account_prefix}-gke-supporting"
   display_name = "${var.prefix}-gke-supporting"
+}
+resource "google_service_account_iam_binding" "gitlab_gke_supporting_service_account_user_members" {
+  count = min(var.supporting_node_pool_count + var.supporting_node_pool_max_count, 1)
+
+  service_account_id = google_service_account.gitlab_gke_supporting_service_account[0].name
+  role               = "roles/iam.serviceAccountUser"
+
+  members = var.service_account_user_members
 }
 
 ## Firewall
