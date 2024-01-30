@@ -194,6 +194,9 @@ pages_ssl_enable: "{{ 'https' in pages_external_url }}"
 pages_ssl_cert_file: ""
 pages_ssl_key_file: ""
 
+## Pages Access Control
+pages_access_control_enable: "{{ pages_access_control_enabled if (pages_external_url != '') else false }}"
+
 # Praefect
 praefect_primary_int_addr: "{{ (groups['praefect_primary'] | map('extract', hostvars, internal_addr_lookup) | join('')) if 'praefect_primary' in groups else '' }}"
 praefect_secondary_int_addrs: "{{ (groups['praefect_secondary'] | sort | map('extract', hostvars, internal_addr_lookup) | list) if 'praefect_secondary' in groups else [] }}"
