@@ -821,30 +821,6 @@ variable "default_allowed_ingress_cidr_blocks" {
   default = ["0.0.0.0/0"]
 }
 
-variable "http_allowed_ingress_cidr_blocks" {
-  type    = list(any)
-  default = []
-}
-
-variable "ssh_allowed_ingress_cidr_blocks" {
-  type    = list(any)
-  default = []
-}
-
-variable "external_ssh_port" {
-  type    = number
-  default = 2222
-}
-variable "external_ssh_allowed_ingress_cidr_blocks" {
-  type    = list(any)
-  default = []
-}
-
-variable "icmp_allowed_ingress_cidr_blocks" {
-  type    = list(any)
-  default = []
-}
-
 ## Created network
 variable "subnet_cidr" {
   type    = string
@@ -859,6 +835,35 @@ variable "vpc_name" {
 variable "subnet_name" {
   type    = string
   default = "default"
+}
+
+## Firewall CIDR blocks
+### HTTP
+variable "http_allowed_ingress_cidr_blocks" {
+  type    = list(any)
+  default = []
+}
+
+### Git SSH
+variable "gitlab_shell_ssh_port" {
+  type    = number
+  default = 2222
+}
+variable "gitlab_shell_ssh_allowed_ingress_cidr_blocks" {
+  type    = list(any)
+  default = []
+}
+
+### SSH
+variable "external_ssh_allowed_ingress_cidr_blocks" {
+  type    = list(any)
+  default = []
+}
+
+### IMCP
+variable "icmp_allowed_ingress_cidr_blocks" {
+  type    = list(any)
+  default = []
 }
 
 ## External IPs
@@ -913,6 +918,15 @@ variable "cluster_enable_workload_identity" {
 variable "kubernetes_zones" {
   description = "Deprecated. Replaced by gke_zones."
 
+  type    = list(any)
+  default = null
+}
+
+variable "external_ssh_port" {
+  type    = number
+  default = null
+}
+variable "ssh_allowed_ingress_cidr_blocks" {
   type    = list(any)
   default = null
 }

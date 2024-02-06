@@ -25,10 +25,10 @@ resource "google_compute_firewall" "gitlab_ssh" {
 
   allow {
     protocol = "tcp"
-    ports    = [var.external_ssh_port]
+    ports    = [var.external_ssh_port != null ? var.external_ssh_port : var.gitlab_shell_ssh_port]
   }
 
-  source_ranges = coalescelist(var.ssh_allowed_ingress_cidr_blocks, var.default_allowed_ingress_cidr_blocks)
+  source_ranges = coalescelist(var.gitlab_shell_ssh_allowed_ingress_cidr_blocks, var.ssh_allowed_ingress_cidr_blocks, var.default_allowed_ingress_cidr_blocks)
   target_tags   = ["${var.prefix}-ssh"]
 }
 
