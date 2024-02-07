@@ -8,8 +8,6 @@
 config {
   module = false
   force  = false
-
-  variables = ["prefix=tflint"]
 }
 
 rule "terraform_deprecated_interpolation" {
