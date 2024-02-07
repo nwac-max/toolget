@@ -439,6 +439,10 @@ variable "webservice_node_pool_min_count" {
   type    = number
   default = 0
 }
+variable "gke_database_encryption_key_name" {
+  type    = string
+  default = null
+}
 
 variable "sidekiq_node_pool_count" {
   type    = number
