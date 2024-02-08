@@ -921,12 +921,15 @@ variable "kubernetes_zones" {
   type    = list(any)
   default = null
 }
-
 variable "external_ssh_port" {
+  description = "Deprecated. Replaced by gitlab_shell_ssh_port."
+
   type    = number
   default = null
 }
 variable "ssh_allowed_ingress_cidr_blocks" {
+  description = "Deprecated. Replaced by gitlab_shell_ssh_allowed_ingress_cidr_blocks."
+
   type    = list(any)
-  default = null
+  default = []
 }

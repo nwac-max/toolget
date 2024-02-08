@@ -17,7 +17,7 @@ resource "google_compute_firewall" "gitlab_http_https" {
 }
 
 resource "google_compute_firewall" "gitlab_ssh" {
-  count   = var.haproxy_external_node_count > 0 && (var.setup_external_ips || length(var.ssh_allowed_ingress_cidr_blocks) > 0) ? 1 : 0
+  count   = var.haproxy_external_node_count > 0 && (var.setup_external_ips || length(concat(var.gitlab_shell_ssh_allowed_ingress_cidr_blocks, var.ssh_allowed_ingress_cidr_blocks)) > 0) ? 1 : 0
   name    = "${var.prefix}-gitlab-rails-ssh"
   network = local.vpc_name
 
