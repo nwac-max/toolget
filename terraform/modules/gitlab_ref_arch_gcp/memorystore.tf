@@ -16,7 +16,7 @@ resource "google_redis_instance" "gitlab_redis" {
   read_replicas_mode = var.memorystore_redis_node_count > 1 ? "READ_REPLICAS_ENABLED" : "READ_REPLICAS_DISABLED"
 
   redis_configs = {
-    maxmemory-policy = "allkeys-lru"
+    maxmemory-policy = "noeviction"
   }
 
   labels = var.additional_labels
