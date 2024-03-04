@@ -19,6 +19,7 @@
       stat:
         path: "{{ gitlab_repo_list_path[ansible_facts['os_family']] }}"
       register: gitlab_repo_file
+      tags: gpg
 
     - name: Configure GitLab repository GPG key
       import_tasks: gpg.yml

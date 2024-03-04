@@ -30,6 +30,9 @@
       delay: 3
       until: result is success
       when: gitlab_signed_by_gpg_key_path.stdout == ''
+
+    - name: Run apt update
+      command: sudo apt-get update
   when: ansible_facts['os_family'] == "Debian"
 
 - name: Update GitLab repository GPG key (RHEL)
