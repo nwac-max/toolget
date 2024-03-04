@@ -34,7 +34,7 @@
 
 - name: Update GitLab repository GPG key (RHEL)
   rpm_key:
-    key: https://packages.gitlab.com/gpg.key
+    key: "{{ gitlab_gpg_key_url }}"
     state: present
   register: result
   retries: 2
