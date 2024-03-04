@@ -21,7 +21,7 @@
       register: gitlab_repo_file
 
     - name: Configure GitLab repository GPG key
-      import_tasks: packages_setup.yml
+      import_tasks: gpg.yml
       tags: gpg
       when:
         - omnibus_node
