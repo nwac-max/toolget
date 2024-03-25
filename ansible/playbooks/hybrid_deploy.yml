@@ -1,0 +1,7 @@
+---
+- hosts: gitaly
+  become: true
+  order: sorted
+  roles:
+    - hybrid_deploy
+  when: cloud_native_hybrid_environment

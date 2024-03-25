@@ -3,9 +3,11 @@
   block:
     - name: Populate service facts
       service_facts:
+      tags: hybrid_deployments
 
     - name: Populate package facts
       package_facts:
+      tags: hybrid_deployments
 
     - name: Set Internal Hostname to match inventory
       hostname:
