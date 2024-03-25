@@ -2,3 +2,4 @@
 - name: Deploy Gitlab packages
   include_tasks: ../common/tasks/main.yml
   tags: hybrid_deployment
+  when: cloud_native_hybrid_environment
