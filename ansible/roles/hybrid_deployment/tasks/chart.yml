@@ -1,4 +1,5 @@
 ---
 - name: Install Gitlab charts
-  tasks_from: ../../gitlab_charts/tasks/main.yml
-  when: "'kubeconfig' in ansible_run_tags"
+  include_role:
+    name: gitlab_charts
+    tasks_from: main.yml
