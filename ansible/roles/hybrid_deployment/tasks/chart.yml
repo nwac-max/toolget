@@ -19,7 +19,7 @@
 
     - name: Debug
       debug:
-        msg: "{{ helm_release_info.status.values | type_debug }}"
+        msg: "{{ helm_release_info.status.values['gitlab'] }}"
         
     # - name: Install GitLab Charts
     #   kubernetes.core.helm:
