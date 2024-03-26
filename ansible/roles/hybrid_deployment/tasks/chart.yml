@@ -16,18 +16,18 @@
           - deployed
       register: helm_existing_values
 
-    # - name: Debug
-    #   debug: var=helm_existing_values.status.values
+    - name: Debug
+      debug: var=helm_existing_values.status.values.gitlab
         
-    - name: Install GitLab Charts
-      kubernetes.core.helm:
-        name: gitlab
-        chart_ref: "{{ gitlab_charts_repo_name }}/gitlab"
-        chart_version: "{{ gitlab_charts_version | default(None) }}"
-        release_namespace: "{{ gitlab_charts_release_namespace }}"
-        values: "{{ helm_existing_values.status.values }}"
-      register: helm_install_result
-      failed_when:
-        - (helm_install_result.msg is defined and 'Failure when executing Helm command' in helm_install_result.msg) or
-          ('FAILED' in helm_install_result.stderr)
-
+    # - name: Install GitLab Charts
+    #   kubernetes.core.helm:
+    #     name: gitlab
+    #     chart_ref: "{{ gitlab_charts_repo_name }}/gitlab"
+    #     chart_version: "{{ gitlab_charts_version | default(None) }}"
+    #     release_namespace: "{{ gitlab_charts_release_namespace }}"
+    #     values: "{{ helm_existing_values.status.values }}"
+    #   register: helm_install_result
+    #   failed_when:
+    #     - (helm_install_result.msg is defined and 'Failure when executing Helm command' in helm_install_result.msg) or
+    #       ('FAILED' in helm_install_result.stderr)
+    #
