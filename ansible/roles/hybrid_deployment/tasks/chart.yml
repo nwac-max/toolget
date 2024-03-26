@@ -15,10 +15,10 @@
         get_all_values: True
         release_state: 
           - deployed
-      register: helm_existing_values
+      register: helm_release_info
 
     - name: Debug
-      debug: var=helm_existing_values.status.values
+      debug: var=helm_release_info.status.values.gitlab
         
     # - name: Install GitLab Charts
     #   kubernetes.core.helm:
