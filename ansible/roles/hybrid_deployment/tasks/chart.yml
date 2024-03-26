@@ -12,10 +12,12 @@
       kubernetes.core.helm_info:
         name: gitlab
         release_namespace: "{{ gitlab_charts_release_namespace }}"
+        release_state: 
+          - deployed
       register: helm_existing_values
 
     - name: Debug
-      debug: var=helm_existing_values.status
+      debug: var=helm_existing_values.status.app_version
         
     # - name: Install GitLab Charts
     #   kubernetes.core.helm:
