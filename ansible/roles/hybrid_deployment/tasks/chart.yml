@@ -1,9 +1,8 @@
 ---
 - name: Install Gitlab charts
-  block:
-    - name: Configure kubeconfig
-      import_tasks: ../../gitlab_charts/tasks/kubeconfig.yml
-
-    - name: Configure chart secrets
-      import_tasks: ../../gitlab_charts/tasks/secrets.yml
-
+  include_role:
+    name: gitlab_charts
+    tasks_from: main.yml
+  tags: 
+    - reconfigure
+    - charts
