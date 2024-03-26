@@ -3,11 +3,9 @@
   block:
     - name: Populate service facts
       service_facts:
-      tags: hybrid_deployment
 
     - name: Populate package facts
       package_facts:
-      tags: hybrid_deployment
 
     - name: Set Internal Hostname to match inventory
       hostname:
@@ -134,7 +132,6 @@
       when:
         - omnibus_node
         - "'gitlab-ee' in packages"
-      tags: hybrid_deployment
 
     - name: Install GitLab package via repo if configured
       block:
