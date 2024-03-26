@@ -1,0 +1,4 @@
+---
+- name: Configure kubeconfig credentials
+  import_tasks: ../../gitlab_charts/tasks/kubeconfig.yml
+
