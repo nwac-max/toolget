@@ -17,9 +17,13 @@
           - deployed
       register: helm_release_info
 
+    - name: Merge in custom GitLab Chart values if provided
+      set_fact:
+        gitlab_charts_values: "{{ helm_release_info.status.values | from_yaml, recursive=True) }}"
+    
     - name: Debug
       debug:
-        msg: "{{ helm_release_info.status.values['gitlab'] }}"
+        msg: "{{ gitlab_charts_values }}"
         
     # - name: Install GitLab Charts
     #   kubernetes.core.helm:
