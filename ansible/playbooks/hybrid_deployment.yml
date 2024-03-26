@@ -10,3 +10,7 @@
   order: sorted
   roles:
     - hybrid_deployment
+
+- hosts: localhost
+  roles:
+    - hybrid_deployment
