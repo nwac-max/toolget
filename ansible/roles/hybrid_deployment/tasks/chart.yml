@@ -1,5 +1,6 @@
 ---
 - name: Install Gitlab charts
-  include_role:
-    name: gitlab_charts
-    tasks_from: main.yml
+  block:
+    - name: Configure kubeconfig credentials
+      import_tasks: ../../gitlab_charts/tasks/kubeconfig.yml
+
