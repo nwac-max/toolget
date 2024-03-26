@@ -17,7 +17,7 @@
       register: helm_existing_values
 
     - name: Debug
-      debug: var=helm_existing_values.status.values.gitlab
+      debug: "{{ helm_existing_values.status.values | to_yaml }}"
         
     # - name: Install GitLab Charts
     #   kubernetes.core.helm:
