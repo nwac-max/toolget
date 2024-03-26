@@ -19,7 +19,7 @@
 
     - name: Merge in custom GitLab Chart values if provided
       set_fact:
-        gitlab_charts_values: "{{ helm_release_info.status.values | from_yaml }}"
+        gitlab_charts_values: "{{ helm_release_info.status['values'] | from_yaml }}"
     
     - name: Debug
       debug:
