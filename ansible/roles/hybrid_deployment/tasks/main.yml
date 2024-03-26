@@ -1,3 +1,6 @@
 ---
 - name: Install Gitlab packages
   import_tasks: packages.yml
+
+- name: Install Gitlab Helm chart
+  import_tasks: chart.yml
