@@ -10,8 +10,3 @@
   order: sorted
   roles:
     - hybrid_deployment
-
-- hosts: localhost
-  roles:
-    - role: hybrid_deployment
-  when: cloud_native_hybrid_monitoring_setup
