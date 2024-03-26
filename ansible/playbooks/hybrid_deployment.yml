@@ -1,15 +1,15 @@
 ---
-- hosts: consul
-  become: true
-  order: sorted
-  roles:
-    - hybrid_deployment
-
-- hosts: gitaly
-  become: true
-  order: sorted
-  roles:
-    - hybrid_deployment
+# - hosts: consul
+#   become: true
+#   order: sorted
+#   roles:
+#     - hybrid_deployment
+#
+# - hosts: gitaly
+#   become: true
+#   order: sorted
+#   roles:
+#     - hybrid_deployment
 
 - hosts: localhost
   roles:
