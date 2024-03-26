@@ -1,3 +1,0 @@
-- include_role:
-   name: gitlab_charts
-   defaults_from: main.yml
