@@ -18,7 +18,7 @@
       register: helm_release_info
 
     - name: Debug
-      debug: var=helm_release_info.status.values.gitlab
+      debug: "{{ helm_release_info.status.values | type_debug }}"
         
     # - name: Install GitLab Charts
     #   kubernetes.core.helm:
