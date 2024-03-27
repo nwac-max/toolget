@@ -19,7 +19,7 @@
 
     - name: Debug
       debug:
-        msg: "{{ gitlab_deb_download_url }}"
+        msg: "{{ gitlab_repo_package }}"
 
 
     # - name: Install GitLab Charts
