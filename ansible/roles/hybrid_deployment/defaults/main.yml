@@ -1,3 +1,6 @@
 ---
 gitlab_charts_repo_name: 'gitlab'
 gitlab_charts_repo_url: "https://charts.gitlab.io/"
+
+tenant_model: "{{ lookup('env','TENANT_MODEL') | from_yaml }}"
+gitlab_image_version: "{{ tenant_model['prerelease_version'] }}"
