@@ -3,5 +3,5 @@ gitlab_charts_repo_name: 'gitlab'
 gitlab_charts_repo_url: "https://charts.gitlab.io/"
 
 tenant_model: "{{ lookup('env','TENANT_MODEL') | from_yaml }}"
-gitlab_prerelease_version: " {{ tenant_model['prerelease_version'] | regex_replace('^(?P<major>\d+)\.(?P<minor>\d+)\.(?P<timestamp>\d+)-(?P<sha>\w+)\.\w+$', '\\g<major>-\\g<minor>-\\g<timestamp>-\\g<sha>') }}"
+gitlab_prerelease_version: "{{ tenant_model['prerelease_version'] | regex_replace('^(?P<major>\\d+)\\.(?P<minor>\\d+)\\.(?P<timestamp>\\d+)-(?P<sha>\\w+)\\.\\w+$', '\\g<major>-\\g<minor>-\\g<timestamp>-\\g<sha>') }}"
 gitlab_global_version: "{{ gitlab_prerelease_version | default(gitlab_version, true) }}"
