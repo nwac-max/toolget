@@ -30,7 +30,7 @@
         release_namespace: "{{ gitlab_charts_release_namespace }}"
         values: "{{ helm_release_info.status['values'] }}"
         set_values:
-          - value: gitlabVersion=16-10-202403212200-779d37df4d3
+          - value: global.gitlabVersion=16-10-202403212200-779d37df4d3
             value_type: string
       register: helm_install_result
       failed_when:
