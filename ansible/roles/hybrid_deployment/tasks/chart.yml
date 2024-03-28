@@ -17,23 +17,23 @@
           - deployed
       register: helm_release_info
 
-    - name: Debug
-      debug:
-        msg: "{{ gitlab_image_version }}"
-
-
-    # - name: Install GitLab Charts
-    #   kubernetes.core.helm:
-    #     name: gitlab
-    #     chart_ref: "{{ gitlab_charts_repo_name }}/gitlab"
-    #     chart_version: "{{ gitlab_charts_version | default(None) }}"
-    #     release_namespace: "{{ gitlab_charts_release_namespace }}"
-    #     values: "{{ helm_release_info.status['values'] }}"
-    #     set_values:
-    #       - value: global.gitlabVersion=16-10-202403212200-779d37df4d3
-    #         value_type: string
-    #   register: helm_install_result
-    #   failed_when:
-    #     - (helm_install_result.msg is defined and 'Failure when executing Helm command' in helm_install_result.msg) or
-    #       ('FAILED' in helm_install_result.stderr)
+    # - name: Debug
+    #   debug:
+    #     msg: "{{ gitlab_image_version }}"
     #
+
+    - name: Install GitLab Charts
+      kubernetes.core.helm:
+        name: gitlab
+        chart_ref: "{{ gitlab_charts_repo_name }}/gitlab"
+        chart_version: "{{ gitlab_charts_version | default(None) }}"
+        release_namespace: "{{ gitlab_charts_release_namespace }}"
+        values: "{{ helm_release_info.status['values'] }}"
+        set_values:
+          - value: "global.gitlabVersion={{ gitlab_global_version }}"
+            value_type: string
+      register: helm_install_result
+      failed_when:
+        - (helm_install_result.msg is defined and 'Failure when executing Helm command' in helm_install_result.msg) or
+          ('FAILED' in helm_install_result.stderr)
+
