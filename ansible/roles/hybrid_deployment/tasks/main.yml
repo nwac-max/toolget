@@ -1,9 +1,8 @@
 ---
-# - name: Install Gitlab packages
-#   import_tasks: packages.yml
-#   when: cloud_native_hybrid_environment
+- name: Install Gitlab packages
+  import_tasks: packages.yml
+  when: cloud_native_hybrid_environment
 
-#
 - name: Install Gitlab Helm chart
   import_tasks: chart.yml
   when: 
