@@ -7,27 +7,30 @@
     - name: Update GitLab Charts repo
       command: "helm repo update {{ gitlab_charts_repo_name }}"
 
-    - name: Gather information from existing Helm release
-      no_log: True
-      kubernetes.core.helm_info:
-        name: gitlab
-        release_namespace: "{{ gitlab_charts_release_namespace }}"
-        release_state: 
-          - deployed
-      register: helm_release_info
+    - name: Print custom file 
+      debug: msg="Custom values: {{ gitlab_charts_custom_config_file }}"
 
-    - name: Install GitLab Charts
-      kubernetes.core.helm:
-        name: gitlab
-        chart_ref: "{{ gitlab_charts_repo_name }}/gitlab"
-        chart_version: "{{ gitlab_charts_version | default(None) }}"
-        release_namespace: "{{ gitlab_charts_release_namespace }}"
-        values: "{{ helm_release_info.status['values'] }}"
-        set_values:
-          - value: "global.gitlabVersion={{ gitlab_global_version }}"
-            value_type: string
-      register: helm_install_result
-      failed_when:
-        - (helm_install_result.msg is defined and 'Failure when executing Helm command' in helm_install_result.msg) or
-          ('FAILED' in helm_install_result.stderr)
-
+    # - name: Gather information from existing Helm release
+    #   no_log: True
+    #   kubernetes.core.helm_info:
+    #     name: gitlab
+    #     release_namespace: "{{ gitlab_charts_release_namespace }}"
+    #     release_state: 
+    #       - deployed
+    #   register: helm_release_info
+    #
+    # - name: Install GitLab Charts
+    #   kubernetes.core.helm:
+    #     name: gitlab
+    #     chart_ref: "{{ gitlab_charts_repo_name }}/gitlab"
+    #     chart_version: "{{ gitlab_charts_version | default(None) }}"
+    #     release_namespace: "{{ gitlab_charts_release_namespace }}"
+    #     values: "{{ helm_release_info.status['values'] }}"
+    #     set_values:
+    #       - value: "global.gitlabVersion={{ gitlab_global_version }}"
+    #         value_type: string
+    #   register: helm_install_result
+    #   failed_when:
+    #     - (helm_install_result.msg is defined and 'Failure when executing Helm command' in helm_install_result.msg) or
+    #       ('FAILED' in helm_install_result.stderr)
+    #
