@@ -172,6 +172,21 @@ upload-terraform-module:
   tags:
     - docker
 
+check:docker-image:
+  stage: test
+  extends: .upload-docker-image-base
+  script:
+    - docker build -t $CI_REGISTRY_IMAGE:test .
+    - docker run --rm $CI_REGISTRY_IMAGE:test bash -c "terraform version && ansible --version && gcloud --version && aws --version && az --version"
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes:
+        - Dockerfile
+        - .tool-versions
+        - ansible/requirements/requirements.txt
+        - ansible/requirements/ansible-galaxy-requirements.yml
+        - ansible/galaxy.yml
+
 upload-docker-image-dev:
   extends: .upload-docker-image-base
   script:

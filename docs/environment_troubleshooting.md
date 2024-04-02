@@ -225,6 +225,10 @@ if yum list installed gitlab-runner; then yum clean all ; yum makecache; fi
 
 After the cache is reset the setup should work again as normal.
 
+### Unable to execute ssh command line on a controller due to: [Errno 24] Too many open files
+
+[This can occur for some people if Ansible is trying run multiple tasks at once](https://github.com/ansible/ansible/issues/12259). The safest way to resolve this is to lower the `forks` setting in your `ansible.cfg` file to `20`. The `ansible.cfg` file can be found at `./ansible/ansible.cfg` within your toolkit checkout.
+
 ## Cloud Native Hybrid
 
 In this section are troubleshooting steps for some common Cloud Native Hybrid environment issues.
