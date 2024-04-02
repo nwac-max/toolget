@@ -7,19 +7,28 @@
     - name: Update GitLab Charts repo
       command: "helm repo update {{ gitlab_charts_repo_name }}"
 
-    - name: Print custom file 
-      debug: msg="{{ gitlab_charts_custom_config_file }}"
+    - name: Gather information from existing Helm release
+      no_log: True
+      kubernetes.core.helm_info:
+        name: gitlab
+        release_namespace: "{{ gitlab_charts_release_namespace }}"
+        release_state: 
+          - deployed
+      register: helm_release_info
       
+    - name: Check if custom GitLab Chart values are provided
+      stat:
+        path: "{{ gitlab_charts_custom_config_file }}"
+      register: custom_config_file
+    
+    - name: Merge in custom GitLab Chart values if provided
+      set_fact:
+        gitlab_charts_values: "{{ helm_release_info.status['values'] | combine(lookup('template', gitlab_charts_custom_config_file) | from_yaml, recursive=True) }}"
+      when: custom_config_file.stat.exists
 
-    # - name: Gather information from existing Helm release
-    #   no_log: True
-    #   kubernetes.core.helm_info:
-    #     name: gitlab
-    #     release_namespace: "{{ gitlab_charts_release_namespace }}"
-    #     release_state: 
-    #       - deployed
-    #   register: helm_release_info
-    #
+    - name: Print values
+      debug: msg="{{ gitlab_charts_values }}"
+
     # - name: Install GitLab Charts
     #   kubernetes.core.helm:
     #     name: gitlab
