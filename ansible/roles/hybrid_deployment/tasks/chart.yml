@@ -8,7 +8,8 @@
       command: "helm repo update {{ gitlab_charts_repo_name }}"
 
     - name: Print custom file 
-      debug: msg="Custom values: {{ gitlab_charts_custom_config_file }}"
+      debug: msg="{{ gitlab_charts_custom_config_file }}"
+      
 
     # - name: Gather information from existing Helm release
     #   no_log: True
