@@ -8,19 +8,19 @@
       command: "helm repo update {{ gitlab_charts_repo_name }}"
 
     - name: Gather information from existing Helm release
-      no_log: True
+      no_log: true
       kubernetes.core.helm_info:
         name: gitlab
         release_namespace: "{{ gitlab_charts_release_namespace }}"
-        release_state: 
+        release_state:
           - deployed
       register: helm_release_info
-      
+
     - name: Check if custom GitLab Chart values are provided
       stat:
         path: "{{ gitlab_charts_custom_config_file }}"
       register: custom_config_file
-    
+
     - name: Merge in custom GitLab Chart values if provided
       set_fact:
         gitlab_charts_values: "{{ helm_release_info.status['values'] | combine(lookup('template', gitlab_charts_custom_config_file) | from_yaml, recursive=True) }}"
@@ -37,4 +37,3 @@
       failed_when:
         - (helm_install_result.msg is defined and 'Failure when executing Helm command' in helm_install_result.msg) or
           ('FAILED' in helm_install_result.stderr)
-

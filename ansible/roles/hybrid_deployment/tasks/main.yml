@@ -1,13 +1,12 @@
 ---
 - name: Install Gitlab packages
   import_tasks: packages.yml
-  when: 
+  when:
     - cloud_native_hybrid_environment
     - inventory_hostname != "localhost"
 
 - name: Install Gitlab Helm chart
   import_tasks: chart.yml
-  when: 
+  when:
     - cloud_native_hybrid_environment
     - inventory_hostname == "localhost"
-
