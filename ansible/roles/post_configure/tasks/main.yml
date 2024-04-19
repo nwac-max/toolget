@@ -82,7 +82,9 @@
   block:
     - name: Configure License
       import_tasks: license.yml
-      when: gitlab_license_plan is not defined
+      when:
+        - gitlab_edition != 'gitlab-ce'
+        - gitlab_license_plan is not defined
       tags:
         - license
         - opensearch
@@ -94,8 +96,9 @@
     - name: Configure Advanced Search
       import_tasks: advanced_search.yml
       when:
+        - gitlab_edition != 'gitlab-ce'
         - ('opensearch' in groups or advanced_search_external)
-        - gitlab_license_plan != '' and gitlab_license_plan in ['premium', 'ultimate']
+        - gitlab_license_plan is defined and gitlab_license_plan in ['premium', 'ultimate']
       tags: opensearch
 
 - name: Run Custom Tasks
