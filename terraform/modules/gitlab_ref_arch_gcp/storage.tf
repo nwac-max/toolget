@@ -68,3 +68,9 @@ resource "google_storage_bucket_iam_member" "geo_primary_gitlab_gke_supporting_o
   role   = "roles/storage.objectAdmin"
   member = module.gitlab_gke_supporting_service_account[0].member
 }
+
+output "gitlab_object_storage_buckets" {
+  value = [
+    for bucket in google_storage_bucket.gitlab_object_storage_buckets : bucket.name
+  ]
+}
