@@ -33,7 +33,7 @@ resource "google_compute_firewall" "gitlab_ssh" {
 }
 
 resource "google_compute_firewall" "ssh" {
-  count   = (var.setup_external_ips || length(var.external_ssh_allowed_ingress_cidr_blocks) > 0) ? 1 : 0
+  count   = (var.setup_external_ips || length(var.external_ssh_allowed_ingress_cidr_blocks) > 0) && var.create_buckets_only == false ? 1 : 0
   name    = "${var.prefix}-ssh"
   network = local.vpc_name
 
@@ -51,7 +51,7 @@ resource "google_compute_firewall" "ssh" {
 }
 
 resource "google_compute_firewall" "icmp" {
-  count   = (var.setup_external_ips || length(var.icmp_allowed_ingress_cidr_blocks) > 0) ? 1 : 0
+  count   = (var.setup_external_ips || length(var.icmp_allowed_ingress_cidr_blocks) > 0) && var.create_buckets_only == false ? 1 : 0
   name    = "${var.prefix}-icmp"
   network = local.vpc_name
 

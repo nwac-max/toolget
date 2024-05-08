@@ -32,6 +32,21 @@ resource "google_storage_bucket_iam_member" "gitlab_sidekiq_object_storage_bucke
   member = module.sidekiq.service_account.member
 }
 
+resource "google_storage_bucket_iam_member" "gitlab_rails_custom_object_storage_buckets_member" {
+  for_each = var.gitlab_rails_node_count > 0 ? toset(var.custom_object_storage_buckets) : toset([])
+
+  bucket = each.key
+  role   = "roles/storage.objectAdmin"
+  member = module.gitlab_rails.service_account.member
+}
+resource "google_storage_bucket_iam_member" "gitlab_sidekiq_custom_object_storage_buckets_member" {
+  for_each = var.sidekiq_node_count > 0 ? toset(var.custom_object_storage_buckets) : toset([])
+
+  bucket = each.key
+  role   = "roles/storage.objectAdmin"
+  member = module.sidekiq.service_account.member
+}
+
 ## Kubernetes
 resource "google_storage_bucket_iam_member" "gitlab_gke_webservice_object_storage_buckets_member" {
   for_each = var.webservice_node_pool_count + var.webservice_node_pool_max_count > 0 ? google_storage_bucket.gitlab_object_storage_buckets : tomap({})

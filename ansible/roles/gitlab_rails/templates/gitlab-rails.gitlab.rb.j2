@@ -314,11 +314,18 @@ git_data_dirs({
 ## Gitaly - Local
 gitaly['enable'] = true
 
-{% if gitlab_version == '' or gitlab_version is version('15.10', '>=') %}
 gitaly['configuration'] = {
+{% if gitlab_version == '' or gitlab_version is version('15.10', '>=') %}
   prometheus_listen_addr: '0.0.0.0:9236',
+{% endif %}
+{% if gitaly_server_side_backups %}
+  backup: {
+    go_cloud_url: "{{ bucket_address_prefix[cloud_provider] }}{{ gitlab_object_storage_bucket_names['gitaly_backups'] }}"
+  }
+{% endif %}
 }
-{% else %}
+
+{% if gitlab_version != '' and gitlab_version is version('15.10', '<') %}
 gitaly['prometheus_listen_addr'] = "0.0.0.0:9236"
 {% endif %}
 

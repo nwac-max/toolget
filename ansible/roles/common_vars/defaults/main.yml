@@ -20,6 +20,8 @@ internal_ip_lookup: {gcp: ['networkInterfaces', 0, 'networkIP'], aws: ['private_
 internal_hostname_lookup: {gcp: ['ansible_facts', 'fqdn'], aws: ['private_dns_name'], azure: ['ansible_facts', 'fqdn'], none: ['ansible_facts', 'fqdn']}
 internal_addr_lookup: "{{ internal_hostname_lookup[cloud_provider] if internal_addr_use_hostnames else internal_ip_lookup[cloud_provider] }}"
 
+bucket_address_prefix: {gcp: 'gs://', aws: 's3://'}
+
 ## GCP
 gcp_project: "{{ project_name | default('', true) }}"
 
@@ -124,6 +126,7 @@ gitlab_object_storage_bucket_names:
   terraform_state: "{{ gitlab_object_storage_prefix }}-terraform-state"
   uploads: "{{ gitlab_object_storage_prefix }}-uploads"
   backups: "{{ gitlab_object_storage_prefix }}-backups"
+  gitaly_backups: "{{ gitlab_object_storage_prefix }}-gitaly-backups"
   registry: "{{ gitlab_object_storage_prefix }}-registry"
   ci_secure_files: "{{ gitlab_object_storage_prefix }}-ci-secure-files"
   pages: "{{ gitlab_object_storage_prefix }}-pages"
@@ -176,6 +179,7 @@ gitaly_int_addrs: "{{ (groups['gitaly'] | sort | map('extract', hostvars, intern
 gitaly_primary_int_addr: "{{ (groups['gitaly_primary'] | sort | map('extract', hostvars, internal_addr_lookup) | join('')) if 'gitaly_primary' in groups else '' }}"
 gitaly_secondary_int_addrs: "{{ (groups['gitaly_secondary'] | sort | map('extract', hostvars, internal_addr_lookup) | list) if 'gitaly_secondary' in groups else [] }}"
 gitaly_callback_internal_api_url: "{{ ('http://' + internal_lb_host) if 'haproxy_internal' in groups and 'gitlab_rails' in groups else external_url_sanitised }}"
+gitaly_server_side_backups: false
 
 ## Gitaly SSL
 gitaly_ssl_cert_file: ""

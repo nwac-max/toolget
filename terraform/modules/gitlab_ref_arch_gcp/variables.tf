@@ -98,6 +98,14 @@ variable "object_storage_versioning" {
   type        = bool
   default     = false
 }
+variable "custom_object_storage_buckets" {
+  type    = list(string)
+  default = []
+}
+variable "create_buckets_only" {
+  type    = bool
+  default = false
+}
 
 # Machines
 variable "consul_node_count" {
