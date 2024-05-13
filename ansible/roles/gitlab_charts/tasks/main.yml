@@ -17,6 +17,10 @@
     - "{{ kube_prometheus_stack_charts_namespace }}"
     - "{{ consul_charts_namespace }}"
   when: cloud_native_hybrid_monitoring_setup
+  tags:
+    - reconfigure
+    - charts
+    - kube-prometheus-stack
 
 - name: Configure chart secrets
   import_tasks: secrets.yml
@@ -25,14 +29,14 @@
     - charts
     - secrets
 
-- name: Run secrets chart tasks
+- name: Run custom secrets chart tasks
   block:
-    - name: Check if Secrets Chart tasks file exists
+    - name: Check if Custom Secrets Chart tasks file exists
       stat:
         path: "{{ gitlab_charts_secrets_tasks_file }}"
       register: gitlab_charts_secrets_tasks_file_path
 
-    - name: Run Secrets Chart tasks
+    - name: Run Custom Secrets Chart tasks
       include_tasks: "{{ gitlab_charts_secrets_tasks_file }}"
       when: gitlab_charts_secrets_tasks_file_path.stat.exists
   tags:

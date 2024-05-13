@@ -14,15 +14,6 @@ variable "geo_deployment" {
   default = null
 }
 
-variable "geo_primary_site_object_storage_buckets" {
-  type    = list(string)
-  default = []
-}
-variable "geo_primary_site_object_storage_prefix" {
-  type    = string
-  default = null
-}
-
 # GCP Settings
 variable "machine_image" {
   type    = string
@@ -523,6 +514,10 @@ variable "gke_release_channel" {
   type    = string
   default = "STABLE"
 }
+variable "gke_gitlab_charts_namespace" {
+  type    = string
+  default = "default"
+}
 variable "gke_enable_workload_identity" {
   type    = bool
   default = false
@@ -831,7 +826,7 @@ variable "memorystore_redis_memory_size_gb" {
 }
 variable "memorystore_redis_version" {
   type    = string
-  default = "REDIS_6_X"
+  default = "REDIS_7_0"
 }
 variable "memorystore_redis_transit_encryption_mode" {
   type    = string
