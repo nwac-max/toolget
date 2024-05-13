@@ -320,7 +320,7 @@ gitaly['configuration'] = {
 {% endif %}
 {% if gitaly_server_side_backups %}
   backup: {
-    go_cloud_url: "{{ bucket_address_prefix[cloud_provider] }}{{ gitlab_object_storage_bucket_names['gitaly_backups'] }}"
+    go_cloud_url: "{{ gitlay-backups-bucket }}"
   }
 {% endif %}
 }
