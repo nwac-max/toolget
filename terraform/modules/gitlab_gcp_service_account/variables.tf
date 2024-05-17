@@ -1,3 +1,8 @@
+variable "project" {
+  type    = string
+  default = null
+}
+
 variable "custom_service_account_email" {
   description = "Provided ID for the service account, if it was created outside of GET"
   type        = string
@@ -26,7 +31,8 @@ variable "service_account_profiles" {
     condition = alltrue([
       for profile in var.service_account_profiles :
       contains([
-        "object_storage"
+        "object_storage",
+        "logging_writer"
         # Additional required access types will added here over time
       ], profile)
     ])

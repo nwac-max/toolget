@@ -55,6 +55,18 @@ variable "service_account_user_members" {
   type    = list(string)
   default = []
 }
+
+variable "gke_additional_service_account_profiles" {
+  description = "List of service accounts profiles toto create"
+  type        = list(string)
+  default     = []
+  nullable    = false
+  validation {
+    condition     = alltrue([for s in var.gke_additional_service_account_profiles : s == "logging_writer"])
+    error_message = "The list can only contain the string 'logging_writer'."
+  }
+}
+
 variable "custom_service_account_emails" {
   description = "A map containing the custom service accounts email to be used. If not supplied, service accounts will be created"
   type        = map(string)
