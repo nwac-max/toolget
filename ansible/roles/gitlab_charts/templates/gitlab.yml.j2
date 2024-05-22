@@ -29,7 +29,7 @@ gitlab:
 {% if cloud_provider == 'gcp' and gcp_gke_workload_identity_setup %}
     serviceAccount:
       annotations:
-        iam.gke.io/gcp-service-account: "{{ gcp_service_account_prefix }}-gke-webservice@{{ gcp_project }}.iam.gserviceaccount.com"
+        iam.gke.io/gcp-service-account: "{{ gcp_webservice_service_account | default(gcp_service_account_prefix + '-gke-webservice@' + gcp_project + '.iam.gserviceaccount.com') }}"
 {% endif %}
     metrics:
       enabled: true
@@ -79,7 +79,7 @@ gitlab:
 {% if cloud_provider == 'gcp' and gcp_gke_workload_identity_setup %}
     serviceAccount:
       annotations:
-        iam.gke.io/gcp-service-account: "{{ gcp_service_account_prefix }}-gke-sidekiq@{{ gcp_project }}.iam.gserviceaccount.com" 
+        iam.gke.io/gcp-service-account: "{{ gcp_sidekiq_service_account | default(gcp_service_account_prefix + '-gke-sidekiq@' + gcp_project + '.iam.gserviceaccount.com') }}"
 {% endif %}
     metrics:
       enabled: true
@@ -104,7 +104,7 @@ gitlab:
 {% if cloud_provider == 'gcp' and gcp_gke_workload_identity_setup %}
     serviceAccount:
       annotations:
-        iam.gke.io/gcp-service-account: "{{ gcp_service_account_prefix }}-gke-toolbox@{{ gcp_project }}.iam.gserviceaccount.com" 
+        iam.gke.io/gcp-service-account: "{{ gcp_toolbox_service_account | default(gcp_service_account_prefix + '-gke-toolbox@' + gcp_project + '.iam.gserviceaccount.com') }}"
 {% endif %}
 # Workaround for project deletion bug https://gitlab.com/gitlab-org/gitlab/-/issues/24110#note_729703160
 {% if not container_registry_enable and gitlab_version != '' and gitlab_version is version('16.0', '<') %}
@@ -495,7 +495,7 @@ registry:
 {% if cloud_provider == 'gcp' and gcp_gke_workload_identity_setup %}
   serviceAccount:
     annotations:
-      iam.gke.io/gcp-service-account: "{{ gcp_service_account_prefix }}-gke-registry@{{ gcp_project }}.iam.gserviceaccount.com" 
+      iam.gke.io/gcp-service-account: "{{ gcp_registry_service_account | default(gcp_service_account_prefix + '-gke-registry@' + gcp_project + '.iam.gserviceaccount.com') }}"
 {% endif %}
   metrics:
     enabled: true
