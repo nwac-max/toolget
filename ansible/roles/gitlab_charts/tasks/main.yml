@@ -116,12 +116,14 @@
   kubernetes.core.helm_repository:
     name: "{{ gitlab_charts_repo_name }}"
     repo_url: "{{ gitlab_charts_repo_url }}"
+    when: not offline_setup
   tags:
     - reconfigure
     - charts
 
 - name: Update GitLab Charts repo
   command: "helm repo update {{ gitlab_charts_repo_name }}"
+  when: not offline_setup
   tags:
     - reconfigure
     - charts
@@ -209,7 +211,7 @@
 - name: Install GitLab Charts
   kubernetes.core.helm:
     name: gitlab
-    chart_ref: "{{ gitlab_charts_repo_name }}/gitlab"
+    chart_ref: "{{ gitlab_charts_ref | default(gitlab_charts_repo_name + '/gitlab') }}"
     chart_version: "{{ gitlab_charts_version | default(None) }}"
     release_namespace: "{{ gitlab_charts_release_namespace }}"
     values: "{{ gitlab_charts_values }}"
@@ -217,6 +219,8 @@
   failed_when:
     - (helm_install_result.msg is defined and 'Failure when executing Helm command' in helm_install_result.msg) or
       ('FAILED' in helm_install_result.stderr)
+  when:
+    - not offline_setup or (gitlab_charts_ref is defined and not gitlab_charts_ref) # Only attempt in offline setups if user is using custom charts ref
   tags:
     - reconfigure
     - charts
