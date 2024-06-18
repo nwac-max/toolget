@@ -99,7 +99,7 @@ resource "google_container_node_pool" "gitlab_webservice_pool" {
 
   # Max 14 chars, unique_id adds 26 chars, total max 40.
   name_prefix    = "gl-webservice-"
-  cluster        = google_container_cluster.gitlab_cluster[0].name
+  cluster        = google_container_cluster.gitlab_cluster[0].id
   node_locations = local.node_pool_locations
 
   # Node Count(s)
@@ -173,7 +173,7 @@ resource "google_container_node_pool" "gitlab_sidekiq_pool" {
 
   # Max 14 chars, unique_id adds 26 chars, total max 40.
   name_prefix    = "gl-sidekiq-"
-  cluster        = google_container_cluster.gitlab_cluster[0].name
+  cluster        = google_container_cluster.gitlab_cluster[0].id
   node_locations = local.node_pool_locations
 
   # Node Count(s)
@@ -247,7 +247,7 @@ resource "google_container_node_pool" "gitlab_supporting_pool" {
 
   # Max 14 chars, unique_id adds 26 chars, total max 40.
   name_prefix    = "gl-supporting-"
-  cluster        = google_container_cluster.gitlab_cluster[0].name
+  cluster        = google_container_cluster.gitlab_cluster[0].id
   node_locations = local.node_pool_locations
 
   # Node Count(s)
