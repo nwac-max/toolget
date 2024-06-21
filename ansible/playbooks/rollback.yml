@@ -1,0 +1,18 @@
+---
+
+- hosts: localhost
+  gather_facts: false
+  roles:
+    - role: rollback
+
+- import_playbook: opensearch.yml
+- import_playbook: gitlab_charts.yml
+- import_playbook: sidekiq.yml
+- import_playbook: gitlab_rails.yml
+- import_playbook: praefect.yml
+- import_playbook: praefect_postgres.yml
+- import_playbook: gitaly.yml
+- import_playbook: redis.yml
+- import_playbook: pgbouncer.yml
+- import_playbook: postgres.yml
+- import_playbook: consul.yml

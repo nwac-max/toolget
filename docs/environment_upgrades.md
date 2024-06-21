@@ -30,7 +30,7 @@ In this section is guidance on upgrading the Toolkit that should be followed thr
 
 ### Upgrade the Toolkit first
 
-It's strongly recommended upgrading the Toolkit first before [upgrading the environment](#environment-upgrades). 
+It's strongly recommended upgrading the Toolkit first before [upgrading the environment](#environment-upgrades).
 
 This is to ensure the latest config, fixes and GitLab configuration are used. An example of this is an unexpected upstream component change that needs to be handled.
 
@@ -144,6 +144,8 @@ The update process can take a couple of hours to complete, and the full runtime 
 Downgrades are not supported directly by the Toolkit as it can be a delicate process, requiring the use of backups and is best done manually to ensure it's done correctly.
 
 The Toolkit can however continue to be used against an environment after [a manual downgrade](https://docs.gitlab.com/ee/update/package/downgrade.html) has been performed. After downgrading the package on all nodes, you should [configure the GitLab version now used in Ansible](https://gitlab.com/gitlab-org/gitlab-environment-toolkit/-/blob/main/docs/environment_configure.md#repository) to ensure the Toolkit is aware and doesn't attempt to subsequently upgrade.
+
+A runbook aptly named `rollback` is supplied, but be aware that we do not provide support when this is utilized.
 
 ## OS Upgrades
 

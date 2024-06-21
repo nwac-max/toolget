@@ -1,0 +1,4 @@
+---
+
+accept_the_danger: false
+gitlab_deb_force_install: true

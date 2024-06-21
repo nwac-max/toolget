@@ -1,0 +1,7 @@
+---
+
+- name: Warn the administrator
+  ansible.builtin.fail:
+    msg: This is a dangerous play to run, you must set variable `accept_the_danger` to continue.
+  when:
+    - accept_the_danger
