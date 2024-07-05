@@ -123,7 +123,9 @@ How and where these are configured can be done in several ways depending on if G
   - GitLab and Praefect can be configured on the same Database instance (recommended) or separated
 - Geo
   - GitLab and Praefect should be separated to avoid replication of the latter.
-  - Geo Tracking DB can be configured on the same Database instance as Praefect on the secondary site (recommended) or separated
+  - Geo Tracking DB can be configured on the same Database instance as Praefect on the secondary site (recommended) or separated.
+- Static inventory Geo
+  - Geo Tracking DB needs special consideration/configuration to operate on the Praefect DB node.
 
 :information_source:&nbsp; In each case the databases given will need to be prepared for GitLab to use, such as the creation of users. The Toolkit will attempt to do this automatically for you by default. However, this may not be compatible with your specific database depending on your setup. Refer to the [Database Preparation](#database-preparation) section below for more info.
 
@@ -224,9 +226,9 @@ By default, the Toolkit sets the [following parameters](https://gitlab.com/gitla
 
 With the following variable you can configure any [available parameter](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Appendix.PostgreSQL.CommonDBATasks.Parameters.html#Appendix.PostgreSQL.CommonDBATasks.Parameters.parameters-list), including the above in overriding fashion:
 
-- `rds_postgres_params` - A map of [Postgres parameters](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Appendix.PostgreSQL.CommonDBATasks.Parameters.html#Appendix.PostgreSQL.CommonDBATasks.Parameters.parameters-list) to configure in RDS. Any param set here will take precedence. Optional, default is `{}`.
+- `rds_postgres_params` - A map of [Postgres parameters](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Appendix.PostgreSQL.CommonDBATasks.Parameters.html#Appendix.PostgreSQL.CommonDBATasks.Parameters.parameters-list) to configure in AWS RDS. Any param set here will take precedence. Optional, default is `{}`.
 
-:information_source:&nbsp; Parameters for Praefect or Geo Tracking RDS databases can also be done with the same setting above but with the `rds_praefect_postgres_*` or `rds_geo_tracking_postgres_*` prefixes respectively instead.
+:information_source:&nbsp; Parameters for Praefect or Geo Tracking AWS RDS databases can also be done with the same setting above but with the `rds_praefect_postgres_*` or `rds_geo_tracking_postgres_*` prefixes respectively instead.
 
 ##### AWS RDS Read Replicas
 
@@ -242,7 +244,7 @@ Read Replicas, as implied, mimic their main database in most ways, so the number
 
 :information_source:&nbsp; AWS requires that the main RDS database for which Read Replicas are being configured for must have its Backup Retention Period value (e.g. `rds_postgres_backup_retention_period`) set to 1 or higher.
 
-:information_source:&nbsp; Read replicas for Praefect or Geo Tracking RDS databases can also be done with the same settings above but with the `rds_praefect_postgres_*` or `rds_geo_tracking_postgres_*` prefixes respectively instead.
+:information_source:&nbsp; Read replicas for Praefect or Geo Tracking AWS RDS databases can also be done with the same settings above but with the `rds_praefect_postgres_*` or `rds_geo_tracking_postgres_*` prefixes respectively instead.
 
 Once provisioned you'll see a new output added at the end of the Terraform process. Of note is the output from this is the `rds_read_replica_hosts` output (also `rds_praefect_read_replica_hosts` / `rds_geo_read_replica_hosts`), which contains the addresses of the read replicas that in turn can be used for [Database Load Balancing configuration later](#configuring-with-ansible-1).
 
@@ -259,13 +261,15 @@ When setting up Geo with RDS you must specify some extra settings to enable repl
 - `rds_postgres_kms_key_arn` should be set to the same KMS key ARN that was used to encrypt the primary sites RDS instance, the key will be shown in the output of the primary sites Terraform run.
 - `rds_postgres_replication_database_arn` must be set to the ARN for the primary sites RDS instance. The ARN will be shown in the output of the primary sites Terraform run.
 
-When using RDS with Geo, the secondary site will require separate RDS instance(s) for Praefect Postgres and the Geo Tracking database. The Tracking database and Praefect database can share a single separate instance or can be separated out into their own instances.
+When using AWS RDS with Geo, the secondary site will require separate RDS instance(s) for Praefect Postgres and the Geo Tracking database. The Tracking database and Praefect database can share a single separate instance or can be separated out into their own instances.
 
 To configure these you can copy all the same variables listed above and replace `rds_postgres_*` with `rds_praefect_postgres_*` or `rds_geo_tracking_postgres_*` respectively with the following considerations:
 
 - If you want the 2 databases to share a single instance then you only need to specify `rds_praefect_postgres_*` settings, which will also be used for the Geo Tracking database.
 - If you're not using Gitaly Cluster (and therefore Praefect) then you must provide `rds_geo_tracking_postgres_*` settings.
 - Similar to the main Postgres instance the only properties required to create an instance are `*_instance_type` and `*_password`.
+- If you are using static inventory, you need to modify ansible/roles/gitlab_geo/tasks/tracking-database.yml; line 14 from `('postgres_primary' in group_names) or` to `('praefect_postgres_primary' in group_names) or` and commnet out line 23 from `- postgres_external` to `#- postgres_external`. This will deploy the Geo Tracking DB on the Praefect SQL node (as suggested per documentation, unless explicity configured to be separate).
+  
 
 The primary site can use a single RDS instance to house both the main GitLab database and the Praefect database. With this configuration you can avoid having 2 RDS instances for the primary site to reduce costs. The Praefect database will be replicated over to the secondary site and ignored.
 

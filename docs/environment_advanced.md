@@ -689,15 +689,15 @@ all:
           ansible_host: <HAPROXY-INTERNAL-1-ADDRESS>
     monitor:
       hosts:
-        gitlab-monitor-1:
+        <PREFIX>-monitor-1:
           ansible_host: <MONITOR-1-ADDRESS>
     pgbouncer:
       hosts:
-        gitlab-pgbouncer-1:
+        <PREFIX>-pgbouncer-1:
           ansible_host: <PGBOUNCER-1-ADDRESS>
-        gitlab-pgbouncer-2:
+        <PREFIX>-pgbouncer-2:
           ansible_host: <PGBOUNCER-2-ADDRESS>
-        gitlab-pgbouncer-3:
+        <PREFIX>-pgbouncer-3:
           ansible_host: <PGBOUNCER-3-ADDRESS>
     postgres:
       children:
@@ -715,19 +715,19 @@ all:
       children:
         praefect_primary:
           hosts:
-            gitlab-praefect-1:
+            <PREFIX>-praefect-1:
               ansible_host: <PRAEFECT-1-ADDRESS>
         praefect_secondary:
           hosts:
-            gitlab-praefect-2:
+            <PREFIX>praefect-2:
               ansible_host: <PRAEFECT-2-ADDRESS>
-            gitlab-praefect-3:
+            <PREFIX>-praefect-3:
               ansible_host: <PRAEFECT-3-ADDRESS>
     praefect_postgres:
       children:
         praefect_postgres_primary:
           hosts:
-            gitlab-praefect-postgres-1:
+            <PREFIX>-praefect-postgres-1:
               ansible_host: <PRAEFECT-POSTGRES-1-ADDRESS>
     redis:
       children:

@@ -90,3 +90,5 @@ Once done we can then run the command `ansible-playbook -i environments/my-geo-d
 Once complete the two sites will now be part of the same Geo deployment.
 
 :information_source:&nbsp; When setting up multiple Geo secondaries you will need to rerun the above command replacing the secondary path for each secondary inventory. After the first run, the primary will be set up and its tasks can be skipped for each consecutive secondary with the following command `ansible-playbook -i environments/my-geo-deployment/<secondary>/inventory -i environments/my-geo-deployment/<primary>/inventory playbooks/gitlab_geo.yml -t secondary`.
+
+:information_source:&nbsp;When setting up a secondary to replicate from an un-managed primary (not managed by the GitLab Environment Toolkit, omnibus installation), you will need to set that instance as primary, adjust postgresql to be listening on TCP and a few other settings prior. Adding a GitLab Environment Toolkit manage `Secondary` can be achieved, with some special considerations. Please see this documentation -  
