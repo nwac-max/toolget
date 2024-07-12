@@ -1,0 +1,67 @@
+gitlab:
+  migrations:
+    enabled: true
+    extraEnv:
+      SKIP_POST_DEPLOYMENT_MIGRATIONS: true
+  gitlab-exporter:
+    enabled: false
+  gitlab-pages:
+    enable: false
+  gitlab-shell:
+    enabled: false
+  kas:
+    enabled: false
+  sidekiq:
+    enabled: false
+  toolbox:
+    enabled: false
+  webservice:
+    enabled: false
+gitlab-runner:
+  install: false
+certmanager:
+  install: false
+  installCRDs: false
+  rbac:
+    create: false
+
+global:
+  ingress:
+    enabled: false
+    configureCertmanager: false
+  monitoring:
+    enabled: false
+  gitaly:
+    enabled: false
+  minio:
+    enabled: false
+  kas:
+    enabled: false
+  registry:
+    enabled: false
+  serviceAccount:
+    enabled: false
+
+nginx-ingress:
+  enabled: false
+nginx-ingress-geo:
+  enable: false
+
+haproxy:
+  install: false
+
+postgresql:
+  install: false
+prometheus:
+  install: false
+redis:
+  install: false
+
+traefik:
+  install: false
+
+gitlab-zoekt:
+  install: false
+
+registry:
+  enabled: false

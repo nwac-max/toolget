@@ -222,6 +222,24 @@
     - charts_values
     - kube-prometheus-stack
 
+- name: Prepare GitLab Migrations Chart values
+  set_fact:
+    gitlab_migrations_charts_values: "{{ gitlab_charts_values | combine(lookup('file', 'files/migrations_overrides.yml') | from_yaml, recursive=True) }}"
+  tags:
+    - reconfigure
+    - charts
+    - charts_values
+    - kube-prometheus-stack
+
+- name: Show migrations charts values
+  debug:
+    msg: "{{ gitlab_migrations_charts_values }}"
+  when: gitlab_charts_show_values
+  tags:
+    - reconfigure
+    - charts
+    - charts_values
+
 - name: Show charts values if configured
   debug:
     msg: "{{ gitlab_charts_values }}"
@@ -231,6 +249,21 @@
     - charts
     - charts_values
     - kube-prometheus-stack
+
+- name: Install GitLab Migration Charts
+  kubernetes.core.helm:
+    name: migrations
+    chart_ref: "{{ gitlab_charts_repo_name }}/gitlab"
+    chart_version: "{{ gitlab_charts_version | default(None) }}"
+    release_namespace: "{{ gitlab_charts_release_namespace }}"
+    values: "{{ gitlab_migrations_charts_values }}"
+  register: helm_migrations_install_result
+  failed_when:
+    - (helm_migrations_install_result.msg is defined and 'Failure when executing Helm command' in helm_migrations_install_result.msg) or
+      ('FAILED' in helm_migrations_install_result.stderr)
+  tags:
+    - reconfigure
+    - charts
 
 - name: Install GitLab Charts
   kubernetes.core.helm:
@@ -246,6 +279,48 @@
   tags:
     - reconfigure
     - charts
+
+- name: Post-Deployment Migrations
+  block:
+    - name: "PDM: Extract extraEnv"
+      set_fact:
+        pdm_extra_env: "{{ gitlab_migrations_charts_values.gitlab.migrations.extraEnv | dict2items | rejectattr('key', 'equalto', 'SKIP_POST_DEPLOYMENT_MIGRATIONS') | items2dict }}"
+      tags:
+        - charts_values
+
+    - name: "PDM: Generate chart values"
+      set_fact:
+        pdm_charts_values: >
+          {{
+            gitlab_migrations_charts_values |
+              combine({'gitlab': {'migrations': {'extraEnv': None}}}, recursive=True) |
+              combine({'gitlab': {'migrations': {'extraEnv': pdm_extra_env}}}, recursive=True)
+          }}
+      tags:
+        - charts_values
+
+    - name: "PDM: Show chart values"
+      debug:
+        msg: "{{ pdm_charts_values }}"
+      when: gitlab_charts_show_values
+      tags:
+        - charts_values
+
+    - name: "PDM: Install Chart"
+      kubernetes.core.helm:
+        name: migrations-pdm
+        chart_ref: "{{ gitlab_charts_repo_name }}/gitlab"
+        chart_version: "{{ gitlab_charts_version | default(None) }}"
+        release_namespace: "{{ gitlab_charts_release_namespace }}"
+        values: "{{ pdm_charts_values }}"
+      register: helm_pdm_install_result
+      failed_when:
+        - (helm_pdm_install_result.msg is defined and 'Failure when executing Helm command' in helm_pdm_install_result.msg) or
+          ('FAILED' in helm_pdm_install_result.stderr)
+  tags:
+    - reconfigure
+    - charts
+    - post-deployment-migrations
 
 - name: Setup Monitoring Charts if configured
   import_tasks: 'monitoring.yml'
