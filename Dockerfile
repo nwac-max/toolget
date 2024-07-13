@@ -18,10 +18,12 @@ RUN apt-get update -y && apt-get install -y --no-install-recommends build-essent
 # Install Mise
 RUN mkdir -p /root/.local/share/mise/bin && \
     curl https://mise.jdx.dev/mise-latest-linux-$(dpkg --print-architecture) > /root/.local/share/mise/bin/mise && \
-    chmod +x /root/.local/share/mise/bin/mise 
+    chmod +x /root/.local/share/mise/bin/mise
 
 # Add Terraform plugin (via Mise)
 RUN mise plugins install terraform -y
+# Install Terraform (via Mise)
+RUN mise install terraform
 
 # Install Ansible
 ## Install Python Packages (Including Ansible)
