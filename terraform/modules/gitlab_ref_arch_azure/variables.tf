@@ -366,12 +366,12 @@ variable "subnet_address_ranges" {
 
 ## Default network
 variable "existing_network_name" {
-  type = string
+  type    = string
   default = ""
 }
 
 variable "existing_subnet_name" {
-  type = string
+  type    = string
   default = ""
 }
 
