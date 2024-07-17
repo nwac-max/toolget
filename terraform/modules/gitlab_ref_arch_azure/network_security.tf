@@ -12,7 +12,7 @@ resource "azurerm_network_security_group" "gitlab" {
 }
 
 resource "azurerm_subnet_network_security_group_association" "gitlab" {
-  subnet_id                 = azurerm_subnet.gitlab.id
+  subnet_id                 = local.subnet.id
   network_security_group_id = azurerm_network_security_group.gitlab.id
 }
 
@@ -101,7 +101,6 @@ resource "azurerm_network_security_rule" "external_ssh_rule" {
   resource_group_name                        = var.resource_group_name
   network_security_group_name                = azurerm_network_security_group.gitlab.name
 }
-
 
 resource "azurerm_application_security_group" "ssh" {
   name                = "${var.prefix}-ssh-default-application-security-group"
