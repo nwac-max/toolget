@@ -2,8 +2,8 @@ locals {
   use_existing_network = var.existing_network_name != ""
   use_existing_subnet  = var.existing_subnet_name != ""
 
-  network = local.use_existing_network? data.azurerm_virtual_network.existing.id : one(azurerm_virtual_network.gitlab[*])
-  subnet = local.use_existing_subnet ? data.azurerm_subnet.existing : one(azurerm_subnet.gitlab[*])
+  network = local.use_existing_network ? data.azurerm_virtual_network.existing.id : one(azurerm_virtual_network.gitlab[*])
+  subnet  = local.use_existing_subnet ? data.azurerm_subnet.existing : one(azurerm_subnet.gitlab[*])
 }
 
 data "azurerm_virtual_network" "existing" {
@@ -82,7 +82,7 @@ output "network" {
   value = {
     network     = local.network
     subnet      = local.subnet
-    nat_gateway = var.setup_external_ips? azurerm_nat_gateway.nat_gateway[0] : null
-    public_ip   = var.setup_external_ips? azurerm_public_ip.nat_gateway_public_ip[0] : null
+    nat_gateway = var.setup_external_ips ? azurerm_nat_gateway.nat_gateway[0] : null
+    public_ip   = var.setup_external_ips ? azurerm_public_ip.nat_gateway_public_ip[0] : null
   }
 }
