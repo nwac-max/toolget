@@ -7,13 +7,13 @@ locals {
 }
 
 data "azurerm_virtual_network" "existing" {
-  count               = local.use_existing_network? 1 : 0
+  count               = local.use_existing_network ? 1 : 0
   name                = var.existing_network_name
   resource_group_name = var.resource_group_name
 }
 
 data "azurerm_subnet" "existing" {
-  count = local.use_existing_subnet? 1: 0
+  count                = local.use_existing_subnet ? 1 : 0
   name                 = var.existing_subnet_name
   virtual_network_name = one(data.azurerm_virtual_network.existing[*]).name
   resource_group_name  = var.resource_group_name
@@ -82,7 +82,7 @@ resource "azurerm_subnet_nat_gateway_association" "nat_gateway" {
 
 output "network" {
   value = {
-    network     = local.network
-    subnet      = local.subnet
+    network = local.network
+    subnet  = local.subnet
   }
 }
