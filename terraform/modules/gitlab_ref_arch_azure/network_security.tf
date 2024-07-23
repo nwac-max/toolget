@@ -3,6 +3,7 @@ locals {
 }
 
 resource "azurerm_network_security_group" "gitlab" {
+  count               = local.use_existing_network ? 0 : 1
   name                = "${var.prefix}-gitlab-network-security-group"
   location            = var.location
   resource_group_name = var.resource_group_name
@@ -12,6 +13,7 @@ resource "azurerm_network_security_group" "gitlab" {
 }
 
 resource "azurerm_subnet_network_security_group_association" "gitlab" {
+  count                     = local.use_existing_network ? 0 : 1
   subnet_id                 = local.subnet.id
   network_security_group_id = azurerm_network_security_group.gitlab.id
 }
