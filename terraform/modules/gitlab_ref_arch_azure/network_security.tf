@@ -2,7 +2,7 @@ locals {
   gitlab_shell_ssh_port = var.haproxy_external_node_count > 0 && var.gitlab_shell_ssh_port == null ? 2222 : (var.external_ssh_port != 2222 ? var.external_ssh_port : var.gitlab_shell_ssh_port)
 
   use_existing_network_security_group = var.existing_network_security_group_name != ""
-  network_security_group = local.use_existing_network_security_group ? data.azurerm_network_security_group.existing : azurerm_network_security_group.gitlab
+  network_security_group = local.use_existing_network_security_group ? one(data.azurerm_network_security_group.existing[*]) : one(azurerm_network_security_group.gitlab[*])
 }
 
 data "azurerm_network_security_group" "existing" {
