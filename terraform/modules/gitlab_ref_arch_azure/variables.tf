@@ -375,6 +375,11 @@ variable "existing_subnet_name" {
   default = ""
 }
 
+variable "existing_network_security_group_name" {
+  type    = string
+  default = ""
+}
+
 variable "default_allowed_ingress_cidr_blocks" {
   type    = list(string)
   default = ["0.0.0.0/0"]
