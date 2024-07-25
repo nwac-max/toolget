@@ -381,8 +381,8 @@ variable "existing_network_security_group_name" {
 }
 
 variable "existing_nat_gateway" {
-  type    = string
-  default = ""
+  type    = bool
+  default = false
 }
 
 variable "default_allowed_ingress_cidr_blocks" {

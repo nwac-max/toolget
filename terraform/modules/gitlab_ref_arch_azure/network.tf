@@ -1,11 +1,9 @@
 locals {
-  use_existing_network     = var.existing_network_name != ""
-  use_existing_subnet      = var.existing_subnet_name != ""
-  use_existing_nat_gateway = var.existing_nat_gateway != ""
+  use_existing_network = var.existing_network_name != ""
+  use_existing_subnet  = var.existing_subnet_name != ""
 
-  network     = local.use_existing_network ? one(data.azurerm_virtual_network.existing[*]) : one(azurerm_virtual_network.gitlab[*])
-  subnet      = local.use_existing_subnet ? one(data.azurerm_subnet.existing[*]) : one(azurerm_subnet.gitlab[*])
-  nat_gateway = local.use_existing_nat_gateway ? one(data.azurerm_nat_gateway.existing[*]) : one(azurerm_nat_gateway.gitlab[*])
+  network = local.use_existing_network ? one(data.azurerm_virtual_network.existing[*]) : one(azurerm_virtual_network.gitlab[*])
+  subnet  = local.use_existing_subnet ? one(data.azurerm_subnet.existing[*]) : one(azurerm_subnet.gitlab[*])
 }
 
 data "azurerm_virtual_network" "existing" {
@@ -19,12 +17,6 @@ data "azurerm_subnet" "existing" {
   name                 = var.existing_subnet_name
   virtual_network_name = one(data.azurerm_virtual_network.existing[*]).name
   resource_group_name  = var.resource_group_name
-}
-
-data "azure_nat_gateway" "existing" {
-  count               = local.use_existing_nat_gateway ? 1 : 0
-  name                = var.existing_nat_gateway
-  resource_group_name = var.resource_group_name
 }
 
 resource "azurerm_virtual_network" "gitlab" {
@@ -46,7 +38,7 @@ resource "azurerm_subnet" "gitlab" {
 # External IPs
 ## Setup NAT when not using external IPs for internet access
 resource "azurerm_public_ip" "nat_gateway_public_ip" {
-  count = var.setup_external_ips && !local.use_existing_nat_gateway ? 0 : 1
+  count = var.setup_external_ips && !var.existing_nat_gateway ? 0 : 1
 
   name                = "${var.prefix}-nat-gateway-public-ip"
   location            = var.location
@@ -65,7 +57,7 @@ resource "azurerm_public_ip" "nat_gateway_public_ip" {
 }
 
 resource "azurerm_nat_gateway" "nat_gateway" {
-  count = var.setup_external_ips && !local.use_existing_nat_gateway ? 0 : 1
+  count = var.setup_external_ips && !var.existing_nat_gateway ? 0 : 1
 
   name                    = "${var.prefix}-nat-gateway"
   location                = var.location
@@ -75,14 +67,14 @@ resource "azurerm_nat_gateway" "nat_gateway" {
 }
 
 resource "azurerm_nat_gateway_public_ip_association" "nat_gateway" {
-  count = var.setup_external_ips && !local.use_existing_nat_gateway ? 0 : 1
+  count = var.setup_external_ips && !var.existing_nat_gateway ? 0 : 1
 
   nat_gateway_id       = azurerm_nat_gateway.nat_gateway[0].id
   public_ip_address_id = azurerm_public_ip.nat_gateway_public_ip[0].id
 }
 
 resource "azurerm_subnet_nat_gateway_association" "nat_gateway" {
-  count = var.setup_external_ips && !local.use_existing_nat_gateway ? 0 : 1
+  count = var.setup_external_ips && !var.existing_nat_gateway ? 0 : 1
 
   subnet_id      = local.subnet.id
   nat_gateway_id = azurerm_nat_gateway.nat_gateway[0].id
