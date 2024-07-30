@@ -30,7 +30,7 @@
       copy:
         src: "{{ praefect_ssl_ca_file }}"
         dest: '/etc/gitlab/trusted-certs/praefect_ca.pem'
-        mode: '0644'
+        mode: '0600'
       when:
         - "'praefect' in groups"
         - praefect_ssl
@@ -40,7 +40,7 @@
       copy:
         src: "{{ gitaly_ssl_ca_file }}"
         dest: '/etc/gitlab/trusted-certs/gitaly_ca.pem'
-        mode: '0644'
+        mode: '0600'
       when:
         - "'praefect' not in groups"
         - "'gitaly' in groups"

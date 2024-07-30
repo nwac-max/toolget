@@ -23,7 +23,7 @@
       copy:
         src: "{{ item.src_path }}"
         dest: "{{ item.dest_path }}"
-        mode: '0644'
+        mode: '0600'
       loop:
         - { src_path: "{{ praefect_ssl_cert_file }}", dest_path: "/etc/gitlab/ssl/praefect_cert.pem" }
         - { src_path: "{{ praefect_ssl_key_file }}", dest_path: "/etc/gitlab/ssl/praefect_key.pem" }
@@ -34,7 +34,7 @@
       copy:
         src: "{{ gitaly_ssl_ca_file }}"
         dest: '/etc/gitlab/trusted-certs/gitaly_ca.pem'
-        mode: '0644'
+        mode: '0600'
       when:
         - gitaly_ssl
         - gitaly_ssl_ca_file != ''
