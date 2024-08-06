@@ -21,12 +21,12 @@
             -m 0400 \
             -T /tmp/server.crt ~gitlab-psql/.postgresql/root.crt
 
-- name: Secondary database - Add new config
+- name: Secondary Database - Add new config
   template:
     src: templates/secondary-database.rb.j2
     dest: /etc/gitlab/gitlab.geo.secondary-database.rb
 
-- name: Secondary database - Remove existing cluster information for Patroni
+- name: Secondary Database - Remove existing cluster information for Patroni
   import_tasks: secondary-database-patroni-workaround.yml
   when:
     - geo_secondary_postgres_is_ha
