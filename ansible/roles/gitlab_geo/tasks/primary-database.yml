@@ -26,7 +26,9 @@
         path: /etc/gitlab/gitlab.geo.primary-database.rb
         block: "{{ lookup('template', '../templates/set-auto-migrate') }}"
         marker: "# {mark} geo config block - auto-migrate"
-  when: ('gitlab_rails' in group_names and 'postgres_primary' not in groups)
+  when:
+    - ('gitlab_rails' in group_names and geo_primary_site_group_name + '_postgres_primary' not in groups)
+    - (geo_primary_site_group_name in group_names)
 
 - name: Primary Database - Run gitlab-ctl reconfigure
   command: gitlab-ctl reconfigure
@@ -37,6 +39,16 @@
 
 - name: Primary Database - Restart Postgres
   command: gitlab-ctl restart
+
+- name: Primary Database - Create Replication slot
+  command: gitlab-psql -c "select pg_create_physical_replication_slot('geo_secondary')"
+  register: result
+  failed_when: (result.msg is defined and 'replication slot "geo_secondary" already exists' in result.msg)
+  when:
+    - (not geo_primary_postgres_is_ha)
+    - geo_secondary_postgres_is_ha
+    - ('gitlab_rails' in group_names and geo_primary_site_group_name + '_postgres_primary' not in groups)
+    - (geo_primary_site_group_name in group_names)
 
 - name: Primary Database - Fetch psql certificate
   fetch:
