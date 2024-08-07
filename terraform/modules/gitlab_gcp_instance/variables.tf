@@ -113,7 +113,7 @@ variable "tags" {
 }
 variable "data_classification" {
   type        = string
-  default     = "orange"
+  default     = "red"
   description = "See https://handbook.gitlab.com/handbook/security/data-classification-standard/"
 
   validation {

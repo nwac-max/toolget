@@ -103,7 +103,7 @@ variable "subnet_ids" {
 
 variable "data_classification" {
   type        = string
-  default     = "yellow"
+  default     = "red"
   description = "See https://handbook.gitlab.com/handbook/security/data-classification-standard/"
 
   validation {
