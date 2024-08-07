@@ -39,6 +39,7 @@ resource "aws_ebs_volume" "gitlab" {
 
   tags = {
     Name                       = each.key
+    DataClassification         = var.data_classification
     gitlab_node_data_disk_role = "${var.prefix}-${var.node_type}-${each.value.name}"
   }
 

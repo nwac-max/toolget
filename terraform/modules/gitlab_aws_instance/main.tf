@@ -30,7 +30,8 @@ resource "aws_instance" "gitlab" {
     delete_on_termination = var.disk_delete_on_termination
 
     tags = merge({
-      Name = "${var.prefix}-${var.node_type}-${count.index + 1}-root"
+      Name               = "${var.prefix}-${var.node_type}-${count.index + 1}-root"
+      DataClassification = var.data_classification
     }, var.additional_tags)
   }
 
@@ -50,6 +51,7 @@ resource "aws_instance" "gitlab" {
     gitlab_geo_site       = var.geo_site
     gitlab_geo_deployment = var.geo_deployment
     gitlab_geo_full_role  = var.geo_site == null ? null : (count.index == 0 ? "${var.geo_site}-${var.node_type}-primary" : "${var.geo_site}-${var.node_type}-secondary")
+    DataClassification    = var.data_classification
   }, var.additional_tags)
 
   lifecycle {

@@ -92,6 +92,17 @@ variable "geo_deployment" {
   default = null
 }
 
+variable "data_classification" {
+  type        = string
+  default     = "yellow"
+  description = "See https://handbook.gitlab.com/handbook/security/data-classification-standard/"
+
+  validation {
+    condition     = contains(["red", "orange", "yellow", "green"], var.data_classification)
+    error_message = "data_classification must be one of: red, orange, yellow, green"
+  }
+}
+
 variable "additional_tags" {
   type    = map(any)
   default = {}

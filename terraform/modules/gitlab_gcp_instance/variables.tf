@@ -111,6 +111,16 @@ variable "tags" {
   type    = list(string)
   default = []
 }
+variable "data_classification" {
+  type        = string
+  default     = "orange"
+  description = "See https://handbook.gitlab.com/handbook/security/data-classification-standard/"
+
+  validation {
+    condition     = contains(["red", "orange", "yellow", "green"], var.data_classification)
+    error_message = "data_classification must be one of: red, orange, yellow, green"
+  }
+}
 variable "additional_labels" {
   type    = map(any)
   default = {}

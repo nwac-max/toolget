@@ -27,6 +27,9 @@ resource "google_compute_instance" "gitlab" {
       image = var.machine_image
       size  = var.disk_size
       type  = var.disk_type
+      labels = merge({
+        data_classification = var.data_classification
+      }, var.additional_labels)
     }
     kms_key_self_link = var.disk_kms_key
   }
@@ -42,6 +45,7 @@ resource "google_compute_instance" "gitlab" {
     gitlab_geo_site       = var.geo_site
     gitlab_geo_deployment = var.geo_deployment
     gitlab_geo_full_role  = var.geo_site == null ? null : (count.index == 0 ? "${var.geo_site}-${var.node_type}-primary" : "${var.geo_site}-${var.node_type}-secondary")
+    data_classification   = var.data_classification
   }, var.additional_labels)
 
   network_interface {
@@ -134,6 +138,10 @@ resource "google_compute_disk" "gitlab" {
       kms_key_self_link = var.disk_kms_key
     }
   }
+
+  labels = merge({
+    data_classification = var.data_classification
+  }, var.additional_labels)
 
   lifecycle {
     ignore_changes = [
