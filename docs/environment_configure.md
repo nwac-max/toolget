@@ -213,6 +213,12 @@ All the methods given involve the Service Account file you generated previously.
 - `GCP_SERVICE_ACCOUNT_FILE` environment variable - Particularly useful with CI pipelines, the variable should be set to the local path of the Service Account key file.
   - Note that the `GCP_AUTH_KIND` environment variable also needs to be set to `serviceaccount` for this authentication method.
 - `gcloud` login - Authentication can also occur automatically through the [`gcloud`](https://cloud.google.com/sdk/gcloud/reference/auth/application-default) command line tool. To log in with the Service Account you created earlier the [`activate-service-account`](https://cloud.google.com/sdk/gcloud/reference/auth/activate-service-account) command is available.
+  - Activate Service Account with
+
+  ```
+  gcloud auth activate-service-account <service-account> --key-file=<service account key file>
+  ```
+
   - Note that the `GCP_AUTH_KIND` environment variable also needs to be set to `application` for this authentication method.
 
 Alternatively, instead of setting `GCP_AUTH_KIND`, you can add `auth_kind` to your Inventory config file to specify which authentication method you'd like to use.
