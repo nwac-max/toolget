@@ -77,7 +77,7 @@ resource "aws_db_instance" "gitlab" {
   storage_encrypted     = true
   kms_key_id            = coalesce(var.rds_postgres_kms_key_arn, var.default_kms_key_arn, try(data.aws_kms_key.aws_rds[0].arn, null))
 
-  parameter_group_name = local.rds_postgres_is_primary ? aws_db_parameter_group.gitlab[0].name : null
+  parameter_group_name = aws_db_parameter_group.gitlab[0].name
   replicate_source_db  = var.rds_postgres_replication_database_arn
   apply_immediately    = true
 
