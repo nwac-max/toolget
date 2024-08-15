@@ -1614,18 +1614,18 @@ variable "subnet_priv_ids" {
 variable "subnet_priv_id_spec" {
   description = "Specified private subnets for each type of private component."
   type = object({
-    advanced_search = optional(list(string))
-    consul          = optional(list(string))
-    eks_cluster     = optional(list(string))
-    eks_sidekiq     = optional(list(string))
-    eks_supporting  = optional(list(string))
-    eks_web         = optional(list(string))
-    elasticache     = optional(list(string))
-    nfs_instance    = optional(list(string))
-    gitaly_instance = optional(list(string))
-    redis_instance  = optional(list(string))
-    rds             = optional(list(string))
-    sidekiq_instane = optional(list(string))
+    advanced_search  = optional(list(string))
+    consul           = optional(list(string))
+    eks_cluster      = optional(list(string))
+    eks_sidekiq      = optional(list(string))
+    eks_supporting   = optional(list(string))
+    eks_web          = optional(list(string))
+    elasticache      = optional(list(string))
+    nfs_instance     = optional(list(string))
+    gitaly_instance  = optional(list(string))
+    redis_instance   = optional(list(string))
+    rds              = optional(list(string))
+    sidekiq_instance = optional(list(string))
   })
   nullable = false
 
