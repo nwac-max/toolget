@@ -1,0 +1,94 @@
+# TODO tags
+
+# TODO Fetching version for Operator and Charts and mapping to GitLab version
+
+# TODO if fetching latest - there is a point about 7.11 to other jump and it would require DB upgrade
+
+# - name: Fetch latest Chart version
+#   uri:
+#     url: "https://gitlab.com/gitlab-org/cloud-native/gitlab-operator/-/raw/{{ gitlab_operator_version }}/CHART_VERSIONS"
+#     return_content: yes
+#   register: chart_versions_response
+
+# - name: Extract latest Chart version
+#   set_fact:
+#     latest_chart_version: "{{ chart_versions_response.content.split('\n') | select('match', '^\\d+\\.\\d+\\.\\d+$') | first }}"
+
+# - name: Display latest Chart version
+#   debug:
+#     var: latest_chart_version
+
+- name: Install Cert-manager
+  block:
+    - name: Download cert-manager manifest
+      ansible.builtin.get_url:
+        url: "https://github.com/cert-manager/cert-manager/releases/download/{{ gitlab_operator_cert_manager_version }}/cert-manager.yaml"
+        dest: /tmp/cert-manager.yaml
+        mode: '0664'
+
+    - name: Apply cert-manager manifest to the cluster
+      kubernetes.core.k8s:
+        state: present
+        src: /tmp/cert-manager.yaml
+        namespace: "{{ gitlab_operator_namespace }}"
+
+    - name: Clean up cert-manager manifest
+      file:
+        path: /tmp/cert-manager.yaml
+        state: absent
+  when: external_url_ssl
+  tags:
+    - cert-manager
+    - reconfigure
+    - prerequisite
+
+- name: Install metrics-server
+  block: # TODO pin instead of latest?
+    - name: Download cert-manager manifest
+      ansible.builtin.get_url:
+        url: "https://github.com/kubernetes-sigs/metrics-server/releases/latest/download/components.yaml"
+        dest: /tmp/metrics-server.yaml
+        mode: '0664'
+
+    - name: Apply metrics-server manifest to the cluster
+      kubernetes.core.k8s:
+        state: present
+        src: /tmp/metrics-server.yaml
+        namespace: "{{ gitlab_operator_namespace }}"
+
+    - name: Clean up metrics-server manifest
+      file:
+        path: /tmp/metrics-server.yaml
+        state: absent
+  tags:
+    - metrics-server
+    - reconfigure
+    - prerequisite
+
+- name: Install GitLab Operator
+  kubernetes.core.helm:
+    name: gitlab-operator
+    chart_ref: "{{ gitlab_charts_repo_name }}/gitlab-operator"
+    chart_version: "{{ gitlab_operator_version | default('') }}"
+    release_name: gitlab-operator
+    namespace: "{{ gitlab_operator_namespace }}"
+
+#TODO how to map operator to chart version to gitlab version?
+- name: Deploy a GitLab instance using GitLab CR
+  k8s:
+    state: present
+    definition:
+      apiVersion: apps.gitlab.com/v1beta1
+      kind: GitLab
+      metadata:
+        name: gitlab
+        namespace: "{{ gitlab_operator_namespace }}"
+      spec:
+        chart:
+          version: "{{ gitlab_operator_chart_version }}" # TODO still check what happens if not provisioned???
+          values: "{{ gitlab_charts_values }}"
+  tags:
+    - reconfigure
+    - operator
+
+# TODO add wait for readiness??
