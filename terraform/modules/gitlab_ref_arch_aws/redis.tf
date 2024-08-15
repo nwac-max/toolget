@@ -1,5 +1,5 @@
 locals {
-  redis_subnet_ids = coalesce(var.subnet_priv_id_spec.redis, local.backend_subnet_ids)
+  redis_subnet_ids = coalesce(var.subnet_priv_id_spec.redis_instance, local.backend_subnet_ids)
 }
 
 module "redis" {

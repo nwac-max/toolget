@@ -1,5 +1,5 @@
 locals {
-  sidekiq_subnet_ids = coalesce(var.subnet_priv_id_spec.sidekiq, local.backend_subnet_ids)
+  sidekiq_subnet_ids = coalesce(var.subnet_priv_id_spec.sidekiq_instance, local.backend_subnet_ids)
 }
 
 module "sidekiq" {

@@ -1,5 +1,5 @@
 locals {
-  gitaly_subnet_ids = coalesce(var.subnet_priv_id_spec.gitaly, local.backend_subnet_ids)
+  gitaly_subnet_ids = coalesce(var.subnet_priv_id_spec.gitaly_instance, local.backend_subnet_ids)
 }
 
 module "gitaly" {

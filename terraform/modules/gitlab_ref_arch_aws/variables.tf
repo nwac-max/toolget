@@ -1621,10 +1621,11 @@ variable "subnet_priv_id_spec" {
     eks_supporting  = optional(list(string))
     eks_web         = optional(list(string))
     elasticache     = optional(list(string))
-    nfs             = optional(list(string))
-    gitaly          = optional(list(string))
-    redis           = optional(list(string))
+    nfs_instance    = optional(list(string))
+    gitaly_instance = optional(list(string))
+    redis_instance  = optional(list(string))
     rds             = optional(list(string))
+    sidekiq_instane = optional(list(string))
   })
   nullable = false
 

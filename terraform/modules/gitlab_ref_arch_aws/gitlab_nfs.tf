@@ -1,5 +1,5 @@
 locals {
-  nfs_subnet_ids = coalesce(var.subnet_priv_id_spec.nfs, local.backend_subnet_ids)
+  nfs_subnet_ids = coalesce(var.subnet_priv_id_spec.nfs_instance, local.backend_subnet_ids)
 }
 
 module "gitlab_nfs" {
