@@ -11,9 +11,16 @@ locals {
   supporting_node_pool_autoscaling = var.supporting_node_pool_max_count > 0
 
   # Subnet selection
-  eks_default_subnet_ids      = local.default_network ? slice(tolist(local.default_subnet_ids), 0, var.eks_default_subnet_count) : []
-  eks_cluster_subnet_ids      = !local.default_network ? local.all_subnet_ids : local.eks_default_subnet_ids
-  eks_backend_node_subnet_ids = !local.default_network ? local.backend_subnet_ids : local.eks_default_subnet_ids
+  eks_default_subnet_ids = local.default_network ? slice(tolist(local.default_subnet_ids), 0, var.eks_default_subnet_count) : []
+  eks_cluster_subnet_ids = coalesce(
+    var.subnet_priv_id_spec.eks_cluster,
+    coalesce(local.all_subnet_ids, local.eks_default_subnet_ids)
+  )
+  eks_shared_backend_subnet_ids = !local.default_network ? local.backend_subnet_ids : local.eks_default_subnet_ids
+
+  eks_web_node_subnet_ids        = coalesce(var.subnet_priv_id_spec.eks_web, local.eks_shared_backend_subnet_ids)
+  eks_sidekiq_node_subnet_ids    = coalesce(var.subnet_priv_id_spec.eks_sidekiq, local.eks_shared_backend_subnet_ids)
+  eks_supporting_node_subnet_ids = coalesce(var.subnet_priv_id_spec.eks_supporting, local.eks_shared_backend_subnet_ids)
 
   # Node Group AMI selection (Optimized or Custom)
   eks_node_group_custom_ami_id    = var.eks_node_group_custom_ami_id != null ? var.eks_node_group_custom_ami_id : var.eks_ami_id
@@ -186,7 +193,7 @@ resource "aws_eks_node_group" "gitlab_webservice_pool" {
 
   node_group_name_prefix = "${format("%.25s", var.prefix)}-webservice-" # Create a unique name to allow nodepool replacements
   cluster_name           = aws_eks_cluster.gitlab_cluster[0].name
-  subnet_ids             = local.eks_backend_node_subnet_ids
+  subnet_ids             = local.eks_web_node_subnet_ids
   node_role_arn          = aws_iam_role.gitlab_eks_node_role[0].arn
 
   launch_template {
@@ -297,7 +304,7 @@ resource "aws_eks_node_group" "gitlab_sidekiq_pool" {
 
   node_group_name_prefix = "${format("%.28s", var.prefix)}-sidekiq-" # Create a unique name to allow nodepool replacements
   cluster_name           = aws_eks_cluster.gitlab_cluster[0].name
-  subnet_ids             = local.eks_backend_node_subnet_ids
+  subnet_ids             = local.eks_sidekiq_node_subnet_ids
   node_role_arn          = aws_iam_role.gitlab_eks_node_role[0].arn
 
   launch_template {
@@ -407,7 +414,7 @@ resource "aws_eks_node_group" "gitlab_supporting_pool" {
 
   node_group_name_prefix = "${format("%.25s", var.prefix)}-supporting-" # Create a unique name to allow nodepool replacements
   cluster_name           = aws_eks_cluster.gitlab_cluster[0].name
-  subnet_ids             = local.eks_backend_node_subnet_ids
+  subnet_ids             = local.eks_supporting_node_subnet_ids
   node_role_arn          = aws_iam_role.gitlab_eks_node_role[0].arn
 
   launch_template {

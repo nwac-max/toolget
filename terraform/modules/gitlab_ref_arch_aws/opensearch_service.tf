@@ -1,5 +1,11 @@
 locals {
-  opensearch_service_subnet_ids = local.backend_subnet_ids != null ? local.backend_subnet_ids : slice(tolist(local.default_subnet_ids), 0, var.opensearch_service_default_subnet_count)
+  opensearch_service_subnet_ids = coalesce(
+    var.subnet_priv_id_spec.advanced_search,
+    coalesce(
+      local.backend_subnet_ids,
+      slice(tolist(local.default_subnet_ids), 0, var.opensearch_service_default_subnet_count)
+    )
+  )
 }
 
 resource "aws_iam_service_linked_role" "gitlab_opensearch_role" {

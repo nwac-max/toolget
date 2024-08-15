@@ -1601,12 +1601,34 @@ variable "vpc_id" {
   default = null
 }
 variable "subnet_pub_ids" {
-  type    = list(string)
-  default = null
+  description = "Specified public subnets to use for all public components."
+  type        = list(string)
+  default     = null
 }
 variable "subnet_priv_ids" {
-  type    = list(string)
-  default = null
+  description = "Specified private subnets to use for all private components."
+  type        = list(string)
+  default     = null
+}
+
+variable "subnet_priv_id_spec" {
+  description = "Specified private subnets for each type of private component."
+  type = object({
+    advanced_search = optional(list(string))
+    consul          = optional(list(string))
+    eks_cluster     = optional(list(string))
+    eks_sidekiq     = optional(list(string))
+    eks_supporting  = optional(list(string))
+    eks_web         = optional(list(string))
+    elasticache     = optional(list(string))
+    nfs             = optional(list(string))
+    gitaly          = optional(list(string))
+    redis           = optional(list(string))
+    rds             = optional(list(string))
+  })
+  nullable = false
+
+  default = {}
 }
 
 ## Peering

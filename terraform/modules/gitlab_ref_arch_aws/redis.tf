@@ -1,3 +1,7 @@
+locals {
+  redis_subnet_ids = coalesce(var.subnet_priv_id_spec.redis, local.backend_subnet_ids)
+}
+
 module "redis" {
   source = "../gitlab_aws_instance"
 
@@ -14,7 +18,7 @@ module "redis" {
   disk_kms_key_arn           = var.redis_disk_kms_key_arn != null ? var.redis_disk_kms_key_arn : (var.default_disk_kms_key_arn != null ? var.default_disk_kms_key_arn : var.default_kms_key_arn)
   disk_delete_on_termination = var.redis_disk_delete_on_termination != null ? var.redis_disk_delete_on_termination : var.default_disk_delete_on_termination
   data_disks                 = var.redis_data_disks
-  subnet_ids                 = local.backend_subnet_ids
+  subnet_ids                 = local.redis_subnet_ids
 
   iam_instance_policy_arns = flatten([
     var.default_iam_instance_policy_arns,

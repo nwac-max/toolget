@@ -1,3 +1,7 @@
+locals {
+  sidekiq_subnet_ids = coalesce(var.subnet_priv_id_spec.sidekiq, local.backend_subnet_ids)
+}
+
 module "sidekiq" {
   source = "../gitlab_aws_instance"
 
@@ -14,7 +18,7 @@ module "sidekiq" {
   disk_kms_key_arn           = var.sidekiq_disk_kms_key_arn != null ? var.sidekiq_disk_kms_key_arn : (var.default_disk_kms_key_arn != null ? var.default_disk_kms_key_arn : var.default_kms_key_arn)
   disk_delete_on_termination = var.sidekiq_disk_delete_on_termination != null ? var.sidekiq_disk_delete_on_termination : var.default_disk_delete_on_termination
   data_disks                 = var.sidekiq_data_disks
-  subnet_ids                 = local.backend_subnet_ids
+  subnet_ids                 = local.sidekiq_subnet_ids
 
   iam_instance_policy_arns = flatten([
     local.gitlab_s3_policy_create ? [aws_iam_policy.gitlab_s3_policy[0].arn] : [],

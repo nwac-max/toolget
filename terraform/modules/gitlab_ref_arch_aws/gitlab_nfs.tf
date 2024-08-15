@@ -1,3 +1,7 @@
+locals {
+  nfs_subnet_ids = coalesce(var.subnet_priv_id_spec.nfs, local.backend_subnet_ids)
+}
+
 module "gitlab_nfs" {
   source = "../gitlab_aws_instance"
 
@@ -14,7 +18,7 @@ module "gitlab_nfs" {
   disk_kms_key_arn           = var.gitlab_nfs_disk_kms_key_arn != null ? var.gitlab_nfs_disk_kms_key_arn : (var.default_disk_kms_key_arn != null ? var.default_disk_kms_key_arn : var.default_kms_key_arn)
   disk_delete_on_termination = var.gitlab_nfs_disk_delete_on_termination != null ? var.gitlab_nfs_disk_delete_on_termination : var.default_disk_delete_on_termination
   data_disks                 = var.gitlab_nfs_data_disks
-  subnet_ids                 = local.backend_subnet_ids
+  subnet_ids                 = local.nfs_subnet_ids
 
   iam_instance_policy_arns = flatten([
     var.default_iam_instance_policy_arns,

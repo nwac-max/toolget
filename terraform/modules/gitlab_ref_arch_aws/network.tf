@@ -1,7 +1,9 @@
 locals {
-  existing_network = var.vpc_id != null && (var.subnet_pub_ids != null || var.subnet_priv_ids != null)
+  subnets_specified = var.subnet_pub_ids != null || var.subnet_priv_ids != null || var.subnet_priv_id_spec != {}
+
+  existing_network = var.vpc_id != null && local.subnets_specified
   create_network   = var.create_network && !local.existing_network
-  default_network  = !local.create_network && !local.existing_network
+  default_network  = !local.create_network && !local.subnets_specified
 
   create_network_routes = local.create_network && var.create_network_routes
 
@@ -204,7 +206,18 @@ locals {
   # Target Subnets for resource types. Selected dynamically from what's been configured - Private / Public or Default
   backend_subnet_ids  = !local.default_network ? coalescelist(local.subnet_priv_ids, local.subnet_pub_ids) : null
   frontend_subnet_ids = !local.default_network ? coalescelist(local.subnet_pub_ids, local.subnet_priv_ids) : null
-  all_subnet_ids      = !local.default_network ? concat(local.subnet_pub_ids != null ? local.subnet_pub_ids : [], local.subnet_priv_ids != null ? local.subnet_priv_ids : []) : null
+  all_subnet_ids = (
+    !local.default_network ?
+    (
+      flatten(
+        concat(
+          coalesce(local.subnet_pub_ids, []),
+          coalesce(local.subnet_priv_ids, []),
+          values(coalesce(var.subnet_priv_id_spec, {}))
+        )
+      )
+    ) : null
+  )
 }
 
 output "network" {
