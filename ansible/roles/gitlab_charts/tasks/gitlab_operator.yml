@@ -25,10 +25,10 @@
     - prerequisite
 
 - name: Install metrics-server
-  block: # TODO pin instead of latest?
-    - name: Download cert-manager manifest
+  block:
+    - name: Download metrics-server manifest
       ansible.builtin.get_url:
-        url: "https://github.com/kubernetes-sigs/metrics-server/releases/latest/download/components.yaml"
+        url: "https://github.com/kubernetes-sigs/metrics-server/releases/{{ gitlab_operator_metrics_server_version }}/download/components.yaml"
         dest: /tmp/metrics-server.yaml
         mode: '0664'
 
@@ -91,10 +91,14 @@
       include_tasks: operator_prep/check_compatibility.yml
       loop: "{{ operator_versions }}"
       when: compatible_gitlab_operator_version is not defined
-#TODO fail if not found?
+
     - name: Show GitLab Operator Version
       debug:
         msg: "Compatible GitLab Operator version for chart {{ gitlab_charts_version }} is {{ compatible_gitlab_operator_version }}"
+  rescue:
+    - name: Handle errors
+      debug:
+        msg: "An error occurred while trying to find a compatible GitLab Operator version."
   when: gitlab_version != '' and gitlab_charts_version != ''
 
 # TODO add option for custom values?
@@ -119,7 +123,7 @@
         namespace: "{{ gitlab_operator_namespace }}"
       spec:
         chart:
-          version: "{{ gitlab_operator_chart_version }}" # TODO still check what happens if not provisioned???
+          version: "{{ gitlab_operator_chart_version }}"
           values: "{{ gitlab_charts_values }}"
   tags:
     - reconfigure
