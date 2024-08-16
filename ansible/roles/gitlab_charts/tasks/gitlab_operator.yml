@@ -97,6 +97,8 @@
         msg: "Compatible GitLab Operator version for chart {{ gitlab_charts_version }} is {{ compatible_gitlab_operator_version }}"
   when: gitlab_version != '' and gitlab_charts_version != ''
 
+# TODO add option for custom values?
+
 - name: Install GitLab Operator
   kubernetes.core.helm:
     name: gitlab-operator
@@ -123,4 +125,19 @@
     - reconfigure
     - operator
 
-# TODO add wait for readiness??
+# To allow for the resource to be Ready before proceeding to Post Configure steps
+- name: Wait for GitLab resource to be Ready
+  kubernetes.core.k8s_info:
+    api_version: apps.gitlab.com/v1beta1
+    kind: GitLab
+    name: gitlab
+    namespace: "{{ gitlab_operator_namespace }}"
+  register: gitlab_resource
+  until:
+    - gitlab_resource.resources is defined
+    - gitlab_resource.resources | length > 0
+    - gitlab_resource.resources[0].status is defined
+    - gitlab_resource.resources[0].status.phase == 'Running'
+  retries: 30
+  delay: 10
+  ignore_errors: true
