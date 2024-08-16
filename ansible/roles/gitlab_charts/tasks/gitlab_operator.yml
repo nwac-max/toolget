@@ -162,6 +162,56 @@
     - reconfigure
     - kube-prometheus-stack
 
+- name: Fetch latest Operator and Chart version if configured
+  block:
+  - name: Get latest gitlab-operator details
+    command: helm search repo "{{ gitlab_charts_repo_name }}/gitlab-operator" -o json
+    register: gitlab_operator_version
+
+  - name: Set latest Operator version
+    set_fact:
+      gitlab_operator_version: "{{ (gitlab_operator_version.stdout | from_json)[0].version }}"
+
+  - name: Print latest Chart version
+    debug:
+      var: gitlab_operator_version
+
+  - name: Fetch latest Chart version
+    uri:
+      url: "https://gitlab.com/gitlab-org/cloud-native/gitlab-operator/-/raw/{{ gitlab_operator_version }}/CHART_VERSIONS"
+      return_content: yes
+    register: chart_versions_response
+
+  - name: Extract latest Chart version
+    set_fact:
+      gitlab_operator_chart_version: "{{ chart_versions_response.content.split('\n') | select('match', '^\\d+\\.\\d+\\.\\d+$') | first }}"
+
+  - name: Print latest Chart version
+    debug:
+      var: gitlab_operator_chart_version
+  when: gitlab_version == ''
+
+- name: Fetch compatible GitLab Operator version for GitLab Charts
+  block:
+    - name: Get all GitLab Operator chart versions
+      command: helm search repo "{{ gitlab_charts_repo_name }}/gitlab-operator" -l -o json
+      register: operator_charts_versions
+
+    - name: Extract version numbers
+      set_fact:
+        operator_versions: "{{ operator_charts_versions.stdout | from_json | json_query('[*].version') }}"
+        gitlab_charts_major_minor: "{{ gitlab_charts_version.split('.')[:2] | join('.') }}"
+
+    - name: Check Operator to GitLab Chart compatibility for each version
+      include_tasks: operator_prep/check_compatibility.yml
+      loop: "{{ operator_versions }}"
+      when: compatible_gitlab_operator_version is not defined
+#TODO fail if not found?
+    - name: Show GitLab Operator Version
+      debug:
+        msg: "Compatible GitLab Operator version for chart {{ gitlab_charts_version }} is {{ compatible_gitlab_operator_version }}"
+  when: gitlab_version != '' and gitlab_charts_version != ''
+
 - name: Install GitLab Operator
   kubernetes.core.helm:
     name: gitlab-operator
