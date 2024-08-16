@@ -28,7 +28,7 @@
   block:
     - name: Download metrics-server manifest
       ansible.builtin.get_url:
-        url: "https://github.com/kubernetes-sigs/metrics-server/releases/{{ gitlab_operator_metrics_server_version }}/download/components.yaml"
+        url: "https://github.com/kubernetes-sigs/metrics-server/releases/download/{{ gitlab_operator_metrics_server_version }}/components.yaml"
         dest: /tmp/metrics-server.yaml
         mode: '0664'
 
@@ -108,7 +108,6 @@
     name: gitlab-operator
     chart_ref: "{{ gitlab_charts_repo_name }}/gitlab-operator"
     chart_version: "{{ gitlab_operator_version | default('') }}"
-    release_name: gitlab-operator
     namespace: "{{ gitlab_operator_namespace }}"
 
 #TODO clean up variables
