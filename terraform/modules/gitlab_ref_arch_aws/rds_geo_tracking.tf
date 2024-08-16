@@ -3,10 +3,7 @@ locals {
 
   rds_geo_tracking_postgres_subnet_ids = coalesce(
     var.subnet_priv_id_spec.rds,
-    coalesce(
-      local.backend_subnet_ids,
-      slice(tolist(local.default_subnet_ids), 0, var.rds_geo_tracking_default_subnet_count)
-    )
+    local.backend_subnet_ids != null ? local.backend_subnet_ids : slice(tolist(local.default_subnet_ids), 0, var.rds_geo_tracking_default_subnet_count)
   )
   rds_geo_tracking_postgres_major_version = floor(var.rds_geo_tracking_postgres_version)
 

@@ -11,10 +11,14 @@ locals {
   supporting_node_pool_autoscaling = var.supporting_node_pool_max_count > 0
 
   # Subnet selection
-  eks_default_subnet_ids = local.default_network ? slice(tolist(local.default_subnet_ids), 0, var.eks_default_subnet_count) : []
+  eks_default_subnet_ids = local.default_network ? slice(tolist(local.default_subnet_ids), 0, var.eks_default_subnet_count) : null
   eks_cluster_subnet_ids = coalesce(
     var.subnet_priv_id_spec.eks_cluster,
-    coalesce(local.all_subnet_ids, local.eks_default_subnet_ids)
+    (
+      local.default_network ?
+      slice(tolist(local.default_subnet_ids), 0, var.eks_default_subnet_count) :
+      concat(local.backend_subnet_ids, local.frontend_subnet_ids)
+    )
   )
   eks_shared_backend_subnet_ids = !local.default_network ? local.backend_subnet_ids : local.eks_default_subnet_ids
 
