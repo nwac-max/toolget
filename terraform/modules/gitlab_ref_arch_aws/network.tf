@@ -10,7 +10,9 @@ locals {
   create_peering = local.create_network && var.peer_vpc_id != null
   enable_peering = var.peer_connection_id != null && var.peer_vpc_cidr != null
 
-  zones = length(var.availability_zones) > 0 ? var.availability_zones : data.aws_availability_zones.defaults.names
+  create_network_azs = local.create_network ? (
+    length(var.availability_zones) > 0 ? var.availability_zones : data.aws_availability_zones.defaults.names
+  ) : []
 }
 
 # Default Network
@@ -56,7 +58,7 @@ resource "aws_subnet" "gitlab_vpc_sn_pub" {
   count                   = local.create_network ? var.subnet_pub_count : 0
   vpc_id                  = aws_vpc.gitlab_vpc[0].id
   cidr_block              = var.subnet_pub_cidr_block[count.index]
-  availability_zone       = element(local.zones, count.index)
+  availability_zone       = element(local.create_network_azs, count.index)
   map_public_ip_on_launch = true
 
   # Workaround for https://github.com/hashicorp/terraform-provider-aws/issues/10329
@@ -109,7 +111,7 @@ resource "aws_subnet" "gitlab_vpc_sn_priv" {
   count             = local.create_network ? var.subnet_priv_count : 0
   vpc_id            = aws_vpc.gitlab_vpc[0].id
   cidr_block        = var.subnet_priv_cidr_block[count.index]
-  availability_zone = element(local.zones, count.index)
+  availability_zone = element(local.create_network_azs, count.index)
 
   # Workaround for https://github.com/hashicorp/terraform-provider-aws/issues/10329
   timeouts {
