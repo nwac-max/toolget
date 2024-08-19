@@ -164,31 +164,31 @@
 
 - name: Fetch latest Operator and Chart version if configured
   block:
-  - name: Get latest gitlab-operator details
-    command: helm search repo "{{ gitlab_charts_repo_name }}/gitlab-operator" -o json
-    register: gitlab_operator_version
+    - name: Get latest gitlab-operator details
+      command: helm search repo "{{ gitlab_charts_repo_name }}/gitlab-operator" -o json
+      register: gitlab_operator_version
 
-  - name: Set latest Operator version
-    set_fact:
-      gitlab_operator_version: "{{ (gitlab_operator_version.stdout | from_json)[0].version }}"
+    - name: Set latest Operator version
+      set_fact:
+        gitlab_operator_version: "{{ (gitlab_operator_version.stdout | from_json)[0].version }}"
 
-  - name: Print latest Chart version
-    debug:
-      var: gitlab_operator_version
+    - name: Print latest Chart version
+      debug:
+        var: gitlab_operator_version
 
-  - name: Fetch latest Chart version
-    uri:
-      url: "https://gitlab.com/gitlab-org/cloud-native/gitlab-operator/-/raw/{{ gitlab_operator_version }}/CHART_VERSIONS"
-      return_content: yes
-    register: chart_versions_response
+    - name: Fetch latest Chart version
+      uri:
+        url: "https://gitlab.com/gitlab-org/cloud-native/gitlab-operator/-/raw/{{ gitlab_operator_version }}/CHART_VERSIONS"
+        return_content: yes
+      register: chart_versions_response
 
-  - name: Extract latest Chart version
-    set_fact:
-      gitlab_operator_chart_version: "{{ chart_versions_response.content.split('\n') | select('match', '^\\d+\\.\\d+\\.\\d+$') | first }}"
+    - name: Extract latest Chart version
+      set_fact:
+        gitlab_operator_chart_version: "{{ chart_versions_response.content.split('\n') | select('match', '^\\d+\\.\\d+\\.\\d+$') | first }}"
 
-  - name: Print latest Chart version
-    debug:
-      var: gitlab_operator_chart_version
+    - name: Print latest Chart version
+      debug:
+        var: gitlab_operator_chart_version
   when: gitlab_version == ''
 
 - name: Fetch compatible GitLab Operator version for GitLab Charts
