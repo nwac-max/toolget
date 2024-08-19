@@ -19,7 +19,7 @@
     name: gitlab
     chart_ref: "{{ gitlab_charts_ref }}"
     chart_version: "{{ gitlab_charts_version | default(None) }}"
-    release_namespace: "{{ gitlab_charts_release_namespace }}"
+    release_namespace: "{{ gitlab_cloud_native_release_namespace }}"
     values: "{{ gitlab_charts_values }}"
   register: helm_install_result
   failed_when:
