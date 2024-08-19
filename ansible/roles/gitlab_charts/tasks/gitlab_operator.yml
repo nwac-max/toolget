@@ -24,24 +24,8 @@
     - reconfigure
     - prerequisite
 
-- name: Install metrics-server
-  block:
-    - name: Download metrics-server manifest
-      ansible.builtin.get_url:
-        url: "https://github.com/kubernetes-sigs/metrics-server/releases/download/{{ gitlab_operator_metrics_server_version }}/components.yaml"
-        dest: /tmp/metrics-server.yaml
-        mode: "0664"
-
-    - name: Apply metrics-server manifest to the cluster
-      kubernetes.core.k8s:
-        state: present
-        src: /tmp/metrics-server.yaml
-        namespace: "{{ gitlab_cloud_native_release_namespace }}"
-
-    - name: Clean up metrics-server manifest
-      file:
-        path: /tmp/metrics-server.yaml
-        state: absent
+- name: Add Metrics server (Operator)
+  import_tasks: 'cloud_provider_prep/metrics-server.yml'
   tags:
     - metrics-server
     - reconfigure

@@ -510,6 +510,7 @@ variable "gke_release_channel" {
   type    = string
   default = "STABLE"
 }
+#TODO make agnostic
 variable "gke_gitlab_charts_namespace" {
   type    = string
   default = "default"
