@@ -6,7 +6,7 @@
   failed_when: false # old Operator versions don't have this file
   when: compatible_gitlab_operator_version is not defined
 
-- name: Extract latest Chart version
+- name: Extract supported Chart versions for each operator version
   set_fact:
     chart_versions_response_body: "{{ chart_versions_response.content.split('\n') | select('match', '^\\d+\\.\\d+\\.\\d+$')}}"
   when: compatible_gitlab_operator_version is not defined
@@ -15,5 +15,5 @@
   set_fact:
     compatible_gitlab_operator_version: "{{ item }}"
   when:
-    - chart_versions_response_body | map('regex_search', '^' + gitlab_charts_major_minor) | select('string') | list | length > 0
     - compatible_gitlab_operator_version is not defined
+    - gitlab_charts_version in chart_versions_response_body
