@@ -52,11 +52,11 @@
 
     - name: Extract latest Chart version
       set_fact:
-        gitlab_operator_chart_version: "{{ chart_versions_response.content.split('\n') | select('match', '^\\d+\\.\\d+\\.\\d+$') | first }}"
+        gitlab_charts_version: "{{ chart_versions_response.content.split('\n') | select('match', '^\\d+\\.\\d+\\.\\d+$') | first }}"
 
     - name: Show latest Chart version
       debug:
-        var: gitlab_operator_chart_version
+        var: gitlab_charts_version
   when: gitlab_version == ''
   tags:
     - reconfigure
@@ -85,7 +85,6 @@
     - name: Set GitLab Operator and Chart versions
       set_fact:
         gitlab_operator_version: "{{ compatible_gitlab_operator_version }}"
-        gitlab_operator_chart_version: "{{ gitlab_charts_version }}"
   rescue:
     - name: Handle errors
       debug:
@@ -107,7 +106,6 @@
     - reconfigure
     - operator_version
 
-#TODO clean up variables
 - name: Deploy a GitLab instance using GitLab CR
   k8s:
     state: present
@@ -119,7 +117,7 @@
         namespace: "{{ gitlab_cloud_native_release_namespace }}"
       spec:
         chart:
-          version: "{{ gitlab_operator_chart_version }}"
+          version: "{{ gitlab_charts_version }}"
           values: "{{ gitlab_charts_values }}"
   tags:
     - reconfigure
