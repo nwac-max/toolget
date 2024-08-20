@@ -1,5 +1,3 @@
-# TODO tags
-
 - name: Install Cert-manager
   block:
     - name: Download cert-manager manifest
@@ -26,6 +24,7 @@
 
 - name: Add Metrics server (Operator)
   import_tasks: 'cloud_provider_prep/metrics-server.yml'
+  when: cloud_provider == 'gcp' # metrics-server installed in AWS as part of Cloud Provider prep tasks
   tags:
     - metrics-server
     - reconfigure
@@ -41,7 +40,7 @@
       set_fact:
         gitlab_operator_version: "{{ (gitlab_operator_version.stdout | from_json)[0].version }}"
 
-    - name: Print latest Chart version
+    - name: Show latest Chart version
       debug:
         var: gitlab_operator_version
 
@@ -55,10 +54,13 @@
       set_fact:
         gitlab_operator_chart_version: "{{ chart_versions_response.content.split('\n') | select('match', '^\\d+\\.\\d+\\.\\d+$') | first }}"
 
-    - name: Print latest Chart version
+    - name: Show latest Chart version
       debug:
         var: gitlab_operator_chart_version
   when: gitlab_version == ''
+  tags:
+    - reconfigure
+    - operator_version
 
 - name: Fetch compatible GitLab Operator version for GitLab Charts
   block:
@@ -89,6 +91,9 @@
       debug:
         msg: "An error occurred while trying to find a compatible GitLab Operator version."
   when: gitlab_version != '' and gitlab_charts_version != ''
+  tags:
+    - reconfigure
+    - operator_version
 
 # TODO add option for custom values?
 
@@ -98,6 +103,9 @@
     chart_ref: "{{ gitlab_charts_repo_name }}/gitlab-operator"
     chart_version: "{{ gitlab_operator_version | default('') }}"
     namespace: "{{ gitlab_cloud_native_release_namespace }}"
+  tags:
+    - reconfigure
+    - operator_version
 
 #TODO clean up variables
 - name: Deploy a GitLab instance using GitLab CR
@@ -115,7 +123,6 @@
           values: "{{ gitlab_charts_values }}"
   tags:
     - reconfigure
-    - operator
 
 # To allow for the resource to be Ready before proceeding to Post Configure steps
 - name: Wait for GitLab resource to be Ready
@@ -133,3 +140,5 @@
   retries: 50
   delay: 10
   ignore_errors: true
+  tags:
+    - reconfigure
