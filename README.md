@@ -27,7 +27,7 @@ The Toolkit can help you with the deployment and maintenance of a self-managed G
 
 The Toolkit is designed to be flexible, and to follow best practices for GitLab. However, the scripts are opinionated, presented as-is, and may not be compatible with your specific environment build needs. There may be cases where you will need to extend or customize the Toolkit for your unique needs.
 
-Review the Toolkit in full before any use, as it offers no guarantees on topics such as [security](docs/environment_post_considerations.md#security) or data integrity. 
+Review the Toolkit in full before any use, as it offers no guarantees on topics such as [security](docs/environment_post_considerations.md#security) or data integrity.
 
 [Further manual setup](docs/environment_post_considerations.md) after deployment may also be required.
 
@@ -35,8 +35,16 @@ Review the Toolkit in full before any use, as it offers no guarantees on topics 
 
 The requirements for the Toolkit are as follows:
 
-- GitLab version: `14.0.0` and upwards.
-- OS: Ubuntu 20.04+, Debian 11, RHEL 8, Amazon Linux 2
+Host machine:
+
+- Terraform `1.5.5` and upwards
+- Ansible `10.0` and upwards (Ansible core `2.17`, Python `3.10`+)
+
+Target machine(s):
+
+- GitLab version: `15.0.0` and upwards.
+- OS: Ubuntu 20.04 / 22.04 / 24.04, Debian 11 / 12, RHEL 9, Amazon Linux 2023
+  - :information_source:&nbsp; RHEL 8 and Amazon Linux 2 support is deprecated due to Ansible support removal. See [this section for more information](docs/environment_troubleshooting.md#deprecation-ansible-support-for-rhel-8--amazon-linux-2-targets-from-release-100-ansible-core-217).
   - The Toolkit has been designed to target clean OS installations. It may work with existing installations, but this is not currently being tested.
   - Admin access to the OS is also required by GET to install various dependencies.
   - ARM based hardware is supported for Linux package (Omnibus) environments.
@@ -52,10 +60,13 @@ The requirements for the Toolkit are as follows:
 - [GitLab Environment Toolkit - Advanced - Component Cloud Services / Custom (Load Balancers, PostgreSQL, Redis)](docs/environment_advanced_services.md)
 - [GitLab Environment Toolkit - Advanced - SSL](docs/environment_advanced_ssl.md)
 - [GitLab Environment Toolkit - Advanced - Network Setup](docs/environment_advanced_network.md)
-- [GitLab Environment Toolkit - Advanced - Geo](docs/environment_advanced_geo.md)
 - [GitLab Environment Toolkit - Advanced - Monitoring](docs/environment_advanced_monitoring.md)
 - [GitLab Environment Toolkit - Upgrades (Toolkit, Environment)](docs/environment_upgrades.md)
 - [GitLab Environment Toolkit - Considerations After Deployment - Backups, Security](docs/environment_post_considerations.md)
+- [GitLab Environment Toolkit - Geo](docs/geo/README.md)
+  - [GitLab Environment Toolkit - Geo - Provisioning the environment with Terraform](docs/geo/geo_provision.md)
+  - [GitLab Environment Toolkit - Geo - Configuring the environment with Ansible](docs/geo/geo_configure.md)
+  - [GitLab Environment Toolkit - Geo - Advanced](docs/geo/geo_advanced.md)
 - [GitLab Environment Toolkit - Troubleshooting](docs/environment_troubleshooting.md)
 
 ### Config Examples
@@ -173,7 +184,7 @@ Issues specific to the Toolkit code can also be raised in our tracker.
 
 ## Feature Requests
 
-The Toolkit is opinionated by necessity, as there is a vast amount of options and permutations available when deploying infrastructure across various Cloud Providers or on-prem. 
+The Toolkit is opinionated by necessity, as there is a vast amount of options and permutations available when deploying infrastructure across various Cloud Providers or on-prem.
 
 Consequently, during our independent review of feature requests, we might determine that some are not feasible to implement according to Toolkit's opinionated approach. In some cases, it could be more straightforward and quicker for you to tackle it separately.
 
@@ -188,7 +199,8 @@ Due to complexities, permutations or areas best left to be configured directly w
 - Direct OmniAuth and Email support
 - DNS server management
 - Full GitLab agent server for Kubernetes (KAS) setup
-- [Downgrades](https://docs.gitlab.com/ee/update/package/downgrade.html)
+- On Prem HA Load Balancers
+- [Downgrades](docs/environment_upgrades.md#environment-downgrades)
 
 Some of the above areas are better tackled via [Custom Config](docs/environment_advanced.md#custom-config).
 

@@ -24,28 +24,8 @@
   loop: "{{ gitlab_rails_custom_files_paths }}"
   tags: reconfigure
 
-- name: Copy Praefect or Gitaly CA files if configured
-  block:
-    - name: Copy Praefect Internal SSL CA file if configured
-      copy:
-        src: "{{ praefect_ssl_ca_file }}"
-        dest: '/etc/gitlab/trusted-certs/praefect_ca.pem'
-        mode: '0644'
-      when:
-        - "'praefect' in groups"
-        - praefect_ssl
-        - praefect_ssl_ca_file != ''
-
-    - name: Copy Gitaly Internal SSL CA file if configured
-      copy:
-        src: "{{ gitaly_ssl_ca_file }}"
-        dest: '/etc/gitlab/trusted-certs/gitaly_ca.pem'
-        mode: '0644'
-      when:
-        - "'praefect' not in groups"
-        - "'gitaly' in groups"
-        - gitaly_ssl
-        - gitaly_ssl_ca_file != ''
+- name: Copy over any configured SSL certificates
+  import_tasks: ssl.yml
   tags: reconfigure
 
 - name: Check if custom config exists
@@ -116,7 +96,7 @@
   tags:
     - reconfigure
     - db_migrate
-    - postgres_external
+    - postgres_external_prep
 
 - name: Run Database Migrations
   block:
@@ -134,7 +114,7 @@
       template:
         src: "{{ gitlab_rails_custom_config_file }}"
         dest: "/etc/gitlab/gitlab.gitlab_rails.custom.rb"
-        mode: "0644"
+        mode: '0600'
       tags:
         - reconfigure
         - db_migrate
@@ -163,7 +143,7 @@
   template:
     src: "{{ gitlab_rails_custom_config_file }}"
     dest: "/etc/gitlab/gitlab.gitlab_rails.custom.rb"
-    mode: "0644"
+    mode: '0600'
   when: gitlab_rails_custom_config_file_path.stat.exists
   tags: reconfigure
 
@@ -181,12 +161,12 @@
   until: result is success
   tags: reconfigure
 
-- name: Propagate Secrets if new
+- name: Propagate Secrets if new or changed
   include_role:
     name: common
     tasks_from: secrets
   vars:
-    gitlab_secrets_reconfigure: true
+    gitlab_secrets_post_reconfigure: true
   when: gitlab_secrets_setup
   tags:
     - reconfigure
@@ -265,7 +245,7 @@
     - ssh_keys
 
 - name: Restart GitLab
-  shell: gitlab-ctl stop && gitlab-ctl start
+  command: gitlab-ctl restart
   register: result
   retries: 2
   until: result is success
@@ -286,7 +266,7 @@
   file:
     path: /etc/gitlab/skip-auto-reconfigure
     state: touch
-    mode: u=rw,g=r,o=r
+    mode: '0644'
 
 - name: Run Custom Tasks
   block:

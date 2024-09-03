@@ -21,10 +21,10 @@ module "gitlab_ref_arch_gcp" {
   gitlab_rails_machine_type = "n1-highcpu-8"
 
   haproxy_external_node_count   = 1
-  haproxy_external_machine_type = "n1-highcpu-2"
+  haproxy_external_machine_type = "n1-highcpu-4"
   haproxy_external_external_ips = [var.external_ip]
   haproxy_internal_node_count   = 1
-  haproxy_internal_machine_type = "n1-highcpu-2"
+  haproxy_internal_machine_type = "n1-highcpu-4"
 
   monitor_node_count   = 1
   monitor_machine_type = "n1-highcpu-2"
@@ -38,8 +38,8 @@ module "gitlab_ref_arch_gcp" {
   redis_node_count   = 3
   redis_machine_type = "n1-standard-2"
 
-  sidekiq_node_count   = 4
-  sidekiq_machine_type = "n1-standard-2"
+  sidekiq_node_count   = 2
+  sidekiq_machine_type = "n1-standard-4"
 }
 
 output "gitlab_ref_arch_gcp" {

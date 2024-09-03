@@ -17,6 +17,10 @@
     - "{{ kube_prometheus_stack_charts_namespace }}"
     - "{{ consul_charts_namespace }}"
   when: cloud_native_hybrid_monitoring_setup
+  tags:
+    - reconfigure
+    - charts
+    - kube-prometheus-stack
 
 - name: Configure chart secrets
   import_tasks: secrets.yml
@@ -25,14 +29,14 @@
     - charts
     - secrets
 
-- name: Run secrets chart tasks
+- name: Run custom secrets chart tasks
   block:
-    - name: Check if Secrets Chart tasks file exists
+    - name: Check if Custom Secrets Chart tasks file exists
       stat:
         path: "{{ gitlab_charts_secrets_tasks_file }}"
       register: gitlab_charts_secrets_tasks_file_path
 
-    - name: Run Secrets Chart tasks
+    - name: Run Custom Secrets Chart tasks
       include_tasks: "{{ gitlab_charts_secrets_tasks_file }}"
       when: gitlab_charts_secrets_tasks_file_path.stat.exists
   tags:
@@ -113,22 +117,11 @@
   tags:
     - reconfigure
     - db_migrate
-    - postgres_external
+    - postgres_external_prep
   run_once: true
 
 - name: Calculate Pod Counts based on Environment size
   block:
-    - name: Gather Gitaly group facts
-      setup:
-        filter: ansible_processor_vcpus
-      register: result
-      retries: 3
-      delay: 2
-      until: result is success
-      delegate_to: "{{ item }}"
-      delegate_facts: true
-      with_items: "{{ groups['gitaly'] }}"
-
     - name: Get Gitaly CPU count
       set_fact:
         gitaly_cpus: "{{ groups['gitaly'] | sort | map('extract', hostvars, ['ansible_processor_vcpus']) | list | sum }}"
@@ -238,6 +231,22 @@
     - charts
     - charts_values
     - kube-prometheus-stack
+
+- name: Verify GitLab Charts
+  kubernetes.core.helm_pull:
+    chart_ref: "{{ gitlab_charts_repo_name }}/gitlab"
+    chart_version: "{{ gitlab_charts_version | default(None) }}"
+    destination: /tmp
+    verify_chart: true
+    verify_chart_keyring: "{{ gitlab_charts_gpg_key_file_path }}"
+  register: helm_verify_result
+  failed_when:
+    - (helm_verify_result.msg is defined and 'sha256 sum does not match' in helm_verify_result.msg)  or
+      ('FAILED' in helm_verify_result.stderr)
+  when: gitlab_charts_gpg_key_file_path is defined
+  tags:
+    - reconfigure
+    - charts
 
 - name: Install GitLab Charts
   kubernetes.core.helm:

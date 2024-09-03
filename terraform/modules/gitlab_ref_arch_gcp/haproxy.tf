@@ -8,9 +8,11 @@ module "haproxy_external" {
 
   machine_type  = var.haproxy_external_machine_type
   machine_image = var.machine_image
-  disk_size     = coalesce(var.haproxy_external_disk_size, var.default_disk_size)
-  disk_type     = coalesce(var.haproxy_external_disk_type, var.default_disk_type)
-  disks         = var.haproxy_external_disks
+
+  disk_size    = coalesce(var.haproxy_external_disk_size, var.default_disk_size)
+  disk_type    = coalesce(var.haproxy_external_disk_type, var.default_disk_type)
+  disk_kms_key = var.haproxy_external_disk_kms_key != null ? var.haproxy_external_disk_kms_key : var.default_disk_kms_key
+  disks        = var.haproxy_external_disks
 
   vpc               = local.vpc_name
   subnet            = local.subnet_name
@@ -18,7 +20,9 @@ module "haproxy_external" {
   setup_external_ip = var.setup_external_ips
   external_ips      = var.haproxy_external_external_ips
 
-  service_account_prefix = var.service_account_prefix
+  service_account_prefix       = var.service_account_prefix
+  service_account_user_members = var.service_account_user_members
+  custom_service_account_email = lookup(var.custom_service_account_emails, "haproxy-external", null)
 
   geo_site       = var.geo_site
   geo_deployment = var.geo_deployment
@@ -43,16 +47,20 @@ module "haproxy_internal" {
 
   machine_type  = var.haproxy_internal_machine_type
   machine_image = var.machine_image
-  disk_size     = coalesce(var.haproxy_internal_disk_size, var.default_disk_size)
-  disk_type     = coalesce(var.haproxy_internal_disk_type, var.default_disk_type)
-  disks         = var.haproxy_internal_disks
+
+  disk_size    = coalesce(var.haproxy_internal_disk_size, var.default_disk_size)
+  disk_type    = coalesce(var.haproxy_internal_disk_type, var.default_disk_type)
+  disk_kms_key = var.haproxy_internal_disk_kms_key != null ? var.haproxy_internal_disk_kms_key : var.default_disk_kms_key
+  disks        = var.haproxy_internal_disks
 
   vpc               = local.vpc_name
   subnet            = local.subnet_name
   zones             = var.zones
   setup_external_ip = var.setup_external_ips
 
-  service_account_prefix = var.service_account_prefix
+  service_account_prefix       = var.service_account_prefix
+  service_account_user_members = var.service_account_user_members
+  custom_service_account_email = lookup(var.custom_service_account_emails, "haproxy-internal", null)
 
   geo_site       = var.geo_site
   geo_deployment = var.geo_deployment

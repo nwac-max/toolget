@@ -15,7 +15,7 @@ locals {
         device_name                    = data_disk.device_name
         availability_zone              = aws_instance.gitlab[i].availability_zone
         instance_id                    = aws_instance.gitlab[i].id
-        instance_name                  = aws_instance.gitlab[i].tags_all["Name"]
+        instance_name                  = local.instance_names[i]
         instance_num                   = i
         instance_disk_num              = index(var.data_disks, data_disk)
         skip_destroy                   = lookup(data_disk, "skip_destroy", null)
@@ -37,9 +37,17 @@ resource "aws_ebs_volume" "gitlab" {
   encrypted  = true
   kms_key_id = var.disk_kms_key_arn
 
-  tags = {
+  tags = merge({
     Name                       = each.key
     gitlab_node_data_disk_role = "${var.prefix}-${var.node_type}-${each.value.name}"
+  }, var.additional_tags)
+
+  lifecycle {
+    ignore_changes = [
+      availability_zone,
+      encrypted,
+      kms_key_id
+    ]
   }
 }
 

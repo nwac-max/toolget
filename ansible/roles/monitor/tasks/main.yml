@@ -35,7 +35,7 @@
       template:
         src: "{{ monitor_custom_config_file }}"
         dest: "/etc/gitlab/gitlab.monitor.custom.rb"
-        mode: "0644"
+        mode: '0600'
       when: monitor_custom_config_file_path.stat.exists
 
     - name: Remove old Custom Config if not configured
@@ -57,12 +57,12 @@
   command: gitlab-ctl reconfigure
   tags: reconfigure
 
-- name: Propagate Secrets if new
+- name: Propagate Secrets if new or changed
   include_role:
     name: common
     tasks_from: secrets
   vars:
-    gitlab_secrets_reconfigure: true
+    gitlab_secrets_post_reconfigure: true
   when: gitlab_secrets_setup
   tags:
     - reconfigure
@@ -86,7 +86,7 @@
   file:
     path: /etc/gitlab/skip-auto-reconfigure
     state: touch
-    mode: u=rw,g=r,o=r
+    mode: '0644'
 
 - name: Run Custom Tasks
   block:

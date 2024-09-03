@@ -2,18 +2,30 @@
 # Packages
 system_packages_deb: [aptitude, curl, openssh-server, ca-certificates, tzdata, python3-pip, nfs-common, postfix, jq, libpq-dev, nvme-cli]
 
-system_packages_rhel_pg: "{{ 'postgresql-devel' if ansible_facts['distribution_major_version'] | int < 8 else 'libpq-devel' }}"
-system_packages_rhel: "{{ ['curl', 'openssh-server', 'ca-certificates', 'tzdata', 'python3-pip', 'python3-devel', 'nfs-utils', 'postfix', 'jq', 'nvme-cli', 'gcc', 'yum-plugin-versionlock', system_packages_rhel_pg ] }}"
+system_packages_rpm: ['curl', 'openssh-server', 'ca-certificates', 'tzdata', 'python3-pip', 'python3-devel', 'python3-libs', 'nfs-utils', 'postfix', 'jq', 'nvme-cli', 'gcc', 'yum-plugin-versionlock']
+system_packages_rhel: "{{ system_packages_rpm + ['libpq-devel'] }}"
+system_packages_amazon:
+  '2': "{{ system_packages_rpm + ['postgresql-devel'] }}"
+  '2023': "{{ (system_packages_rpm + ['libpq-devel']) | difference(['curl']) }}"
 
 system_packages_upgrade: "{{ lookup('env','SYSTEM_PACKAGES_UPGRADE') | default(false, true) }}"
 system_packages_autoremove: "{{ lookup('env','SYSTEM_PACKAGES_AUTOREMOVE') | default(false, true) }}"
 system_packages_auto_security_upgrade: "{{ lookup('env','SYSTEM_PACKAGES_AUTO_SECURITY_UPGRADE') | default(true, true) }}"
 
-# Python packages must target Python 3.6 for OS compatibility (RHEL 8)
-python_packages: [requests==2.27.1, google-auth==2.22.0, netaddr==0.8.0, openshift==0.13.2, PyYAML==6.0.1, docker==5.0.3, pexpect==4.8.0, psycopg2==2.9.5]
+# Python packages should target minimum active Python version (3.8) but also must allow for lower targets for Python 3.6 (RHEL 8) and 3.7 (AL2).
+python_packages: [pexpect<=4.9.0, psycopg2<=3.2.1]
+python_packages_amazon:
+  # Install requests and urllib3 1.x for Amazon Linux 2 - https://urllib3.readthedocs.io/en/latest/v2-migration-guide.html#ssl-module-is-compiled-with-openssl-1-0-2-k-fips
+  '2': "{{ python_packages + ['requests<=2.32.3', 'urllib3<2.0.0'] }}"
 
+# Secrets
 gitlab_secrets_write: true
-gitlab_secrets_reconfigure: false
+gitlab_secrets_post_reconfigure: false
+
+gitlab_custom_secrets_json: ""
+
+# GPG
+gitlab_gpg_key_url: https://packages.gitlab.com/gpg.key
 
 # Data Disks
 ## GCP gives an ID that can be used as an alias to the device name

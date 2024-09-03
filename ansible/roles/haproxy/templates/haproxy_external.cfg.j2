@@ -1,11 +1,15 @@
 frontend http-in
     bind *:80
 {% if external_url_ssl and external_ssl_source != '' %}
-    bind *:443 ssl crt /usr/local/etc/haproxy/{{ external_host }}.pem
+    bind *:443 ssl crt /usr/local/etc/haproxy/ssl/ strict-sni
 
-    http-request redirect scheme https unless { ssl_fc }
     http-request set-header X-Forwarded-Proto https if { ssl_fc }
     http-request set-header X-Forwarded-Ssl on if { ssl_fc }
+
+{% if external_ssl_source == 'letsencrypt' %}
+    acl letsencrypt path_beg /.well-known/acme-challenge/
+    use_backend letsencrypt if letsencrypt
+{% endif %}
 {% endif %}
 
 {% if container_registry_enable %}
@@ -26,9 +30,16 @@ frontend gitlab-ssh-in
 backend gitlab-rails
     option httpchk GET /-/readiness
     option forwardfor
+{% if external_url_ssl and external_ssl_source != '' %}
+    redirect scheme https if !{ ssl_fc }
+{% endif %}
 
 {% for ip in gitlab_rails_int_addrs %}
+{% if gitlab_rails_nginx_ssl %}
+    server gitlab-rails{{loop.index}} {{ ip }}:443 check inter 3s fall 1 {{ 'ssl verify required ca-file /usr/local/etc/haproxy/trusted-certs/gitlab_rails_nginx_ca.pem' if gitlab_rails_nginx_ssl_ca_file != '' else '' }}
+{% else %}
     server gitlab-rails{{loop.index}} {{ ip }}:80 check inter 3s fall 1
+{% endif %}
 {% endfor %}
 
 backend gitlab-rails-ssh
@@ -43,8 +54,20 @@ backend gitlab-rails-ssh
 {% if container_registry_enable %}
 backend gitlab-registry
     option forwardfor
+{% if external_url_ssl and external_ssl_source != '' %}
+    redirect scheme https if !{ ssl_fc }
+{% endif %}
 
 {% for ip in gitlab_rails_int_addrs %}
-    server gitlab-rails{{loop.index}} {{ ip }}:80
+{% if gitlab_rails_nginx_ssl %}
+    server gitlab-rails{{loop.index}} {{ ip }}:443 check inter 3s fall 1 {{ 'ssl verify required ca-file /usr/local/etc/haproxy/trusted-certs/gitlab_rails_nginx_ca.pem' if gitlab_rails_nginx_ssl_ca_file != '' else '' }}
+{% else %}
+    server gitlab-rails{{loop.index}} {{ ip }}:80 check inter 3s fall 1
+{% endif %}
 {% endfor %}
+{% endif %}
+
+{% if external_url_ssl and external_ssl_source == 'letsencrypt' %}
+backend letsencrypt
+    server acme-sh host.docker.internal:88
 {% endif %}

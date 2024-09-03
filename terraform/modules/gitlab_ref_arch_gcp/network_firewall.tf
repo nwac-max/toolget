@@ -1,9 +1,15 @@
+locals {
+  gitlab_shell_ssh_port = var.haproxy_external_node_count > 0 && var.gitlab_shell_ssh_port == null ? 2222 : (var.external_ssh_port != 2222 ? var.external_ssh_port : var.gitlab_shell_ssh_port)
+}
+
+# External Firewall rules
+## Create if nodes present and public IPs OR private IPs and specific CIDR range given
 resource "google_compute_firewall" "gitlab_http_https" {
-  count   = min(var.haproxy_external_node_count + var.monitor_node_count, 1)
+  count   = var.haproxy_external_node_count + var.monitor_node_count + length(var.gitlab_rails_external_ips) > 0 && (var.setup_external_ips || length(var.http_allowed_ingress_cidr_blocks) > 0) ? 1 : 0
   name    = "${var.prefix}-gitlab-rails-http-https"
   network = local.vpc_name
 
-  description = "Allow external load balancer access for GitLab environment '${var.prefix}' on the ${local.vpc_name} network"
+  description = "Allow external load balancer or Rails node access for GitLab environment '${var.prefix}' on the ${local.vpc_name} network"
 
   allow {
     protocol = "tcp"
@@ -15,15 +21,15 @@ resource "google_compute_firewall" "gitlab_http_https" {
 }
 
 resource "google_compute_firewall" "gitlab_ssh" {
-  count   = min(var.haproxy_external_node_count, 1)
+  count   = local.gitlab_shell_ssh_port != null && (var.setup_external_ips || length(var.ssh_allowed_ingress_cidr_blocks) > 0) ? 1 : 0
   name    = "${var.prefix}-gitlab-rails-ssh"
   network = local.vpc_name
 
-  description = "Allow access to GitLab SSH via external load balancer for GitLab environment '${var.prefix}' on the ${local.vpc_name} network"
+  description = "Allow access to GitLab SSH via external load balancer or Rails node for GitLab environment '${var.prefix}' on the ${local.vpc_name} network"
 
   allow {
     protocol = "tcp"
-    ports    = [var.external_ssh_port]
+    ports    = [local.gitlab_shell_ssh_port]
   }
 
   source_ranges = coalescelist(var.ssh_allowed_ingress_cidr_blocks, var.default_allowed_ingress_cidr_blocks)
@@ -31,7 +37,7 @@ resource "google_compute_firewall" "gitlab_ssh" {
 }
 
 resource "google_compute_firewall" "ssh" {
-  count   = var.setup_external_ips ? 1 : 0
+  count   = (var.setup_external_ips || length(var.external_ssh_allowed_ingress_cidr_blocks) > 0) ? 1 : 0
   name    = "${var.prefix}-ssh"
   network = local.vpc_name
 
@@ -49,6 +55,7 @@ resource "google_compute_firewall" "ssh" {
 }
 
 resource "google_compute_firewall" "icmp" {
+  count   = (var.setup_external_ips || length(var.icmp_allowed_ingress_cidr_blocks) > 0) ? 1 : 0
   name    = "${var.prefix}-icmp"
   network = local.vpc_name
 
@@ -92,4 +99,27 @@ resource "google_compute_firewall" "internal" {
 
   priority      = 65534
   source_ranges = [data.google_compute_subnetwork.selected[0].ip_cidr_range]
+}
+
+resource "google_compute_firewall" "internal_peer" {
+  count   = local.create_network && var.create_network_peer_subnet_cidr_block != null ? 1 : 0
+  name    = "${var.prefix}-internal-peer"
+  network = local.vpc_name
+
+  description = "Allow internal traffic on the ${local.vpc_name} network from peer network with cidr block ${var.create_network_peer_subnet_cidr_block}"
+
+  # kics: Terraform GCP - RDP Access Is Not Restricted - False positive, source CIDR is locked down
+  # kics-scan ignore-block
+  allow {
+    protocol = "tcp"
+    ports    = ["0-65535"]
+  }
+
+  allow {
+    protocol = "udp"
+    ports    = ["0-65535"]
+  }
+
+  priority      = 65534
+  source_ranges = [var.create_network_peer_subnet_cidr_block]
 }

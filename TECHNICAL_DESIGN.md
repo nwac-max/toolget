@@ -142,14 +142,22 @@ In the future we might consider breaking select code down into more modules for 
 
 #### Version Support
 
-We support Terraform versions from `1.*` onwards. From time to time we may bump up this minimum supported version as required with adequate notice to users.
+The latest Terraform version we support is noted [here in the documentation](README.md#requirements).
 
 #### Styling
 
-- Terraform code should follow the [Terraform Style Conventions](https://www.terraform.io/docs/language/syntax/style.html). All code should pass a `terraform fmt` check (automatically checked in CI).
+- Terraform code should follow the [Terraform Style Conventions](https://developer.hashicorp.com/terraform/language/style). All code should pass a `terraform fmt` check (automatically checked in CI).
 - Terraform code should pass the project's lint checks. We utilize [`tflint`](https://github.com/terraform-linters/tflint) and a customized [rules list](.tflint.hcl).
 - Variables should be set in the relevant `variables.tf` file for the module.
 - All names in both resources and variables should follow the [Snake Case](https://en.wikipedia.org/wiki/Snake_case) naming convention.
+
+#### Variable Defaults (`null`)
+
+For any variables we add in Terraform for the Providers we use, we use [`null` values](https://developer.hashicorp.com/terraform/language/expressions/types#null) first as a rule.
+
+In Terraform `null` is equivalent to something not being set at all and the Cloud Provider's default is then used instead gracefully. This in turn avoids it being set definitively in Terraform's state and avoids any clashes between Terraform, it's state and the Cloud Provider such as when a user changes a setting or if a Cloud Provider changes a default either in its Terraform Provider or directly on it's service(s).
+
+To put it another way setting a value, even if just a default, on this layer means Terraform expects full ownership of it moving forward and as a general rule this behaviour should only be invoked when necessary.
 
 ### Ansible
 
@@ -189,7 +197,11 @@ For the Toolkit, variables must be placed in one of three places depending on th
 
 #### Version Support
 
-We support Ansible versions from `2.9.*` onwards. From time to time we may bump up this minimum supported version as required with adequate notice to users.
+The Toolkit will aim to support the latest actively maintained versions of the Ansible [community](https://docs.ansible.com/ansible/latest/reference_appendices/release_and_maintenance.html#ansible-community-changelogs) and [core](https://docs.ansible.com/ansible/latest/reference_appendices/release_and_maintenance.html#ansible-core-support-matrix) versions.
+
+Older versions that are still actively maintained are also supported but typically will reach end of life quickly due to the Ansible release cadence so it's recommended to always update to the latest version where possible.
+
+For the latest information, the [requirements section of the README](README.md#requirements) states what versions of Ansible are currently supported.
 
 #### Styling
 
@@ -203,10 +215,27 @@ We support Ansible versions from `2.9.*` onwards. From time to time we may bump 
 The following rules apply for Toolkit releases and support between them:
 
 - The Toolkit follows [Semantic Versions](https://semver.org/) where we release Major, Minor and Patch versions via [project releases](https://gitlab.com/gitlab-org/gitlab-environment-toolkit/-/releases).
-- Releases are not tied directly to GitLab versions, we currently support GitLab versions from `14.0` onwards.
+- Releases are not tied directly to GitLab versions, we currently support GitLab versions from `15.0` onwards.
 - Breaking changes such as minimum supported GitLab version may be changed in Major releases with adequate notice and an upgrade path given to users.
 - We aim to support Backwards Compatibility between minor releases. Although some small breaking changes may be added with adequate notice if the need is justified.
 - Backwards Compatibility is not guaranteed for in development code on the main branch.
+
+#### Support for New / Beta GitLab components
+
+As a general rule we only aim to add support for new or beta GitLab components once the feature has reached a good level of development maturity.
+
+Adding a component to GET is similar to adding one to the Reference Architectures and should happen quite far along in its development. The component requires a level of maturity as to answer the questions of how this is expected to run in production, which in turn drives the design in GET. We also require robust documentation on how to set up the component.
+
+Examples of maturity questions can be the following: 
+
+- Can the component work with both the Linux package (Omnibus) and Charts? 
+- What are the requirements to run in production with good performance? 
+- How does the component work in HA?
+- How does the component work in Geo setup?
+- What is the process for upgrading the component? Does it support Zero Downtime upgrades?
+- What is the [operational readiness](https://gitlab.com/gitlab-org/gitlab/-/blob/master/.gitlab/issue_templates/Operational%20Readiness.md?ref_type=heads) status of the component?
+
+Each new component addition request will be reviewed using this guidance along with any additional context.
 
 #### Prefer Custom Config for GitLab variables
 

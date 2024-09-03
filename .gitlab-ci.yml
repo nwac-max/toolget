@@ -3,18 +3,12 @@ include:
   - template: Jobs/Secret-Detection.latest.gitlab-ci.yml
   - template: Jobs/Container-Scanning.latest.gitlab-ci.yml
   - template: Jobs/SAST-IaC.latest.gitlab-ci.yml
-  - project: 'gitlab-org/quality/pipeline-common'
-    file:
-      - '/ci/danger-review.yml'
+  - component: ${CI_SERVER_FQDN}/gitlab-org/components/danger-review/danger-review@1.4.1
 
 stages:
   - test
   - upload
   - container_scan
-
-danger-review:
-  variables:
-    GITLAB_DANGERFILES_VERSION: "~> 3.0"
 
 #################################
 ##            RULES            ##
@@ -91,7 +85,8 @@ check:tflint:
     name: ghcr.io/terraform-linters/tflint:latest
     entrypoint: [""]
   script:
-    - find terraform/modules/* -type d -prune -not -path templates -print0 | xargs -0 -n1 -I % sh -c "printf '\n%\n' && tflint -c $PWD/.tflint.hcl --chdir %"
+    - cd terraform/modules
+    - tflint -c "$PWD/../../.tflint.hcl" --recursive
   rules:
     - !reference [.on_merge_request_and_merged_events_except_schedule_and_tag, rules]
 
@@ -111,18 +106,18 @@ check:ansible-lint:
 check:markdownlint:
   stage: test
   image:
-    name: node:lts-alpine3.14
+    name: node:lts-alpine3.19
     entrypoint: [ "" ]
   script:
     - npm add -g markdownlint markdownlint-cli
-    - markdownlint *.md docs/*.md
+    - markdownlint *.md docs/*.md --disable MD024
   rules:
     - !reference [.on_merge_request_and_merged_events_except_schedule_and_tag, rules]
 
-check:markdown-link-check:
+check:markdown-external-link-check:
   stage: test
   image:
-    name: ghcr.io/tcort/markdown-link-check:3.11.0
+    name: ghcr.io/tcort/markdown-link-check:3.12.2
     entrypoint: [""]
   script:
     - /src/markdown-link-check *.md docs/*.md
@@ -130,20 +125,17 @@ check:markdown-link-check:
     - !reference [.on_merge_request_and_merged_events_except_schedule_and_tag, rules]
   retry: 2
 
-# Does the requirements.txt install?
-check_requirements:
+check:markdown-internal-link-check:
   stage: test
-  image: python:3
+  image:
+    name: lycheeverse/lychee:latest-alpine
+    entrypoint: [""]
+  needs: []
   script:
-    - python -m venv get-python-env
-    - source ./get-python-env/bin/activate
-    - pip install -r ansible/requirements/requirements.txt
-    - ansible-galaxy install -r ansible/requirements/ansible-galaxy-requirements.yml
+    - lychee --offline --no-progress --include-fragments docs/**/*.md
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-      changes:
-        - ansible/requirements/requirements.txt
-        - ansible/requirements/ansible-galaxy-requirements.yml
+    - !reference [.on_merge_request_and_merged_events_except_schedule_and_tag, rules]
+  retry: 2
 
 ########################
 ##      Packages      ##
@@ -163,7 +155,7 @@ upload-terraform-module:
   stage: upload
   image: alpine
   services:
-    - docker:20-dind
+    - docker:26-dind
   variables:
     DOCKER_DRIVER: overlay2
     DOCKER_HOST: tcp://docker:2375
@@ -173,10 +165,25 @@ upload-terraform-module:
   tags:
     - docker
 
+check:docker-image:
+  stage: test
+  extends: .upload-docker-image-base
+  script:
+    - docker build -t $CI_REGISTRY_IMAGE:test .
+    - docker run --rm $CI_REGISTRY_IMAGE:test bash -c "ansible --version && gcloud --version && aws --version && az --version"
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes:
+        - Dockerfile
+        - .tool-versions
+        - ansible/requirements/requirements.txt
+        - ansible/requirements/ansible-galaxy-requirements.yml
+        - ansible/galaxy.yml
+
 upload-docker-image-dev:
   extends: .upload-docker-image-base
   script:
-    - docker build -t $CI_REGISTRY_IMAGE:dev .
+    - docker build --build-arg install_python_latest_pkgs=true -t $CI_REGISTRY_IMAGE:dev .
     - docker push $CI_REGISTRY_IMAGE:dev
   rules:
     - !reference [.on_default_branch, rules]

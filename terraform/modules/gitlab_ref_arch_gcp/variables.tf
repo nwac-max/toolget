@@ -3,6 +3,8 @@ variable "prefix" {
   type    = string
   default = null
 }
+
+# Geo
 variable "geo_site" {
   type    = string
   default = null
@@ -26,12 +28,17 @@ variable "default_disk_type" {
   type    = string
   default = "pd-standard"
 }
+variable "default_disk_kms_key" {
+  type    = string
+  default = null
+}
 
 variable "project" {
   type    = string
   default = null
 }
 
+# Service Accounts
 variable "service_account_prefix" {
   type    = string
   default = "gl"
@@ -41,11 +48,23 @@ variable "service_account_prefix" {
     error_message = "service_account_prefix must be 10 characters or less and only contain lowercase alphanumeric characters and dashes."
   }
 }
+# https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/google_service_account_iam#member/members
+variable "service_account_user_members" {
+  description = "List of optional identity members that will be assigned the Service Account User role on each created Service Account, which is required to attach the service accounts to resources. List must contain the identity running Terraform if given. If not given account running Terraform will be given sole access."
+
+  type    = list(string)
+  default = []
+}
+variable "custom_service_account_emails" {
+  description = "A map containing the custom service accounts email to be used. If not supplied, service accounts will be created"
+  type        = map(string)
+  default     = {}
+}
 
 # Object Storage
 variable "object_storage_buckets" {
   type    = list(string)
-  default = ["artifacts", "backups", "dependency-proxy", "lfs", "mr-diffs", "packages", "terraform-state", "uploads", "registry", "ci-secure-files"]
+  default = ["artifacts", "backups", "dependency-proxy", "lfs", "mr-diffs", "packages", "terraform-state", "uploads", "registry", "ci-secure-files", "pages"]
 }
 variable "object_storage_prefix" {
   type    = string
@@ -70,6 +89,10 @@ variable "object_storage_versioning" {
   type        = bool
   default     = false
 }
+variable "object_storage_kms_key" {
+  type    = string
+  default = null
+}
 
 # Machines
 variable "consul_node_count" {
@@ -85,6 +108,10 @@ variable "consul_disk_type" {
   default = null
 }
 variable "consul_disk_size" {
+  type    = string
+  default = null
+}
+variable "consul_disk_kms_key" {
   type    = string
   default = null
 }
@@ -109,6 +136,10 @@ variable "gitaly_disk_size" {
   type    = string
   default = "500"
 }
+variable "gitaly_disk_kms_key" {
+  type    = string
+  default = null
+}
 variable "gitaly_disks" {
   type    = list(any)
   default = []
@@ -127,6 +158,10 @@ variable "gitlab_nfs_disk_type" {
   default = null
 }
 variable "gitlab_nfs_disk_size" {
+  type    = string
+  default = null
+}
+variable "gitlab_nfs_disk_kms_key" {
   type    = string
   default = null
 }
@@ -151,9 +186,18 @@ variable "gitlab_rails_disk_size" {
   type    = string
   default = null
 }
+variable "gitlab_rails_disk_kms_key" {
+  type    = string
+  default = null
+}
 variable "gitlab_rails_disks" {
   type    = list(any)
   default = []
+}
+variable "gitlab_rails_external_ips" {
+  description = "List of External IPs to apply to GitLab Rails node"
+  type        = list(string)
+  default     = []
 }
 
 variable "haproxy_external_node_count" {
@@ -169,6 +213,10 @@ variable "haproxy_external_disk_type" {
   default = null
 }
 variable "haproxy_external_disk_size" {
+  type    = string
+  default = null
+}
+variable "haproxy_external_disk_kms_key" {
   type    = string
   default = null
 }
@@ -197,6 +245,10 @@ variable "haproxy_internal_disk_size" {
   type    = string
   default = null
 }
+variable "haproxy_internal_disk_kms_key" {
+  type    = string
+  default = null
+}
 variable "haproxy_internal_disks" {
   type    = list(any)
   default = []
@@ -215,6 +267,10 @@ variable "monitor_disk_type" {
   default = null
 }
 variable "monitor_disk_size" {
+  type    = string
+  default = null
+}
+variable "monitor_disk_kms_key" {
   type    = string
   default = null
 }
@@ -239,6 +295,10 @@ variable "opensearch_vm_disk_size" {
   type    = string
   default = "500"
 }
+variable "opensearch_vm_disk_kms_key" {
+  type    = string
+  default = null
+}
 variable "opensearch_vm_disks" {
   type    = list(any)
   default = []
@@ -257,6 +317,10 @@ variable "pgbouncer_disk_type" {
   default = null
 }
 variable "pgbouncer_disk_size" {
+  type    = string
+  default = null
+}
+variable "pgbouncer_disk_kms_key" {
   type    = string
   default = null
 }
@@ -281,6 +345,10 @@ variable "postgres_disk_size" {
   type    = string
   default = null
 }
+variable "postgres_disk_kms_key" {
+  type    = string
+  default = null
+}
 variable "postgres_disks" {
   type    = list(any)
   default = []
@@ -299,6 +367,10 @@ variable "praefect_disk_type" {
   default = null
 }
 variable "praefect_disk_size" {
+  type    = string
+  default = null
+}
+variable "praefect_disk_kms_key" {
   type    = string
   default = null
 }
@@ -323,6 +395,10 @@ variable "praefect_postgres_disk_size" {
   type    = string
   default = null
 }
+variable "praefect_postgres_disk_kms_key" {
+  type    = string
+  default = null
+}
 variable "praefect_postgres_disks" {
   type    = list(any)
   default = []
@@ -341,6 +417,10 @@ variable "redis_disk_type" {
   default = null
 }
 variable "redis_disk_size" {
+  type    = string
+  default = null
+}
+variable "redis_disk_kms_key" {
   type    = string
   default = null
 }
@@ -365,6 +445,10 @@ variable "redis_cache_disk_size" {
   type    = string
   default = null
 }
+variable "redis_cache_disk_kms_key" {
+  type    = string
+  default = null
+}
 variable "redis_cache_disks" {
   type    = list(any)
   default = []
@@ -383,6 +467,10 @@ variable "redis_persistent_disk_type" {
   default = null
 }
 variable "redis_persistent_disk_size" {
+  type    = string
+  default = null
+}
+variable "redis_persistent_disk_kms_key" {
   type    = string
   default = null
 }
@@ -407,6 +495,10 @@ variable "sidekiq_disk_size" {
   type    = string
   default = null
 }
+variable "sidekiq_disk_kms_key" {
+  type    = string
+  default = null
+}
 variable "sidekiq_disks" {
   type    = list(any)
   default = []
@@ -414,6 +506,57 @@ variable "sidekiq_disks" {
 
 # Kubernetes \ Helm
 
+## General
+variable "gke_location" {
+  type    = string
+  default = null
+}
+variable "gke_release_channel" {
+  type    = string
+  default = "STABLE"
+}
+variable "gke_gitlab_charts_namespace" {
+  type    = string
+  default = "default"
+}
+variable "gke_enable_workload_identity" {
+  type    = bool
+  default = false
+}
+variable "gke_deletion_protection" {
+  type    = bool
+  default = false
+}
+variable "gke_master_authorized_networks_config_cidr_blocks" {
+  type    = list(string)
+  default = []
+}
+variable "gke_database_encryption_key_name" {
+  type    = string
+  default = null
+}
+variable "gke_default_disk_kms_key" {
+  type    = string
+  default = null
+}
+
+### Private Cluster
+variable "gke_enable_private_nodes" {
+  type    = bool
+  default = false
+}
+variable "gke_enable_private_endpoint" {
+  description = "Toggle to only allow connections to the GKE Private endpoint. If false both Public and Private endpoints will be enabled."
+
+  type    = bool
+  default = false
+}
+variable "gke_master_ipv4_cidr_block" {
+  type    = string
+  default = "10.87.0.0/28"
+}
+
+## Nodes
 variable "webservice_node_pool_count" {
   type    = number
   default = 0
@@ -427,6 +570,10 @@ variable "webservice_node_pool_disk_type" {
   default = null
 }
 variable "webservice_node_pool_disk_size" {
+  type    = string
+  default = null
+}
+variable "webservice_node_pool_disk_kms_key" {
   type    = string
   default = null
 }
@@ -456,6 +603,10 @@ variable "sidekiq_node_pool_disk_size" {
   type    = string
   default = null
 }
+variable "sidekiq_node_pool_disk_kms_key" {
+  type    = string
+  default = null
+}
 ## Cluster Autoscaling (Optional)
 variable "sidekiq_node_pool_max_count" {
   type    = number
@@ -482,6 +633,19 @@ variable "supporting_node_pool_disk_size" {
   type    = string
   default = null
 }
+variable "supporting_node_pool_disk_kms_key" {
+  type    = string
+  default = null
+}
+## Cluster Autoscaling (Optional)
+variable "supporting_node_pool_max_count" {
+  type    = number
+  default = 0
+}
+variable "supporting_node_pool_min_count" {
+  type    = number
+  default = 0
+}
 
 # PaaS Services
 ## PostgreSQL (Cloud SQL)
@@ -495,7 +659,7 @@ variable "cloud_sql_postgres_edition" {
 }
 variable "cloud_sql_postgres_version" {
   type    = string
-  default = "POSTGRES_13"
+  default = "POSTGRES_14"
 }
 variable "cloud_sql_postgres_root_password" {
   type      = string
@@ -504,7 +668,7 @@ variable "cloud_sql_postgres_root_password" {
 }
 variable "cloud_sql_postgres_disk_type" {
   type    = string
-  default = "PD-HDD"
+  default = null
 }
 variable "cloud_sql_postgres_disk_size" {
   type    = number
@@ -514,18 +678,29 @@ variable "cloud_sql_postgres_availability_type" {
   type    = string
   default = null
 }
-variable "cloud_sql_postgres_require_ssl" {
-  type    = bool
-  default = false
+
+variable "cloud_sql_postgres_ssl_mode" {
+  type        = string
+  default     = null
+  description = "Configures the SSL mode for the instance"
 }
+
 variable "cloud_sql_postgres_encryption_key_name" {
   type    = string
   default = null
 }
+
 variable "cloud_sql_postgres_deletion_protection" {
   type    = bool
   default = false
 }
+
+variable "cloud_sql_postgres_params" {
+  description = "Additional Cloud SQL parameter group settings"
+  type        = map(any)
+  default     = {}
+}
+
 variable "cloud_sql_postgres_backup_configuration" {
   type = object({
     enabled = optional(bool)
@@ -541,6 +716,7 @@ variable "cloud_sql_postgres_backup_configuration" {
 
   default = {}
 }
+
 variable "cloud_sql_postgres_maintenance_window" {
   type = object({
     day          = optional(number)
@@ -575,7 +751,7 @@ variable "cloud_sql_praefect_postgres_edition" {
 }
 variable "cloud_sql_praefect_postgres_version" {
   type    = string
-  default = "POSTGRES_13"
+  default = "POSTGRES_14"
 }
 variable "cloud_sql_praefect_postgres_root_password" {
   type      = string
@@ -590,10 +766,13 @@ variable "cloud_sql_praefect_postgres_disk_size" {
   type    = number
   default = 100
 }
-variable "cloud_sql_praefect_postgres_require_ssl" {
-  type    = bool
-  default = null
+
+variable "cloud_sql_praefect_postgres_ssl_mode" {
+  type        = string
+  default     = null
+  description = "Configures the SSL mode for the instance"
 }
+
 variable "cloud_sql_praefect_postgres_deletion_protection" {
   type    = bool
   default = false
@@ -605,6 +784,11 @@ variable "cloud_sql_praefect_postgres_availability_type" {
 variable "cloud_sql_praefect_postgres_encryption_key_name" {
   type    = string
   default = null
+}
+variable "cloud_sql_praefect_postgres_params" {
+  description = "Additional Cloud SQL Praefect parameter group settings"
+  type        = map(any)
+  default     = {}
 }
 variable "cloud_sql_praefect_postgres_backup_configuration" {
   type = object({
@@ -643,11 +827,15 @@ variable "memorystore_redis_memory_size_gb" {
 }
 variable "memorystore_redis_version" {
   type    = string
-  default = "REDIS_6_X"
+  default = "REDIS_7_0"
 }
 variable "memorystore_redis_transit_encryption_mode" {
   type    = string
   default = "DISABLED"
+}
+variable "memorystore_redis_customer_managed_key" {
+  type    = string
+  default = null
 }
 variable "memorystore_redis_weekly_maintenance_window_day" {
   type    = string
@@ -672,6 +860,10 @@ variable "memorystore_redis_cache_version" {
   default = null
 }
 variable "memorystore_redis_cache_transit_encryption_mode" {
+  type    = string
+  default = null
+}
+variable "memorystore_redis_cache_customer_managed_key" {
   type    = string
   default = null
 }
@@ -701,6 +893,10 @@ variable "memorystore_redis_persistent_transit_encryption_mode" {
   type    = string
   default = null
 }
+variable "memorystore_redis_persistent_customer_managed_key" {
+  type    = string
+  default = null
+}
 variable "memorystore_redis_persistent_weekly_maintenance_window_day" {
   type    = string
   default = null
@@ -710,60 +906,23 @@ variable "memorystore_redis_persistent_weekly_maintenance_window_start_time" {
   default = []
 }
 
-## Cluster Autoscaling (Optional)
-variable "supporting_node_pool_max_count" {
-  type    = number
-  default = 0
-}
-variable "supporting_node_pool_min_count" {
-  type    = number
-  default = 0
-}
-
-variable "cluster_release_channel" {
-  type    = string
-  default = "STABLE"
-}
-variable "cluster_enable_workload_identity" {
-  type    = bool
-  default = false
-}
-
 # Networking
-## Create new network
+## Created network
 variable "create_network" {
   type    = bool
   default = false
 }
-
-## Default network
-variable "default_allowed_ingress_cidr_blocks" {
-  type    = list(string)
-  default = ["0.0.0.0/0"]
+variable "create_network_subnet_cidr_block" {
+  type    = string
+  default = "10.86.0.0/16"
 }
-
-variable "http_allowed_ingress_cidr_blocks" {
-  type    = list(any)
-  default = []
+variable "create_network_peer" {
+  type    = string
+  default = null
 }
-
-variable "ssh_allowed_ingress_cidr_blocks" {
-  type    = list(any)
-  default = []
-}
-
-variable "external_ssh_port" {
-  type    = number
-  default = 2222
-}
-variable "external_ssh_allowed_ingress_cidr_blocks" {
-  type    = list(any)
-  default = []
-}
-
-variable "icmp_allowed_ingress_cidr_blocks" {
-  type    = list(any)
-  default = []
+variable "create_network_peer_subnet_cidr_block" {
+  type    = string
+  default = null
 }
 
 ## Existing network
@@ -775,10 +934,6 @@ variable "subnet_name" {
   type    = string
   default = "default"
 }
-variable "subnet_cidr" {
-  type    = string
-  default = "10.86.0.0/16"
-}
 
 ## External IPs
 variable "setup_external_ips" {
@@ -788,11 +943,44 @@ variable "setup_external_ips" {
 
 ## Zones
 variable "zones" {
+  description = "Zones to use for all resources."
+
   type    = list(any)
   default = null
 }
-variable "kubernetes_zones" {
+variable "gke_zones" {
+  description = "Zones to use for all GKE resources. Overrides var.zones if present."
+
   type    = list(any)
+  default = null
+}
+
+## Security Groups
+variable "default_allowed_ingress_cidr_blocks" {
+  type    = list(string)
+  default = ["0.0.0.0/0"]
+}
+
+variable "http_allowed_ingress_cidr_blocks" {
+  type    = list(any)
+  default = []
+}
+variable "ssh_allowed_ingress_cidr_blocks" {
+  type    = list(any)
+  default = []
+}
+
+variable "external_ssh_allowed_ingress_cidr_blocks" {
+  type    = list(any)
+  default = []
+}
+variable "icmp_allowed_ingress_cidr_blocks" {
+  type    = list(any)
+  default = []
+}
+
+variable "gitlab_shell_ssh_port" {
+  type    = number
   default = null
 }
 
@@ -810,4 +998,46 @@ variable "allow_stopping_for_update" {
 variable "machine_secure_boot" {
   type    = bool
   default = false
+}
+
+## Deprecated - To be removed in 4.0.0
+variable "cluster_release_channel" {
+  description = "Deprecated. Replaced by gke_release_channel."
+
+  type    = string
+  default = null
+}
+variable "cluster_enable_workload_identity" {
+  description = "Deprecated. Replaced by gke_enable_workload_identity."
+
+  type    = bool
+  default = false
+}
+variable "kubernetes_zones" {
+  description = "Deprecated. Replaced by gke_zones."
+
+  type    = list(any)
+  default = null
+}
+variable "cloud_sql_postgres_require_ssl" {
+  type        = bool
+  default     = false
+  description = "Deprecated. Replaced by cloud_sql_postgres_ssl_mode"
+}
+variable "cloud_sql_praefect_postgres_require_ssl" {
+  type        = bool
+  default     = false
+  description = "Deprecated. Replaced by cloud_sql_praefect_postgres_ssl_mode"
+}
+
+variable "external_ssh_port" {
+  type        = number
+  default     = 2222
+  description = "Deprecated. Replaced by gitlab_shell_ssh_port"
+}
+
+variable "subnet_cidr" {
+  type        = string
+  default     = null
+  description = "Deprecated. Replaced by create_network_subnet_cidr_block"
 }

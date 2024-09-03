@@ -8,16 +8,20 @@ module "redis" {
 
   machine_type  = var.redis_machine_type
   machine_image = var.machine_image
-  disk_size     = coalesce(var.redis_disk_size, var.default_disk_size)
-  disk_type     = coalesce(var.redis_disk_type, var.default_disk_type)
-  disks         = var.redis_disks
+
+  disk_size    = coalesce(var.redis_disk_size, var.default_disk_size)
+  disk_type    = coalesce(var.redis_disk_type, var.default_disk_type)
+  disk_kms_key = var.redis_disk_kms_key != null ? var.redis_disk_kms_key : var.default_disk_kms_key
+  disks        = var.redis_disks
 
   vpc               = local.vpc_name
   subnet            = local.subnet_name
   zones             = var.zones
   setup_external_ip = var.setup_external_ips
 
-  service_account_prefix = var.service_account_prefix
+  service_account_prefix       = var.service_account_prefix
+  service_account_user_members = var.service_account_user_members
+  custom_service_account_email = lookup(var.custom_service_account_emails, "redis", null)
 
   geo_site       = var.geo_site
   geo_deployment = var.geo_deployment
@@ -44,16 +48,20 @@ module "redis_cache" {
 
   machine_type  = var.redis_cache_machine_type
   machine_image = var.machine_image
-  disk_size     = coalesce(var.redis_cache_disk_size, var.default_disk_size)
-  disk_type     = coalesce(var.redis_cache_disk_type, var.default_disk_type)
-  disks         = var.redis_cache_disks
+
+  disk_size    = coalesce(var.redis_cache_disk_size, var.default_disk_size)
+  disk_type    = coalesce(var.redis_cache_disk_type, var.default_disk_type)
+  disk_kms_key = var.redis_cache_disk_kms_key != null ? var.redis_cache_disk_kms_key : var.default_disk_kms_key
+  disks        = var.redis_cache_disks
 
   vpc               = local.vpc_name
   subnet            = local.subnet_name
   zones             = var.zones
   setup_external_ip = var.setup_external_ips
 
-  service_account_prefix = var.service_account_prefix
+  service_account_prefix       = var.service_account_prefix
+  service_account_user_members = var.service_account_user_members
+  custom_service_account_email = lookup(var.custom_service_account_emails, "redis-cache", null)
 
   geo_site       = var.geo_site
   geo_deployment = var.geo_deployment
@@ -78,16 +86,20 @@ module "redis_persistent" {
 
   machine_type  = var.redis_persistent_machine_type
   machine_image = var.machine_image
-  disk_size     = coalesce(var.redis_persistent_disk_size, var.default_disk_size)
-  disk_type     = coalesce(var.redis_persistent_disk_type, var.default_disk_type)
-  disks         = var.redis_persistent_disks
+
+  disk_size    = coalesce(var.redis_persistent_disk_size, var.default_disk_size)
+  disk_type    = coalesce(var.redis_persistent_disk_type, var.default_disk_type)
+  disk_kms_key = var.redis_persistent_disk_kms_key != null ? var.redis_persistent_disk_kms_key : var.default_disk_kms_key
+  disks        = var.redis_persistent_disks
 
   vpc               = local.vpc_name
   subnet            = local.subnet_name
   zones             = var.zones
   setup_external_ip = var.setup_external_ips
 
-  service_account_prefix = var.service_account_prefix
+  service_account_prefix       = var.service_account_prefix
+  service_account_user_members = var.service_account_user_members
+  custom_service_account_email = lookup(var.custom_service_account_emails, "redis-persistent", null)
 
   geo_site       = var.geo_site
   geo_deployment = var.geo_deployment

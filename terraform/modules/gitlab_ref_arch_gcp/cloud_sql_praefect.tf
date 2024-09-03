@@ -1,3 +1,10 @@
+locals {
+  # https://docs.gitlab.com/ee/administration/troubleshooting/postgresql.html#database-deadlocks
+  # statement_timeout setting not available on GCP Cloud SQL
+  cloud_sql_praefect_postgres_default_params = { password_encryption = "scram-sha-256", log_min_duration_statement = 1000, idle_in_transaction_session_timeout = 60000, deadlock_timeout = 5000 }
+  cloud_sql_praefect_postgres_ssl_mode       = var.cloud_sql_praefect_postgres_require_ssl ? "TRUSTED_CLIENT_CERTIFICATE_REQUIRED" : var.cloud_sql_praefect_postgres_ssl_mode
+}
+
 resource "google_sql_database_instance" "gitlab_praefect" {
   count = var.cloud_sql_praefect_postgres_machine_tier != "" ? 1 : 0
 
@@ -18,16 +25,16 @@ resource "google_sql_database_instance" "gitlab_praefect" {
     ip_configuration {
       ipv4_enabled    = false
       private_network = local.create_network ? google_compute_network.gitlab_vpc[0].id : data.google_compute_network.gitlab_network.id
-      require_ssl     = var.cloud_sql_praefect_postgres_require_ssl
+      ssl_mode        = local.cloud_sql_praefect_postgres_ssl_mode
+      require_ssl     = local.cloud_sql_praefect_postgres_ssl_mode == "TRUSTED_CLIENT_CERTIFICATE_REQUIRED" ? true : null
     }
 
-    database_flags {
-      name  = "password_encryption"
-      value = "scram-sha-256"
-    }
-    database_flags {
-      name  = "log_min_duration_statement"
-      value = 1000
+    dynamic "database_flags" {
+      for_each = merge(local.cloud_sql_praefect_postgres_default_params, var.cloud_sql_praefect_postgres_params)
+      content {
+        name  = database_flags.key
+        value = database_flags.value
+      }
     }
 
     dynamic "backup_configuration" {
@@ -37,6 +44,8 @@ resource "google_sql_database_instance" "gitlab_praefect" {
         enabled = var.cloud_sql_praefect_postgres_backup_configuration["enabled"]
 
         start_time = var.cloud_sql_praefect_postgres_backup_configuration["start_time"]
+
+        location = var.cloud_sql_praefect_postgres_backup_configuration["location"]
 
         point_in_time_recovery_enabled = var.cloud_sql_praefect_postgres_backup_configuration["point_in_time_recovery_enabled"]
         transaction_log_retention_days = var.cloud_sql_praefect_postgres_backup_configuration["transaction_log_retention_days"]
@@ -67,6 +76,14 @@ resource "google_sql_database_instance" "gitlab_praefect" {
 
   deletion_protection = var.cloud_sql_praefect_postgres_deletion_protection
   encryption_key_name = var.cloud_sql_praefect_postgres_encryption_key_name
+
+  lifecycle {
+    ignore_changes = [
+      # Can only be set for new instances so ignore any subsequent changes
+      encryption_key_name,
+      settings[0].disk_type
+    ]
+  }
 
   depends_on = [
     google_service_networking_connection.gitlab_private_service_access[0]

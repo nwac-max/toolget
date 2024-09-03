@@ -1,5 +1,9 @@
 geo_primary_is_multi_node: "{{ geo_primary_site_group_name + '_postgres_primary' in groups or postgres_external }}"
 geo_secondary_is_multi_node: "{{ geo_secondary_site_group_name + '_postgres_primary' in groups or postgres_external }}"
+geo_primary_postgres_is_ha: "{{ geo_primary_site_group_name + '_postgres_secondary' in groups or postgres_external }}"
+geo_secondary_postgres_is_ha: "{{ geo_secondary_site_group_name + '_postgres_secondary' in groups or postgres_external }}"
+
+geo_primary_postgres_count: "{{ (groups[geo_primary_site_group_name + '_postgres_primary'] | length) + (groups[geo_primary_site_group_name + '_postgres_secondary'] | length) }}"
 
 geo_secondary_site_postgres_primary_nodename: "{{ (groups[geo_secondary_site_postgres_group_name] | map('extract', hostvars, ['ansible_nodename']) | join('')) }}"
 
@@ -16,13 +20,26 @@ gitlab_charts_repo_url: "https://charts.gitlab.io/"
 geo_primary_site_prefix: ""
 geo_primary_site_gcp_project: ""
 geo_primary_site_gcp_zone: ""
+geo_primary_site_gcp_gke_location: "{{ geo_primary_site_gcp_zone }}"
 geo_primary_site_aws_region: ""
 geo_secondary_site_prefix: ""
 geo_secondary_site_gcp_project: ""
 geo_secondary_site_gcp_zone: ""
+geo_secondary_site_gcp_gke_location: "{{ geo_secondary_site_gcp_zone }}"
 geo_secondary_site_aws_region: ""
 
-geo_primary_registry_url: "https://registry.{{ geo_primary_external_url | regex_replace('^https?:\/\/') }}"
-geo_secondary_registry_url: "https://registry.{{ geo_secondary_external_url | regex_replace('^https?:\/\/') }}"
-
 geo_run_patroni_workaround: true
+
+gitlab_charts_show_values: false
+
+geo_primary_postgres_host: "{{ internal_lb_host if geo_primary_postgres_is_ha else geo_primary_site_postgres_int_ip }}"
+
+geo_secondary_site_count: "{{ geo_replication_slot_modifier if geo_replication_slot_modifier > 2 else geo_max_replication_slots }}"
+
+geo_primary_replication_slots: ["geo_secondary"]
+geo_primary_slot_name: "geo_secondary"
+
+# Depricated
+# Deprecated - TODO Remove in 4.x
+geo_max_replication_slots: 1
+geo_replication_slot_modifier: 2

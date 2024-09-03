@@ -8,16 +8,20 @@ module "monitor" {
 
   machine_type  = var.monitor_machine_type
   machine_image = var.machine_image
-  disk_size     = coalesce(var.monitor_disk_size, var.default_disk_size)
-  disk_type     = coalesce(var.monitor_disk_type, var.default_disk_type)
-  disks         = var.monitor_disks
+
+  disk_size    = coalesce(var.monitor_disk_size, var.default_disk_size)
+  disk_type    = coalesce(var.monitor_disk_type, var.default_disk_type)
+  disk_kms_key = var.monitor_disk_kms_key != null ? var.monitor_disk_kms_key : var.default_disk_kms_key
+  disks        = var.monitor_disks
 
   vpc               = local.vpc_name
   subnet            = local.subnet_name
   zones             = var.zones
   setup_external_ip = var.setup_external_ips
 
-  service_account_prefix = var.service_account_prefix
+  service_account_prefix       = var.service_account_prefix
+  service_account_user_members = var.service_account_user_members
+  custom_service_account_email = lookup(var.custom_service_account_emails, "monitor", null)
 
   geo_site       = var.geo_site
   geo_deployment = var.geo_deployment

@@ -9,10 +9,13 @@
 - [GitLab Environment Toolkit - Advanced - Component Cloud Services / Custom (Load Balancers, PostgreSQL, Redis)](environment_advanced_services.md)
 - [GitLab Environment Toolkit - Advanced - SSL](environment_advanced_ssl.md)
 - [GitLab Environment Toolkit - Advanced - Network Setup](environment_advanced_network.md)
-- [GitLab Environment Toolkit - Advanced - Geo](environment_advanced_geo.md)
 - [GitLab Environment Toolkit - Advanced - Monitoring](environment_advanced_monitoring.md)
 - [GitLab Environment Toolkit - Upgrades (Toolkit, Environment)](environment_upgrades.md)
 - [GitLab Environment Toolkit - Considerations After Deployment - Backups, Security](environment_post_considerations.md)
+- [GitLab Environment Toolkit - Geo](geo/README.md)
+  - [GitLab Environment Toolkit - Geo - Provisioning the environment with Terraform](geo/geo_provision.md)
+  - [GitLab Environment Toolkit - Geo - Configuring the environment with Ansible](geo/geo_configure.md)
+  - [GitLab Environment Toolkit - Geo - Advanced](geo/geo_advanced.md)
 - [GitLab Environment Toolkit - Troubleshooting](environment_troubleshooting.md)
 
 With [Ansible](https://docs.ansible.com/ansible/latest/index.html), you can automatically configure provisioned machines.
@@ -67,9 +70,11 @@ Hopefully with this overview its clearer how Ansible in the Toolkit works. Below
 
 ## 1. Install Ansible
 
-The Toolkit requires Ansible to be installed. We follow the [Ansible lifecycle](https://docs.ansible.com/ansible/latest/reference_appendices/release_and_maintenance.html#ansible-community-changelogs) and aim to support the latest maintained version, in this case Ansible `7.0` or higher (`ansible-core 2.14`).
+The Toolkit requires Ansible to be installed. We follow the [Ansible lifecycle](https://docs.ansible.com/ansible/latest/reference_appendices/release_and_maintenance.html#ansible-community-changelogs) and aim to support the latest maintained version, in this case Ansible `10.0` or higher (`ansible-core 2.17`).
 
-:information_source:&nbsp; Ansible itself typically has requirements on what Python version is installed on the control node. Whatever version you chose will have a corresponding Python version requirement. **For Ansible `8.x` (`ansible-core 2.15`), [Python `3.9` or higher is required](https://docs.ansible.com/ansible/latest/installation_guide/intro_installation.html#control-node-requirements)**. Note that this Python requirement also applies to the box actually running Ansible and not for the target boxes - Typically the latest available version from the OS is sufficient for the latter.
+:information_source:&nbsp; Ansible itself typically has requirements on what Python version is installed on the control node. Whatever version you chose will have a corresponding Python version requirement. **For Ansible `10.x` (`ansible-core 2.17`), [Python `3.10` or higher is required](https://docs.ansible.com/ansible/latest/installation_guide/intro_installation.html#control-node-requirements)**. Note that this Python requirement only applies to the box actually running Ansible and not for the target boxes - Typically the latest available version from the OS is sufficient for the latter.
+
+:information_source:&nbsp; For RHEL 8 / Amazon Linux 2 targets an older version of Ansible is required due to Ansible support removal. See [this section for more information](environment_troubleshooting.md#deprecation-ansible-support-for-rhel-8--amazon-linux-2-targets-from-release-100-ansible-core-217).
 
 When choosing an [Ansible control node](https://docs.ansible.com/ansible/latest/installation_guide/intro_installation.html#control-node-requirements), we recommend that it's in the same or near location as the environment being built to avoid network slowdown. Additionally, if you plan to use a cloud machine as a control node it is _not_ recommended to use [burstable instances](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/burstable-performance-instances.html) as they can lead to inconsistent behaviour.
 
@@ -203,14 +208,14 @@ compose:
 
 Finally, the last thing to configure is authentication. This is required to allow Ansible to access GCP to build its dynamic inventory.
 
-Ansible provides several ways to authenticate with [GCP](https://docs.ansible.com/ansible/latest/scenario_guides/guide_gce.html#credentials), you can select any method that is desired.
+Ansible provides several ways to authenticate with [GCP](https://docs.ansible.com/ansible/9/scenario_guides/guide_gce.html#credentials), you can select any method that is desired.
 
 All the methods given involve the Service Account file you generated previously. We've found the authentication methods that work best with the Toolkit in terms of ease of use are as follows:
 
-- `GCP_SERVICE_ACCOUNT_FILE` environment variable - Particularly useful with CI pipelines, the variable should be set to the local path of the Service Account file.
-  - Note that the `GCP_AUTH_KIND` variable also needs to be set to `serviceaccount` for this authentication method.
-- `gcloud` login - Authentication can also occur automatically through the [`gcloud`](https://cloud.google.com/sdk/gcloud/reference/auth/application-default) command line tool. Make sure the user that's logged in has access to the Project.
-  - Note that the `GCP_AUTH_KIND` variable also needs to be set to `application` for this authentication method.
+- `GCP_SERVICE_ACCOUNT_FILE` environment variable - Particularly useful with CI pipelines, the variable should be set to the local path of the Service Account key file.
+  - Note that the `GCP_AUTH_KIND` environment variable also needs to be set to `serviceaccount` for this authentication method.
+- `gcloud` login - Authentication can also occur automatically through the [`gcloud`](https://cloud.google.com/sdk/gcloud/reference/auth/application-default) command line tool. To log in with the Service Account you created earlier the [`activate-service-account`](https://cloud.google.com/sdk/gcloud/reference/auth/activate-service-account) command is available.
+  - Note that the `GCP_AUTH_KIND` environment variable also needs to be set to `application` for this authentication method.
 
 Alternatively, instead of setting `GCP_AUTH_KIND`, you can add `auth_kind` to your Inventory config file to specify which authentication method you'd like to use.
 
@@ -223,7 +228,7 @@ The config file for this plugin which requires the naming convention `*.aws_ec2.
 ```yaml
 plugin: aws_ec2
 regions:
-  - us-east-1
+  - <region>
 filters:
   tag:gitlab_node_prefix: <prefix> # Same prefix set in Terraform
 keyed_groups:
@@ -235,8 +240,8 @@ hostnames:
   # List host by name instead of the default public ip
   - tag:Name
 compose:
-  # Set to public_ip_address to connect from outwith the network
-  # Set to private_ip_address to connect from within the network
+  # Set to 'public_ip_address' to make Ansible SSH into the public IP address of the hosts.
+  # Set to 'private_ip_address' to use the private (non-internet routable) IP addresses for the hosts.
   # (note: this does not modify inventory_hostname, which is set via I(hostnames))
   ansible_host: public_ip_address
 ```
@@ -292,7 +297,7 @@ Finally, the last thing to configure is authentication. This is required to allo
 
 Ansible provides several ways to authenticate with [Azure](https://docs.ansible.com/ansible/latest/collections/azure/azcollection/azure_rm_inventory.html#parameter-auth_source), you can select any method that is desired.
 
-If you are planning to run the toolkit locally, use [Azure CLI](https://docs.microsoft.com/en-us/cli/azure/install-azure-cli) authentication method; The credentials will be sourced from the Azure CLI profile. Otherwise, you can use either [Service Principal Credentials](https://docs.ansible.com/ansible/latest/scenario_guides/guide_azure.html#using-service-principal) or [Active Directory Username/Password](https://docs.ansible.com/ansible/latest/scenario_guides/guide_azure.html#using-active-directory-username-password). Refer to [Authenticating to Azure](https://docs.ansible.com/ansible/latest/scenario_guides/guide_azure.html#authenticating-with-azure) documentation for details. Once you have selected the authentication method and obtained the credentials you may export them as [Environment Variables](https://docs.ansible.com/ansible/latest/scenario_guides/guide_azure.html#using-environment-variables) following the Ansible instructions for the specific authentication type.
+If you are planning to run the toolkit locally, use [Azure CLI](https://docs.microsoft.com/en-us/cli/azure/install-azure-cli) authentication method; The credentials will be sourced from the Azure CLI profile. Otherwise, you can use either [Service Principal Credentials](https://docs.ansible.com/ansible/9/scenario_guides/guide_azure.html#using-service-principal) or [Active Directory Username/Password](https://docs.ansible.com/ansible/9/scenario_guides/guide_azure.html#using-active-directory-username-password). Refer to [Authenticating to Azure](https://docs.ansible.com/ansible/9/scenario_guides/guide_azure.html#authenticating-with-azure) documentation for details. Once you have selected the authentication method and obtained the credentials you may export them as [Environment Variables](https://docs.ansible.com/ansible/9/scenario_guides/guide_azure.html#using-environment-variables) following the Ansible instructions for the specific authentication type.
 
 ### Configure Variables
 
@@ -302,7 +307,7 @@ The structure of these files are flexible, ansible will merge all YAML files tha
 
 - `vars.yml` - Contains all main config specific to the environment such as connection details, component settings, passwords and more.
 
-#### Environment Config - `vars.yml`
+#### Environment Config: `vars.yml`
 
 Starting with the main environment config file, `vars.yml`, which should be **saved in the same folder as the Dynamic Inventory file**, e.g. `ansible/environments/<env_name>/inventory`. This is important as Ansible will load this file alongside the Dynamic Inventory file at runtime to get all the variables.
 
@@ -315,7 +320,7 @@ all:
     ansible_user: "<ssh_username>"
     ansible_ssh_private_key_file: "<private_ssh_key_path>"
 
-    # Cloud Settings, available options: gcp, aws, azure
+    # Cloud Settings, available options: gcp, aws, azure, none
     cloud_provider: "gcp"
 
     # GCP only settings
@@ -361,6 +366,8 @@ Cloud settings are specific config relating to the cloud provider is running on.
 - `cloud_provider` - Toolkit specific variable, used to dynamically configure cloud provider specific areas such as Object Storage. Should be set to `gcp`, `aws` or `azure`.
 - `gcp_project` **_GCP only_** - ID of the GCP project. Note this must be the Project's unique ID and not just the name
 - `aws_region`  **_AWS only_** - AWS region the environment will run in.
+- `aws_s3_endpoint` **_AWS only_** - A specific service endpoint for S3 transactions. If not specified, AWS uses the default regional endpoint. See [AWS S3 endpoint documentation](https://docs.aws.amazon.com/general/latest/gr/rande.html) for more details.
+
 - `storage_account_name` **_Azure only_** - The name of the storage account previously created in the [Setup Terraform State Storage - Azure Blob Storage](environment_prep.md#4-setup-terraform-state-storage-azure-blob-storage) step.
 - `storage_access_key` **_Azure only_** - The access key of the storage account previously obtained in the [Setup Terraform State Storage - Azure Blob Storage](environment_prep.md#4-setup-terraform-state-storage-azure-blob-storage) step.
 
@@ -408,7 +415,7 @@ The main method for installing the GitLab Omnibus package is from the [official 
 
 This method can be customised in several ways via the following variables in your [`vars.yml`](#environment-config-varsyml) file as follows:
 
-- `gitlab_version` - Sets the GitLab version to be installed from the repo. This should be set to the full semantic version, e.g. `14.0.0`. If left unset the Toolkit will look to install the latest version. Optional, default is `''`.
+- `gitlab_version` - Sets the GitLab version to be installed from the repo. This should be set to the full semantic version, e.g. `14.0.0`. If left unset the Toolkit will look to install the latest version. Optional, default is `''`. Can also be specified via the environment variable `GITLAB_VERSION`.
 - `gitlab_edition` - Sets the GitLab edition to install, i.e. CE or EE. If left unset the Toolkit will look to install the EE edition as recommended for the Reference Architectures. Note that several components of the GitLab architecture are only available in the EE package such as Consul, PgBouncer and Patroni (Postgres HA), CE can only be configured on environments that don't have these components such as the [1k](https://docs.gitlab.com/ee/administration/reference_architectures/1k_users.html) and [2k](https://docs.gitlab.com/ee/administration/reference_architectures/2k_users.html) Reference Architectures. Optional, default is `gitlab-ee`.
 - `gitlab_repo_script_url` - The URL of the installation script to use to set up the repo. Should only be changed if a custom repo is to be used. Optional, defaults to the official GitLab repository installation script for the selected `gitlab_edition` and OS. Can also be specified via the environment variable `GITLAB_REPO_SCRIPT_URL`.
 - `gitlab_repo_package` - The full name of the GitLab package to be installed from the repo. Should only be changed if a custom package is to be used. Optional, defaults to the official package name for the selected `gitlab_edition` and `gitlab_version` (if specified). Can also be specified via the environment variable `GITLAB_REPO_PACKAGE`.
@@ -538,7 +545,7 @@ After the config has been set up you're now ready to configure the environment. 
     ```
 
     - Note that we pass the whole inventory folder - `environments/10k/inventory`. This ensures Ansible reads all the files in the directory.
-    - If you only want to run a specific playbook & role against the respective VMs you can switch out `all.yml` and replace it with the intended playbook, e.g. `gitlab-rails.yml`
+    - If you only want to run a specific playbook & role against the respective VMs you can switch out `all.yml` and replace it with the intended playbook, e.g. `gitlab_rails.yml`
 
 The same commands are used when you wish to update an existing environment.
 

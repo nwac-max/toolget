@@ -4,7 +4,7 @@ terraform {
   required_providers {
     google = {
       source  = "hashicorp/google"
-      version = "~> 4.77"
+      version = "~> 5.12"
     }
   }
 }
@@ -24,10 +24,12 @@ resource "google_compute_instance" "gitlab" {
 
   boot_disk {
     initialize_params {
-      image = var.machine_image
-      size  = var.disk_size
-      type  = var.disk_type
+      image  = var.machine_image
+      size   = var.disk_size
+      type   = var.disk_type
+      labels = var.additional_labels
     }
+    kms_key_self_link = var.disk_kms_key
   }
 
   metadata = {
@@ -37,7 +39,7 @@ resource "google_compute_instance" "gitlab" {
   labels = merge({
     gitlab_node_prefix    = var.prefix
     gitlab_node_type      = var.node_type
-    gitlab_node_level     = var.label_secondaries == true ? (count.index == 0 ? "${var.node_type}-primary" : "${var.node_type}-secondary") : ""
+    gitlab_node_level     = var.label_secondaries == true ? (count.index == 0 ? "${var.node_type}-primary" : "${var.node_type}-secondary") : null
     gitlab_geo_site       = var.geo_site
     gitlab_geo_deployment = var.geo_deployment
     gitlab_geo_full_role  = var.geo_site == null ? null : (count.index == 0 ? "${var.geo_site}-${var.node_type}-primary" : "${var.geo_site}-${var.node_type}-secondary")
@@ -57,15 +59,8 @@ resource "google_compute_instance" "gitlab" {
   }
 
   service_account {
-    email  = google_service_account.gitlab[0].email
+    email  = module.google_service_account[0].email
     scopes = var.service_account_iam_scopes
-  }
-
-  lifecycle {
-    ignore_changes = [
-      min_cpu_platform,
-      boot_disk
-    ]
   }
 
   dynamic "attached_disk" {
@@ -75,12 +70,21 @@ resource "google_compute_instance" "gitlab" {
       device_name = attached_disk.value["device_name"]
     }
   }
+
+  lifecycle {
+    ignore_changes = [
+      min_cpu_platform,
+      boot_disk,
+    ]
+  }
 }
 
 locals {
   name_prefix = var.name_override == null ? "${var.prefix}-${var.node_type}" : var.name_override
 
   external_ips = length(var.external_ips) == 0 ? google_compute_address.gitlab[*].address : var.external_ips
+
+  setup_service_account_member_default = length(var.service_account_user_members) == 0 && var.custom_service_account_email == null
 
   node_data_disks = flatten([
     for i in range(var.node_count) :
@@ -97,24 +101,58 @@ locals {
 }
 
 ## Service Account
-resource "google_service_account" "gitlab" {
-  count = min(var.node_count, 1)
+### Default Terraform GCP user information to be passed for Service Account Members if none are given
+### Needed to grant permissions for Teraform user to in turn use that Service Account, i.e. Attach it to a VM or to allow SSH OS Login
+data "google_client_openid_userinfo" "current_userinfo" {
+  count = local.setup_service_account_member_default ? 1 : 0
+}
+
+module "google_service_account" {
+  source = "../gitlab_gcp_service_account"
+  count  = min(var.node_count, 1)
 
   account_id   = "${var.service_account_prefix}-${var.node_type}"
   display_name = local.name_prefix
+
+  service_account_profiles     = var.service_account_profiles
+  service_account_user_members = local.setup_service_account_member_default ? ["${strcontains(data.google_client_openid_userinfo.current_userinfo[0].email, "gserviceaccount") ? "serviceAccount" : "user"}:${data.google_client_openid_userinfo.current_userinfo[0].email}"] : var.service_account_user_members
+  custom_service_account_email = var.custom_service_account_email
 }
 
 ## Data Disks
 resource "google_compute_disk" "gitlab" {
   for_each = { for d in local.node_data_disks : "${d.device_name}-${d.node_num}" => d }
-  name     = "${local.name_prefix}-${each.value.device_name}-${each.value.node_num}"
-  type     = each.value.type
-  size     = each.value.size
-  zone     = each.value.zone
+
+  name = "${local.name_prefix}-${each.value.device_name}-${each.value.node_num}"
+  type = each.value.type
+  size = each.value.size
+  zone = each.value.zone
+
+  labels = var.additional_labels
+
+  dynamic "disk_encryption_key" {
+    for_each = range(var.disk_kms_key != null ? 1 : 0)
+
+    content {
+      kms_key_self_link = var.disk_kms_key
+    }
+  }
+
+  lifecycle {
+    ignore_changes = [
+      disk_encryption_key[0].kms_key_self_link
+    ]
+  }
 }
 
 ## External IP
 resource "google_compute_address" "gitlab" {
   count = length(var.external_ips) == 0 && var.setup_external_ip ? var.node_count : 0
   name  = "${local.name_prefix}-ip-${count.index + 1}"
+}
+
+## Refactors
+moved {
+  from = google_service_account.gitlab
+  to   = module.google_service_account[0].google_service_account.gitlab
 }

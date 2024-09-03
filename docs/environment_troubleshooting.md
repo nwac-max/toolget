@@ -9,10 +9,13 @@
 - [GitLab Environment Toolkit - Advanced - Component Cloud Services / Custom (Load Balancers, PostgreSQL, Redis)](environment_advanced_services.md)
 - [GitLab Environment Toolkit - Advanced - SSL](environment_advanced_ssl.md)
 - [GitLab Environment Toolkit - Advanced - Network Setup](environment_advanced_network.md)
-- [GitLab Environment Toolkit - Advanced - Geo](environment_advanced_geo.md)
 - [GitLab Environment Toolkit - Advanced - Monitoring](environment_advanced_monitoring.md)
 - [GitLab Environment Toolkit - Upgrades (Toolkit, Environment)](environment_upgrades.md)
 - [GitLab Environment Toolkit - Considerations After Deployment - Backups, Security](environment_post_considerations.md)
+- [GitLab Environment Toolkit - Geo](geo/README.md)
+  - [GitLab Environment Toolkit - Geo - Provisioning the environment with Terraform](geo/geo_provision.md)
+  - [GitLab Environment Toolkit - Geo - Configuring the environment with Ansible](geo/geo_configure.md)
+  - [GitLab Environment Toolkit - Geo - Advanced](geo/geo_advanced.md)
 - [**GitLab Environment Toolkit - Troubleshooting**](environment_troubleshooting.md)
 
 On this page you'll find troubleshooting guidance for various areas when using the GitLab Environment Toolkit.
@@ -21,9 +24,9 @@ On this page you'll find troubleshooting guidance for various areas when using t
 
 ## Troubleshooting
 
-The Toolkit has been designed to deploy GitLab following the same steps as Omnibus or the Helm Charts. 
+The Toolkit has been designed to deploy GitLab following the same steps as Omnibus or the Helm Charts.
 
-When working with the Toolkit, you might encounter some of the following issues. 
+When working with the Toolkit, you might encounter some of the following issues.
 
 1. Check your config - The most common issues seen with the Toolkit are Terraform or Ansible misconfiguration. In below sections some of the most common misconfigurations are called out and these should be checked first.
 1. Check if Omnibus / Charts is the root cause of the issue - If the Toolkit configuration looks correct then check if there is an error being thrown by Omnibus or the Charts. This may be the case if the error is occurring in `reconfigure` or `deploy charts` steps. If that's the case you should connect to either the Omnibus VM or Kubernetes Cluster and examine the logs, just as you would a standard deployment, for further info.
@@ -31,7 +34,7 @@ When working with the Toolkit, you might encounter some of the following issues.
 
 ## Terraform
 
-### GCP Resource Creation Error - `Error 400: The resource '<subnetwork>' is not ready, resourceNotReady`
+### GCP Resource Creation Error: `Error 400: The resource '<subnetwork>' is not ready, resourceNotReady`
 
 In select GCP setups you may see Terraform throw the following error on the first creation:
 
@@ -55,6 +58,15 @@ Depending on the Cloud Provider, Object Storage bucket names have various limita
 
 One key limitation is that names need to be globally unique across the Cloud Provider. As such, depending on the `prefix` or `object_storage_prefix` you have set the generated bucket names may clash with others globally, and you may see an error saying the buckets already exists. If this occurs, change either of the settings to chose different names for the buckets to workaround.
 
+### AWS: Allocation ID not specified for Static External IP
+
+```plaintext
+Error: creating EC2 EIP Association: InvalidAllocationID.NotFound: The allocation ID 'xxx.xxx.xxx.xxx' does not exist
+```
+
+When [configuring the Terraform variables](environment_provision.md#configure-variables-variablestf-1)
+`variable "external_ip_allocation"` in `variables.tf` should specify the Allocation ID, not the IP address.
+
 ## Ansible
 
 ### Omnibus Reconfigure Errors
@@ -63,7 +75,7 @@ On Omnibus environments the Toolkit will be deploying [Omnibus GitLab](https://d
 
 Debugging these errors would be the same as if you were setting up Omnibus directly, such as accessing the nodes directly and [examining the logs](https://docs.gitlab.com/omnibus/settings/logs.html). There is notable documentation available on troubleshooting Omnibus issues [here](https://docs.gitlab.com/omnibus/troubleshooting.html).
 
-### Ansible Install Failure - `No matching distribution found`
+### Ansible Install Failure: `No matching distribution found`
 
 Ansible `7.x` upwards requires Python `3.9` and higher. Attempting to install this version of Ansible via `pip` on a lower version of Python will fail with the following error:
 
@@ -75,13 +87,15 @@ Upgrade your Python version to `3.9` or higher and try installing again to fix.
 
 ### Ansible unable to parse Inventory
 
-You may see an error appear when running Ansible that it couldn't parse the passed Inventory source, for example `Failed to parse environments/<env_name>/files as an inventory source`.
+You may see an error appear when running Ansible that it couldn't parse the passed Inventory source, for example `Failed to parse environments/<env_name>/files as an inventory source`. This error can be vague unfortunately and it's sometimes not clear what specifically has been missed for the provider plugin.
 
-This can happen when the wrong path is given, if there's a misconfiguration in the Inventory files, or if the inventory contains extra files that should be stored in a different location e.g. [custom config files](https://gitlab.com/gitlab-org/gitlab-environment-toolkit/-/blob/main/docs/environment_advanced.md#custom-config).
+Some common causes are as follows:
 
-When using the Toolkit, [an Inventory will consist of several files](environment_configure.md#2-set-up-the-environments-inventory-and-config) that detail both node details and config for Ansible to use. When Ansible is passed a folder it takes all files present and combines them accordingly.
-
-If the above error is showing, check that you're passing the Inventory folder (note not any specific file) and that there are no mistakes in any of the files present.
+- When the wrong path to the Inventory folder or a path to only the Inventory file and not its folder is given.
+- If the inventory folder contains extra files that should be stored in a different location e.g. [custom config files](https://gitlab.com/gitlab-org/gitlab-environment-toolkit/-/blob/main/docs/environment_advanced.md#custom-config).
+- If there's a misconfiguration or YAML formatting error in the Inventory files.
+- If the wrong Inventory file naming format is used for the specific cloud provider. Expected formats are the following - AWS: `*.aws_ec2.yml`, GCP: `**.gcp.yml`, Azure: `*.azure_rm.yml`
+- Missing credentials - This will show with the additional error line `Failed to parse <path>/<configuration>.yml with auto plugin: Failed to describe instances: Unable to locate credentials`. This will be generated if you need to set the variables `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` [for AWS](environment_prep.md#1-setup-provider-authentication-environment-variables), for example.
 
 ### Ansible can't find any hosts
 
@@ -148,13 +162,13 @@ ansible-inventory -i environments/10k/inventory --graph --host mytest-gitaly-1
 
 ### OS Package repository issues
 
-A subtle issue that can occur is when the OS repository script the [Toolkit is configured to use](environment_configure.md#repository) for setting up the repo is not correct for the target OS. When this occurs you may see a message such as `Package gitlab-ee cannot be found`. 
+A subtle issue that can occur is when the OS repository script the [Toolkit is configured to use](environment_configure.md#repository) for setting up the repo is not correct for the target OS. When this occurs you may see a message such as `Package gitlab-ee cannot be found`.
 
 Examples of this include the GitLab repo not having packages for the specific OS version or CPU architecture type.
 
 To fix this the "bad" repository should be removed as per the OS instructions and then the correct one configured via Ansible in a subsequent run.
 
-### Postgres Upgrade Error - `PostgreSQL did not respond before service checks were exhausted`
+### Postgres Upgrade Error: `PostgreSQL did not respond before service checks were exhausted`
 
 The following error can show when running the Toolkit on PostgreSQL nodes:
 
@@ -187,7 +201,7 @@ sudo su - gitlab-psql -c '/opt/gitlab/embedded/bin/pg_resetwal -f /var/opt/gitla
 
 This wipes the records from the specific server and will unblock it to start replicating again. This should **only** be run on the specific Secondary server that is failing and no others as this would lead to data loss.
 
-### External Postgres Connection Error from Ansible - `unable to connect to database: FATAL: <reason>`
+### External Postgres Connection Error from Ansible: `unable to connect to database: FATAL: <reason>`
 
 As a convenience, the Toolkit attempts to prep any external database it's given for GitLab such as creating users or enabling extensions. It does this directly before setting up GitLab.
 
@@ -200,7 +214,7 @@ When this is the case external database preparation needs to be completed manual
 As part of the Omnibus reconfigure step you may see the following error occurring for Rails or Sidekiq nodes:
 
 ```sh
-URI::InvalidURIError: bad URI(is not URI?): "redis://<password>@gitlab-redis-cache" 
+URI::InvalidURIError: bad URI(is not URI?): "redis://<password>@gitlab-redis-cache"
 ```
 
 This can happen as the password for the Redis cluster is required to be part of the URL for clients. As a result, if the password contains forbidden characters for http URLs the above error may show.
@@ -224,6 +238,89 @@ if yum list installed gitlab-runner; then yum clean all ; yum makecache; fi
 ```
 
 After the cache is reset the setup should work again as normal.
+
+### Unable to execute ssh command line on a controller due to: [Errno 24] Too many open files
+
+[This can occur for some people if Ansible is trying run multiple tasks at once](https://github.com/ansible/ansible/issues/12259). The safest way to resolve this is to lower the `forks` setting in your `ansible.cfg` file to `20`. The `ansible.cfg` file can be found at `./ansible/ansible.cfg` within your toolkit checkout.
+
+### "Update GitLab settings" task failure
+
+The following error can occur when GET is running the task `ApplicationSetting.last.update` in GitLab Rails. For example:
+
+```sh
+TASK [post_configure : Disable Write to "authorized_keys" file setting via GitLab Rails] ***
+fatal: [localhost -> gitlab-rails-1(1.2.3.4)]: FAILED! => changed=true
+  cmd:
+  - gitlab-rails
+  - runner
+  - 'ApplicationSetting.last.update(authorized_keys_enabled: false)'
+  msg: non-zero return code
+  rc: 1
+  stderr: |-
+    Please specify a valid ruby command or the path of a script to run.
+    Run 'rails runner -h' for help.
+
+    undefined method `diff_max_files' for #<ApplicationSetting:0x00007f99dff105d8>
+    Did you mean?  diff_max_patch_bytes
+```
+
+This error is usually caused by incomplete database migrations that happened during the GitLab upgrade. The issue is outside of the Toolkit and related to GitLab itself. To debug, the following steps can be done:
+
+1. Run the command manually in the [Rails console](https://docs.gitlab.com/ee/administration/operations/rails_console.html) to get further error output
+1. Check the [status of database migrations](https://docs.gitlab.com/ee/administration/raketasks/maintenance.html#display-status-of-database-migrations) - all migrations should be `up`. If some migrations have the `down` status, follow [Run incomplete database migrations](https://docs.gitlab.com/ee/administration/raketasks/maintenance.html#run-incomplete-database-migrations) guidance or contact the Support team for assistance. [Database migration logs](https://docs.gitlab.com/ee/administration/logs/#migrationslog) can be checked for the progress of migrations.
+
+### Python install failure due to `module 'tarfile' has no attribute 'data_filter'` on RHEL 8
+
+The following error could occur on RHEL 8 based distros due to a [security update](https://rpmfind.net/linux/RPM/centos/8-stream/appstream/x86_64/Packages/python3-pip-9.0.3-23.el8.noarch.html) to the specific variant of Python that comes installed:
+
+```sh
+    :stderr: WARNING: Running pip install with root privileges is generally not a good idea. Try `__main__.py install --user` instead.
+    Exception:
+    Traceback (most recent call last):
+      File "/usr/lib/python3.6/site-packages/pip/utils/__init__.py", line 565, in untar_file
+        tarfile.data_filter(member.replace(name=fn), location)
+    AttributeError: module 'tarfile' has no attribute 'data_filter'
+```
+
+This update introduced a new dependency on the [`python-libs` package](https://rpmfind.net/linux/RPM/centos/8-stream/baseos/x86_64/Packages/python3-libs-3.6.8-56.el8.x86_64.html) but was notably not linked correctly in the package manager config so subsequently didn't update as expected.
+
+This issue looks to have subsequently been fixed but if you see the above error this can be addressed by running the following package command on the box and then running GET Ansible again:
+
+```sh
+yum update python3-pip python-libs
+```
+
+### Let's Encrypt `acme.sh` renewal failures on HAProxy Linux Package nodes
+
+A bug was introduced with [GitLab Environment Toolkit `3.1.0`](https://gitlab.com/gitlab-org/gitlab-environment-toolkit/-/releases/3.1.0) with the switch to `acme.sh` as the tool to generate Let's Encrypt SSL certificates on HAProxy Linux Package nodes that prevented automatic renewals from happening due to a permissions issue.
+
+This was [addressed](https://gitlab.com/gitlab-org/gitlab-environment-toolkit/-/merge_requests/1247) in [`3.2.0`](https://gitlab.com/gitlab-org/gitlab-environment-toolkit/-/releases/3.2.0) and renewals should work again after running Ansible on this version or later.
+
+If you're unable to upgrade or for some reason the certs still have not renewed, this can be manually worked around by running the following command on the HAProxy External node:
+
+```sh
+/opt/acme.sh/acme.sh --renew --domain <external_host>
+```
+
+### Deprecation: Ansible support for RHEL 8 / Amazon Linux 2 targets from release `10.0` (Ansible Core `2.17`)
+
+With the release of Ansible `10.0` (Ansible Core `2.17`) several large changes were made with Python support on target hosts that as a result has removed support for RHEL 8 and Amazon Linux 2 targets:
+
+- [Targets running Python versions lower than `3.7` are no longer supported](https://github.com/ansible-collections/news-for-maintainers/issues/54). This impacts all EL 8 distros, namely RHEL 8, which come with `3.6` installed.
+- [Targets that depend on the Yum package manager are also no longer supported](https://github.com/ansible/ansible/issues/83428#issuecomment-2161516707) due to Ansible removing its own yum module due to it depending on Python 2. This impacts all EL 7 distros, namely Amazon Linux 2.
+
+This means any of the OS targets above will no longer be supported by Ansible after community version `9.x` and Core version `2.16` reach end of life [Nov 2024](https://docs.ansible.com/ansible/latest/reference_appendices/release_and_maintenance.html#ansible-community-changelogs) and [May 2025](https://docs.ansible.com/ansible/latest/reference_appendices/release_and_maintenance.html#ansible-core-support-matrix) respectively.
+
+**As a result support for RHEL 8 and Amazon Linux 2 with the Toolkit are deprecated and support will end by May 2025.**
+
+Users targeting these OSes will need to install Ansible `9.x` / Ansible Core `2.16` for Ansible to continue working. For reference attempting to run Ansible `10.x` / Ansible Core `2.17` or higher on these OSes will trigger the following errors:
+
+- RHEL 8 - `SyntaxError: future feature annotations is not defined`
+- Amazon Linux 2 - Errors relating to package manager such as `Module not found: rpm`
+
+Due to the above it's recommended that users upgrade to newer version of RHEL / Amazon Linux 2 at your earliest convenience to ensure continued support.
+
+**Note that this deprecation only pertains to the GitLab Environment Toolkit and Ansible**. The GitLab application itself is not impacted by this notice. For the latest information on supported operating systems for the GitLab application, head to this [documentation page](https://docs.gitlab.com/ee/administration/package_information/supported_os.html).
 
 ## Cloud Native Hybrid
 
@@ -255,9 +352,9 @@ Some common reasons for this may be:
 
 - Double check that `cloud_native_hybrid_environment` and `kubeconfig_setup` are enabled to instruct the Toolkit to deploy the Charts
 - AWS EKS has failed to configure the AWS Load Balancer (which it manages directly) due to not enough Elastic IPs being given via the [`aws_allocation_ids` setting](environment_advanced_hybrid.md#amazon-web-services-aws-1) - There should be one for every Subnet.
-- Webservice / Sidekiq pods have failed to deploy due to one of their pre-actions or checks failing. [See the below Webservice / Sidekiq Pods not deploying section for more info](#webservice-sidekiq-pods-not-deploying).
+- Webservice / Sidekiq pods have failed to deploy due to one of their pre-actions or checks failing. [See the below Webservice / Sidekiq Pods not deploying section for more info](#webservice-or-sidekiq-pods-not-deploying).
 
-### Webservice / Sidekiq Pods not deploying
+### Webservice or Sidekiq Pods not deploying
 
 There may be times when the Webservice / Sidekiq pods may not deploy on the target Kubernetes cluster even though the Toolkit has completed "successfully". While Ansible has been successful in giving the _instruction_ via the Helm Charts to deploy said pods, something such as any pre-actions or additional checks that happen in Kubernetes have failed to complete.
 
@@ -300,7 +397,7 @@ In the Charts this is done via a specific Job named `migrations`. If it's failin
 
 Due to limitations around [AWS EKS networking](https://docs.aws.amazon.com/eks/latest/userguide/network_reqs.html) a cluster requires at least two subnets and each of those subnets requires their own Elastic IP when deploying a load balancer.
 
-As such, when deploying the Charts if you've not provided a number of Elastic Allocation IDs (via `aws_allocation_ids`) that match the number of subnets **exactly** the NGinx load balancer controller will fail to deploy and GitLab will not be accessible.
+As such, when deploying the Charts if you've not provided a number of Elastic Allocation IDs (via `aws_allocation_ids`) that match the number of subnets **exactly** the NGINX load balancer controller will fail to deploy and GitLab will not be accessible.
 
 This can be fixed by adjusting the number of allocation IDs and redeploying the GitLab Helm chart.
 
@@ -335,7 +432,7 @@ Another solution suggested is to deploy [Karpenter](https://karpenter.sh/) manua
 
 #### Unable to adjust Node Pool sizes due to Minimum / Desired Size limitations after deployment
 
-[Due to limitations with AWS EKS](https://github.com/terraform-aws-modules/terraform-aws-eks/issues/1568) there are times when attempting to adjust Node Pool sizes may fail due to limitations with Desired Size. Specifically if the adjustment has the Minimum Size higher than the current Desired Size it will fail as follows:
+[Due to limitations with AWS EKS](https://github.com/hashicorp/terraform-provider-aws/issues/31613) there are times when attempting to adjust Node Pool sizes may fail due to limitations with Desired Size. Specifically if the adjustment has the Minimum Size higher than the current Desired Size it will fail as follows:
 
 ```tf
 Error: error updating EKS Node Group (<REDACTED>:gitlab_supporting_pool_20220721011642956500000011) config: InvalidParameterException: Minimum capacity 3 can't be greater than desired size 2
@@ -345,9 +442,19 @@ As Desired Size is likely to be adjusted outside of Terraform, either manually o
 
 As such, if this issue is occurring you would need to first [adjust the Desired Size manually](https://docs.aws.amazon.com/eks/latest/userguide/update-managed-node-group.html#mng-edit) to be equal to or greater than the target Minimum Size and then run Terraform again.
 
+## GitLab
+
+### `422` Error on Login due to Redis misconfiguration
+
+If you are seeing a 422 error when trying to log into the deployed GitLab environment. This is a general HTTP error code and can mean many things but one potential reason for this is Redis setup misconfiguration.
+
+In particular, this can happen when you have configured a separated Redis setup, as recommended for the [10k Reference Architecture](https://docs.gitlab.com/ee/administration/reference_architectures/10k_users.html) and up, but not set up both the Redis Persistent and Cache clusters accordingly, i.e. only one of these have been set. The Toolkit requires either a combined single Redis cluster or both Redis Persistent and Cache clusters to be configured. Anything other that this may result in this error.
+
+If this issue is occurring, switch to either a combined Redis or separated Redis clusters as recommended and go through set up again. Note that after setup you may also need to clear browser caches to clear out the old issue on clients.
+
 ## Other
 
-### macOS - Python package install failure - `fatal error: 'openssl/opensslv.h' file not found`
+### macOS: Python package install failure `fatal error: 'openssl/opensslv.h' file not found`
 
 For macOS users, installation of Python packages via `pip3 install` may fail with an error:
 

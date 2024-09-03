@@ -1,4 +1,4 @@
-# Advanced - SSL
+# Advanced: SSL
 
 - [GitLab Environment Toolkit - Quick Start Guide](environment_quick_start_guide.md)
 - [GitLab Environment Toolkit - Preparing the environment](environment_prep.md)
@@ -9,10 +9,13 @@
 - [GitLab Environment Toolkit - Advanced - Component Cloud Services / Custom (Load Balancers, PostgreSQL, Redis)](environment_advanced_services.md)
 - [**GitLab Environment Toolkit - Advanced - SSL**](environment_advanced_ssl.md)
 - [GitLab Environment Toolkit - Advanced - Network Setup](environment_advanced_network.md)
-- [GitLab Environment Toolkit - Advanced - Geo](environment_advanced_geo.md)
 - [GitLab Environment Toolkit - Advanced - Monitoring](environment_advanced_monitoring.md)
 - [GitLab Environment Toolkit - Upgrades (Toolkit, Environment)](environment_upgrades.md)
 - [GitLab Environment Toolkit - Considerations After Deployment - Backups, Security](environment_post_considerations.md)
+- [GitLab Environment Toolkit - Geo](geo/README.md)
+  - [GitLab Environment Toolkit - Geo - Provisioning the environment with Terraform](geo/geo_provision.md)
+  - [GitLab Environment Toolkit - Geo - Configuring the environment with Ansible](geo/geo_configure.md)
+  - [GitLab Environment Toolkit - Geo - Advanced](geo/geo_advanced.md)
 - [GitLab Environment Toolkit - Troubleshooting](environment_troubleshooting.md)
 
 The Toolkit aims to enable you to configure SSL encryption for your GitLab environment.
@@ -32,7 +35,11 @@ On this page we'll detail how you can configure each type of encryption with the
 
 ## External SSL
 
-With [External SSL termination](https://docs.gitlab.com/ee/administration/load_balancer.html#load-balancers-terminate-ssl-without-backend-ssl), the external entry point for the environment will encrypt connections to and from all users.
+The Toolkit can set up [External SSL termination](https://docs.gitlab.com/ee/administration/load_balancer.html#load-balancers-terminate-ssl-without-backend-ssl) for environments where it controls the external entry point for the environment as follows:
+
+- Linux Package (Omnibus) - HAProxy
+- Linux Package (Omnibus) - GitLab Rails NGINX (Single Node with no Load Balancer only)
+- Cloud Native Hybrid - NGINX Ingress
 
 The Toolkit supports two sources of certificates for External SSL termination: **User provided** or automated via [**Let's Encrypt**](https://letsencrypt.org/). Below are the details on how to set this up with either source.
 
@@ -40,7 +47,7 @@ The Toolkit supports two sources of certificates for External SSL termination: *
 
 For users who already have certificates for their intended GitLab environment the Toolkit can use these as given to set up External SSL termination.
 
-At a high level the Toolkit will simply take the certificate and key files and use them to configure HAProxy (Standard) or NGINX Ingress (Cloud Native Hybrid) respectively to use them. Below are the steps to configure this.
+At a high level the Toolkit will simply take the certificate and key files and use them to configure HAProxy (Linux Package (Omnibus)), GitLab Rails (Linux Package (Omnibus)) or NGINX Ingress (Cloud Native Hybrid) respectively to use them. Below are the steps to configure this.
 
 #### Setup user provided certificates for Toolkit use
 
@@ -86,7 +93,11 @@ Once the config is in place you're ready to [configure the environment](#configu
 
 [Let's Encrypt](https://letsencrypt.org/) allows users to generate signed SSL certificates for free. The Toolkit allows for these generated certificates to be used for External SSL termination instead of user provided ones.
 
-At a high level the Toolkit will either directly use [`certbot`](https://certbot.eff.org/) to generate the files then configure HAProxy (Standard) or configure Helm to use `certbot` and configure NGINX Ingress (Cloud Native Hybrid) instead. Below are the steps to configure this.
+At a high level the Toolkit will use differing methods to generate the files as follows:
+
+- Linux Package (Omnibus) - HAProxy External: [`acme.sh`](https://github.com/acmesh-official/acme.sh)
+- Linux Package (Omnibus) - GitLab Rails NGINX: [Internal](https://docs.gitlab.com/omnibus/settings/ssl/#enable-the-lets-encrypt-integration)
+- Cloud Native Hybrid - NGINX Ingress: [Internal `cert-manager`](https://docs.gitlab.com/charts/installation/tls.html#option-1-cert-manager-and-lets-encrypt)
 
 #### Configure Variables
 
@@ -117,8 +128,9 @@ With the files and config in place all that's left is to update the environment.
 
 As an alternative you can also just reconfigure the specific nodes, depending on the type of environment, that will avoid doing a version update of GitLab as follows:
 
-- Standard - `ansible-playbook -i environments/10k/inventory playbooks/haproxy.yml playbooks/gitaly.yml playbooks/gitlab_rails.yml -t reconfigure`
-- Cloud Native Hybrid - `ansible-playbook -i environments/10k/inventory playbooks/gitaly.yml playbooks/gitlab_charts.yml -t reconfigure`
+- Linux Package (Omnibus) - HAProxy External: `ansible-playbook -i environments/10k/inventory playbooks/haproxy.yml playbooks/gitaly.yml playbooks/gitlab_rails.yml -t reconfigure`
+- Linux Package (Omnibus) - GitLab Rails NGINX: `ansible-playbook -i environments/10k/inventory playbooks/gitlab_rails.yml -t reconfigure`
+- Cloud Native Hybrid: `ansible-playbook -i environments/10k/inventory playbooks/gitaly.yml playbooks/gitlab_charts.yml -t reconfigure`
 
 ## Internal SSL
 
@@ -126,7 +138,7 @@ Unlike External SSL, Internal SSL is typically more complex. This is due to both
 
 Due to this, how the Toolkit approaches Internal SSL varies depending on the component, and it's implementation as follows:
 
-- [Custom Files](environment_advanced.md#custom-files) / [Secrets](environment_advanced_hybrid.md#custom-secrets-via-custom-tasks) and [Custom Config](environment_advanced.md#custom-config) (Cloud Native Hybrid) - Where setup is best handled with full control via Custom Files and Custom Config to ensure the encryption meets your requirements. This applies to most components.
+- [Custom Files](environment_advanced.md#custom-files) / [Secrets](environment_advanced_hybrid.md#custom-kubernetes-secrets-via-custom-tasks) and [Custom Config](environment_advanced.md#custom-config) (Cloud Native Hybrid) - Where setup is best handled with full control via Custom Files and Custom Config to ensure the encryption meets your requirements. This applies to most components.
 - Direct - Where the Toolkit handles setup directly for components that have one approach to encryption and / or if it needs to manage additional configuration in areas such as network setup. At the time of writing this only applies to Gitaly / Gitaly Cluster.
 
 In this section we'll go through the process for each.
@@ -142,7 +154,7 @@ When preparing the certificates the following conditions should be met:
 - Certificates are in the `.pem` format and Keys in the `.pem` or `.key` format.
 - Certificates must contain a Subject Alternative Name (SAN) as Common Name (CN) use only is deprecated.
 - The files will be copied to each component node group. As such the SAN entries should either match each node group machine's specific hostname or be an appropriate wildcard.
-  - :information_source:&nbsp; The Toolkit by default uses IPs for internal connections. [However, this can be switched to use internal hostnames as discovered by Ansible](environment_advanced_network.md#configuring-internal-connection-type-ips-hostnames) which is generally preferred for Internal SSL.
+  - :information_source:&nbsp; The Toolkit by default uses IPs for internal connections. [However, this can be switched to use internal hostnames as discovered by Ansible](environment_advanced_network.md#configuring-internal-connection-type-ips-and-hostnames) which is generally preferred for Internal SSL.
   - :information_source:&nbsp; Terraform output contains the Hostnames / IPs for you to configure your certificates with.
 - For GitLab components to verify each certificate you will need either the CA file for your certificates or to upload the certificate itself to client components. Further guidance on this is given later.
 
@@ -150,9 +162,9 @@ Once the certificates are prepared you should place them in a location that's ac
 
 Once you have the certificates ready proceed to the relevant sections below to configure.
 
-### Configuring Internal SSL via Custom Files / Secrets and Custom Config
+### Configuring Internal SSL via Custom Files and Custom Config
 
-For most components it's best to configure Internal SSL for each via [Custom Files](environment_advanced.md#custom-files) (or [Custom Secrets](environment_advanced_hybrid.md#custom-secrets-via-custom-tasks) for Cloud Native Hybrids) and [Custom Config](environment_advanced.md#custom-config) to allow for full control over the various options each can have depending on your requirements. This applies to all components in the GitLab setup except for those specifically noted in the below [Configuring Internal SSL directly for select components](#configuring-internal-ssl-directly-for-select-components) section.
+For most components it's best to configure Internal SSL for each via [Custom Files](environment_advanced.md#custom-files) (or [Custom Secrets](environment_advanced_hybrid.md#custom-kubernetes-secrets-via-custom-tasks) for Cloud Native Hybrids) and [Custom Config](environment_advanced.md#custom-config) to allow for full control over the various options each can have depending on your requirements. This applies to all components in the GitLab setup except for those specifically noted in the below [Configuring Internal SSL directly for select components](#configuring-internal-ssl-directly-for-select-components) section.
 
 Some of the most common components to set up encryption for can be found in the below non-exhaustive table:
 
@@ -169,7 +181,7 @@ For each component the general steps to configure Internal SSL encryption is as 
 - **For Omnibus Components** - Upload your certificates to the component node groups via [Custom Files](environment_advanced.md#custom-files), including any CA files to client nodes.
   - Certificates and Keys should be uploaded to `/etc/gitlab/ssl` and CA files to `/etc/gitlab/trusted-certs` in mode `644` on every client. The Toolkit will create these folders as a convenience.
   - Set the desired config for each component and client node groups via [Custom Config](environment_advanced.md#omnibus).
-- **For Cloud Native Hybrid components** - Upload your certificates as [Custom Secrets](environment_advanced_hybrid.md#custom-secrets-via-custom-tasks).
+- **For Cloud Native Hybrid components** - Upload your certificates as [Custom Secrets](environment_advanced_hybrid.md#custom-kubernetes-secrets-via-custom-tasks).
   - Typically, in this setup all that will be required is to upload [CA files](https://docs.gitlab.com/charts/charts/globals.html#custom-certificate-authorities) as [Kubernetes secrets](https://kubernetes.io/docs/concepts/configuration/secret/). These can be with any name, but then these must match in the config. You can also choose to do this directly via `kubectl` if desired after initial deployment.
   - Set the desired [config](https://docs.gitlab.com/charts/charts/globals.html#custom-certificate-authorities
 ) via [Custom Config](environment_advanced.md#helm).
@@ -177,13 +189,46 @@ For each component the general steps to configure Internal SSL encryption is as 
 
 ### Configuring Internal SSL directly for select components
 
-As mentioned above, the Toolkit needs to handle encryption directly for select components that require additional setup such as networking. At the time of writing this applies only to Gitaly / Gitaly Cluster, but this may expand in the future.
+As mentioned above, the Toolkit needs to handle encryption directly for select components that require additional setup such as networking.
 
-Refer to the relevant section below on how to configure encryption directly for the component.
+Refer to the relevant section below on how to configure encryption directly for the select components.
+
+#### GitLab Rails NGINX
+
+The Toolkit can configure internal SSL setup between an external load balancer and GitLab Rails NGINX.
+
+:information_source:&nbsp; Note that this will set up SSL encryption for all components served through NGINX depending on setup such as Container Registry.
+
+Certificates still need to be prepared but once ready follow the below to configure.
+
+##### Configure Variables
+
+Configuring Internal SSL for GitLab Rails NGINX is similar to other components in the Toolkit. Ansible will copy over the files and then configure them accordingly.
+
+The variables that need to be set in the Inventory Variables [`vars.yml`](environment_configure.md#environment-config-varsyml) file that configures the Toolkit to use Internal SSL.
+
+- `gitlab_rails_nginx_ssl_cert_file` - Path to the GitLab Rails NGINX certificate file to upload. Default is `''`.
+- `gitlab_rails_nginx_ssl_key_file` - Path to the GitLab Rails NGINX key file to upload. Default is `''`.
+- `gitlab_rails_nginx_ssl_ca_file` - Path to the GitLab Rails NGINX CA file to upload to relevant clients. Default is `''`.
+
+An example of how the config would look is as follows:
+
+```yml
+all:
+  vars:
+    [...]
+    external_url: "https://<hostname>"
+    external_ssl_source: "letsencrypt"
+    external_ssl_letsencrypt_issuer_email: "admin@example.com"
+
+    gitlab_rails_nginx_ssl_cert_file: "<path_to_cert_file>"
+    gitlab_rails_nginx_ssl_key_file: "<path_to_key_file>"
+    gitlab_rails_nginx_ssl_ca_file: "<path_to_ca_file>"
+```
 
 #### Gitaly / Gitaly Cluster
 
-The Toolkit handles Internal SSL setup for Gitaly / Gitaly Cluster as it needs to manage the networking between the component and its clients / load balancer.
+The Toolkit can configure internal SSL setup setup for Gitaly / Gitaly Cluster as it needs to manage the networking between the component and its clients / load balancer.
 
 Certificates still need to be prepared but once ready follow the below to configure.
 
@@ -196,15 +241,15 @@ The variables that need to be set in the Inventory Variables [`vars.yml`](enviro
 Gitaly (for both Sharded or Cluster):
 
 - `gitaly_ssl_cert_file` - Path to the Gitaly Certificate file to upload. Default is `''`.
-- `gitaly_ssl_key_file` - Path to the Gitaly Key file to upload. Default is `''`.
-- `gitaly_ssl_ca_file` - Path to the Gitaly CA file to upload. Default is `''`.
+- `gitaly_ssl_key_file` - Path to the Gitaly key file to upload. Default is `''`.
+- `gitaly_ssl_ca_file` - Path to the Gitaly CA file to upload to relevant clients. Default is `''`.
 - `gitaly_ssl_port` - The port Gitaly will use for SSL connections. This shouldn't need to be changed in most circumstances. Default is `9999`.
 
 Praefect (for Cluster):
 
 - `praefect_ssl_cert_file` - Path to the Praefect Certificate file to upload. Default is `''`.
-- `praefect_ssl_key_file` - Path to the Praefect Key file to upload. Default is `''`.
-- `praefect_ssl_ca_file` - Path to the Praefect CA file to upload. Default is `''`.
+- `praefect_ssl_key_file` - Path to the Praefect key file to upload. Default is `''`.
+- `praefect_ssl_ca_file` - Path to the Praefect CA file to upload to relevant clients. Default is `''`.
 - `praefect_ssl_port` - The port Praefect will use for SSL connections. This shouldn't need to be changed in most circumstances. Default is `3035`.
 
 In addition to the above there are some other settings you may need to set depending on your setup as follows:

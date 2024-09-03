@@ -1,4 +1,6 @@
-FROM python:slim-bullseye as python-build
+FROM python:3.11-slim-bullseye as python-build
+
+ARG install_python_latest_pkgs=false
 
 COPY ansible /gitlab-environment-toolkit/ansible
 COPY terraform /gitlab-environment-toolkit/terraform
@@ -9,29 +11,27 @@ USER root
 WORKDIR /gitlab-environment-toolkit
 SHELL ["/bin/bash", "-c"]
 
-ENV PATH="/root/.asdf/shims:/root/.asdf/bin:/root/.local/bin:$PATH"
+ENV PATH="/root/.local/share/mise/bin:/root/.local/share/mise/shims:/root/.local/bin:$PATH"
 
-RUN apt-get update -y && apt-get install -y --no-install-recommends build-essential git curl jq unzip && rm -rf /var/lib/apt/lists/*
+RUN apt-get update -y && apt-get install -y --no-install-recommends build-essential libssl-dev uuid-dev cmake libcurl4-openssl-dev pkg-config git curl jq unzip && rm -rf /var/lib/apt/lists/*
 
-# Install ASDF
-RUN git clone --depth 1 https://github.com/asdf-vm/asdf.git /root/.asdf && \
-    echo -e '\n. /root/.asdf/asdf.sh' >> ~/.bashrc && \
-    echo -e '\n. /root/.asdf/asdf.sh' >> ~/.profile && \
-    source ~/.bashrc
+# Install Mise
+RUN mkdir -p /root/.local/share/mise/bin && \
+    curl https://mise.jdx.dev/mise-latest-linux-$(dpkg --print-architecture) > /root/.local/share/mise/bin/mise && \
+    chmod +x /root/.local/share/mise/bin/mise 
 
-# Install Terraform
-RUN asdf plugin add terraform && \
-    asdf install terraform
+# Add Terraform plugin (via Mise)
+RUN mise plugins install terraform -y
 
 # Install Ansible
 ## Install Python Packages (Including Ansible)
-RUN pip3 install --no-cache-dir --user -r ansible/requirements/requirements.txt
+RUN pip3 install --no-cache-dir --user -r $(if [[ "$install_python_latest_pkgs" == "true" ]]; then echo "ansible/requirements/ansible-python-packages.txt"; else echo "ansible/requirements/requirements.txt"; fi)
 ## Install Ansible Dependencies
-RUN /root/.local/bin/ansible-galaxy install -r ansible/requirements/ansible-galaxy-requirements.yml
+RUN ansible-galaxy install -r ansible/requirements/ansible-galaxy-requirements.yml
 
 #####
 
-FROM python:slim-bullseye 
+FROM python:3.11-slim-bullseye
 
 COPY --from=python-build /root/ /root/
 COPY --from=python-build /gitlab-environment-toolkit /gitlab-environment-toolkit
@@ -40,33 +40,31 @@ USER root
 WORKDIR /gitlab-environment-toolkit
 SHELL ["/bin/bash", "-c"]
 
-ENV PATH="/root/.asdf/shims:/root/.asdf/bin:/root/.local/bin:$PATH"
+ENV PATH="/root/.local/share/mise/bin:/root/.local/share/mise/shims:/root/.local/bin:$PATH"
+
 ENV GCP_AUTH_KIND="application"
 ENV USE_GKE_GCLOUD_AUTH_PLUGIN="True"
 
-RUN source ~/.bashrc && apt-get update -y && apt-get install --no-install-recommends -y curl unzip git-crypt gnupg openssh-client && rm -rf /var/lib/apt/lists/*
+RUN source ~/.bashrc && apt-get update -y && apt-get install --no-install-recommends -y curl unzip nano git-crypt gnupg openssh-client lsb-release && rm -rf /var/lib/apt/lists/*
 
 # Install cloud tools
 ## gcloud cli
-RUN echo "deb [signed-by=/usr/share/keyrings/cloud.google.gpg] http://packages.cloud.google.com/apt cloud-sdk main" | tee -a /etc/apt/sources.list.d/google-cloud-sdk.list && \
-    curl -s https://packages.cloud.google.com/apt/doc/apt-key.gpg | apt-key --keyring /usr/share/keyrings/cloud.google.gpg add - && \
+RUN curl https://packages.cloud.google.com/apt/doc/apt-key.gpg | gpg --dearmor -o /usr/share/keyrings/cloud.google.gpg && \
+    echo "deb [signed-by=/usr/share/keyrings/cloud.google.gpg] https://packages.cloud.google.com/apt cloud-sdk main" | tee -a /etc/apt/sources.list.d/google-cloud-sdk.list && \
     apt-get update && apt-get install -y --no-install-recommends google-cloud-sdk google-cloud-sdk-gke-gcloud-auth-plugin && rm -rf /var/lib/apt/lists/*
-# aws cli
-RUN curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "/tmp/awscliv2.zip" && \
-    unzip /tmp/awscliv2.zip -d /tmp && \
-    /tmp/aws/install && \
-    rm -rf /tmp/aws
+## aws cli /w session manager (ssm)
+RUN curl "https://awscli.amazonaws.com/awscli-exe-linux-$(arch).zip" -o "/tmp/awscliv2.zip" && unzip /tmp/awscliv2.zip -d /tmp && /tmp/aws/install && rm -rf /tmp/aws
+RUN arch=$(arch | sed s/aarch64/arm64/ | sed s/x86_64/64bit/) && curl "https://s3.amazonaws.com/session-manager-downloads/plugin/latest/ubuntu_${arch}/session-manager-plugin.deb" -o "/tmp/session-manager-plugin.deb" && dpkg -i /tmp/session-manager-plugin.deb && rm /tmp/session-manager-plugin.deb
 ### azure cli
 RUN curl -sL https://aka.ms/InstallAzureCLIDeb | bash
 ### kubectl / helm
 RUN apt-get install -y --no-install-recommends kubectl && rm -rf /var/lib/apt/lists/*
 RUN curl -s https://raw.githubusercontent.com/helm/helm/master/scripts/get-helm-3 | bash
 
-# Copy Environments on login
+# Configure environment on login
 RUN echo -e '\n. /gitlab-environment-toolkit/bin/setup-get-symlinks.sh' >> ~/.bashrc && \
-    echo -e '\n export PATH="/root/.local/bin:$PATH"' >> ~/.bashrc
+    echo -e '\neval "$(mise activate bash)"' >> ~/.bashrc
 
-RUN mkdir -p /gitlab-environment-toolkit/keys && \
-    mkdir /environments
+RUN mkdir -p /gitlab-environment-toolkit/keys && mkdir /environments
 
 CMD ["bash"]

@@ -8,11 +8,17 @@ resource "google_redis_instance" "gitlab_redis" {
 
   auth_enabled            = true
   transit_encryption_mode = var.memorystore_redis_transit_encryption_mode
+  customer_managed_key    = var.memorystore_redis_customer_managed_key
   authorized_network      = local.create_network ? google_compute_network.gitlab_vpc[0].id : data.google_compute_network.gitlab_network.id
 
   redis_version      = var.memorystore_redis_version
   replica_count      = var.memorystore_redis_node_count > 1 ? var.memorystore_redis_node_count : null
   read_replicas_mode = var.memorystore_redis_node_count > 1 ? "READ_REPLICAS_ENABLED" : "READ_REPLICAS_DISABLED"
+
+  redis_configs = {
+    maxmemory-policy = "noeviction"
+    timeout          = "120"
+  }
 
   labels = var.additional_labels
 
@@ -35,6 +41,13 @@ resource "google_redis_instance" "gitlab_redis" {
       }
     }
   }
+
+  lifecycle {
+    ignore_changes = [
+      # Can only be set for new instances so ignore any subsequent changes
+      customer_managed_key
+    ]
+  }
 }
 
 output "memorystore_redis_connection" {
@@ -48,6 +61,7 @@ locals {
   ## Use default values if specifics aren't specfied
   memorystore_redis_cache_version                              = coalesce(var.memorystore_redis_cache_version, var.memorystore_redis_version)
   memorystore_redis_cache_transit_encryption_mode              = coalesce(var.memorystore_redis_cache_transit_encryption_mode, var.memorystore_redis_transit_encryption_mode)
+  memorystore_redis_cache_customer_managed_key                 = var.memorystore_redis_cache_customer_managed_key != null ? var.memorystore_redis_cache_customer_managed_key : var.memorystore_redis_customer_managed_key
   memorystore_redis_cache_weekly_maintenance_window_day        = var.memorystore_redis_cache_weekly_maintenance_window_day != null ? var.memorystore_redis_cache_weekly_maintenance_window_day : var.memorystore_redis_weekly_maintenance_window_day
   memorystore_redis_cache_weekly_maintenance_window_start_time = var.memorystore_redis_cache_weekly_maintenance_window_start_time != null ? var.memorystore_redis_cache_weekly_maintenance_window_start_time : var.memorystore_redis_weekly_maintenance_window_start_time
 }
@@ -62,6 +76,7 @@ resource "google_redis_instance" "gitlab_redis_cache" {
 
   auth_enabled            = true
   transit_encryption_mode = local.memorystore_redis_cache_transit_encryption_mode
+  customer_managed_key    = local.memorystore_redis_cache_customer_managed_key
   authorized_network      = local.create_network ? google_compute_network.gitlab_vpc[0].id : data.google_compute_network.gitlab_network.id
 
   redis_version      = local.memorystore_redis_cache_version
@@ -70,6 +85,7 @@ resource "google_redis_instance" "gitlab_redis_cache" {
 
   redis_configs = {
     maxmemory-policy = "allkeys-lru"
+    timeout          = "120"
   }
 
   labels = var.additional_labels
@@ -94,6 +110,13 @@ resource "google_redis_instance" "gitlab_redis_cache" {
       }
     }
   }
+
+  lifecycle {
+    ignore_changes = [
+      # Can only be set for new instances so ignore any subsequent changes
+      customer_managed_key
+    ]
+  }
 }
 
 output "memorystore_redis_cache_connection" {
@@ -107,6 +130,7 @@ locals {
   ## Use default values if specifics aren't specfied
   memorystore_redis_persistent_version                              = coalesce(var.memorystore_redis_persistent_version, var.memorystore_redis_version)
   memorystore_redis_persistent_transit_encryption_mode              = coalesce(var.memorystore_redis_persistent_transit_encryption_mode, var.memorystore_redis_transit_encryption_mode)
+  memorystore_redis_persistent_customer_managed_key                 = var.memorystore_redis_persistent_customer_managed_key != null ? var.memorystore_redis_persistent_customer_managed_key : var.memorystore_redis_customer_managed_key
   memorystore_redis_persistent_weekly_maintenance_window_day        = var.memorystore_redis_persistent_weekly_maintenance_window_day != null ? var.memorystore_redis_persistent_weekly_maintenance_window_day : var.memorystore_redis_weekly_maintenance_window_day
   memorystore_redis_persistent_weekly_maintenance_window_start_time = var.memorystore_redis_persistent_weekly_maintenance_window_start_time != null ? var.memorystore_redis_persistent_weekly_maintenance_window_start_time : var.memorystore_redis_weekly_maintenance_window_start_time
 }
@@ -121,11 +145,17 @@ resource "google_redis_instance" "gitlab_redis_persistent" {
 
   auth_enabled            = true
   transit_encryption_mode = local.memorystore_redis_persistent_transit_encryption_mode
+  customer_managed_key    = local.memorystore_redis_persistent_customer_managed_key
   authorized_network      = local.create_network ? google_compute_network.gitlab_vpc[0].id : data.google_compute_network.gitlab_network.id
 
   redis_version      = local.memorystore_redis_persistent_version
   replica_count      = var.memorystore_redis_persistent_node_count > 1 ? var.memorystore_redis_persistent_node_count : null
   read_replicas_mode = var.memorystore_redis_persistent_node_count > 1 ? "READ_REPLICAS_ENABLED" : "READ_REPLICAS_DISABLED"
+
+  redis_configs = {
+    maxmemory-policy = "noeviction"
+    timeout          = "120"
+  }
 
   labels = var.additional_labels
 
@@ -147,6 +177,13 @@ resource "google_redis_instance" "gitlab_redis_persistent" {
         }
       }
     }
+  }
+
+  lifecycle {
+    ignore_changes = [
+      # Can only be set for new instances so ignore any subsequent changes
+      customer_managed_key
+    ]
   }
 }
 

@@ -1,10 +1,15 @@
 locals {
   rds_postgres_create = var.rds_postgres_instance_type != ""
 
-  rds_postgres_subnet_ids    = local.backend_subnet_ids != null ? local.backend_subnet_ids : slice(tolist(local.default_subnet_ids), 0, var.rds_postgres_default_subnet_count)
+  rds_postgres_default_subnet_ids = local.default_network ? slice(tolist(local.default_subnet_ids), 0, var.rds_postgres_default_subnet_count) : null
+  rds_postgres_subnet_ids         = coalesce(var.rds_postgres_subnet_ids, local.backend_subnet_ids, local.rds_postgres_default_subnet_ids)
+
   rds_postgres_major_version = floor(var.rds_postgres_version)
 
   rds_postgres_is_primary = var.rds_postgres_replication_database_arn == null
+
+  # https://docs.gitlab.com/ee/administration/troubleshooting/postgresql.html#database-deadlocks
+  rds_postgres_default_params = { password_encryption = "scram-sha-256", log_min_duration_statement = 1000, idle_in_transaction_session_timeout = 60000, statement_timeout = 15000, deadlock_timeout = 5000 }
 }
 
 resource "aws_db_subnet_group" "gitlab" {
@@ -31,14 +36,12 @@ resource "aws_db_parameter_group" "gitlab" {
   name_prefix = "${var.prefix}-rds-pg${local.rds_postgres_major_version}-"
   family      = "postgres${local.rds_postgres_major_version}"
 
-  parameter {
-    name  = "password_encryption"
-    value = "scram-sha-256"
-  }
-
-  parameter {
-    name  = "log_min_duration_statement"
-    value = 1000
+  dynamic "parameter" {
+    for_each = merge(local.rds_postgres_default_params, var.rds_postgres_params)
+    content {
+      name  = parameter.key
+      value = parameter.value
+    }
   }
 
   lifecycle {
@@ -49,52 +52,68 @@ resource "aws_db_parameter_group" "gitlab" {
 resource "aws_db_instance" "gitlab" {
   count = local.rds_postgres_create ? 1 : 0
 
-  identifier = "${var.prefix}-rds"
-
+  identifier     = "${var.prefix}-rds"
+  instance_class = "db.${var.rds_postgres_instance_type}"
   # Required unless replicate_source_db is provided
   engine         = local.rds_postgres_is_primary ? "postgres" : null
   engine_version = local.rds_postgres_is_primary ? var.rds_postgres_version : null
-
-  instance_class = "db.${var.rds_postgres_instance_type}"
-  multi_az       = var.rds_postgres_multi_az
-  iops           = var.rds_postgres_iops
-  storage_type   = var.rds_postgres_storage_type
-
-  port = var.rds_postgres_port
 
   db_name  = local.rds_postgres_is_primary ? var.rds_postgres_database_name : null
   username = local.rds_postgres_is_primary ? var.rds_postgres_username : null
   password = local.rds_postgres_is_primary ? var.rds_postgres_password : null
 
-  iam_database_authentication_enabled = true
+  port     = var.rds_postgres_port
+  multi_az = var.rds_postgres_multi_az
 
   db_subnet_group_name = aws_db_subnet_group.gitlab[0].name
   vpc_security_group_ids = [
     aws_security_group.gitlab_rds[0].id
   ]
 
-  parameter_group_name = aws_db_parameter_group.gitlab[0].name
-  replicate_source_db  = var.rds_postgres_replication_database_arn
-  apply_immediately    = true
+  ca_cert_identifier = var.rds_postgres_ca_cert_identifier
 
+  storage_type          = var.rds_postgres_storage_type
+  iops                  = var.rds_postgres_storage_type == "io1" && var.rds_postgres_iops == null ? 1000 : var.rds_postgres_iops
   allocated_storage     = var.rds_postgres_allocated_storage
   max_allocated_storage = var.rds_postgres_max_allocated_storage
   storage_encrypted     = true
   kms_key_id            = coalesce(var.rds_postgres_kms_key_arn, var.default_kms_key_arn, try(data.aws_kms_key.aws_rds[0].arn, null))
 
-  backup_window           = local.rds_postgres_is_primary ? var.rds_postgres_backup_window : null
-  backup_retention_period = local.rds_postgres_is_primary ? var.rds_postgres_backup_retention_period : null
-  maintenance_window      = var.rds_postgres_maintenance_window
+  parameter_group_name = local.rds_postgres_is_primary ? aws_db_parameter_group.gitlab[0].name : null
+  replicate_source_db  = var.rds_postgres_replication_database_arn
+  apply_immediately    = true
 
   allow_major_version_upgrade = true
   auto_minor_version_upgrade  = var.rds_postgres_auto_minor_version_upgrade
 
-  skip_final_snapshot = true
+  iam_database_authentication_enabled = var.rds_postgres_iam_database_authentication_enabled
 
+  backup_window            = local.rds_postgres_is_primary ? var.rds_postgres_backup_window : null
+  backup_retention_period  = local.rds_postgres_is_primary ? var.rds_postgres_backup_retention_period : null
   delete_automated_backups = local.rds_postgres_is_primary ? var.rds_postgres_delete_automated_backups : null
+  maintenance_window       = var.rds_postgres_maintenance_window
 
+  skip_final_snapshot   = true
   copy_tags_to_snapshot = true
-  tags                  = var.rds_postgres_tags
+
+  enabled_cloudwatch_logs_exports = length(var.rds_postgres_enabled_cloudwatch_logs_exports) > 0 ? toset(var.rds_postgres_enabled_cloudwatch_logs_exports) : null
+  monitoring_role_arn             = var.rds_postgres_monitoring_role_arn
+
+  performance_insights_enabled          = var.rds_postgres_performance_insights_enabled
+  performance_insights_retention_period = var.rds_postgres_performance_insights_retention_period
+
+  timeouts {
+    create = var.rds_postgres_create_timeout
+  }
+
+  tags = var.rds_postgres_tags
+
+  lifecycle {
+    ignore_changes = [
+      storage_encrypted,
+      kms_key_id
+    ]
+  }
 }
 
 resource "aws_db_instance" "gitlab_read_replica" {
@@ -102,8 +121,6 @@ resource "aws_db_instance" "gitlab_read_replica" {
 
   identifier     = "${format("%.47s", var.prefix)}-rds-read-rep-${count.index + 1}"
   instance_class = aws_db_instance.gitlab[0].instance_class
-  iops           = aws_db_instance.gitlab[0].iops
-  storage_type   = aws_db_instance.gitlab[0].storage_type
 
   port     = var.rds_postgres_read_replica_port
   multi_az = var.rds_postgres_read_replica_multi_az
@@ -112,24 +129,43 @@ resource "aws_db_instance" "gitlab_read_replica" {
     aws_security_group.gitlab_rds[0].id
   ]
 
-  iam_database_authentication_enabled = aws_db_instance.gitlab[0].iam_database_authentication_enabled
+  ca_cert_identifier = var.rds_postgres_ca_cert_identifier
+
+  storage_type          = aws_db_instance.gitlab[0].storage_type
+  iops                  = aws_db_instance.gitlab[0].iops
+  max_allocated_storage = aws_db_instance.gitlab[0].max_allocated_storage
+  storage_encrypted     = true
+  kms_key_id            = aws_db_instance.gitlab[0].kms_key_id
 
   parameter_group_name = aws_db_parameter_group.gitlab[0].name
   replicate_source_db  = aws_db_instance.gitlab[0].identifier
   apply_immediately    = true
 
-  max_allocated_storage = aws_db_instance.gitlab[0].max_allocated_storage
-  storage_encrypted     = true
-  kms_key_id            = aws_db_instance.gitlab[0].kms_key_id
-
   allow_major_version_upgrade = aws_db_instance.gitlab[0].allow_major_version_upgrade
   auto_minor_version_upgrade  = aws_db_instance.gitlab[0].auto_minor_version_upgrade
 
-  skip_final_snapshot     = true
-  copy_tags_to_snapshot   = true
+  iam_database_authentication_enabled = aws_db_instance.gitlab[0].iam_database_authentication_enabled
+
   backup_retention_period = 0
 
+  skip_final_snapshot   = true
+  copy_tags_to_snapshot = true
+
+  enabled_cloudwatch_logs_exports = length(var.rds_postgres_enabled_cloudwatch_logs_exports) > 0 ? toset(var.rds_postgres_enabled_cloudwatch_logs_exports) : null
+  monitoring_role_arn             = var.rds_postgres_monitoring_role_arn
+
+  timeouts {
+    create = var.rds_postgres_read_replica_create_timeout
+  }
+
   tags = var.rds_postgres_tags
+
+  lifecycle {
+    ignore_changes = [
+      storage_encrypted,
+      kms_key_id
+    ]
+  }
 }
 
 output "rds_postgres_connection" {
@@ -141,6 +177,7 @@ output "rds_postgres_connection" {
     "rds_database_arn"       = try(aws_db_instance.gitlab[0].arn, "")
     "rds_kms_key_arn"        = try(aws_db_instance.gitlab[0].kms_key_id, "")
     "rds_version"            = try(aws_db_instance.gitlab[0].engine_version_actual, "")
+    "rds_ca_cert_identifier" = try(aws_db_instance.gitlab[0].ca_cert_identifier, "")
     "rds_read_replica_hosts" = try(aws_db_instance.gitlab_read_replica[*].address, "")
   }
 }

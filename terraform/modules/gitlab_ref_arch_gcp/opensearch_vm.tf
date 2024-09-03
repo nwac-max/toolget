@@ -8,16 +8,20 @@ module "opensearch_vm" {
 
   machine_type  = var.opensearch_vm_machine_type
   machine_image = var.machine_image
-  disk_size     = coalesce(var.opensearch_vm_disk_size, var.default_disk_size)
-  disk_type     = coalesce(var.opensearch_vm_disk_type, var.default_disk_type)
-  disks         = var.opensearch_vm_disks
+
+  disk_size    = coalesce(var.opensearch_vm_disk_size, var.default_disk_size)
+  disk_type    = coalesce(var.opensearch_vm_disk_type, var.default_disk_type)
+  disk_kms_key = var.opensearch_vm_disk_kms_key != null ? var.opensearch_vm_disk_kms_key : var.default_disk_kms_key
+  disks        = var.opensearch_vm_disks
 
   vpc               = local.vpc_name
   subnet            = local.subnet_name
   zones             = var.zones
   setup_external_ip = var.setup_external_ips
 
-  service_account_prefix = var.service_account_prefix
+  service_account_prefix       = var.service_account_prefix
+  service_account_user_members = var.service_account_user_members
+  custom_service_account_email = lookup(var.custom_service_account_emails, "opensearch", null)
 
   geo_site       = var.geo_site
   geo_deployment = var.geo_deployment

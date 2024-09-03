@@ -4,9 +4,15 @@ terraform {
   required_providers {
     aws = {
       source  = "hashicorp/aws"
-      version = "~> 5.0"
+      version = "~> 5.33"
     }
   }
+}
+
+locals {
+  instance_names = [
+    for index in range(var.node_count) : "${var.prefix}-${var.node_type}-${index + 1}"
+  ]
 }
 
 resource "aws_instance" "gitlab" {
@@ -43,10 +49,10 @@ resource "aws_instance" "gitlab" {
   }
 
   tags = merge({
-    Name                  = "${var.prefix}-${var.node_type}-${count.index + 1}"
+    Name                  = local.instance_names[count.index]
     gitlab_node_prefix    = var.prefix
     gitlab_node_type      = var.node_type
-    gitlab_node_level     = var.label_secondaries == true ? (count.index == 0 ? "${var.node_type}-primary" : "${var.node_type}-secondary") : ""
+    gitlab_node_level     = var.label_secondaries == true ? (count.index == 0 ? "${var.node_type}-primary" : "${var.node_type}-secondary") : null
     gitlab_geo_site       = var.geo_site
     gitlab_geo_deployment = var.geo_deployment
     gitlab_geo_full_role  = var.geo_site == null ? null : (count.index == 0 ? "${var.geo_site}-${var.node_type}-primary" : "${var.geo_site}-${var.node_type}-secondary")
@@ -54,7 +60,9 @@ resource "aws_instance" "gitlab" {
 
   lifecycle {
     ignore_changes = [
-      ami
+      ami,
+      root_block_device[0].encrypted,
+      root_block_device[0].kms_key_id
     ]
   }
 }

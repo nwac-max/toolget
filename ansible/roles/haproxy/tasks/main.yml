@@ -1,24 +1,19 @@
 ---
-- name: Configure Docker
+- name: Configure Docker (geerlingguy.docker)
   include_role:
     name: geerlingguy.docker
-  when: ansible_facts['distribution'] != "Amazon"
+  when:
+    - ansible_facts['distribution'] != "Amazon"
+    - not offline_setup or (docker_add_repo is defined and not docker_add_repo) or (docker_repo_url is defined) # Only attempt in offline setups if user is using custom repo or providing custom repo URL
 
-- name: Configure Docker (RHEL - Amazon Linux 2)
-  shell: amazon-linux-extras install docker -y && systemctl enable docker && systemctl start docker
+- name: Configure Docker (RHEL - Amazon Linux)
+  shell: "{{ 'amazon-linux-extras' if ansible_facts['distribution_major_version'] == '2' else 'yum' }} install docker -y && systemctl enable docker && systemctl start docker"
   when: ansible_facts['distribution'] == "Amazon"
 
-- name: Configure Node exporter
-  vars:
-    node_exporter_arch: "{{ 'arm64' if ansible_architecture == 'aarch64' else 'amd64' }}"
+- name: Configure Node Exporter (geerlingguy.node_exporter)
   include_role:
     name: geerlingguy.node_exporter
-
-- name: Stop HAProxy if running
-  docker_container:
-    name: haproxy
-    state: absent
-  tags: reconfigure
+  when: not offline_setup or node_exporter_download_url is defined
 
 - name: Create /opt/haproxy directory
   file:
@@ -26,32 +21,12 @@
     state: directory
   tags: reconfigure
 
-- name: Configure External SSL
-  block:
-    - name: Configure Let's Encrypt certificates
-      import_tasks: ssl/letsencrypt.yml
-      when:
-        - external_url_ssl
-        - external_ssl_source == 'letsencrypt'
-
-    - name: Configure User provided certificates
-      import_tasks: ssl/user.yml
-      when:
-        - external_url_ssl
-        - external_ssl_source == 'user'
-
-    - name: Cleanup any previous External SSL config if disabled
-      import_tasks: ssl/none.yml
-      when:
-        - not external_url_ssl
-        - "external_ssl_source == ''"
-  when: "'haproxy_external' in group_names"
-  tags: reconfigure
-
 - name: Create /opt/haproxy/haproxy.cfg file
   template:
     src: templates/haproxy.cfg.j2
     dest: /opt/haproxy/haproxy.cfg
+    owner: '99' # HAProxy Docker User ID
+    mode: '0600'
   tags: reconfigure
 
 - name: Start HAProxy Internal Docker
@@ -65,8 +40,11 @@
     ports: ['80:80', '6432:6432', '1936:1936', '5432:5432', "{{ (praefect_ssl_port + ':' + praefect_ssl_port) if praefect_ssl else '2305:2305' }}"]
     volumes:
       - /opt/haproxy:/usr/local/etc/haproxy:ro
+    user: '99' # HAProxy Docker User ID
     sysctls:
       net.ipv4.ip_unprivileged_port_start: 0
+    etc_hosts:
+      host.docker.internal: host-gateway
   register: result
   retries: 2
   delay: 5
@@ -75,6 +53,25 @@
   tags:
     - reconfigure
     - restart
+
+- name: Create HAProxy certificate directories
+  file:
+    path: "{{ item }}"
+    state: directory
+  loop:
+    - /opt/haproxy/ssl
+    - /opt/haproxy/trusted-certs
+  tags: reconfigure
+
+- name: Copy GitLab Rails NGINX SSL CA files if configured
+  copy:
+    src: "{{ gitlab_rails_nginx_ssl_ca_file }}"
+    dest: '/opt/haproxy/trusted-certs/gitlab_rails_nginx_ca.pem'
+    owner: '99' # HAProxy Docker User ID
+    mode: '0600'
+  when:
+    - gitlab_rails_nginx_ssl
+    - gitlab_rails_nginx_ssl_ca_file != ''
 
 - name: Start HAProxy External Docker
   docker_container:
@@ -87,8 +84,11 @@
     ports: ['80:80', '443:443', '1936:1936', "{{ gitlab_shell_ssh_port }}:{{ gitlab_shell_ssh_port }}"]
     volumes:
       - /opt/haproxy:/usr/local/etc/haproxy:ro
+    user: '99' # HAProxy Docker User ID
     sysctls:
       net.ipv4.ip_unprivileged_port_start: 0
+    etc_hosts:
+      host.docker.internal: host-gateway
   register: result
   retries: 2
   delay: 5
@@ -107,6 +107,30 @@
   tags:
     - reconfigure
     - restart
+
+- name: Configure External SSL
+  block:
+    - name: Configure External SSL (Let's Encrypt) if configured
+      import_tasks: ssl/letsencrypt.yml
+      when:
+        - external_url_ssl
+        - external_ssl_source == 'letsencrypt'
+
+    - name: Configure User provided certificates
+      import_tasks: ssl/user.yml
+      when:
+        - external_url_ssl
+        - external_ssl_source == 'user'
+
+    - name: Cleanup any previous External SSL config if disabled
+      import_tasks: ssl/none.yml
+      when:
+        - not external_url_ssl
+        - "external_ssl_source == ''"
+  when: "'haproxy_external' in group_names"
+  tags:
+    - reconfigure
+    - ssl
 
 - name: Run Custom Tasks
   block:

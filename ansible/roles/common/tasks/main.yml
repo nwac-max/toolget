@@ -1,11 +1,27 @@
 ---
 - name: Perform Common Tasks
   block:
-    - name: Populate service facts
-      service_facts:
+    - name: Gather facts (common)
+      block:
+        - name: Gather facts (common)
+          setup:
 
-    - name: Populate package facts
-      package_facts:
+        - name: Mark facts gathered
+          set_fact:
+            ansible_facts_gathered: true
+      when: not ansible_facts_gathered
+      tags: always
+
+    - name: Gather other facts (common)
+      block:
+        - name: Gather service facts (common)
+          service_facts:
+          when: ansible_facts.services is not defined
+
+        - name: Gather package facts (common)
+          package_facts:
+          when: ansible_facts.packages is not defined
+      tags: always
 
     - name: Set Internal Hostname to match inventory
       hostname:
@@ -13,51 +29,30 @@
       when:
         - cloud_provider == 'aws'
         - ansible_hostname != inventory_hostname
-      tags: hostname
+      tags:
+        - hostname
+        - common_prep
 
-    - name: Add GitLab repository GPG key
-      block:
-        - name: Install gnupg (Debian)
-          apt:
-            name: "gnupg"
-            update_cache: true
-          register: result
-          retries: 20
-          delay: 5
-          until: result is success
-          when: ansible_facts['distribution'] == "Debian"
-
-        - name: Add GitLab repository GPG key (Ubuntu / Debian)
-          apt_key:
-            url: https://packages.gitlab.com/gpg.key
-            state: present
-          register: result
-          retries: 2
-          delay: 3
-          until: result is success
-          when: ansible_facts['os_family'] == "Debian"
-
-        - name: Add GitLab repository GPG key (RHEL)
-          rpm_key:
-            key: https://packages.gitlab.com/gpg.key
-            state: present
-          register: result
-          retries: 2
-          delay: 3
-          until: result is success
-          when: ansible_facts['os_family'] == 'RedHat'
+    - name: Check if GitLab repository exists
+      stat:
+        path: "{{ gitlab_repo_list_path[ansible_facts['os_family']] }}"
+      register: gitlab_repo_file
       tags: gpg
+
+    - name: Configure GitLab repository GPG key
+      import_tasks: gpg.yml
       when:
         - omnibus_node
-        - gitlab_repo_package != ''
-        - gitlab_deb_download_url == '' and gitlab_rpm_download_url == ''
-        - gitlab_deb_host_path == '' and gitlab_rpm_host_path == ''
+        - gitlab_repo_file.stat.exists
         - not offline_setup
+      tags:
+        - gpg
+        - common_prep
 
     - name: Setup Packages
       import_tasks: packages_setup.yml
-      tags: packages
       when: not offline_setup
+      tags: packages
 
     # https://about.gitlab.com/blog/2019/11/15/tracking-down-missing-tcp-keepalives/
     - name: Configure TCP keepalive settings
@@ -67,7 +62,9 @@
         sysctl_set: true
         state: present
         reload: true
-      tags: sysctl
+      tags:
+        - sysctl
+        - common_prep
 
     - name: Mount any data disks
       block:
@@ -80,7 +77,9 @@
           import_tasks: data_disks.yml
           when: group_data_disks | length > 0
       when: cloud_provider != 'none'
-      tags: data_disks
+      tags:
+        - data_disks
+        - common_prep
 
     # Create select GitLab folders if missing. Allows for setup before reconfigure.
     - name: Create select GitLab dirs if missing
@@ -95,7 +94,9 @@
         - { path: '/etc/gitlab/ssl', mode: '0755' }
         - { path: '/etc/gitlab/trusted-certs', mode: '0755' }
       when: omnibus_node
-      tags: reconfigure
+      tags:
+        - reconfigure
+        - common_prep
 
     # Workaround for https://gitlab.com/gitlab-org/omnibus-gitlab/-/issues/6364
     - name: Create skip-unmigrated-data-check file
@@ -103,13 +104,17 @@
         path: /etc/gitlab/skip-unmigrated-data-check
         state: touch
       when: omnibus_node
-      tags: reconfigure
+      tags:
+        - reconfigure
+        - common_prep
 
     - name: Get GitLab json config file stats if it exists
       stat:
         path: "/opt/gitlab/embedded/nodes/{{ ansible_fqdn }}.json"
       register: gitlab_json_config_file
-      tags: reconfigure
+      tags:
+        - reconfigure
+        - common_prep
 
     - name: Delete GitLab json config file if malformed
       file:
@@ -118,7 +123,9 @@
       when:
         - gitlab_json_config_file.stat.exists
         - gitlab_json_config_file.stat.size < 500
-      tags: reconfigure
+      tags:
+        - reconfigure
+        - common_prep
 
     - name: Unlock GitLab package installs
       command: "{{ 'yum versionlock delete' if ansible_facts['os_family'] == 'RedHat' else 'aptitude unhold' }} {{ gitlab_edition }}"
@@ -131,7 +138,7 @@
         - ('no matches' not in result.stderr)
       when:
         - omnibus_node
-        - "'gitlab-ee' in packages"
+        - "'gitlab-ee' in ansible_facts.packages"
 
     - name: Install GitLab package via repo if configured
       block:
@@ -156,23 +163,30 @@
           delay: 5
           until: repo_file_download is success
 
-        - name: Check if repo list file exists
-          stat:
-            path: "{{ gitlab_repo_list_path }}"
-          register: repo_file
-
         - name: Install GitLab repository
           command: "bash {{ gitlab_repo_script_path }}"
           register: result
           retries: 2
           delay: 10
           until: result is success
-          when: repo_file_download.changed or (not repo_file.stat.exists)
+          when: repo_file_download.changed or (not gitlab_repo_file.stat.exists)
 
         # Install GitLab Package via repo. State of latest means always run apt install
         # If gitlab_version is passed then this will always install that version
-        - name: Install GitLab repo package
-          package:
+        - name: Install GitLab repo package (deb)
+          apt:
+            name: "{{ gitlab_repo_package }}"
+            state: "{{ 'present' if gitlab_version != '' else 'latest' }}"
+            lock_timeout: 360
+            allow_change_held_packages: true
+          register: result
+          retries: 12
+          delay: 5
+          until: result is success
+          when: ansible_facts['os_family'] == "Debian"
+
+        - name: Install GitLab repo package (rpm)
+          yum:
             name: "{{ gitlab_repo_package }}"
             state: "{{ 'present' if gitlab_version != '' else 'latest' }}"
             lock_timeout: 360
@@ -180,6 +194,7 @@
           retries: 12
           delay: 5
           until: result is success
+          when: ansible_facts['os_family'] == 'RedHat'
       when:
         - omnibus_node
         - gitlab_repo_package != ''
@@ -213,6 +228,7 @@
           apt:
             deb: "{{ gitlab_deb_target_path }}"
             force: "{{ gitlab_deb_force_install }}"
+            allow_change_held_packages: true
           when:
             - omnibus_node
             - (gitlab_deb_host_path != '') or (gitlab_deb_download_url != '')
@@ -272,12 +288,47 @@
             name: sshguard
             state: restarted
           when: sshguard_whitelist.changed
-      when: "'sshguard' in services"
+      when: "'sshguard' in ansible_facts.services"
+      tags:
+        - reconfigure
+        - common_prep
 
     - name: Upgrade Packages
       import_tasks: packages_upgrade.yml
-      tags: packages
       when: not offline_setup
+      tags: packages
+
+    - name: Configure Custom Config
+      block:
+        - name: Check if custom config exists
+          stat:
+            path: "{{ common_custom_config_file }}"
+          delegate_to: localhost
+          become: false
+          register: common_custom_config_file_path
+
+        - name: Setup Custom Config
+          template:
+            src: "{{ common_custom_config_file }}"
+            dest: "/etc/gitlab/gitlab.common.custom.rb"
+            mode: '0600'
+          when: common_custom_config_file_path.stat.exists
+
+        - name: Remove old Custom Config if not configured
+          file:
+            path: "/etc/gitlab/gitlab.common.custom.rb"
+            state: absent
+          when: not common_custom_config_file_path.stat.exists
+      when: omnibus_node
+      tags: reconfigure
+
+    - name: Copy over any Custom Files
+      copy:
+        src: "{{ item.src_path }}"
+        dest: "{{ item.dest_path }}"
+        mode: "{{ item.mode if item.mode is defined else 'preserve' }}"
+      loop: "{{ common_custom_files_paths }}"
+      tags: reconfigure
 
     - name: Run Custom Tasks
       block:

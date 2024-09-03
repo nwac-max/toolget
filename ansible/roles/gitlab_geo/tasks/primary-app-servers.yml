@@ -15,6 +15,7 @@
     - name: Primary App Servers - Update internal URL for primary site
       command: |
         gitlab-rails runner "GeoNode.find_by(name: '{{ geo_primary_site_name }}').update(internal_url: '{{ geo_primary_internal_url }}')"
+      when: ('gitlab_rails_primary' in group_names)
   when:
     - ('gitlab_rails' in group_names or 'sidekiq' in group_names)
     - (geo_primary_site_group_name in group_names)
@@ -29,7 +30,7 @@
       vars:
         geo_site_prefix: "{{ geo_primary_site_prefix }}"
         geo_site_gcp_project: "{{ geo_primary_site_gcp_project }}"
-        geo_site_gcp_zone: "{{ geo_primary_site_gcp_zone }}"
+        geo_site_gcp_gke_location: "{{ geo_primary_site_gcp_gke_location }}"
         geo_site_aws_region: "{{ geo_primary_site_aws_region }}"
 
     - name: Primary App Servers - Set Primary site
@@ -38,7 +39,7 @@
       run_once: true
       register: result
       kubernetes.core.k8s_exec:
-        pod: "{{ task_runner_pod }}"
+        pod: "{{ toolbox_pod }}"
         namespace: "{{ gitlab_charts_release_namespace }}"
         command: gitlab-rake geo:set_primary_node
       failed_when:
@@ -50,7 +51,7 @@
       delegate_to: localhost
       run_once: true
       kubernetes.core.k8s_exec:
-        pod: "{{ task_runner_pod }}"
+        pod: "{{ toolbox_pod }}"
         namespace: "{{ gitlab_charts_release_namespace }}"
         command: |
           gitlab-rails runner "GeoNode.find_by(name: '{{ geo_primary_site_name }}').update(internal_url: '{{ geo_primary_internal_url }}')"

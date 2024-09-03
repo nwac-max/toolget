@@ -9,15 +9,18 @@
 - [GitLab Environment Toolkit - Advanced - Component Cloud Services / Custom (Load Balancers, PostgreSQL, Redis)](environment_advanced_services.md)
 - [GitLab Environment Toolkit - Advanced - SSL](environment_advanced_ssl.md)
 - [GitLab Environment Toolkit - Advanced - Network Setup](environment_advanced_network.md)
-- [GitLab Environment Toolkit - Advanced - Geo](environment_advanced_geo.md)
 - [GitLab Environment Toolkit - Advanced - Monitoring](environment_advanced_monitoring.md)
 - [GitLab Environment Toolkit - Upgrades (Toolkit, Environment)](environment_upgrades.md)
 - [GitLab Environment Toolkit - Considerations After Deployment - Backups, Security](environment_post_considerations.md)
+- [GitLab Environment Toolkit - Geo](geo/README.md)
+  - [GitLab Environment Toolkit - Geo - Provisioning the environment with Terraform](geo/geo_provision.md)
+  - [GitLab Environment Toolkit - Geo - Configuring the environment with Ansible](geo/geo_configure.md)
+  - [GitLab Environment Toolkit - Geo - Advanced](geo/geo_advanced.md)
 - [GitLab Environment Toolkit - Troubleshooting](environment_troubleshooting.md)
 
 On this page you'll find a Quick Start Guide where we go through the steps with examples on how to set up a GitLab environment required with the Toolkit.
 
-For the purpose of this guide we'll go through the steps required for one of the more common setups - An [Omnibus 10k Reference Architecture](https://docs.gitlab.com/ee/administration/reference_architectures/10k_users.html) on Amazon Web Services (AWS).
+For the purpose of this guide we'll go through the steps required for one of the more common setups - An [Omnibus 10k Reference Architecture](https://docs.gitlab.com/ee/administration/reference_architectures/10k_users.html) on Amazon Web Services (AWS). This will be done by running the Toolkit natively from source via a Git checkout.
 
 :information_source:&nbsp; This quick guide won't cover all the potential options available and assumes a good working knowledge of Terraform, Ansible and GitLab. It's recommended you still read the docs in full to ensure the environment is configured as per your requirements.
 
@@ -41,7 +44,7 @@ You should also select an [AWS Region](https://docs.aws.amazon.com/AWSEC2/latest
 
 :information_source:&nbsp; **This will be referred to as `<AWS_REGION>` later in this guide.**
 
-### Select Passwords / Tokens
+### Select Passwords and Tokens
 
 There are various passwords and tokens to be set for GitLab. Later on in the guide you'll be asked to fill these in with any values you desire. You can generate these now or later accordingly.
 
@@ -106,18 +109,18 @@ Config is recommended to be placed in a new folder named after the environment u
 
 :information_source:&nbsp; For the purposes of this guide we're running the Toolkit natively from source where the modules are all available on disk.
 
-### 2a. Installing Terraform with `asdf`
+### 2a. Installing Terraform with `mise`
 
-First we need to install Terraform. To easily switch between Terraform versions we recommend installing with [`asdf`](https://asdf-vm.com/#/) as follows:
+First we need to install Terraform. To easily switch between Terraform versions we recommend installing with [`mise`](https://github.com/jdx/mise) as follows:
 
-1. Install `asdf` as per its [documentation](https://asdf-vm.com/guide/getting-started.html)
-1. Add the Terraform asdf plugin, the intended version and set it to be the main on your PATH:
+1. Install `mise` as per its [documentation](https://mise.jdx.dev/getting-started.html)
+1. In the Toolkit directory, install the default version of Terraform by first adding its plugin and then installing:
 
     ```sh
-    asdf plugin add terraform
-    asdf install terraform 1.5.0
-    asdf global terraform 1.5.0
+    mise install terraform -y
     ```
+
+:information_source:&nbsp; The version of Terraform that's installed is set in the [`.tool-versions` file](../.tool-versions). Other versions can be installed as required.
 
 Terraform should now be installed and ready on your `PATH`.
 
@@ -339,7 +342,7 @@ Next is the Environment config file that contains all the config for configuring
 
 <details><summary>Environment - <code>gitlab-environment-toolkit/ansible/environments/&#60;ENV_NAME&#62;/inventory/vars.yml</code></summary>
 
-:information_source:&nbsp; [As mentioned earlier in this guide](#select-passwords-tokens) all `<*_PASSWORD>` and `<*_TOKEN>` entries should be replaced with your own.
+:information_source:&nbsp; [As mentioned earlier in this guide](#select-passwords-and-tokens) all `<*_PASSWORD>` and `<*_TOKEN>` entries should be replaced with your own.
 
 ```yaml
 all:

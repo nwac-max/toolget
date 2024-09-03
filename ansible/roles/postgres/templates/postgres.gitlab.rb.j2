@@ -3,8 +3,8 @@
 roles ['patroni_role', 'pgbouncer_role']
 
 # Patroni uses one extra slot per node when initiating the replication
-patroni['postgresql']['max_replication_slots'] = {{ (((groups['postgres'] | length) * 2) * (geo_replication_slot_modifier | int)) }}
-patroni['postgresql']['max_wal_senders'] = {{ (((groups['postgres'] | length) * 2) * (geo_replication_slot_modifier | int)) + 1 }}
+patroni['postgresql']['max_replication_slots'] = {{ ((groups['postgres'] | length) * 2) }}
+patroni['postgresql']['max_wal_senders'] = {{ ((groups['postgres'] | length) * 2) + 1 }}
 
 patroni['remove_data_directory_on_rewind_failure'] = {{ patroni_remove_data_directory_on_rewind_failure | lower }}
 patroni['remove_data_directory_on_diverged_timelines'] = {{ patroni_remove_data_directory_on_diverged_timelines | lower }}
@@ -16,8 +16,17 @@ patroni['username'] = 'patroni-api'
 patroni['password'] = '{{ patroni_password }}'
 {% endif %}
 
+# PgBouncer config (Database Load Balancing)
+pgbouncer['databases'] = {
+  gitlabhq_production: {
+    host: "127.0.0.1",
+    user: "pgbouncer",
+    password: "{{ (pgbouncer_password + 'pgbouncer') | md5 }}"
+  }
+}
+
 {% else %}
-roles ['postgres_role', 'pgbouncer_role']
+roles ['postgres_role']
 {% endif %}
 
 {% if postgres_version is defined %}
@@ -27,22 +36,15 @@ postgresql['version'] = {{ postgres_version }}
 # PostgreSQL configuration
 postgresql['listen_address'] = '0.0.0.0'
 
-postgresql['pgbouncer_user_password'] = "{{ (pgbouncer_password + 'pgbouncer') | md5 }}"
 postgresql['sql_user_password'] = "{{ (postgres_password + 'gitlab') | md5 }}"
+{% if 'pgbouncer' in groups or groups['postgres'] | length > 1 %}
+postgresql['pgbouncer_user_password'] = "{{ (pgbouncer_password + 'pgbouncer') | md5 }}"
+{% endif %}
 
 postgresql['trust_auth_cidr_addresses'] = {{ postgres_trust_auth_cidr_blocks }}
 postgresql['md5_auth_cidr_addresses'] = {{ postgres_md5_auth_cidr_blocks }}
 
 gitlab_rails['auto_migrate'] = false
-
-# PgBouncer (for load balancing reads)
-pgbouncer['databases'] = {
-  gitlabhq_production: {
-    host: "127.0.0.1",
-    user: "pgbouncer",
-    password: "{{ (pgbouncer_password + 'pgbouncer') | md5 }}"
-  }
-}
 
 {% if 'consul' in groups %}
 # Consul Agent (Monitoring Auto Discovery)
@@ -69,7 +71,7 @@ geo_confs.each { |conf|
   from_file conf
 }
 
-custom_confs = Dir.glob(File.join("/etc/gitlab/", "gitlab.postgres.*.rb"))
+custom_confs = Dir.glob(File.join("/etc/gitlab/", "gitlab.{postgres,common}.*.rb"))
 custom_confs.each { |conf|
   from_file conf
 }

@@ -4,7 +4,7 @@ As such, there are *dozens* of potential environment permutations the Toolkit ca
 
 In this section you'll find a selection of config examples of some of the more common permutations to start off with. We're not able to provide examples for every permutation, but the following should cover most bases that you can use as a reference in tandem with the documentation to build out your specific environment:
 
-- [1k - GCP](1k_gcp) - A 1k Reference Architecture on GCP. Standalone with load balancer frontend.
+- [1k - GCP](1k_gcp) - A 1k Reference Architecture on GCP. Standalone without load balancer frontend.
 - [1k - AWS](1k_aws) - A 1k Reference Architecture on AWS. Standalone with load balancer frontend.
 - [2k - Azure](2k_azure) - A 2k Reference Architecture on Azure. Standalone with separated backend components.
 - [3k - GCP](3k_gcp) - A 3k Reference Architecture on GCP. HA with combined Redis queues.
@@ -26,6 +26,6 @@ The Reference Architectures, and by extension the Toolkit, have been designed to
   - Environment Sizing - Done in the [Terraform `environment.tf` file](../docs/environment_provision.md#configure-module-settings-environmenttf) (GCP linked for example) with the corresponding Cloud Provider module variables. Corresponding type and count settings can be adjusted to match the target architecture. For example if starting with the 10k GCP but aiming for a 3k you would adjust the `gitlab_rails_machine_type` variable from `n1-highcpu-32` to `n1-highcpu-8`. Additionally, to remove nodes entirely you can remove the `type` and `count` variables for the specific component.
     - When a component is removed the Toolkit will look to set it up on the Rails node unless given config for an external resource.
   - Advanced setups - These are advanced setups. As such it's **strongly recommended going through the documentation in full** in each area for context as linked.
-    - Geo - Separate environments initially and then configuring Geo settings in each and following the process as given. Documentation largely remains the same for these setups except for parts that are Cloud Provider specific, such as AWS RDS replication for example. [Documentation](../docs/environment_advanced_geo.md)
+    - Geo - Separate environments initially and then configuring Geo settings in each and following the process as given. Documentation largely remains the same for these setups except for parts that are Cloud Provider specific, such as AWS RDS replication for example. [Documentation](../docs/geo/geo_advanced.md)
     - Cloud Native Hybrid - Replacing the equivalent Omnibus components in the Terraform config (Rails, Sidekiq, Monitor, External Load Balancer) with the equivalent Kubernetes variables. [Documentation](../docs/environment_advanced_hybrid.md).
     - Cloud Provider Services - Replacing the equivalent Omnibus components in the Terraform config (Load Balancer(s), Postgres + PgBouncer + Consul, Redis) with the equivalent Cloud Provider service variables. [Documentation](../docs/environment_advanced_services.md).

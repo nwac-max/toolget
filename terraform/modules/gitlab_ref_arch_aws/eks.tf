@@ -11,13 +11,30 @@ locals {
   supporting_node_pool_autoscaling = var.supporting_node_pool_max_count > 0
 
   # Subnet selection
-  eks_default_subnet_ids      = local.default_network ? slice(tolist(local.default_subnet_ids), 0, var.eks_default_subnet_count) : []
-  eks_cluster_subnet_ids      = !local.default_network ? local.all_subnet_ids : local.eks_default_subnet_ids
-  eks_backend_node_subnet_ids = !local.default_network ? local.backend_subnet_ids : local.eks_default_subnet_ids
+  eks_default_subnet_ids    = local.default_network ? slice(tolist(local.default_subnet_ids), 0, var.eks_default_subnet_count) : null
+  eks_cluster_subnet_ids    = coalesce(var.eks_subnet_ids, local.all_subnet_ids, local.eks_default_subnet_ids)
+  eks_node_group_subnet_ids = coalesce(var.eks_node_group_subnet_ids, local.backend_subnet_ids, local.eks_default_subnet_ids)
 
-  # AMI selection
-  eks_ami_type                   = var.eks_ami_id != null ? "CUSTOM" : "AL2_x86_64"
-  eks_node_group_release_version = var.eks_ami_id != null ? null : (var.eks_node_group_ami_release_version == "latest" ? nonsensitive(data.aws_ssm_parameter.eks_ami_release_version[0].value) : var.eks_node_group_ami_release_version)
+  # Node Group AMI selection (Optimized or Custom)
+  eks_node_group_custom_ami_id    = var.eks_node_group_custom_ami_id != null ? var.eks_node_group_custom_ami_id : var.eks_ami_id
+  eks_node_group_default_ami_type = local.total_node_pool_count > 0 ? (strcontains(aws_eks_cluster.gitlab_cluster[0].version, "1.2") ? "AL2_x86_64" : "AL2023_x86_64_STANDARD") : null
+  eks_node_group_ami_type         = local.eks_node_group_custom_ami_id != null ? "CUSTOM" : (var.eks_node_group_ami_type != null ? var.eks_node_group_ami_type : local.eks_node_group_default_ami_type)
+
+  ## Standard AMI version selection
+  eks_node_group_ami_ssm_search_params_list = var.eks_node_group_ami_release_version == "latest" ? {
+    "AL2_x86_64"             = "amazon-linux-2",
+    "AL2_ARM_64"             = "amazon-linux-2-arm64",
+    "AL2023_x86_64_STANDARD" = "amazon-linux-2023/x86_64/standard",
+    "AL2023_ARM_64_STANDARD" = "amazon-linux-2023/arm64/standard"
+  } : null
+  eks_node_group_ami_ssm_search_param = var.eks_node_group_ami_release_version == "latest" ? local.eks_node_group_ami_ssm_search_params_list[local.eks_node_group_ami_type] : null
+  eks_node_group_ami_release_version  = local.eks_node_group_custom_ami_id != null ? null : (var.eks_node_group_ami_release_version == "latest" ? nonsensitive(data.aws_ssm_parameter.eks_node_group_ami_release_version[0].value) : var.eks_node_group_ami_release_version)
+
+  ## Custom AMI Userdata
+  eks_custom_ami_userdata_templates = local.eks_node_group_custom_ami_id != null ? {
+    "bootstrap" = templatefile("${path.module}/templates/bootstrap.sh.tpl", { cluster_name = aws_eks_cluster.gitlab_cluster[0].name }),
+    "nodeadm"   = templatefile("${path.module}/templates/nodeadm.yml.tpl", { cluster_name = aws_eks_cluster.gitlab_cluster[0].name, endpoint = aws_eks_cluster.gitlab_cluster[0].endpoint, certificateAuthority = aws_eks_cluster.gitlab_cluster[0].certificate_authority[0].data, cidr = aws_eks_cluster.gitlab_cluster[0].kubernetes_network_config[0].service_ipv4_cidr }),
+  } : null
 }
 
 # Cluster
@@ -41,6 +58,11 @@ resource "aws_eks_cluster" "gitlab_cluster" {
     ]
   }
 
+  access_config {
+    authentication_mode                         = "API_AND_CONFIG_MAP"
+    bootstrap_cluster_creator_admin_permissions = true
+  }
+
   dynamic "encryption_config" {
     for_each = range(var.eks_envelope_encryption ? 1 : 0)
 
@@ -61,6 +83,20 @@ resource "aws_eks_cluster" "gitlab_cluster" {
     aws_iam_role_policy_attachment.gitlab_eks_role_cluster_policy,
     aws_iam_role_policy_attachment.gitlab_eks_role_vpc_resource_controller_policy,
   ]
+
+  lifecycle {
+    ignore_changes = [
+      # https://github.com/hashicorp/terraform-provider-aws/issues/35824
+      access_config[0].bootstrap_cluster_creator_admin_permissions,
+    ]
+  }
+}
+
+resource "aws_eks_access_entry" "gitlab_cluster" {
+  for_each = local.total_node_pool_count > 0 ? toset(var.eks_access_config_iam_arns) : []
+
+  cluster_name  = aws_eks_cluster.gitlab_cluster[0].name
+  principal_arn = each.value
 }
 
 ## Optional KMS Key for EKS Envelope Encryption if enabled and none provided (deprecated)
@@ -82,11 +118,11 @@ resource "aws_kms_alias" "gitlab_cluster_key" {
 }
 
 # Node Pools
-## Default EKS AL2 Release Version
-data "aws_ssm_parameter" "eks_ami_release_version" {
+## Default EKS Release Version
+data "aws_ssm_parameter" "eks_node_group_ami_release_version" {
   count = var.eks_node_group_ami_release_version == "latest" ? min(local.total_node_pool_count, 1) : 0
 
-  name = "/aws/service/eks/optimized-ami/${aws_eks_cluster.gitlab_cluster[0].version}/amazon-linux-2/recommended/release_version"
+  name = "/aws/service/eks/optimized-ami/${aws_eks_cluster.gitlab_cluster[0].version}/${local.eks_node_group_ami_ssm_search_param}/recommended/release_version"
 }
 
 ## Webservice
@@ -96,7 +132,7 @@ resource "aws_launch_template" "gitlab_webservice" {
   name = "${var.prefix}-eks-webservice-launch-template"
 
   instance_type = var.webservice_node_pool_instance_type
-  image_id      = var.eks_ami_id
+  image_id      = local.eks_node_group_custom_ami_id
 
   block_device_mappings {
     device_name = "/dev/xvda"
@@ -104,6 +140,7 @@ resource "aws_launch_template" "gitlab_webservice" {
       volume_size           = coalesce(var.webservice_node_pool_disk_size, var.default_disk_size)
       volume_type           = var.default_disk_type
       encrypted             = true
+      kms_key_id            = var.webservice_node_pool_disk_kms_key_arn != null ? var.webservice_node_pool_disk_kms_key_arn : var.eks_default_disk_kms_key_arn
       delete_on_termination = true
     }
   }
@@ -141,7 +178,7 @@ resource "aws_launch_template" "gitlab_webservice" {
 
   update_default_version = true
 
-  user_data = var.eks_ami_id != null ? base64encode(templatefile("${path.module}/templates/userdata.sh.tpl", { cluster_name = aws_eks_cluster.gitlab_cluster[0].name })) : null
+  user_data = local.eks_node_group_custom_ami_id != null ? base64encode(local.eks_custom_ami_userdata_templates[var.eks_node_group_custom_ami_userdata_type]) : null
 }
 
 resource "aws_eks_node_group" "gitlab_webservice_pool" {
@@ -149,20 +186,25 @@ resource "aws_eks_node_group" "gitlab_webservice_pool" {
 
   node_group_name_prefix = "${format("%.25s", var.prefix)}-webservice-" # Create a unique name to allow nodepool replacements
   cluster_name           = aws_eks_cluster.gitlab_cluster[0].name
-  subnet_ids             = local.eks_backend_node_subnet_ids
+  subnet_ids             = local.eks_node_group_subnet_ids
   node_role_arn          = aws_iam_role.gitlab_eks_node_role[0].arn
 
   launch_template {
     id      = aws_launch_template.gitlab_webservice[0].id
     version = aws_launch_template.gitlab_webservice[0].latest_version
   }
-  ami_type        = local.eks_ami_type
-  release_version = local.eks_node_group_release_version
+  ami_type             = local.eks_node_group_ami_type
+  release_version      = local.eks_node_group_ami_release_version
+  force_update_version = var.eks_node_group_ami_force_update_version
 
   scaling_config {
     desired_size = local.webservice_node_pool_autoscaling ? var.webservice_node_pool_min_count : var.webservice_node_pool_count
     min_size     = local.webservice_node_pool_autoscaling ? var.webservice_node_pool_min_count : var.webservice_node_pool_count
     max_size     = local.webservice_node_pool_autoscaling ? var.webservice_node_pool_max_count : var.webservice_node_pool_count
+  }
+
+  update_config {
+    max_unavailable = max(var.webservice_node_pool_max_unavailable, 1)
   }
 
   labels = {
@@ -177,12 +219,13 @@ resource "aws_eks_node_group" "gitlab_webservice_pool" {
     "k8s.io/cluster-autoscaler/enabled"                                   = "true"
   }, var.additional_tags)
 
-  # Ensure that IAM Role policies and Addons are created beforehand as required by Node Pool
+  # Ensure that IAM Role policies, Addons and NAT Gateways are created beforehand as required by Node Pool
   depends_on = [
     aws_iam_role_policy_attachment.gitlab_eks_node_role_node_policy,
     aws_iam_role_policy_attachment.gitlab_eks_node_role_ec2_container_registry_read_only_policy,
     aws_eks_addon.kube_proxy,
     aws_eks_addon.vpc_cni,
+    aws_nat_gateway.gitlab_vpc_sn_priv_ng,
   ]
 
   lifecycle {
@@ -200,7 +243,7 @@ resource "aws_launch_template" "gitlab_sidekiq" {
   name = "${var.prefix}-eks-sidekiq-launch-template"
 
   instance_type = var.sidekiq_node_pool_instance_type
-  image_id      = var.eks_ami_id
+  image_id      = local.eks_node_group_custom_ami_id
 
   block_device_mappings {
     device_name = "/dev/xvda"
@@ -208,6 +251,7 @@ resource "aws_launch_template" "gitlab_sidekiq" {
       volume_size           = coalesce(var.sidekiq_node_pool_disk_size, var.default_disk_size)
       volume_type           = var.default_disk_type
       encrypted             = true
+      kms_key_id            = var.sidekiq_node_pool_disk_kms_key_arn != null ? var.sidekiq_node_pool_disk_kms_key_arn : var.eks_default_disk_kms_key_arn
       delete_on_termination = true
     }
   }
@@ -245,7 +289,7 @@ resource "aws_launch_template" "gitlab_sidekiq" {
 
   update_default_version = true
 
-  user_data = var.eks_ami_id != null ? base64encode(templatefile("${path.module}/templates/userdata.sh.tpl", { cluster_name = aws_eks_cluster.gitlab_cluster[0].name })) : null
+  user_data = local.eks_node_group_custom_ami_id != null ? base64encode(local.eks_custom_ami_userdata_templates[var.eks_node_group_custom_ami_userdata_type]) : null
 }
 
 resource "aws_eks_node_group" "gitlab_sidekiq_pool" {
@@ -253,20 +297,25 @@ resource "aws_eks_node_group" "gitlab_sidekiq_pool" {
 
   node_group_name_prefix = "${format("%.28s", var.prefix)}-sidekiq-" # Create a unique name to allow nodepool replacements
   cluster_name           = aws_eks_cluster.gitlab_cluster[0].name
-  subnet_ids             = local.eks_backend_node_subnet_ids
+  subnet_ids             = local.eks_node_group_subnet_ids
   node_role_arn          = aws_iam_role.gitlab_eks_node_role[0].arn
 
   launch_template {
     id      = aws_launch_template.gitlab_sidekiq[0].id
     version = aws_launch_template.gitlab_sidekiq[0].latest_version
   }
-  ami_type        = local.eks_ami_type
-  release_version = local.eks_node_group_release_version
+  ami_type             = local.eks_node_group_ami_type
+  release_version      = local.eks_node_group_ami_release_version
+  force_update_version = var.eks_node_group_ami_force_update_version
 
   scaling_config {
     desired_size = local.sidekiq_node_pool_autoscaling ? var.sidekiq_node_pool_min_count : var.sidekiq_node_pool_count
     min_size     = local.sidekiq_node_pool_autoscaling ? var.sidekiq_node_pool_min_count : var.sidekiq_node_pool_count
     max_size     = local.sidekiq_node_pool_autoscaling ? var.sidekiq_node_pool_max_count : var.sidekiq_node_pool_count
+  }
+
+  update_config {
+    max_unavailable = max(var.sidekiq_node_pool_max_unavailable, 1)
   }
 
   labels = {
@@ -280,13 +329,13 @@ resource "aws_eks_node_group" "gitlab_sidekiq_pool" {
     "k8s.io/cluster-autoscaler/${aws_eks_cluster.gitlab_cluster[0].name}" = "owned"
     "k8s.io/cluster-autoscaler/enabled"                                   = "true"
   }, var.additional_tags)
-
-  # Ensure that IAM Role policies and Addons are created beforehand as required by Node Pool
+  # Ensure that IAM Role policies, Addons and NAT Gateways are created beforehand as required by Node Pool
   depends_on = [
     aws_iam_role_policy_attachment.gitlab_eks_node_role_node_policy,
     aws_iam_role_policy_attachment.gitlab_eks_node_role_ec2_container_registry_read_only_policy,
     aws_eks_addon.kube_proxy,
     aws_eks_addon.vpc_cni,
+    aws_nat_gateway.gitlab_vpc_sn_priv_ng,
   ]
 
   lifecycle {
@@ -304,7 +353,7 @@ resource "aws_launch_template" "gitlab_supporting" {
   name = "${var.prefix}-eks-supporting-launch-template"
 
   instance_type = var.supporting_node_pool_instance_type
-  image_id      = var.eks_ami_id
+  image_id      = local.eks_node_group_custom_ami_id
 
   block_device_mappings {
     device_name = "/dev/xvda"
@@ -312,6 +361,7 @@ resource "aws_launch_template" "gitlab_supporting" {
       volume_size           = coalesce(var.supporting_node_pool_disk_size, var.default_disk_size)
       volume_type           = var.default_disk_type
       encrypted             = true
+      kms_key_id            = var.supporting_node_pool_disk_kms_key_arn != null ? var.supporting_node_pool_disk_kms_key_arn : var.eks_default_disk_kms_key_arn
       delete_on_termination = true
     }
   }
@@ -349,7 +399,7 @@ resource "aws_launch_template" "gitlab_supporting" {
 
   update_default_version = true
 
-  user_data = var.eks_ami_id != null ? base64encode(templatefile("${path.module}/templates/userdata.sh.tpl", { cluster_name = aws_eks_cluster.gitlab_cluster[0].name })) : null
+  user_data = local.eks_node_group_custom_ami_id != null ? base64encode(local.eks_custom_ami_userdata_templates[var.eks_node_group_custom_ami_userdata_type]) : null
 }
 
 resource "aws_eks_node_group" "gitlab_supporting_pool" {
@@ -357,20 +407,25 @@ resource "aws_eks_node_group" "gitlab_supporting_pool" {
 
   node_group_name_prefix = "${format("%.25s", var.prefix)}-supporting-" # Create a unique name to allow nodepool replacements
   cluster_name           = aws_eks_cluster.gitlab_cluster[0].name
-  subnet_ids             = local.eks_backend_node_subnet_ids
+  subnet_ids             = local.eks_node_group_subnet_ids
   node_role_arn          = aws_iam_role.gitlab_eks_node_role[0].arn
 
   launch_template {
     id      = aws_launch_template.gitlab_supporting[0].id
     version = aws_launch_template.gitlab_supporting[0].latest_version
   }
-  ami_type        = local.eks_ami_type
-  release_version = local.eks_node_group_release_version
+  ami_type             = local.eks_node_group_ami_type
+  release_version      = local.eks_node_group_ami_release_version
+  force_update_version = var.eks_node_group_ami_force_update_version
 
   scaling_config {
     desired_size = local.supporting_node_pool_autoscaling ? var.supporting_node_pool_min_count : var.supporting_node_pool_count
     min_size     = local.supporting_node_pool_autoscaling ? var.supporting_node_pool_min_count : var.supporting_node_pool_count
     max_size     = local.supporting_node_pool_autoscaling ? var.supporting_node_pool_max_count : var.supporting_node_pool_count
+  }
+
+  update_config {
+    max_unavailable = max(var.supporting_node_pool_max_unavailable, 1)
   }
 
   labels = {
@@ -385,12 +440,13 @@ resource "aws_eks_node_group" "gitlab_supporting_pool" {
     "k8s.io/cluster-autoscaler/enabled"                                   = "true"
   }, var.additional_tags)
 
-  # Ensure that IAM Role policies and Addons are created beforehand as required by Node Pool
+  # Ensure that IAM Role policies, Addons and NAT Gateways are created beforehand as required by Node Pool
   depends_on = [
     aws_iam_role_policy_attachment.gitlab_eks_node_role_node_policy,
     aws_iam_role_policy_attachment.gitlab_eks_node_role_ec2_container_registry_read_only_policy,
     aws_eks_addon.kube_proxy,
     aws_eks_addon.vpc_cni,
+    aws_nat_gateway.gitlab_vpc_sn_priv_ng,
   ]
 
   lifecycle {
@@ -496,9 +552,12 @@ resource "aws_eks_addon" "ebs_csi_driver" {
   resolve_conflicts_on_create = "OVERWRITE"
   resolve_conflicts_on_update = "OVERWRITE"
 
-  # Ensure that OpenID provider is created beforehand as required by addon
+  # Ensure that OpenID provider and Node Pools are created beforehand as required by addon
   depends_on = [
-    aws_iam_openid_connect_provider.gitlab_cluster_openid
+    aws_iam_openid_connect_provider.gitlab_cluster_openid,
+    aws_eks_node_group.gitlab_webservice_pool,
+    aws_eks_node_group.gitlab_sidekiq_pool,
+    aws_eks_node_group.gitlab_supporting_pool,
   ]
 }
 
@@ -510,6 +569,7 @@ output "kubernetes" {
     # Expose All Roles created for EKS
     "kubernetes_eks_role"                    = try(aws_iam_role.gitlab_eks_role[0].name, "")
     "kubernetes_eks_node_role"               = try(aws_iam_role.gitlab_eks_node_role[0].name, "")
+    "kubernetes_eks_node_role_arn"           = try(aws_iam_role.gitlab_eks_node_role[0].arn, "")
     "kubernetes_eks_webservice_role"         = try(aws_iam_role.gitlab_eks_webservice_role[0].name, "")
     "kubernetes_eks_sidekiq_role"            = try(aws_iam_role.gitlab_eks_sidekiq_role[0].name, "")
     "kubernetes_eks_toolbox_role"            = try(aws_iam_role.gitlab_eks_toolbox_role[0].name, "")
@@ -532,5 +592,9 @@ output "kubernetes" {
     "kubernetes_addon_coredns_version"        = try(aws_eks_addon.coredns[0].addon_version, "")
     "kubernetes_addon_vpc_cni_version"        = try(aws_eks_addon.vpc_cni[0].addon_version, "")
     "kubernetes_addon_ebs_csi_driver_version" = try(aws_eks_addon.ebs_csi_driver[0].addon_version, "")
+
+    # Exporting network configuration so that additional nodepools can be added with the same settings
+    "gitlab_internal_networking_id" = try(aws_security_group.gitlab_internal_networking.id, "")
+    "cluster_security_group_id"     = try(aws_eks_cluster.gitlab_cluster[0].vpc_config[0].cluster_security_group_id, "")
   }
 }
