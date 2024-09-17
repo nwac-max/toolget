@@ -9,7 +9,11 @@
 ### Operational Readiness and Compatibility
 
 - [ ] Link to completed [Operational readiness](https://gitlab.com/gitlab-org/gitlab/-/blob/master/.gitlab/issue_templates/Operational%20Readiness.md?ref_type=heads) review
-- [ ] Link to completed Reference Architecture review
+- [ ] Link to completed [Reference Architecture](https://gitlab.com/gitlab-org/quality/reference-architectures/-/blob/main/.gitlab/issue_templates/new-component.md?ref_type=heads) review
+
+### Toolkit readiness
+
+Below checklist provides opinionated list of items for Toolkit readiness.
 
 #### Compatibility
 
@@ -17,28 +21,25 @@
 - [ ] Compatible with GET supported OSes and existing dependencies
 - [ ] Component can be provisioned with Terraform (if applicable)
 - [ ] Supported in all supported cloud providers (GCP, AWS, Azure)
-- [ ] Migration plan from existing GET installations
 - [ ] Considerations for on-premises deployments
-- [ ] Compatible with Geo setup in supported cloud providers (AWS, GCP):
-  - [ ] Install
-  - [ ] Upgrade
-  - [ ] Failover and Recovery
-  - [ ] Replication (container registry, database, other)
-  - [ ] Migrating from an external Primary Site using Geo
-  - [ ] Multiple Geo Secondary Sites
 - [ ] Compatible with advanced GET configurations:
   - [ ] Custom Config/Tasks/Files
   - [ ] Gitaly Sharded/Cluster
   - [ ] Advanced Search (OpenSearch, Elasticsearch)
   - [ ] Container Registry
   - [ ] GitLab Pages
-
-#### Cloud Services Integration
-
 - [ ] Changes are compatible with advanced GET with Component Cloud Services configurations:
   - [ ] Load Balancers (Internal, External)
   - [ ] PostgreSQL (RDS, CloudSQL)
   - [ ] Redis (ElastiCache, Memorystore)
+
+#### Deployment and Migration
+
+- [ ] Migration plan from existing GET installations
+- [ ] Expected changes to Toolkit upgrade process
+- [ ] Expected changes to GitLab upgrades process (ZDU / downtime)
+- [ ] Expected changes to downgrade process
+- [ ] Uninstall process documented
 
 #### Networking and Security
 
@@ -61,9 +62,14 @@
   - [ ] New forms of Authentication documented (if any)
   - [ ] Service accounts follow the least privilege principle
 
+#### Geo Compatibility
+
+- [ ] Compatible with Geo setup in supported cloud providers (AWS, GCP)
+- [ ] Geo-specific processes (Install, Upgrade, Failover, Recovery, Replication)
+
 #### Database
 
-- [ ] Database requirements documented:
+- [ ] Compatible with existing Database setups:
   - [ ] GitLab Database
   - [ ] Praefect Database
   - [ ] Geo Tracking Database
