@@ -1,0 +1,13 @@
+---
+- name: Setup GitLab config file
+  template:
+    src: templates/clickhouse.gitlab.rb.j2
+    dest: /etc/gitlab/gitlab.rb
+  tags: reconfigure
+
+- name: Reconfigure ClickHouse
+  command: gitlab-ctl reconfigure
+  register: result
+  retries: 3
+  until: result is success
+  tags: reconfigure

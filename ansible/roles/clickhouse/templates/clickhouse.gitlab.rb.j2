@@ -1,0 +1,4 @@
+gitlab_rails['clickhouse_databases']['main']['database'] = 'gitlab_clickhouse_main_production'
+gitlab_rails['clickhouse_databases']['main']['url'] = "{{ (clickhouse_host) }}"
+gitlab_rails['clickhouse_databases']['main']['username'] = 'default'
+gitlab_rails['clickhouse_databases']['main']['password'] = "{{ (clickhouse_password) }}"

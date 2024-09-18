@@ -158,6 +158,12 @@ postgres_external_prep: true
 postgres_trust_auth_cidr_blocks: ['0.0.0.0/0']
 postgres_md5_auth_cidr_blocks: ['0.0.0.0/0']
 
+# ClickHouse
+clickhouse_host: ""
+clickhouse_port: '8443'
+clickhouse_username: "default"
+clickhouse_password: ""
+
 # Gitaly
 gitaly_int_addrs: "{{ (groups['gitaly'] | sort | map('extract', hostvars, internal_addr_lookup) | list) if 'gitaly' in groups else [] }}"
 gitaly_primary_int_addr: "{{ (groups['gitaly_primary'] | sort | map('extract', hostvars, internal_addr_lookup) | join('')) if 'gitaly_primary' in groups else '' }}"
