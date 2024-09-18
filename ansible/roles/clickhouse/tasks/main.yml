@@ -1,8 +1,10 @@
 ---
 - name: Setup GitLab config file
-  template:
-    src: templates/clickhouse.gitlab.rb.j2
-    dest: /etc/gitlab/gitlab.rb
+  blockinfile:
+    path: /etc/gitlab/gitlab.rb
+    marker: "# {mark} ANSIBLE MANAGED BLOCK"
+    block: "{{ lookup('template', '../templates/clickhouse.gitlab.rb.j2') }}"
+    state: "present"
   tags: reconfigure
 
 - name: Reconfigure ClickHouse
