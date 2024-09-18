@@ -28,7 +28,7 @@ Below checklist provides opinionated list of items for Toolkit readiness.
   - [ ] Advanced Search (OpenSearch, Elasticsearch)
   - [ ] Container Registry
   - [ ] GitLab Pages
-- [ ] Changes are compatible with advanced GET with Component Cloud Services configurations:
+- [ ] Compatible with advanced GET with Component Cloud Services configurations:
   - [ ] Load Balancers (Internal, External)
   - [ ] PostgreSQL (RDS, CloudSQL)
   - [ ] Redis (ElastiCache, Memorystore)
@@ -39,7 +39,8 @@ Below checklist provides opinionated list of items for Toolkit readiness.
 - [ ] Expected changes to Toolkit upgrade process
 - [ ] Expected changes to GitLab upgrades process (ZDU / downtime)
 - [ ] Expected changes to downgrade process
-- [ ] Uninstall process documented
+- [ ] Support for existing Backup object storage
+- [ ] Uninstall process supported
 
 #### Networking and Security
 
@@ -58,23 +59,18 @@ Below checklist provides opinionated list of items for Toolkit readiness.
 - [ ] Security considerations:
   - [ ] Supports IRSA (AWS) / Workload Identity (GCP)
   - [ ] Compatible with Customer-Managed Encryption Keys (CMEK)
-- [ ] Identity, Access, and Secret Management:
-  - [ ] New forms of Authentication documented (if any)
-  - [ ] Service accounts follow the least privilege principle
+- [ ] Expected changes to Identity, Access, and Secret Management
 
 #### Geo Compatibility
 
 - [ ] Compatible with Geo setup in supported cloud providers (AWS, GCP)
-- [ ] Geo-specific processes (Install, Upgrade, Failover, Recovery, Replication)
-
-#### Database
-
-- [ ] Compatible with existing Database setups:
-  - [ ] GitLab Database
-  - [ ] Praefect Database
-  - [ ] Geo Tracking Database
-- [ ] Required database extensions
-- [ ] Database load balancing support
+- [ ] Geo-specific processes
+  - [ ] Install
+  - [ ] Upgrade
+  - [ ] Failover and Recovery
+  - [ ] Replication (container registry, database)
+  - [ ] Migrating from an external Primary Site using Geo
+  - [ ] Multiple Geo Secondary Sites
 
 #### High Availability and Scaling
 
@@ -82,13 +78,8 @@ Below checklist provides opinionated list of items for Toolkit readiness.
 - [ ] Supports multi-region deployment
 - [ ] Scaling capabilities - Horizontal / Vertical
 
-#### Monitoring and Maintenance
+#### Monitoring
 
-- [ ] Monitoring setup documented:
+- [ ] Monitoring setup support:
   - [ ] Omnibus (Monitoring node with Prometheus and custom scraping)
   - [ ] Hybrid (custom monitoring setup with `kube-prometheus-stack`)
-- [ ] Expected changes to Toolkit upgrade process
-- [ ] Expected changes to GitLab upgrades process (ZDU / downtime)
-- [ ] Expected changes to downgrade process
-- [ ] Support for existing Backup object storage
-- [ ] Uninstall process documented
