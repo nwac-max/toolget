@@ -97,7 +97,7 @@ locals {
         zone        = var.zones == null ? null : element(var.zones, i)
 
         snapshot         = try(data_disk.source_snapshots[i], null)
-        snapshot_kms_key = try(data_disk.source_snapshot_key, null)
+        snapshot_kms_key = try(data_disk.source_snapshot_kms_key, null)
       }
     ]
   ])
