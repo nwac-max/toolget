@@ -419,6 +419,12 @@ When `offline_setup` is configured, the Toolkit will not attempt to run these ro
 
 When `offline_setup` is configured the Toolkit will not attempt to do this. As such, you should configure the Toolkit to [install GitLab directly via a file](environment_configure.md#direct).
 
+### GitLab Helm Charts
+
+By default, the Toolkit will deploy the latest [GitLab Chart](https://gitlab.com/gitlab-org/charts/gitlab) via [the official repo](https://charts.gitlab.io/).
+
+When `offline_setup` is configured the Toolkit will not attempt to do this. As such, you should configure the Toolkit to use the `gitlab_charts_ref` with the chart name on Helm server or a local path.
+
 ### Version Check and Service Ping
 
 While the Toolkit is not setting this up directly, GitLab defaults to enabling a callback Version Check and Service Ping. [Refer to the docs](https://docs.gitlab.com/ee/topics/offline/quick_start_guide.html#disable-version-check-and-service-ping) on how to disable this.
