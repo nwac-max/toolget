@@ -95,6 +95,9 @@ locals {
         type        = lookup(data_disk, "type", var.disk_type)
         node_num    = i
         zone        = var.zones == null ? null : element(var.zones, i)
+
+        snapshot         = try(data_disk.source_snapshots[i], null)
+        snapshot_kms_key = try(data_disk.source_snapshot_key, null)
       }
     ]
   ])
@@ -135,6 +138,17 @@ resource "google_compute_disk" "gitlab" {
       kms_key_self_link = var.disk_kms_key
     }
   }
+
+  snapshot = each.value.snapshot
+  dynamic "source_snapshot_encryption_key" {
+    for_each = range(each.value.snapshot != null && each.value.snapshot_kms_key != null ? 1 : 0)
+
+    content {
+      kms_key_self_link = each.value.snapshot_kms_key
+    }
+  }
+
+  labels = var.additional_labels
 
   lifecycle {
     ignore_changes = [
