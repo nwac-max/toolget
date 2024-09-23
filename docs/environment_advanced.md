@@ -197,8 +197,8 @@ gitaly_disks = [
   - `device_name` - The name _and_ block device identifier for each disk attached. Must be unique per machine. **Required**.
   - `size` - The size of the disk in GB. **Optional**, default is `100`.
   - `type` - The [type](https://cloud.google.com/compute/docs/disks) of the disk. **Optional**, default is `pd-standard`.
-  - `source_snapshots` - A map of source snapshot IDs to create specific disks on, designated by node number. For example to have the data disk for the second Gitaly node you would pass `source_snapshots = { "2": "<snapshot_id>" }`. Snapshot IDs can be passed in various formats, [refer to the Terraform GCP documentation for more information](https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/compute_disk#snapshot).
-  - `source_snapshot_kms_key` - KMS Key ID if snapshots have been encrypted by a Customer Managed Encryption Key (CMEK).
+  - `source_snapshots` - A map of source snapshot IDs to create specific disks on, designated by node number. For example to have the data disk for the second Gitaly node you would pass `source_snapshots = { "2": "<snapshot_id>" }`. Snapshot IDs can be passed in various formats, [refer to the Terraform GCP documentation for more information](https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/compute_disk#snapshot). **Optional**, default is `null`.
+  - `source_snapshot_kms_key` - KMS Key ID if snapshots have been encrypted by a Customer Managed Encryption Key (CMEK). **Optional**, default is `null`.
 
 **AWS**
 
