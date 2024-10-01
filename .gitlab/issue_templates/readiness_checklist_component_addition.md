@@ -1,4 +1,23 @@
-<!-- Template for Adding New Features/Components to GitLab Environment Toolkit -->
+<!-- Template for adding new components to GitLab Environment Toolkit
+
+This template guides the process of adding new components to the GitLab Environment Toolkit (GET). It ensures that proposed additions meet GET's technical design standards and self-managed component maturity requirements.
+-->
+---
+
+## Instructions
+
+1. Replace the placeholder text in each section with relevant information about your proposed component.
+1. Check off items in the checklists as you complete them.
+1. Provide links to any relevant documentation or reviews where requested.
+1. If an item is not applicable, explain why in a comment below the item.
+
+## Author's checklist
+
+- [ ] [Feature Overview](#feature-overview) section filled out.
+- [ ] [Operational Readiness and Compatibility](#operational-readiness-and-compatibility) section filled out.
+- [ ] [Toolkit readiness](#toolkit-readiness) section filled out.
+- [ ] Set the ~"workflow::ready for review" label when all required details are given.
+
 ---
 
 ### Feature Overview
@@ -33,11 +52,22 @@ Below checklist provides opinionated list of items for Toolkit readiness.
   - [ ] PostgreSQL (RDS, CloudSQL)
   - [ ] Redis (ElastiCache, Memorystore)
 
+#### Geo Compatibility
+
+- [ ] Compatible with Geo setup in supported cloud providers (AWS, GCP)
+- [ ] Geo-specific processes
+  - [ ] Install
+  - [ ] Upgrade
+  - [ ] Failover and Recovery
+  - [ ] Replication (container registry, database)
+  - [ ] Migrating from an external Primary Site using Geo
+  - [ ] Multiple Geo Secondary Sites
+
 #### Deployment and Migration
 
 - [ ] Migration plan from existing GET installations
 - [ ] Expected changes to Toolkit upgrade process
-- [ ] Expected changes to GitLab upgrades process (ZDU / downtime)
+- [ ] Expected changes to GitLab upgrades process (zero downtime / with downtime)
 - [ ] Expected changes to downgrade process
 - [ ] Support for existing Backup object storage
 - [ ] Uninstall process supported
@@ -60,17 +90,6 @@ Below checklist provides opinionated list of items for Toolkit readiness.
   - [ ] Supports IRSA (AWS) / Workload Identity (GCP)
   - [ ] Compatible with Customer-Managed Encryption Keys (CMEK)
 - [ ] Expected changes to Identity, Access, and Secret Management
-
-#### Geo Compatibility
-
-- [ ] Compatible with Geo setup in supported cloud providers (AWS, GCP)
-- [ ] Geo-specific processes
-  - [ ] Install
-  - [ ] Upgrade
-  - [ ] Failover and Recovery
-  - [ ] Replication (container registry, database)
-  - [ ] Migrating from an external Primary Site using Geo
-  - [ ] Multiple Geo Secondary Sites
 
 #### High Availability and Scaling
 
