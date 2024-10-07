@@ -1,4 +1,5 @@
 postgresql['sql_replication_password'] = "{{ geo_sql_replication_password_md5 }}"
+
 {% if geo_primary_postgres_is_ha %}
 patroni['replication_slots'] = {
 {% for replication_slot in geo_primary_replication_slots %}
