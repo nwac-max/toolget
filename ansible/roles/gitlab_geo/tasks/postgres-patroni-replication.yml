@@ -1,0 +1,34 @@
+- name: Postgres Patroni Replication - Create replication slot
+  command: "gitlab-psql -c \"SELECT pg_create_physical_replication_slot('{{ item }}');\""
+  with_items: "{{ geo_primary_replication_slots }}"
+  register: result
+  failed_when:
+    - result.rc != 0
+    - ("already exists" not in result.stderr)
+
+- name: Postgres Patroni Replication - Create PgBouncer User
+  command: "gitlab-psql -c \"CREATE USER pgbouncer;\""
+  register: result
+  failed_when:
+    - result.rc != 0
+    - ("already exists" not in result.stderr)
+
+- name: Postgres Patroni Replication - Set PgBouncer Password
+  command: "gitlab-psql -c \"ALTER USER pgbouncer WITH REPLICATION ENCRYPTED PASSWORD '{{ pgbouncer_password }}';\""
+
+- name: Postgres Patroni Replication - Grant replication privileges
+  command: |
+    gitlab-psql -c "
+      CREATE OR REPLACE FUNCTION public.pg_shadow_lookup(in i_username text, out username text, out password text) RETURNS record AS $$
+      BEGIN
+          SELECT usename, passwd FROM pg_catalog.pg_shadow
+          WHERE usename = i_username INTO username, password;
+          RETURN;
+      END;
+      $$ LANGUAGE plpgsql SECURITY DEFINER;"
+
+- name: Postgres Patroni Replication - Revoke privilige for PgBouncer
+  command: "gitlab-psql -c \"REVOKE ALL ON FUNCTION public.pg_shadow_lookup(text) FROM public, pgbouncer;\""
+
+- name: Postgres Patroni Replication - Grant execute for PgBouncer
+  command: "gitlab-psql -c \"GRANT EXECUTE ON FUNCTION public.pg_shadow_lookup(text) TO pgbouncer;\""

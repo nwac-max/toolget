@@ -26,7 +26,7 @@
         path: /etc/gitlab/gitlab.geo.primary-database.rb
         block: "{{ lookup('template', '../templates/set-auto-migrate') }}"
         marker: "# {mark} geo config block - auto-migrate"
-  when: ('gitlab_rails' in group_names and 'postgres_primary' not in groups)
+  when: ('gitlab_rails' in group_names and geo_primary_site_group_name + '_postgres_primary' not in groups)
 
 - name: Primary Database - Run gitlab-ctl reconfigure
   command: gitlab-ctl reconfigure
@@ -37,6 +37,15 @@
 
 - name: Primary Database - Restart Postgres
   command: gitlab-ctl restart
+
+- name: Configure database for the primary site
+  import_tasks: postgres-patroni-replication.yml
+  tags:
+    - test
+  when:
+    - ('gitlab_rails' in group_names)
+    - not geo_primary_postgres_is_ha
+    - geo_secondary_postgres_is_ha
 
 - name: Primary Database - Fetch psql certificate
   fetch:
