@@ -13,22 +13,28 @@
     - result.rc != 0
     - ("already exists" not in result.stderr)
 
-- name: Postgres Patroni Replication - Set PgBouncer Password
-  command: "gitlab-psql -c \"ALTER USER pgbouncer WITH REPLICATION ENCRYPTED PASSWORD '{{ pgbouncer_password }}';\""
+- name: Configure the primary site for PgBouncer
+  block:
+    - name: Postgres Patroni Replication - Set PgBouncer Password
+      command: |
+        gitlab-psql -c "ALTER USER pgbouncer WITH REPLICATION ENCRYPTED PASSWORD '{{ pgbouncer_password }}';"
 
-- name: Postgres Patroni Replication - Grant replication privileges
-  command: |
-    gitlab-psql -c "
-      CREATE OR REPLACE FUNCTION public.pg_shadow_lookup(in i_username text, out username text, out password text) RETURNS record AS $$
-      BEGIN
-          SELECT usename, passwd FROM pg_catalog.pg_shadow
-          WHERE usename = i_username INTO username, password;
-          RETURN;
-      END;
-      $$ LANGUAGE plpgsql SECURITY DEFINER;"
+    - name: Postgres Patroni Replication - Grant replication privileges
+      command: |
+        gitlab-psql -c "
+          CREATE OR REPLACE FUNCTION public.pg_shadow_lookup(in i_username text, out username text, out password text) RETURNS record AS $$
+          BEGIN
+              SELECT usename, passwd FROM pg_catalog.pg_shadow
+              WHERE usename = i_username INTO username, password;
+              RETURN;
+          END;
+          $$ LANGUAGE plpgsql SECURITY DEFINER;"
 
-- name: Postgres Patroni Replication - Revoke privilige for PgBouncer
-  command: "gitlab-psql -c \"REVOKE ALL ON FUNCTION public.pg_shadow_lookup(text) FROM public, pgbouncer;\""
+    - name: Postgres Patroni Replication - Revoke privilige for PgBouncer
+      command: |
+        gitlab-psql -c "REVOKE ALL ON FUNCTION public.pg_shadow_lookup(text) FROM public, pgbouncer;"
 
-- name: Postgres Patroni Replication - Grant execute for PgBouncer
-  command: "gitlab-psql -c \"GRANT EXECUTE ON FUNCTION public.pg_shadow_lookup(text) TO pgbouncer;\""
+    - name: Postgres Patroni Replication - Grant execute for PgBouncer
+      command: |
+        gitlab-psql -c "GRANT EXECUTE ON FUNCTION public.pg_shadow_lookup(text) TO pgbouncer;"
+  when: geo_secondary_site_group_name + '_praefect' in groups
