@@ -20,8 +20,8 @@
     - primary-database
     - primary
   when:
-    - ('postgres' in group_names) or
-      ('gitlab_rails' in group_names and geo_primary_site_group_name + '_postgres_primary' not in groups and not postgres_external)
+    - not postgres_external
+    - ('postgres' in group_names) or ('gitlab_rails' in group_names and geo_primary_site_group_name + '_postgres_primary' not in groups)
     - (geo_primary_site_group_name in group_names)
 
 - name: Copy gitlab-secrets from primary site to secondary
