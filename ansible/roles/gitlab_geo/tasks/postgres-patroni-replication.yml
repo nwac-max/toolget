@@ -6,15 +6,15 @@
     - result.rc != 0
     - ("already exists" not in result.stderr)
 
-- name: Postgres Patroni Replication - Create PgBouncer User
-  command: "gitlab-psql -c \"CREATE USER pgbouncer;\""
-  register: result
-  failed_when:
-    - result.rc != 0
-    - ("already exists" not in result.stderr)
-
 - name: Configure the primary site for PgBouncer
   block:
+    - name: Postgres Patroni Replication - Create PgBouncer User
+      command: "gitlab-psql -c \"CREATE USER pgbouncer;\""
+      register: result
+      failed_when:
+        - result.rc != 0
+        - ("already exists" not in result.stderr)
+
     - name: Postgres Patroni Replication - Set PgBouncer Password
       command: |
         gitlab-psql -c "ALTER USER pgbouncer WITH REPLICATION ENCRYPTED PASSWORD '{{ pgbouncer_password }}';"
@@ -37,4 +37,4 @@
     - name: Postgres Patroni Replication - Grant execute for PgBouncer
       command: |
         gitlab-psql -c "GRANT EXECUTE ON FUNCTION public.pg_shadow_lookup(text) TO pgbouncer;"
-  when: geo_secondary_site_group_name + '_praefect' in groups
+  when: geo_secondary_site_group_name + '_pgbouncer_primary' in groups
