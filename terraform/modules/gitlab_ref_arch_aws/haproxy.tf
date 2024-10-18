@@ -5,6 +5,7 @@ module "haproxy_external" {
   node_type       = "haproxy-external"
   node_count      = var.haproxy_external_node_count
   additional_tags = var.additional_tags
+  create_iam_roles = var.create_iam_roles
 
   instance_type              = var.haproxy_external_instance_type
   ami_id                     = var.ami_id != null ? var.ami_id : data.aws_ami.ubuntu_default[0].id
@@ -51,6 +52,7 @@ module "haproxy_internal" {
   node_type       = "haproxy-internal"
   node_count      = var.haproxy_internal_node_count
   additional_tags = var.additional_tags
+  create_iam_roles = var.create_iam_roles
 
   instance_type              = var.haproxy_internal_instance_type
   ami_id                     = var.ami_id != null ? var.ami_id : data.aws_ami.ubuntu_default[0].id

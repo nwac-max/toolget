@@ -5,6 +5,7 @@ module "consul" {
   node_type       = "consul"
   node_count      = var.consul_node_count
   additional_tags = var.additional_tags
+  create_iam_roles = var.create_iam_roles
 
   instance_type              = var.consul_instance_type
   ami_id                     = var.ami_id != null ? var.ami_id : data.aws_ami.ubuntu_default[0].id
