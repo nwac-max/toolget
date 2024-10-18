@@ -297,9 +297,11 @@ There are some situations where creating IAM Roles and/or policies in not permit
 
 To prevent GET from creating IAM roles and policies, we will need to set `create_iam_roles = false`, default is _true_.
 
-To add the same IAM profile to all instances, the `default_iam_profile_name` variable is available, default is _null_.
+To add the same IAM instance profile to all instances, the `default_iam_profile_name` variable is available, default is _null_.
 
-To add a different IAM profile to instances by GitLab service, you will use `*_iam_profile_name`, replacing the star with the service name. Available service names are `consul`, `gitaly`, `gitlab_nfs`, `gitlab_rails`, `ha_proxy_external`, `haproxy_internal`, `monitor`, `opensearch`, `pgbouncer`, `postgres`, `praefect_postgres`, `praefect`, `redis`, `redis_cache`,`redis_persistent`, and `sidekiq`.
+To add a different IAM instance profile to instances by GitLab service, you will use `*_iam_profile_name`, replacing the star with the service name. Available service names are `consul`, `gitaly`, `gitlab_nfs`, `gitlab_rails`, `ha_proxy_external`, `haproxy_internal`, `monitor`, `opensearch`, `pgbouncer`, `postgres`, `praefect_postgres`, `praefect`, `redis`, `redis_cache`,`redis_persistent`, and `sidekiq`.
+
+If you are creating data disks and you want to provide an IAM role for the data lifecycle policy execution role, set `gitlab_dlm_custom_role_name`.
 
 ## Disable External IPs (Azure)
 
