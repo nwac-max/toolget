@@ -13,7 +13,7 @@ output "internal_addresses" {
 }
 
 output "iam_instance_role_arn" {
-  value = try(aws_iam_role.gitlab[0].arn, "")
+  value = var.iam_profile_name == null ? try(aws_iam_role.gitlab[0].arn, "") : try(aws_iam_role.gitlab_custom_role_name[0].arn, "")
 }
 
 output "data_disk_device_names" {

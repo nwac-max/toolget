@@ -16,6 +16,7 @@ module "consul" {
   data_disks                 = var.consul_data_disks
   subnet_ids                 = local.backend_subnet_ids
   user_data_base64           = var.consul_user_data_base64
+  iam_profile_name           = var.default_iam_profile_name == null ? (var.consul_iam_profile_name == null ? null : var.consul_iam_profile_name ) : var.default_iam_profile_name
 
   iam_instance_policy_arns = flatten([
     var.default_iam_instance_policy_arns,

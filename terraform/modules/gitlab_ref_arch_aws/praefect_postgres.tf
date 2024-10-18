@@ -16,6 +16,7 @@ module "praefect_postgres" {
   data_disks                 = var.praefect_postgres_data_disks
   subnet_ids                 = local.backend_subnet_ids
   user_data_base64           = var.praefect_postgres_user_data_base64
+  iam_profile_name           = var.default_iam_profile_name == null ? (var.praefect_postgres_iam_profile_name == null ? null : var.praefect_postgres_iam_profile_name ) : var.default_iam_profile_name
 
   iam_instance_policy_arns = flatten([
     var.default_iam_instance_policy_arns,

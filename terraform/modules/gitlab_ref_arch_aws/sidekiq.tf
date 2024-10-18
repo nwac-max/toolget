@@ -16,6 +16,7 @@ module "sidekiq" {
   data_disks                 = var.sidekiq_data_disks
   subnet_ids                 = local.backend_subnet_ids
   user_data_base64           = var.sidekiq_user_data_base64
+  iam_profile_name           = var.default_iam_profile_name == null ? (var.sidekiq_iam_profile_name == null ? null : var.sidekiq_iam_profile_name ) : var.default_iam_profile_name
 
   iam_instance_policy_arns = flatten([
     local.gitlab_s3_policy_create ? [aws_iam_policy.gitlab_s3_policy[0].arn] : [],

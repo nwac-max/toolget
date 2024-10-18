@@ -289,6 +289,18 @@ To pass in your Security Groups to be added for internal access this is done wit
 
 - `internal_allowed_ingress_security_group_ids` - A list of additional Security Groups IDs to allow internal networking access to VMs or EKS Clusters. Note that the groups must be in the same VPC as the GitLab resources. Optional, default is `[]`.
 
+### User Provided IAM Roles
+
+By default, the Toolkit manages all the [IAM Roles](https://docs.aws.amazon.com/vpc/latest/userguide/security-iam.html) and policies required for the environment.
+
+There are some situations where creating IAM Roles and/or policies in not permitted and must be completed by an outside process. In this case, you can provide IAM Role names. Currently, this is only available for AWS. This is a very advanced configuration and requires a significant amount of planning.
+
+To prevent GET from creating IAM roles and policies, we will need to set `create_iam_roles = false`, default is _true_.
+
+To add the same IAM profile to all instances, the `default_iam_profile_name` variable is available, default is _null_.
+
+To add a different IAM profile to instances by GitLab service, you will use `*_iam_profile_name`, replacing the star with the service name. Available service names are `consul`, `gitaly`, `gitlab_nfs`, `gitlab_rails`, `ha_proxy_external`, `haproxy_internal`, `monitor`, `opensearch`, `pgbouncer`, `postgres`, `praefect_postgres`, `praefect`, `redis`, `redis_cache`,`redis_persistent`, and `sidekiq`.
+
 ## Disable External IPs (Azure)
 
 With Azure there is only one network type available - Created. With this though it's also possible to disable provisioning external IPs for VMs if desired.
