@@ -6,6 +6,7 @@ module "redis" {
   node_count      = var.redis_node_count
   additional_tags = var.additional_tags
   create_iam_roles = var.create_iam_roles
+  gitlab_dlm_custom_role_name = var.gitlab_dlm_custom_role_name
 
   instance_type              = var.redis_instance_type
   ami_id                     = var.ami_id != null ? var.ami_id : data.aws_ami.ubuntu_default[0].id

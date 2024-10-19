@@ -156,7 +156,7 @@ resource "aws_dlm_lifecycle_policy" "gitlab_dlm" {
   for_each = { for ds in local.node_data_disks_snapshots : "${var.prefix}-${var.node_type}-${ds.name}" => ds }
 
   description        = "DLM policy for ${each.key} data disks"
-  execution_role_arn = var.gitlab_dlm_custom_role_name != null ? try(data.aws_iam_role.gitlab_custom_dlm_role_name[0].arn) : try(aws_iam_role.gitlab_dlm[0].arn)
+  execution_role_arn = var.gitlab_dlm_custom_role_name != null ? try(data.aws_iam_role.gitlab_custom_dlm_role_name[0].arn, "") : try(aws_iam_role.gitlab_dlm[0].arn, "")
   state              = "ENABLED"
 
   policy_details {
