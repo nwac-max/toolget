@@ -1,11 +1,11 @@
 module "monitor" {
   source = "../gitlab_aws_instance"
 
-  prefix          = var.prefix
-  node_type       = "monitor"
-  node_count      = var.monitor_node_count
-  additional_tags = var.additional_tags
-  create_iam_roles = var.create_iam_roles
+  prefix                      = var.prefix
+  node_type                   = "monitor"
+  node_count                  = var.monitor_node_count
+  additional_tags             = var.additional_tags
+  create_iam_roles            = var.create_iam_roles
   gitlab_dlm_custom_role_name = var.gitlab_dlm_custom_role_name
 
   instance_type              = var.monitor_instance_type
@@ -18,7 +18,7 @@ module "monitor" {
   data_disks                 = var.monitor_data_disks
   subnet_ids                 = local.backend_subnet_ids
   user_data_base64           = var.monitor_user_data_base64
-  iam_profile_name           = var.default_iam_profile_name == null ? (var.monitor_iam_profile_name == null ? null : var.monitor_iam_profile_name ) : var.default_iam_profile_name
+  iam_profile_name           = var.default_iam_profile_name == null ? (var.monitor_iam_profile_name == null ? null : var.monitor_iam_profile_name) : var.default_iam_profile_name
 
   iam_instance_policy_arns = flatten([
     var.default_iam_instance_policy_arns,

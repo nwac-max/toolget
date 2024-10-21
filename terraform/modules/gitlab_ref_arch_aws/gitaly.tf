@@ -1,11 +1,11 @@
 module "gitaly" {
   source = "../gitlab_aws_instance"
 
-  prefix          = var.prefix
-  node_type       = "gitaly"
-  node_count      = var.gitaly_node_count
-  additional_tags = var.additional_tags
-  create_iam_roles = var.create_iam_roles
+  prefix                      = var.prefix
+  node_type                   = "gitaly"
+  node_count                  = var.gitaly_node_count
+  additional_tags             = var.additional_tags
+  create_iam_roles            = var.create_iam_roles
   gitlab_dlm_custom_role_name = var.gitlab_dlm_custom_role_name
 
   instance_type              = var.gitaly_instance_type
@@ -19,7 +19,7 @@ module "gitaly" {
   data_disks                 = var.gitaly_data_disks
   subnet_ids                 = local.backend_subnet_ids
   user_data_base64           = var.gitaly_user_data_base64
-  iam_profile_name           = var.default_iam_profile_name == null ? (var.gitaly_iam_profile_name == null ? null : var.gitaly_iam_profile_name ) : var.default_iam_profile_name
+  iam_profile_name           = var.default_iam_profile_name == null ? (var.gitaly_iam_profile_name == null ? null : var.gitaly_iam_profile_name) : var.default_iam_profile_name
 
   iam_instance_policy_arns = flatten([
     var.default_iam_instance_policy_arns,
