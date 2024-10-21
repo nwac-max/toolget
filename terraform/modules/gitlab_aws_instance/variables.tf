@@ -118,19 +118,19 @@ variable "user_data_base64" {
 }
 
 variable "iam_profile_name" {
-  type    = string
-  default = null
+  type        = string
+  default     = null
   description = "Name of the IAM profile to attach to the EC2 instance. If left null, no IAM profile will be attached."
 }
 
 variable "create_iam_roles" {
-  type    = bool
-  default = true
+  type        = bool
+  default     = true
   description = "Create IAM roles for DLM and EC2 instance if they don't exist. If false, use custom IAM roles."
 }
 
 variable "gitlab_dlm_custom_role_name" {
-  type    = string
-  default = null
+  type        = string
+  default     = null
   description = "Name of the IAM role to use for DLM. If left null, no IAM role will be used."
 }

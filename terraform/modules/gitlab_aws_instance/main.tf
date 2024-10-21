@@ -115,5 +115,5 @@ resource "aws_iam_role_policy_attachment" "gitlab" {
 
 data "aws_iam_role" "gitlab_custom_role_name" {
   count = var.iam_profile_name != null ? 1 : 0
-  name = var.iam_profile_name
+  name  = var.iam_profile_name
 }
