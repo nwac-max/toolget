@@ -3,6 +3,7 @@ module "praefect_postgres" {
 
   prefix          = var.prefix
   node_type       = "praefect-postgres"
+  node_name       = var.praefect_postgres_node_name
   node_count      = var.praefect_postgres_node_count
   additional_tags = var.additional_tags
 

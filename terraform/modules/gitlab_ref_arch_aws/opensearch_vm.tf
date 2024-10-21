@@ -3,6 +3,7 @@ module "opensearch_vm" {
 
   prefix          = var.prefix
   node_type       = "opensearch"
+  node_name       = var.opensearch_node_name
   node_count      = var.opensearch_vm_node_count
   additional_tags = var.additional_tags
 

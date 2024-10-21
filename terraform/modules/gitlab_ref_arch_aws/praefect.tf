@@ -3,6 +3,7 @@ module "praefect" {
 
   prefix          = var.prefix
   node_type       = "praefect"
+  node_name       = var.praefect_node_name
   node_count      = var.praefect_node_count
   additional_tags = var.additional_tags
 

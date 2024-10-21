@@ -3,6 +3,7 @@ module "gitlab_rails" {
 
   prefix          = var.prefix
   node_type       = "gitlab-rails"
+  node_name       = var.gitlab_rails_node_name
   node_count      = var.gitlab_rails_node_count
   additional_tags = var.additional_tags
 

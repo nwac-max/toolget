@@ -11,7 +11,10 @@ terraform {
 
 locals {
   instance_names = [
-    for index in range(var.node_count) : "${var.prefix}-${var.node_type}-${index + 1}"
+    for index in range(var.node_count) : "${var.prefix}-${var.node_name}-${index + 1}"
+  ]
+  node_names = [
+    for index in range(var.node_count) : "${var.node_type}-${index + 1}"
   ]
 }
 
@@ -53,6 +56,7 @@ resource "aws_instance" "gitlab" {
     Name                  = local.instance_names[count.index]
     gitlab_node_prefix    = var.prefix
     gitlab_node_type      = var.node_type
+    gitlab_node_name      = local.node_names[count.index]
     gitlab_node_level     = var.label_secondaries == true ? (count.index == 0 ? "${var.node_type}-primary" : "${var.node_type}-secondary") : null
     gitlab_geo_site       = var.geo_site
     gitlab_geo_deployment = var.geo_deployment
