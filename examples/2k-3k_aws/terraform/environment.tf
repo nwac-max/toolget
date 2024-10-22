@@ -24,7 +24,8 @@ module "gitlab_ref_arch_aws" {
     redis_instance_type = "m5.large"
    
     # Postgres
-    rds_postgres_instance_type= "db.t3.large"
+    rds_postgres_instance_type= "t3.large"
+    rds_postgres_password="Gitlabjdp3k"
   
     # gitaly
     gitaly_node_count = 3
@@ -35,7 +36,8 @@ module "gitlab_ref_arch_aws" {
     praefect_instance_type = "c5.large"
 
     # praefect postgres
-    rds_praefect_postgres_instance_type="db.t3.large"
+    rds_praefect_postgres_instance_type="t3.large"
+    rds_praefect_postgres_password="Gitlabjdp3k"
 
     # nfs
     gitlab_nfs_node_count = 1
