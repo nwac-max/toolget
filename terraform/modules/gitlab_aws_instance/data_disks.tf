@@ -73,7 +73,7 @@ locals {
 }
 
 resource "aws_iam_role" "gitlab_dlm" {
-  count = var.create_iam_roles && min(length(local.node_data_disks_snapshots), 1)
+  count = var.create_iam_roles ?  min(length(local.node_data_disks_snapshots), 1) : 0
 
   name = "${var.prefix}-${var.node_type}-dlm-snapshot-role"
 
@@ -96,7 +96,7 @@ resource "aws_iam_role" "gitlab_dlm" {
 }
 
 resource "aws_iam_role_policy" "gitlab_dlm" {
-  count = var.create_iam_roles && min(length(local.node_data_disks_snapshots), 1)
+  count = var.create_iam_roles ?  min(length(local.node_data_disks_snapshots), 1) : 0
 
   name = "${var.prefix}-${var.node_type}-dlm-snapshot-policy"
   role = aws_iam_role.gitlab_dlm[0].id
