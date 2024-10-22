@@ -1,0 +1,31 @@
+all:
+  vars:
+    # Ansible Settings
+    ansible_user: ubuntu
+    ansible_ssh_private_key_file: "../keys/id_rsa"
+
+    # Cloud Settings, available options: gcp, aws, azure
+    cloud_provider: "aws"
+
+    # AWS only settings
+    aws_region: "us-east-1"
+
+    # General Settings
+    prefix: "gitlab-sudjdp-3k"
+    external_url: "http://52.44.76.136"
+    # gitlab_license_file: "../../../sensitive/GitLabBV.gitlab-license"
+
+    # Component Settings
+    patroni_remove_data_directory_on_rewind_failure: false
+    patroni_remove_data_directory_on_diverged_timelines: false
+
+    # Passwords / Secrets
+    gitlab_root_password: "{{ lookup('env', 'GITLAB_PASSWORD') }}"
+    grafana_password: "{{ lookup('env', 'GITLAB_PASSWORD') }}"
+    postgres_password: "{{ lookup('env', 'GITLAB_PASSWORD') }}"
+    consul_database_password: "{{ lookup('env', 'GITLAB_PASSWORD') }}"
+    gitaly_token: "{{ lookup('env', 'GITLAB_PASSWORD') }}"
+    redis_password: "{{ lookup('env', 'GITLAB_PASSWORD') }}"
+    praefect_external_token: "{{ lookup('env', 'GITLAB_PASSWORD') }}"
+    praefect_internal_token: "{{ lookup('env', 'GITLAB_PASSWORD') }}"
+    praefect_postgres_password: "{{ lookup('env', 'GITLAB_PASSWORD') }}"
