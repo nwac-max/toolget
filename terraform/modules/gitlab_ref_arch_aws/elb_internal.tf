@@ -147,6 +147,8 @@ resource "aws_lb_listener" "gitlab_internal_praefect" {
     type             = "forward"
     target_group_arn = aws_lb_target_group.gitlab_internal_praefect[0].arn
   }
+
+  tags = local.elb_internal_custom_tags
 }
 
 # Postgres Primary for Geo Replication
