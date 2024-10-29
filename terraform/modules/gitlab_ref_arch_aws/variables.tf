@@ -78,11 +78,7 @@ variable "object_storage_force_destroy" {
   type        = bool
   default     = true
 }
-variable "object_storage_tags" {
-  description = "Tags to apply to S3 buckets"
-  type        = map(any)
-  default     = {}
-}
+
 variable "object_storage_versioning" {
   description = "Enable S3 bucket versioning"
   type        = bool
@@ -1109,11 +1105,6 @@ variable "rds_postgres_params" {
   type        = map(any)
   default     = {}
 }
-variable "rds_postgres_tags" {
-  description = "Tags to apply to RDS Postgres"
-  type        = map(any)
-  default     = {}
-}
 variable "rds_postgres_create_timeout" {
   description = "How long to wait for the create to finish before timing out"
   type        = string
@@ -1236,11 +1227,6 @@ variable "rds_praefect_postgres_iam_database_authentication_enabled" {
 }
 variable "rds_praefect_postgres_params" {
   description = "Additional RDS Praefect parameter group settings"
-  type        = map(any)
-  default     = {}
-}
-variable "rds_praefect_postgres_tags" {
-  description = "Tags to apply to RDS Praefect Postgres"
   type        = map(any)
   default     = {}
 }
@@ -1369,11 +1355,6 @@ variable "rds_geo_tracking_postgres_params" {
   type        = map(any)
   default     = {}
 }
-variable "rds_geo_tracking_postgres_tags" {
-  description = "Tags to apply to RDS Geo Tracking Postgres"
-  type        = map(any)
-  default     = {}
-}
 variable "rds_geo_tracking_postgres_create_timeout" {
   description = "How long to wait for the create to finish before timing out"
   type        = string
@@ -1482,11 +1463,6 @@ variable "elasticache_redis_default_subnet_count" {
   type    = number
   default = 2
 }
-variable "elasticache_redis_tags" {
-  description = "Tags to apply to ElastiCache Redis"
-  type        = map(any)
-  default     = {}
-}
 
 ### Separate - Cache
 variable "elasticache_redis_cache_node_count" {
@@ -1540,11 +1516,6 @@ variable "elasticache_redis_cache_snapshot_name" {
   type        = string
   default     = null
 }
-variable "elasticache_redis_cache_tags" {
-  description = "Tags to apply to ElastiCache Redis Cache"
-  type        = map(any)
-  default     = {}
-}
 
 ### Separate - Persistent
 variable "elasticache_redis_persistent_node_count" {
@@ -1597,11 +1568,6 @@ variable "elasticache_redis_persistent_snapshot_name" {
   description = "Name of a snapshot from which to restore data into the new node group. Changing this setting forces a new resource."
   type        = string
   default     = null
-}
-variable "elasticache_redis_persistent_tags" {
-  description = "Tags to apply to ElastiCache Redis Persistent"
-  type        = map(any)
-  default     = {}
 }
 
 ## OpenSearch (AWS Service)
@@ -1665,11 +1631,6 @@ variable "opensearch_service_kms_key_arn" {
 variable "opensearch_service_linked_role_create" {
   type    = bool
   default = false
-}
-variable "opensearch_service_tags" {
-  description = "Tags to apply to OpenSearch"
-  type        = map(any)
-  default     = {}
 }
 
 # Networking
@@ -1821,181 +1782,146 @@ variable "elb_internal_praefect_port" {
 }
 
 # Custom Tagging
-variable "additional_tags" {
-  description = "Deprecated: Replaces by custom_tags and *_custom_tags."
-  type    = map(any)
-  default = {}
-}
-
 variable "custom_tags" {
   description = "Additional tags for all resources"
   type    = map(any)
   default = {}
 }
-
 variable "consul_custom_tags" {
   description = "Additional tags for Consul resources"
   type    = map(any)
   default = {}
 }
-
 variable "gitaly_custom_tags" {
   description = "Additional tags for Gitaly resources"
   type    = map(any)
   default = {}
 }
-
 variable "gitlab_nfs_custom_tags" {
   description = "Additional tags for GitLab NFS resources"
   type    = map(any)
   default = {}
 }
-
 variable "gitlab_rails_custom_tags" {
   description = "Additional tags for GitLab Rails resources"
   type    = map(any)
   default = {}
 }
-
 variable "montior_custom_tags" {
   description = "Additional tags for Monitor resources"
   type    = map(any)
   default = {}
 }
-
 variable "opensearch_vm_custom_tags" {
   description = "Additional tags for Opensearch VM resources"
   type    = map(any)
   default = {}
 }
-
 variable "pgbouncer_custom_tags" {
   description = "Additional tags for PgBouncer resources"
   type    = map(any)
   default = {}
 }
-
 variable "postgres_custom_tags" {
   description = "Additional tags for PostgreSQL resources"
   type    = map(any)
   default = {}
 }
-
 variable "praefect_custom_tags" {
   description = "Additional tags for Praefect resources"
   type    = map(any)
   default = {}
 }
-
 variable "praefect_postgres_custom_tags" {
   description = "Additional tags for Praefect PostgreSQL resources"
   type    = map(any)
   default = {}
 }
-
 variable "redis_custom_tags" {
   description = "Additional tags for Redis resources"
   type    = map(any)
   default = {}
 }
-
 variable "redis_cache_custom_tags" {
   description = "Additional tags for Redis Cache resources"
   type    = map(any)
   default = {}
 }
-
 variable "redis_persistent_custom_tags" {
   description = "Additional tags for Redis Persistent resources"
   type    = map(any)
   default = {}
 }
-
 variable "sidekiq_custom_tags" {
   description = "Additional tags for Sidekiq resources"
   type    = map(any)
   default = {}
 }
-
 variable "eks_custom_tags" {
   description = "Additional tags for EKS resources"
   type    = map(any)
   default = {}
 }
-
 variable "rds_postgres_custom_tags" {
   description = "Additional tags for RDS PostgreSQL resources"
   type    = map(any)
   default = {}
 }
-
 variable "rds_praefect_postgres_custom_tags" {
   description = "Additional tags for RDS Praefect PostgreSQL resources"
   type    = map(any)
   default = {}
 }
-
 variable "elasticache_redis_custom_tags" {
   description = "Additional tags for Elasticache Redis resources"
   type    = map(any)
   default = {}
 }
-
 variable "elasticache_redis_cache_custom_tags" {
   description = "Additional tags for Elasticache Redis Cache resources"
   type    = map(any)
   default = {}
 }
-
 variable "elasticache_redis_persistent_custom_tags" {
   description = "Additional tags for Elasticache Redis Persistent resources"
   type    = map(any)
   default = {}
 }
-
 variable "opensearch_service_custom_tags" {
   description = "Additional tags for Opensearch Service resources"
   type    = map(any)
   default = {}
 }
-
 variable "object_storage_custom_tags" {
   description = "Additional tags for Object Storage resources"
   type    = map(any)
   default = {}
 }
-
-
 variable "elb_internal_custom_tags" {
   description = "Additional tags for ELB Internal resources"
   type    = map(any)
   default = {}
 }
-
 variable "haproxy_external_custom_tags" {
   description = "Additional tags for HAProxy External resources"
   type    = map(any)
   default = {}
 }
-
 variable "haproxy_internal_custom_tags" {
   description = "Additional tags for HAProxy Internal resources"
   type    = map(any)
   default = {}
 }
-
 variable "network_custom_tags" {
   description = "Additional tags for Network resources"
   type    = map(any)
   default = {}
 }
-
 variable "rds_geo_tracking_postgres_custom_tags" {
   description = "Additional tags for RDS Geo Tracking PostgreSQL resources"
   type    = map(any)
   default = {}
 }
-
 variable "security_custom_tags" {
   description = "Additional tags for Security resources"
   type    = map(any)
@@ -2017,4 +1943,49 @@ variable "default_kms_key_arn" {
   description = "Deprecated. Replaced by default_disk_kms_key_arn, object_storage_kms_key_arn, eks_default_disk_kms_key_arn, rds_postgres_kms_key_arn, elasticache_redis_kms_key_arn and opensearch_service_kms_key_arn"
   type        = string
   default     = null
+}
+variable "additional_tags" {
+  description = "Deprecated: Replaces by custom_tags and *_custom_tags."
+  type    = map(any)
+  default = {}
+}
+variable "object_storage_tags" {
+  description = "Deprecated: Removing for object_storage_custom_tags - Tags to apply to S3 buckets"
+  type        = map(any)
+  default     = {}
+}
+variable "rds_postgres_tags" {
+  description = "Deprecated: Removing for rds_postgres_custom_tags - Tags to apply to RDS Postgres"
+  type        = map(any)
+  default     = {}
+}
+variable "rds_praefect_postgres_tags" {
+  description = "Deprecated: Removing for rds_praefect_postgres_custom_tags - Tags to apply to RDS Praefect Postgres"
+  type        = map(any)
+  default     = {}
+}
+variable "rds_geo_tracking_postgres_tags" {
+  description = "Deprecated: Removing for rds_geo_tracking_postgres_custom_tags - Tags to apply to RDS Geo Tracking Postgres"
+  type        = map(any)
+  default     = {}
+}
+variable "elasticache_redis_tags" {
+  description = "Deprecated: Removing for elasticache_redis_custom_tags - Tags to apply to ElastiCache Redis"
+  type        = map(any)
+  default     = {}
+}
+variable "elasticache_redis_cache_tags" {
+  description = "Deprecated: Removing for elasticache_redis_cache_custom_tags - Tags to apply to ElastiCache Redis Cache"
+  type        = map(any)
+  default     = {}
+}
+variable "elasticache_redis_persistent_tags" {
+  description = "Deprecated: Removing for elasticache_redis_persistent_custom_tags - Tags to apply to ElastiCache Redis Persistent"
+  type        = map(any)
+  default     = {}
+}
+variable "opensearch_service_tags" {
+  description = "Deprecated: Removing for opensearch_service_custom_tags - Tags to apply to OpenSearch"
+  type        = map(any)
+  default     = {}
 }
