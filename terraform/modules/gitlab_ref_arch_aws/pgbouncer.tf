@@ -1,10 +1,12 @@
 module "pgbouncer" {
   source = "../gitlab_aws_instance"
 
-  prefix      = var.prefix
-  node_type   = "pgbouncer"
-  node_count  = var.pgbouncer_node_count
-  custom_tags = merge(var.custom_tags, var.pgbouncer_custom_tags, var.additional_tags)
+  prefix                  = var.prefix
+  node_type               = "pgbouncer"
+  node_count              = var.pgbouncer_node_count
+  custom_tags             = merge(var.custom_tags, var.pgbouncer_custom_tags, var.additional_tags)
+  create_iam_roles            = var.create_iam_roles
+  gitlab_dlm_custom_role_name = var.gitlab_dlm_custom_role_name
 
   instance_type              = var.pgbouncer_instance_type
   ami_id                     = var.ami_id != null ? var.ami_id : data.aws_ami.ubuntu_default[0].id
@@ -16,6 +18,7 @@ module "pgbouncer" {
   data_disks                 = var.pgbouncer_data_disks
   subnet_ids                 = local.backend_subnet_ids
   user_data_base64           = var.pgbouncer_user_data_base64
+  iam_profile_name           = var.default_iam_profile_name == null ? (var.pgbouncer_iam_profile_name == null ? null : var.pgbouncer_iam_profile_name) : var.default_iam_profile_name
 
   iam_instance_policy_arns = flatten([
     var.default_iam_instance_policy_arns,

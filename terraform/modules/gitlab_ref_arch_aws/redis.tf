@@ -1,10 +1,12 @@
 module "redis" {
   source = "../gitlab_aws_instance"
 
-  prefix      = var.prefix
-  node_type   = "redis"
-  node_count  = var.redis_node_count
-  custom_tags = merge(var.custom_tags, var.redis_custom_tags, var.additional_tags)
+  prefix                  = var.prefix
+  node_type               = "redis"
+  node_count              = var.redis_node_count
+  custom_tags             = merge(var.custom_tags, var.redis_custom_tags, var.additional_tags)
+  create_iam_roles            = var.create_iam_roles
+  gitlab_dlm_custom_role_name = var.gitlab_dlm_custom_role_name
 
   instance_type              = var.redis_instance_type
   ami_id                     = var.ami_id != null ? var.ami_id : data.aws_ami.ubuntu_default[0].id
@@ -16,6 +18,7 @@ module "redis" {
   data_disks                 = var.redis_data_disks
   subnet_ids                 = local.backend_subnet_ids
   user_data_base64           = var.redis_user_data_base64
+  iam_profile_name           = var.default_iam_profile_name == null ? (var.redis_iam_profile_name == null ? null : var.redis_iam_profile_name) : var.default_iam_profile_name
 
   iam_instance_policy_arns = flatten([
     var.default_iam_instance_policy_arns,
@@ -45,10 +48,11 @@ output "redis" {
 module "redis_cache" {
   source = "../gitlab_aws_instance"
 
-  prefix      = var.prefix
-  node_type   = "redis-cache"
-  node_count  = var.redis_cache_node_count
-  custom_tags = merge(var.custom_tags, var.redis_cache_custom_tags, var.additional_tags)
+  prefix       = var.prefix
+  node_type    = "redis-cache"
+  node_count   = var.redis_cache_node_count
+  custom_tags  = merge(var.custom_tags, var.redis_cache_custom_tags, var.additional_tags)
+  create_iam_roles = var.create_iam_roles
 
   instance_type              = var.redis_cache_instance_type
   ami_id                     = var.ami_id != null ? var.ami_id : data.aws_ami.ubuntu_default[0].id
@@ -60,6 +64,7 @@ module "redis_cache" {
   data_disks                 = var.redis_cache_data_disks
   subnet_ids                 = local.backend_subnet_ids
   user_data_base64           = var.redis_cache_user_data_base64
+  iam_profile_name           = var.default_iam_profile_name == null ? (var.redis_cache_iam_profile_name == null ? null : var.redis_cache_iam_profile_name) : var.default_iam_profile_name
 
   iam_instance_policy_arns = flatten([
     var.default_iam_instance_policy_arns,
@@ -87,10 +92,11 @@ output "redis_cache" {
 module "redis_persistent" {
   source = "../gitlab_aws_instance"
 
-  prefix      = var.prefix
-  node_type   = "redis-persistent"
-  node_count  = var.redis_persistent_node_count
-  custom_tags = merge(var.custom_tags, var.redis_persistent_custom_tags, var.additional_tags)
+  prefix       = var.prefix
+  node_type    = "redis-persistent"
+  node_count   = var.redis_persistent_node_count
+  custom_tags  = merge(var.custom_tags, var.redis_persistent_custom_tags, var.additional_tags)
+  create_iam_roles = var.create_iam_roles
 
   instance_type              = var.redis_persistent_instance_type
   ami_id                     = var.ami_id != null ? var.ami_id : data.aws_ami.ubuntu_default[0].id
@@ -102,6 +108,7 @@ module "redis_persistent" {
   data_disks                 = var.redis_persistent_data_disks
   subnet_ids                 = local.backend_subnet_ids
   user_data_base64           = var.redis_persistent_user_data_base64
+  iam_profile_name           = var.default_iam_profile_name == null ? (var.redis_persistent_iam_profile_name == null ? null : var.redis_persistent_iam_profile_name) : var.default_iam_profile_name
 
   iam_instance_policy_arns = flatten([
     var.default_iam_instance_policy_arns,

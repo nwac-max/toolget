@@ -1,10 +1,12 @@
 module "sidekiq" {
   source = "../gitlab_aws_instance"
 
-  prefix      = var.prefix
-  node_type   = "sidekiq"
-  node_count  = var.sidekiq_node_count
-  custom_tags = merge(var.custom_tags, var.sidekiq_custom_tags, var.additional_tags)
+  prefix                  = var.prefix
+  node_type               = "sidekiq"
+  node_count              = var.sidekiq_node_count
+  custom_tags             = merge(var.custom_tags, var.sidekiq_custom_tags, var.additional_tags)
+  create_iam_roles            = var.create_iam_roles
+  gitlab_dlm_custom_role_name = var.gitlab_dlm_custom_role_name
 
   instance_type              = var.sidekiq_instance_type
   ami_id                     = var.ami_id != null ? var.ami_id : data.aws_ami.ubuntu_default[0].id
@@ -16,6 +18,7 @@ module "sidekiq" {
   data_disks                 = var.sidekiq_data_disks
   subnet_ids                 = local.backend_subnet_ids
   user_data_base64           = var.sidekiq_user_data_base64
+  iam_profile_name           = var.default_iam_profile_name == null ? (var.sidekiq_iam_profile_name == null ? null : var.sidekiq_iam_profile_name) : var.default_iam_profile_name
 
   iam_instance_policy_arns = flatten([
     local.gitlab_s3_policy_create ? [aws_iam_policy.gitlab_s3_policy[0].arn] : [],

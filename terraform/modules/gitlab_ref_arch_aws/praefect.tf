@@ -1,10 +1,12 @@
 module "praefect" {
   source = "../gitlab_aws_instance"
 
-  prefix      = var.prefix
-  node_type   = "praefect"
-  node_count  = var.praefect_node_count
-  custom_tags = merge(var.custom_tags, var.praefect_custom_tags, var.additional_tags)
+  prefix                  = var.prefix
+  node_type               = "praefect"
+  node_count              = var.praefect_node_count
+  custom_tags             = merge(var.custom_tags, var.praefect_custom_tags, var.additional_tags)
+  create_iam_roles            = var.create_iam_roles
+  gitlab_dlm_custom_role_name = var.gitlab_dlm_custom_role_name
 
   instance_type              = var.praefect_instance_type
   ami_id                     = var.ami_id != null ? var.ami_id : data.aws_ami.ubuntu_default[0].id
@@ -16,6 +18,7 @@ module "praefect" {
   data_disks                 = var.praefect_data_disks
   subnet_ids                 = local.backend_subnet_ids
   user_data_base64           = var.praefect_user_data_base64
+  iam_profile_name           = var.default_iam_profile_name == null ? (var.praefect_iam_profile_name == null ? null : var.praefect_iam_profile_name) : var.default_iam_profile_name
 
   iam_instance_policy_arns = flatten([
     var.default_iam_instance_policy_arns,

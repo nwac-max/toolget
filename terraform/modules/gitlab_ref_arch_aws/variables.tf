@@ -1989,3 +1989,101 @@ variable "opensearch_service_tags" {
   type        = map(any)
   default     = {}
 }
+variable "create_iam_roles" {
+  type    = bool
+  default = true
+}
+variable "default_iam_profile_name" {
+  type    = string
+  default = null
+}
+
+variable "consul_iam_profile_name" {
+  type    = string
+  default = null
+}
+
+variable "gitaly_iam_profile_name" {
+  type    = string
+  default = null
+}
+
+variable "gitlab_nfs_iam_profile_name" {
+  type    = string
+  default = null
+}
+
+variable "gitlab_rails_iam_profile_name" {
+  type    = string
+  default = null
+}
+
+variable "haproxy_internal_iam_profile_name" {
+  type    = string
+  default = null
+}
+
+variable "haproxy_external_iam_profile_name" {
+  type    = string
+  default = null
+}
+
+variable "monitor_iam_profile_name" {
+  type    = string
+  default = null
+}
+
+variable "opensearch_iam_profile_name" {
+  type    = string
+  default = null
+}
+
+variable "pgbouncer_iam_profile_name" {
+  type    = string
+  default = null
+}
+
+variable "postgres_iam_profile_name" {
+  type    = string
+  default = null
+}
+
+variable "praefect_postgres_iam_profile_name" {
+  type    = string
+  default = null
+}
+
+variable "praefect_iam_profile_name" {
+  type    = string
+  default = null
+}
+
+variable "redis_iam_profile_name" {
+  type    = string
+  default = null
+}
+
+variable "redis_cache_iam_profile_name" {
+  type    = string
+  default = null
+}
+
+variable "redis_persistent_iam_profile_name" {
+  type    = string
+  default = null
+}
+
+variable "sidekiq_iam_profile_name" {
+  type    = string
+  default = null
+}
+
+variable "gitlab_s3_replication_custom_role_name" {
+  type    = string
+  default = null
+}
+
+variable "gitlab_dlm_custom_role_name" {
+  type    = string
+  default = null
+}
