@@ -107,7 +107,7 @@ locals {
   elasticache_redis_cache_snapshot_window          = var.elasticache_redis_cache_snapshot_window != null ? var.elasticache_redis_cache_snapshot_window : var.elasticache_redis_snapshot_window
 
   elasticache_redis_cache_major_version = regex("(\\d).", local.elasticache_redis_cache_engine_version)[0]
-  elasticache_redis_cache_custom_tags   = merge(local.elasticache_redis_custom_tags, var.elasticache_redis_cache_tags)
+  elasticache_redis_cache_custom_tags   = merge(local.elasticache_redis_custom_tags, var.elasticache_redis_cache_custom_tags, var.elasticache_redis_cache_tags)
 }
 
 resource "aws_elasticache_parameter_group" "gitlab_redis_cache" {
@@ -203,7 +203,7 @@ locals {
   elasticache_redis_persistent_snapshot_window          = var.elasticache_redis_persistent_snapshot_window != null ? var.elasticache_redis_persistent_snapshot_window : var.elasticache_redis_snapshot_window
 
   elasticache_redis_persistent_major_version = regex("(\\d).", local.elasticache_redis_persistent_engine_version)[0]
-  elasticache_redis_persistent_custom_tags   = merge(local.elasticache_redis_custom_tags, var.elasticache_redis_persistent_custom_tags)
+  elasticache_redis_persistent_custom_tags   = merge(local.elasticache_redis_custom_tags, var.elasticache_redis_persistent_custom_tags, var.elasticache_redis_persistent_tags)
 }
 
 resource "aws_elasticache_parameter_group" "gitlab_redis_persistent" {
