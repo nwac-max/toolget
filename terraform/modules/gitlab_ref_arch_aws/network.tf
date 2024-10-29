@@ -16,9 +16,9 @@ locals {
 # Default Network
 resource "aws_default_vpc" "default" {
   count = local.default_network ? 1 : 0
-  tags = merge({
+  tags = {
     Name = "Default VPC"
-  }, local.network_custom_tags)
+  }
 }
 
 data "aws_subnets" "defaults" {
@@ -33,8 +33,6 @@ data "aws_subnets" "defaults" {
     name   = "default-for-az"
     values = ["true"]
   }
-
-  tags = local.network_custom_tags
 }
 
 data "aws_availability_zones" "defaults" {
