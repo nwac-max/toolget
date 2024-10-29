@@ -1,7 +1,7 @@
 # EKS IAM Roles
 
 locals {
-  eks_custom_tags = merge(var.custom_tags, var.eks_custom_tags, var.additional_tags)
+  eks_iam_custom_tags = merge(var.custom_tags, var.eks_custom_tags, var.additional_tags)
 }
 
 ## Cluster Role
@@ -24,7 +24,7 @@ resource "aws_iam_role" "gitlab_eks_role" {
 
   path                 = var.default_iam_identifier_path
   permissions_boundary = var.default_iam_permissions_boundary_arn
-  tags                 = local.eks_custom_tags
+  tags                 = local.eks_iam_custom_tags
 }
 
 ### Cluster Role Policies
@@ -59,7 +59,7 @@ resource "aws_iam_role" "gitlab_eks_node_role" {
 
   path                 = var.default_iam_identifier_path
   permissions_boundary = var.default_iam_permissions_boundary_arn
-  tags                 = local.eks_custom_tags
+  tags                 = local.eks_iam_custom_tags
 }
 
 ### Node Role Policies
@@ -99,7 +99,7 @@ resource "aws_iam_role" "gitlab_eks_webservice_role" {
 
   path                 = var.default_iam_identifier_path
   permissions_boundary = var.default_iam_permissions_boundary_arn
-  tags                 = local.eks_custom_tags
+  tags                 = local.eks_iam_custom_tags
 }
 
 #### Webservice Role Policies
@@ -138,7 +138,7 @@ resource "aws_iam_role" "gitlab_eks_sidekiq_role" {
 
   path                 = var.default_iam_identifier_path
   permissions_boundary = var.default_iam_permissions_boundary_arn
-  tags                 = local.eks_custom_tags
+  tags                 = local.eks_iam_custom_tags
 }
 
 #### Sidekiq Node Role Policies
@@ -177,7 +177,7 @@ resource "aws_iam_role" "gitlab_eks_registry_role" {
 
   path                 = var.default_iam_identifier_path
   permissions_boundary = var.default_iam_permissions_boundary_arn
-  tags                 = local.eks_custom_tags
+  tags                 = local.eks_iam_custom_tags
 }
 
 resource "aws_iam_role_policy_attachment" "gitlab_eks_registry_role_s3_registry_policy" {
@@ -217,7 +217,7 @@ resource "aws_iam_role" "gitlab_eks_toolbox_role" {
 
   path                 = var.default_iam_identifier_path
   permissions_boundary = var.default_iam_permissions_boundary_arn
-  tags                 = local.eks_custom_tags
+  tags                 = local.eks_iam_custom_tags
 }
 
 ##### Backups needs access to all buckets for backup
@@ -271,7 +271,7 @@ resource "aws_iam_role" "gitlab_eks_cluster_autoscaler_role" {
 
   path                 = var.default_iam_identifier_path
   permissions_boundary = var.default_iam_permissions_boundary_arn
-  tags                 = local.eks_custom_tags
+  tags                 = local.eks_iam_custom_tags
 }
 
 resource "aws_iam_policy" "gitlab_eks_cluster_autoscaler_policy" {
@@ -346,7 +346,7 @@ resource "aws_iam_role" "gitlab_addon_vpc_cni_role" {
 
   path                 = var.default_iam_identifier_path
   permissions_boundary = var.default_iam_permissions_boundary_arn
-  tags                 = local.eks_custom_tags
+  tags                 = local.eks_iam_custom_tags
 }
 
 resource "aws_iam_role_policy_attachment" "gitlab_addon_vpc_cni_policy" {
@@ -380,7 +380,7 @@ resource "aws_iam_role" "gitlab_addon_ebs_csi_driver_role" {
 
   path                 = var.default_iam_identifier_path
   permissions_boundary = var.default_iam_permissions_boundary_arn
-  tags                 = local.eks_custom_tags
+  tags                 = local.eks_iam_custom_tags
 }
 
 resource "aws_iam_role_policy_attachment" "gitlab_addon_ebs_csi_driver_policy" {
@@ -403,7 +403,7 @@ resource "aws_iam_openid_connect_provider" "gitlab_cluster_openid" {
   client_id_list  = ["sts.amazonaws.com"]
   thumbprint_list = [data.tls_certificate.gitlab_cluster_oidc[count.index].certificates[0].sha1_fingerprint]
   url             = aws_eks_cluster.gitlab_cluster[0].identity[0].oidc[0].issuer
-  tags            = local.eks_custom_tags
+  tags            = local.eks_iam_custom_tags
 }
 
 ## Moved
