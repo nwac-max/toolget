@@ -1,10 +1,10 @@
 module "postgres" {
   source = "../gitlab_aws_instance"
 
-  prefix          = var.prefix
-  node_type       = "postgres"
-  node_count      = var.postgres_node_count
-  additional_tags = var.additional_tags
+  prefix      = var.prefix
+  node_type   = "postgres"
+  node_count  = var.postgres_node_count
+  custom_tags = merge(var.custom_tags, var.postgres_custom_tags, var.additional_tags)
 
   instance_type              = var.postgres_instance_type
   ami_id                     = var.ami_id != null ? var.ami_id : data.aws_ami.ubuntu_default[0].id

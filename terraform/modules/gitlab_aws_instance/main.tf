@@ -38,7 +38,7 @@ resource "aws_instance" "gitlab" {
 
     tags = merge({
       Name = "${var.prefix}-${var.node_type}-${count.index + 1}-root"
-    }, var.additional_tags)
+    }, var.custom_tags)
   }
 
   # Enforce IMDSv2 - https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/instance#metadata-options
@@ -57,7 +57,7 @@ resource "aws_instance" "gitlab" {
     gitlab_geo_site       = var.geo_site
     gitlab_geo_deployment = var.geo_deployment
     gitlab_geo_full_role  = var.geo_site == null ? null : (count.index == 0 ? "${var.geo_site}-${var.node_type}-primary" : "${var.geo_site}-${var.node_type}-secondary")
-  }, var.additional_tags)
+  }, var.custom_tags)
 
   lifecycle {
     ignore_changes = [
@@ -82,6 +82,7 @@ resource "aws_iam_instance_profile" "gitlab" {
   name  = "${var.prefix}-${var.node_type}-profile"
   path  = var.iam_identifier_path
   role  = aws_iam_role.gitlab[0].name
+  tags  = var.custom_tags
 }
 
 resource "aws_iam_role" "gitlab" {
@@ -104,6 +105,7 @@ resource "aws_iam_role" "gitlab" {
 
   path                 = var.iam_identifier_path
   permissions_boundary = var.iam_permissions_boundary_arn
+  tags                 = var.custom_tags
 }
 
 resource "aws_iam_role_policy_attachment" "gitlab" {

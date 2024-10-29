@@ -1820,7 +1820,184 @@ variable "elb_internal_praefect_port" {
   default = 2305
 }
 
+# Custom Tagging
 variable "additional_tags" {
+  description = "Deprecated: Replaces by custom_tags and *_custom_tags."
+  type    = map(any)
+  default = {}
+}
+
+variable "custom_tags" {
+  description = "Additional tags for all resources"
+  type    = map(any)
+  default = {}
+}
+
+variable "consul_custom_tags" {
+  description = "Additional tags for Consul resources"
+  type    = map(any)
+  default = {}
+}
+
+variable "gitaly_custom_tags" {
+  description = "Additional tags for Gitaly resources"
+  type    = map(any)
+  default = {}
+}
+
+variable "gitlab_nfs_custom_tags" {
+  description = "Additional tags for GitLab NFS resources"
+  type    = map(any)
+  default = {}
+}
+
+variable "gitlab_rails_custom_tags" {
+  description = "Additional tags for GitLab Rails resources"
+  type    = map(any)
+  default = {}
+}
+
+variable "montior_custom_tags" {
+  description = "Additional tags for Monitor resources"
+  type    = map(any)
+  default = {}
+}
+
+variable "opensearch_vm_custom_tags" {
+  description = "Additional tags for Opensearch VM resources"
+  type    = map(any)
+  default = {}
+}
+
+variable "pgbouncer_custom_tags" {
+  description = "Additional tags for PgBouncer resources"
+  type    = map(any)
+  default = {}
+}
+
+variable "postgres_custom_tags" {
+  description = "Additional tags for PostgreSQL resources"
+  type    = map(any)
+  default = {}
+}
+
+variable "praefect_custom_tags" {
+  description = "Additional tags for Praefect resources"
+  type    = map(any)
+  default = {}
+}
+
+variable "praefect_postgres_custom_tags" {
+  description = "Additional tags for Praefect PostgreSQL resources"
+  type    = map(any)
+  default = {}
+}
+
+variable "redis_custom_tags" {
+  description = "Additional tags for Redis resources"
+  type    = map(any)
+  default = {}
+}
+
+variable "redis_cache_custom_tags" {
+  description = "Additional tags for Redis Cache resources"
+  type    = map(any)
+  default = {}
+}
+
+variable "redis_persistent_custom_tags" {
+  description = "Additional tags for Redis Persistent resources"
+  type    = map(any)
+  default = {}
+}
+
+variable "sidekiq_custom_tags" {
+  description = "Additional tags for Sidekiq resources"
+  type    = map(any)
+  default = {}
+}
+
+variable "eks_custom_tags" {
+  description = "Additional tags for EKS resources"
+  type    = map(any)
+  default = {}
+}
+
+variable "rds_postgres_custom_tags" {
+  description = "Additional tags for RDS PostgreSQL resources"
+  type    = map(any)
+  default = {}
+}
+
+variable "rds_praefect_postgres_custom_tags" {
+  description = "Additional tags for RDS Praefect PostgreSQL resources"
+  type    = map(any)
+  default = {}
+}
+
+variable "elasticache_redis_custom_tags" {
+  description = "Additional tags for Elasticache Redis resources"
+  type    = map(any)
+  default = {}
+}
+
+variable "elasticache_redis_cache_custom_tags" {
+  description = "Additional tags for Elasticache Redis Cache resources"
+  type    = map(any)
+  default = {}
+}
+
+variable "elasticache_redis_persistent_custom_tags" {
+  description = "Additional tags for Elasticache Redis Persistent resources"
+  type    = map(any)
+  default = {}
+}
+
+variable "opensearch_service_custom_tags" {
+  description = "Additional tags for Opensearch Service resources"
+  type    = map(any)
+  default = {}
+}
+
+variable "object_storage_custom_tags" {
+  description = "Additional tags for Object Storage resources"
+  type    = map(any)
+  default = {}
+}
+
+
+variable "elb_internal_custom_tags" {
+  description = "Additional tags for ELB Internal resources"
+  type    = map(any)
+  default = {}
+}
+
+variable "haproxy_external_custom_tags" {
+  description = "Additional tags for HAProxy External resources"
+  type    = map(any)
+  default = {}
+}
+
+variable "haproxy_internal_custom_tags" {
+  description = "Additional tags for HAProxy Internal resources"
+  type    = map(any)
+  default = {}
+}
+
+variable "network_custom_tags" {
+  description = "Additional tags for Network resources"
+  type    = map(any)
+  default = {}
+}
+
+variable "rds_geo_tracking_postgres_custom_tags" {
+  description = "Additional tags for RDS Geo Tracking PostgreSQL resources"
+  type    = map(any)
+  default = {}
+}
+
+variable "security_custom_tags" {
+  description = "Additional tags for Security resources"
   type    = map(any)
   default = {}
 }

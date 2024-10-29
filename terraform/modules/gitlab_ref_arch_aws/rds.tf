@@ -10,6 +10,7 @@ locals {
 
   # https://docs.gitlab.com/ee/administration/troubleshooting/postgresql.html#database-deadlocks
   rds_postgres_default_params = { password_encryption = "scram-sha-256", log_min_duration_statement = 1000, idle_in_transaction_session_timeout = 60000, statement_timeout = 15000, deadlock_timeout = 5000 }
+  rds_postgres_custom_tags    = merge(var.custom_tags, var.rds_postgres_custom_tags, var.rds_postgres_tags, var.additional_tags)
 }
 
 resource "aws_db_subnet_group" "gitlab" {
@@ -17,9 +18,9 @@ resource "aws_db_subnet_group" "gitlab" {
   name       = "${var.prefix}-rds-subnet-group"
   subnet_ids = local.rds_postgres_subnet_ids
 
-  tags = {
+  tags = merge({
     Name = "${var.prefix}-rds-subnet-group"
-  }
+  }, local.rds_postgres_custom_tags)
 }
 
 # aws_db_instance doesn't look to follow standard null design for kms_key_id - will ignore changes
@@ -47,6 +48,8 @@ resource "aws_db_parameter_group" "gitlab" {
   lifecycle {
     create_before_destroy = true
   }
+
+  tags = local.rds_postgres_custom_tags
 }
 
 resource "aws_db_instance" "gitlab" {
@@ -106,7 +109,7 @@ resource "aws_db_instance" "gitlab" {
     create = var.rds_postgres_create_timeout
   }
 
-  tags = var.rds_postgres_tags
+  tags = local.rds_postgres_custom_tags
 
   lifecycle {
     ignore_changes = [
@@ -158,7 +161,7 @@ resource "aws_db_instance" "gitlab_read_replica" {
     create = var.rds_postgres_read_replica_create_timeout
   }
 
-  tags = var.rds_postgres_tags
+  tags = local.rds_postgres_custom_tags
 
   lifecycle {
     ignore_changes = [

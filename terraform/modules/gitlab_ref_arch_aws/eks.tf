@@ -35,6 +35,8 @@ locals {
     "bootstrap" = templatefile("${path.module}/templates/bootstrap.sh.tpl", { cluster_name = aws_eks_cluster.gitlab_cluster[0].name }),
     "nodeadm"   = templatefile("${path.module}/templates/nodeadm.yml.tpl", { cluster_name = aws_eks_cluster.gitlab_cluster[0].name, endpoint = aws_eks_cluster.gitlab_cluster[0].endpoint, certificateAuthority = aws_eks_cluster.gitlab_cluster[0].certificate_authority[0].data, cidr = aws_eks_cluster.gitlab_cluster[0].kubernetes_network_config[0].service_ipv4_cidr }),
   } : null
+
+  eks_custom_tags = merge(var.custom_tags, var.eks_custom_tags, var.additional_tags)
 }
 
 # Cluster
@@ -77,7 +79,7 @@ resource "aws_eks_cluster" "gitlab_cluster" {
   tags = merge({
     gitlab_node_prefix = var.prefix
     gitlab_node_type   = "gitlab-cluster"
-  }, var.additional_tags)
+  }, local.eks_custom_tags)
 
   depends_on = [
     aws_iam_role_policy_attachment.gitlab_eks_role_cluster_policy,
@@ -97,6 +99,7 @@ resource "aws_eks_access_entry" "gitlab_cluster" {
 
   cluster_name  = aws_eks_cluster.gitlab_cluster[0].name
   principal_arn = each.value
+  tags          = local.eks_custom_tags
 }
 
 ## Optional KMS Key for EKS Envelope Encryption if enabled and none provided (deprecated)
@@ -107,6 +110,7 @@ resource "aws_kms_key" "gitlab_cluster_key" {
 
   description         = "${var.prefix}-cluster-key"
   enable_key_rotation = true
+  tags                = local.eks_custom_tags
 }
 
 ## Optional KMS Key for EKS Envelope Encryption if enabled and none provided
@@ -165,7 +169,7 @@ resource "aws_launch_template" "gitlab_webservice" {
       Name               = "${var.prefix}-webservice-node-pool"
       gitlab_node_prefix = var.prefix
       gitlab_node_type   = "gitlab-webservice-node-pool"
-    }, var.additional_tags)
+    }, local.eks_custom_tags)
   }
 
   tag_specifications {
@@ -173,7 +177,7 @@ resource "aws_launch_template" "gitlab_webservice" {
 
     tags = merge({
       Name = "${var.prefix}-webservice-pool-root"
-    }, var.additional_tags)
+    }, local.eks_custom_tags)
   }
 
   update_default_version = true
@@ -217,7 +221,7 @@ resource "aws_eks_node_group" "gitlab_webservice_pool" {
 
     "k8s.io/cluster-autoscaler/${aws_eks_cluster.gitlab_cluster[0].name}" = "owned"
     "k8s.io/cluster-autoscaler/enabled"                                   = "true"
-  }, var.additional_tags)
+  }, local.eks_custom_tags)
 
   # Ensure that IAM Role policies, Addons and NAT Gateways are created beforehand as required by Node Pool
   depends_on = [
@@ -276,7 +280,7 @@ resource "aws_launch_template" "gitlab_sidekiq" {
       Name               = "${var.prefix}-sidekiq-node-pool"
       gitlab_node_prefix = var.prefix
       gitlab_node_type   = "gitlab-sidekiq-node-pool"
-    }, var.additional_tags)
+    }, local.eks_custom_tags)
   }
 
   tag_specifications {
@@ -284,12 +288,13 @@ resource "aws_launch_template" "gitlab_sidekiq" {
 
     tags = merge({
       Name = "${var.prefix}-sidekiq-pool-root"
-    }, var.additional_tags)
+    }, local.eks_custom_tags)
   }
 
   update_default_version = true
 
   user_data = local.eks_node_group_custom_ami_id != null ? base64encode(local.eks_custom_ami_userdata_templates[var.eks_node_group_custom_ami_userdata_type]) : null
+  tags      = local.eks_custom_tags
 }
 
 resource "aws_eks_node_group" "gitlab_sidekiq_pool" {
@@ -328,7 +333,7 @@ resource "aws_eks_node_group" "gitlab_sidekiq_pool" {
 
     "k8s.io/cluster-autoscaler/${aws_eks_cluster.gitlab_cluster[0].name}" = "owned"
     "k8s.io/cluster-autoscaler/enabled"                                   = "true"
-  }, var.additional_tags)
+  }, local.eks_custom_tags)
   # Ensure that IAM Role policies, Addons and NAT Gateways are created beforehand as required by Node Pool
   depends_on = [
     aws_iam_role_policy_attachment.gitlab_eks_node_role_node_policy,
@@ -386,7 +391,7 @@ resource "aws_launch_template" "gitlab_supporting" {
       Name               = "${var.prefix}-supporting-node-pool"
       gitlab_node_prefix = var.prefix
       gitlab_node_type   = "gitlab-supporting-node-pool"
-    }, var.additional_tags)
+    }, local.eks_custom_tags)
   }
 
   tag_specifications {
@@ -394,12 +399,13 @@ resource "aws_launch_template" "gitlab_supporting" {
 
     tags = merge({
       Name = "${var.prefix}-supporting-pool-root"
-    }, var.additional_tags)
+    }, local.eks_custom_tags)
   }
 
   update_default_version = true
 
   user_data = local.eks_node_group_custom_ami_id != null ? base64encode(local.eks_custom_ami_userdata_templates[var.eks_node_group_custom_ami_userdata_type]) : null
+  tags      = local.eks_custom_tags
 }
 
 resource "aws_eks_node_group" "gitlab_supporting_pool" {
@@ -438,7 +444,7 @@ resource "aws_eks_node_group" "gitlab_supporting_pool" {
 
     "k8s.io/cluster-autoscaler/${aws_eks_cluster.gitlab_cluster[0].name}" = "owned"
     "k8s.io/cluster-autoscaler/enabled"                                   = "true"
-  }, var.additional_tags)
+  }, local.eks_custom_tags)
 
   # Ensure that IAM Role policies, Addons and NAT Gateways are created beforehand as required by Node Pool
   depends_on = [

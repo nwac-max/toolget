@@ -44,3 +44,8 @@ variable "peer_vpc_cidr" {
   type        = string
   nullable    = false
 }
+
+variable "custom_tags" {
+  type    = map(any)
+  default = {}
+}

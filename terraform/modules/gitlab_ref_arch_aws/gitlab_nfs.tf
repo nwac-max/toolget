@@ -1,10 +1,10 @@
 module "gitlab_nfs" {
   source = "../gitlab_aws_instance"
 
-  prefix          = var.prefix
-  node_type       = "gitlab-nfs"
-  node_count      = var.gitlab_nfs_node_count
-  additional_tags = var.additional_tags
+  prefix      = var.prefix
+  node_type   = "gitlab-nfs"
+  node_count  = var.gitlab_nfs_node_count
+  custom_tags = merge(var.custom_tags, var.gitlab_nfs_custom_tags, var.additional_tags)
 
   instance_type              = var.gitlab_nfs_instance_type
   ami_id                     = var.ami_id != null ? var.ami_id : data.aws_ami.ubuntu_default[0].id

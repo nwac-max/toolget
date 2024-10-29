@@ -8,6 +8,7 @@ locals {
 
   # https://docs.gitlab.com/ee/administration/troubleshooting/postgresql.html#database-deadlocks
   rds_praefect_postgres_default_params = { password_encryption = "scram-sha-256", log_min_duration_statement = 1000, idle_in_transaction_session_timeout = 60000, statement_timeout = 15000, deadlock_timeout = 5000 }
+  rds_praefect_postgres_custom_tags    = merge(var.custom_tags, var.rds_praefect_postgres_custom_tags, var.rds_praefect_postgres_tags, var.additional_tags)
 }
 
 data "aws_kms_key" "aws_praefect_rds" {
@@ -21,9 +22,9 @@ resource "aws_db_subnet_group" "gitlab_praefect" {
   name       = "${var.prefix}-praefect-rds-subnet-group"
   subnet_ids = local.rds_praefect_postgres_subnet_ids
 
-  tags = {
+  tags = merge({
     Name = "${var.prefix}-praefect-rds-subnet-group"
-  }
+  }, local.rds_praefect_postgres_custom_tags)
 }
 
 resource "aws_db_parameter_group" "gitlab_praefect" {
@@ -43,6 +44,8 @@ resource "aws_db_parameter_group" "gitlab_praefect" {
   lifecycle {
     create_before_destroy = true
   }
+
+  tags = local.rds_praefect_postgres_custom_tags
 }
 
 resource "aws_db_instance" "gitlab_praefect" {
@@ -97,7 +100,7 @@ resource "aws_db_instance" "gitlab_praefect" {
     create = var.rds_praefect_postgres_create_timeout
   }
 
-  tags = var.rds_praefect_postgres_tags
+  tags = local.rds_praefect_postgres_custom_tags
 
   lifecycle {
     ignore_changes = [
@@ -149,7 +152,7 @@ resource "aws_db_instance" "gitlab_praefect_read_replica" {
     create = var.rds_praefect_postgres_read_replica_create_timeout
   }
 
-  tags = var.rds_praefect_postgres_tags
+  tags = local.rds_praefect_postgres_custom_tags
 
   lifecycle {
     ignore_changes = [

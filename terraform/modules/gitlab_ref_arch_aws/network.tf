@@ -9,14 +9,16 @@ locals {
   enable_peering = var.peer_connection_id != null && var.peer_vpc_cidr != null
 
   zones = length(var.availability_zones) > 0 ? var.availability_zones : data.aws_availability_zones.defaults.names
+
+  network_custom_tags = merge(var.custom_tags, var.network_custom_tags, var.additional_tags)
 }
 
 # Default Network
 resource "aws_default_vpc" "default" {
   count = local.default_network ? 1 : 0
-  tags = {
+  tags = merge({
     Name = "Default VPC"
-  }
+  }, local.network_custom_tags)
 }
 
 data "aws_subnets" "defaults" {
@@ -31,6 +33,8 @@ data "aws_subnets" "defaults" {
     name   = "default-for-az"
     values = ["true"]
   }
+
+  tags = local.network_custom_tags
 }
 
 data "aws_availability_zones" "defaults" {
@@ -44,9 +48,9 @@ resource "aws_vpc" "gitlab_vpc" {
   enable_dns_support   = true
   enable_dns_hostnames = true
 
-  tags = {
+  tags = merge({
     Name = "${var.prefix}-vpc"
-  }
+  }, local.network_custom_tags)
 }
 
 ## Public Subnet(s)
@@ -61,19 +65,19 @@ resource "aws_subnet" "gitlab_vpc_sn_pub" {
   timeouts {
     delete = "30m"
   }
-  tags = {
+  tags = merge({
     Name                     = "${var.prefix}-sub-pub-${count.index + 1}"
     "kubernetes.io/role/elb" = 1
-  }
+  }, local.network_custom_tags)
 }
 
 resource "aws_internet_gateway" "gitlab_vpc_gw" {
   count  = local.create_network ? min(var.subnet_pub_count, 1) : 0
   vpc_id = aws_vpc.gitlab_vpc[0].id
 
-  tags = {
+  tags = merge({
     Name = "${var.prefix}-igw"
-  }
+  }, local.network_custom_tags)
 }
 
 resource "aws_route_table" "gitlab_vpc_route_table_pub" {
@@ -81,9 +85,9 @@ resource "aws_route_table" "gitlab_vpc_route_table_pub" {
 
   vpc_id = aws_vpc.gitlab_vpc[0].id
 
-  tags = {
+  tags = merge({
     Name = "${var.prefix}-pub-rt"
-  }
+  }, local.network_custom_tags)
 }
 
 # The default internet route via Internet Gateway
@@ -113,10 +117,10 @@ resource "aws_subnet" "gitlab_vpc_sn_priv" {
   timeouts {
     delete = "30m"
   }
-  tags = {
+  tags = merge({
     Name                              = "${var.prefix}-sub-priv-${count.index + 1}"
     "kubernetes.io/role/internal-elb" = 1
-  }
+  }, local.network_custom_tags)
 }
 
 ### Nat Gateway and IP for Private Subnet(s)
@@ -124,6 +128,7 @@ resource "aws_eip" "gitlab_vpc_sn_priv_ng_ip" {
   count = local.create_network ? min(var.subnet_pub_count, var.subnet_priv_count) : 0
 
   domain = "vpc"
+  tags   = local.network_custom_tags
 }
 
 resource "aws_nat_gateway" "gitlab_vpc_sn_priv_ng" {
@@ -132,9 +137,9 @@ resource "aws_nat_gateway" "gitlab_vpc_sn_priv_ng" {
   allocation_id = aws_eip.gitlab_vpc_sn_priv_ng_ip[count.index].id
   subnet_id     = aws_subnet.gitlab_vpc_sn_pub[count.index].id
 
-  tags = {
+  tags = merge({
     Name = "${var.prefix}-sub-priv-nat-${count.index}"
-  }
+  }, local.network_custom_tags)
 }
 
 resource "aws_route_table" "gitlab_vpc_route_table_priv" {
@@ -142,9 +147,9 @@ resource "aws_route_table" "gitlab_vpc_route_table_priv" {
 
   vpc_id = aws_vpc.gitlab_vpc[0].id
 
-  tags = {
+  tags = merge({
     Name = "${var.prefix}-sub-priv-rt-${count.index}"
-  }
+  }, local.network_custom_tags)
 }
 
 # The default internet route via NAT Gateway
@@ -176,6 +181,7 @@ module "gitlab_aws_vpc_peering" {
   peer_vpc_id        = var.peer_vpc_id
   peer_vpc_cidr      = var.peer_vpc_cidr
   vpc_id             = one(aws_vpc.gitlab_vpc[*].id)
+  custom_tags        = local.network_custom_tags
 }
 
 moved {

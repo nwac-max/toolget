@@ -1,3 +1,7 @@
+locals {
+  object_storage_custom_tags = merge(var.custom_tags, var.object_storage_custom_tags, var.object_storage_tags, var.additional_tags)
+}
+
 resource "aws_s3_bucket" "gitlab_object_storage_buckets" {
   for_each      = toset(var.object_storage_buckets)
   bucket        = "${var.object_storage_prefix != null ? var.object_storage_prefix : var.prefix}-${each.value}"
@@ -9,7 +13,7 @@ resource "aws_s3_bucket" "gitlab_object_storage_buckets" {
     ]
   }
 
-  tags = var.object_storage_tags
+  tags = local.object_storage_custom_tags
 }
 
 resource "aws_s3_bucket_versioning" "gitlab_object_storage_buckets" {
@@ -81,6 +85,7 @@ resource "aws_iam_policy" "gitlab_s3_policy" {
       }
     ]
   })
+  tags = local.object_storage_custom_tags
 }
 
 ## S3 access policy for backups bucket
@@ -103,6 +108,7 @@ resource "aws_iam_policy" "gitlab_s3_backups_policy" {
       }
     ]
   })
+  tags = local.object_storage_custom_tags
 }
 
 ## S3 access policy for registry bucket
@@ -138,6 +144,7 @@ resource "aws_iam_policy" "gitlab_s3_registry_policy" {
       },
     ]
   })
+  tags = local.object_storage_custom_tags
 }
 
 ## S3 access policy for KMS usage with buckets if specified
@@ -166,6 +173,7 @@ resource "aws_iam_policy" "gitlab_s3_kms_policy" {
       }
     ]
   })
+  tags = local.object_storage_custom_tags
 }
 
 # Replication (Geo)
@@ -204,6 +212,7 @@ resource "aws_iam_role" "gitlab_s3_replication_role" {
       }
     ]
   })
+  tags = local.object_storage_custom_tags
 
   path                 = var.default_iam_identifier_path
   permissions_boundary = var.default_iam_permissions_boundary_arn
@@ -251,6 +260,7 @@ resource "aws_iam_policy" "gitlab_s3_replication_policy" {
       }
     ]
   })
+  tags = local.object_storage_custom_tags
 }
 
 resource "aws_iam_policy" "gitlab_s3_kms_replication_policy" {
@@ -293,6 +303,7 @@ resource "aws_iam_policy" "gitlab_s3_kms_replication_policy" {
       },
     ]
   })
+  tags = local.object_storage_custom_tags
 }
 
 resource "aws_iam_role_policy_attachment" "gitlab_s3_replication_attachment" {
