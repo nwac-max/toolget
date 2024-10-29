@@ -262,7 +262,7 @@ resource "aws_elasticache_replication_group" "gitlab_redis_persistent" {
     aws_security_group.gitlab_elasticache_redis_persistent[0].id
   ]
 
-  tags = elasticache_redis_persistent_custom_tags
+  tags = local.elasticache_redis_persistent_custom_tags
 
   lifecycle {
     ignore_changes = [
