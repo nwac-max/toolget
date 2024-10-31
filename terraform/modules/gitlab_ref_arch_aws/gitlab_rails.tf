@@ -4,7 +4,7 @@ module "gitlab_rails" {
   prefix      = var.prefix
   node_type   = "gitlab-rails"
   node_count  = var.gitlab_rails_node_count
-  custom_tags = merge(var.custom_tags, var.gitlab_rails_custom_tags, var.additional_tags)
+  custom_tags = merge(var.gitlab_rails_custom_tags, var.additional_tags)
 
   instance_type              = var.gitlab_rails_instance_type
   ami_id                     = var.ami_id != null ? var.ami_id : data.aws_ami.ubuntu_default[0].id

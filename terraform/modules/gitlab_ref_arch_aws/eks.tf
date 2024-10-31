@@ -36,7 +36,7 @@ locals {
     "nodeadm"   = templatefile("${path.module}/templates/nodeadm.yml.tpl", { cluster_name = aws_eks_cluster.gitlab_cluster[0].name, endpoint = aws_eks_cluster.gitlab_cluster[0].endpoint, certificateAuthority = aws_eks_cluster.gitlab_cluster[0].certificate_authority[0].data, cidr = aws_eks_cluster.gitlab_cluster[0].kubernetes_network_config[0].service_ipv4_cidr }),
   } : null
 
-  eks_custom_tags = merge(var.custom_tags, var.eks_custom_tags, var.additional_tags)
+  eks_custom_tags = merge(var.eks_custom_tags, var.additional_tags)
 }
 
 # Cluster

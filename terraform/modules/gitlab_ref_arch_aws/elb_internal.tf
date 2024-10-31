@@ -1,5 +1,5 @@
 locals {
-  elb_internal_custom_tags = merge(var.custom_tags, var.elb_internal_custom_tags, var.additional_tags)
+  elb_internal_custom_tags = merge(var.elb_internal_custom_tags, var.additional_tags)
 }
 
 resource "aws_lb" "gitlab_internal_lb" {

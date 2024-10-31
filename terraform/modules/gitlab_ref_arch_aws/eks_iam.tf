@@ -1,7 +1,7 @@
 # EKS IAM Roles
 
 locals {
-  eks_iam_custom_tags = merge(var.custom_tags, var.eks_custom_tags, var.additional_tags)
+  eks_iam_custom_tags = merge(var.eks_custom_tags, var.additional_tags)
 }
 
 ## Cluster Role

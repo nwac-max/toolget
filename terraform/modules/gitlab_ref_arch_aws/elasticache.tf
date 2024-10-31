@@ -1,7 +1,7 @@
 locals {
   elasticache_redis_default_subnet_ids = local.default_network ? slice(tolist(local.default_subnet_ids), 0, var.elasticache_redis_default_subnet_count) : null
   elasticache_redis_subnet_ids         = coalesce(var.elasticache_redis_subnet_ids, local.backend_subnet_ids, local.elasticache_redis_default_subnet_ids)
-  elasticache_redis_custom_tags        = merge(var.custom_tags, var.elasticache_redis_custom_tags, var.elasticache_redis_tags, var.additional_tags)
+  elasticache_redis_custom_tags        = merge(var.elasticache_redis_custom_tags, var.elasticache_redis_tags, var.additional_tags)
 }
 
 resource "aws_elasticache_subnet_group" "gitlab_redis" {

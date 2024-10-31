@@ -1,5 +1,5 @@
 locals {
-  object_storage_custom_tags = merge(var.custom_tags, var.object_storage_custom_tags, var.object_storage_tags, var.additional_tags)
+  object_storage_custom_tags = merge(var.object_storage_custom_tags, var.object_storage_tags, var.additional_tags)
 }
 
 resource "aws_s3_bucket" "gitlab_object_storage_buckets" {

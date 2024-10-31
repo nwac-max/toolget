@@ -10,7 +10,7 @@ locals {
 
   # https://docs.gitlab.com/ee/administration/troubleshooting/postgresql.html#database-deadlocks
   rds_postgres_default_params = { password_encryption = "scram-sha-256", log_min_duration_statement = 1000, idle_in_transaction_session_timeout = 60000, statement_timeout = 15000, deadlock_timeout = 5000 }
-  rds_postgres_custom_tags    = merge(var.custom_tags, var.rds_postgres_custom_tags, var.rds_postgres_tags, var.additional_tags)
+  rds_postgres_custom_tags    = merge(var.rds_postgres_custom_tags, var.rds_postgres_tags, var.additional_tags)
 }
 
 resource "aws_db_subnet_group" "gitlab" {

@@ -1782,11 +1782,6 @@ variable "elb_internal_praefect_port" {
 }
 
 # Custom Tagging
-variable "custom_tags" {
-  description = "Additional tags for all resources"
-  type        = map(any)
-  default     = {}
-}
 variable "consul_custom_tags" {
   description = "Additional tags for Consul resources"
   type        = map(any)

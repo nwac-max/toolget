@@ -10,7 +10,7 @@ locals {
 
   zones = length(var.availability_zones) > 0 ? var.availability_zones : data.aws_availability_zones.defaults.names
 
-  network_custom_tags = merge(var.custom_tags, var.network_custom_tags, var.additional_tags)
+  network_custom_tags = merge(var.network_custom_tags, var.additional_tags)
 }
 
 # Default Network

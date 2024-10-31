@@ -4,7 +4,7 @@ locals {
   gitlab_vm_ssh_access_security_group_create     = (var.subnet_priv_count == 0 && var.subnet_priv_ids == null) && var.ssh_public_key != null
   gitlab_git_ssh_access_security_group_create    = local.gitlab_shell_ssh_port != null
   gitlab_http_https_access_security_group_create = (var.haproxy_external_node_count + var.monitor_node_count + length(var.gitlab_rails_elastic_ip_allocation_ids)) > 0
-  security_custom_tags                           = merge(var.custom_tags, var.security_custom_tags, var.additional_tags)
+  security_custom_tags                           = merge(var.security_custom_tags, var.additional_tags)
 }
 
 resource "aws_key_pair" "ssh_key" {
