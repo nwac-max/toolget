@@ -531,6 +531,24 @@ provider "aws" {
 - `provider "aws"` - Config block for the [AWS provider](https://registry.terraform.io/providers/hashicorp/aws/latest/docs).
   - `region` - The AWS region of the project. Set in `variables.tf`.
 
+##### Default Tagging
+
+The AWS Terraform provide has the ability to [add default tags](https://developer.hashicorp.com/terraform/tutorials/aws/aws-default-tags) to all resources created. If tags with the same key are defined at the resource level, the resource defined tags will take precedence over the default tags. To set tags specific to resources associated to each service see `*_custom_tags` in the [Configure Module settings](#configure-module-settings-environmenttf). To set th default tags, add the `default_tags` block under the `aws` provider configuration:
+
+```hcl
+provider "aws" {
+  region = var.region
+  default_tags = {
+    tags = {
+      appName    = "gitlab"
+      owner      = "ExampleUser"
+      project    = "Test"
+      costCenter = "abc123"
+    }
+  }
+}
+```
+
 #### Configure Module settings (`environment.tf`)
 
 Next to configure is `environment.tf`. This file contains all the config for the `gitlab_ref_arch_aws` module such as instance counts, instance sizes or external IP.
@@ -620,9 +638,7 @@ In addition to the above, the following optional settings are also available:
 - `object_storage_block_public_access` - Controls whether [public access](https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html) is blocked for object storage. Should only be changed when public access to objects is required, for example [Proxy Download](https://docs.gitlab.com/ee/administration/object_storage.html#proxy-download). Optional, default is `true`.
 - `default_disk_size` - The default root disk size to use for machines where a specific default has not been set. Defaults to `100` (GB).
 - `default_disk_type` - The default root disk type to use for machines where a specific default has not been set. Defaults to `gp3`.
-- `custom_tags` - A [map](https://developer.hashicorp.com/terraform/language/expressions/types#maps-objects) of additional [tags](https://docs.aws.amazon.com/general/latest/gr/aws_tagging.html) to assign to all resources. Optional, default is `{}`.
-  - `*_custom_tags` - A [map](https://developer.hashicorp.com/terraform/language/expressions/types#maps-objects) of additional [tags](https://docs.aws.amazon.com/general/latest/gr/aws_tagging.html) for all resources for each service type. Available values are `consul`, `eks`, `elasticache_redis`, `elasticache_redis_cache`, `elasticache_redis_persistent`, `elb_internal`, `gitaly`, `gitlab_nfs`, `gitlab_rails`, `haproxy_external`, `haproxy_internal`, `network`, `monitor`, `object_storage`, `opensearch_service`, `opensearch_vm`, `pgbouncer`, `postgres`, `praefect`, `praefect_postgres`, `redis`, `redis_cache`, `redis_persistent`, `rds_geo_tracking_postgres`, `rds_postgres`, `rds_praefect_postgres`, `security`, and `sidekiq`. Optional, defaults are `{}`.
-  - `custom_tags` and `*_custom_tags` are merged for each respective resource types resources. If values are provided in `custom_tags` and `*_custom_tags`, the resulting tag list for the specific resources will be the combination of both maps.
+- `*_custom_tags` - A [map](https://developer.hashicorp.com/terraform/language/expressions/types#maps-objects) of additional [tags](https://docs.aws.amazon.com/general/latest/gr/aws_tagging.html) for all resources for each service type. Available values are `consul`, `eks`, `elasticache_redis`, `elasticache_redis_cache`, `elasticache_redis_persistent`, `elb_internal`, `gitaly`, `gitlab_nfs`, `gitlab_rails`, `haproxy_external`, `haproxy_internal`, `network`, `monitor`, `object_storage`, `opensearch_service`, `opensearch_vm`, `pgbouncer`, `postgres`, `praefect`, `praefect_postgres`, `redis`, `redis_cache`, `redis_persistent`, `rds_geo_tracking_postgres`, `rds_postgres`, `rds_praefect_postgres`, `security`, and `sidekiq`. Optional, defaults are `{}`.
 - `*_user_data_base64` - Custom [EC2 user data](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/user-data.html) to pass to the machine. Default is `null`.
 
 :information_source:&nbsp; Redis prefixes depend on the target Reference Architecture - set `redis_*` for combined Redis, `redis_cache_*` and `redis_persistent_*` for separated Redis setup.
