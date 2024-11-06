@@ -73,7 +73,7 @@ locals {
 }
 
 resource "aws_iam_role" "gitlab_dlm" {
-  count = min(length(local.node_data_disks_snapshots), 1)
+  count = var.create_iam_roles ?  min(length(local.node_data_disks_snapshots), 1) : 0
 
   name = "${var.prefix}-${var.node_type}-dlm-snapshot-role"
 
@@ -96,7 +96,7 @@ resource "aws_iam_role" "gitlab_dlm" {
 }
 
 resource "aws_iam_role_policy" "gitlab_dlm" {
-  count = min(length(local.node_data_disks_snapshots), 1)
+  count = var.create_iam_roles ?  min(length(local.node_data_disks_snapshots), 1) : 0
 
   name = "${var.prefix}-${var.node_type}-dlm-snapshot-policy"
   role = aws_iam_role.gitlab_dlm[0].id
@@ -156,7 +156,7 @@ resource "aws_dlm_lifecycle_policy" "gitlab_dlm" {
   for_each = { for ds in local.node_data_disks_snapshots : "${var.prefix}-${var.node_type}-${ds.name}" => ds }
 
   description        = "DLM policy for ${each.key} data disks"
-  execution_role_arn = aws_iam_role.gitlab_dlm[0].arn
+  execution_role_arn = var.gitlab_dlm_custom_role_name != null ? try(data.aws_iam_role.gitlab_custom_dlm_role_name[0].arn, "") : try(aws_iam_role.gitlab_dlm[0].arn, "")
   state              = "ENABLED"
 
   policy_details {
@@ -185,4 +185,9 @@ resource "aws_dlm_lifecycle_policy" "gitlab_dlm" {
   tags = {
     Name = "${each.key}-snapshot-policy"
   }
+}
+
+data "aws_iam_role" "gitlab_custom_dlm_role_name" {
+  count = var.gitlab_dlm_custom_role_name != null ? 1 : 0
+  name  = var.gitlab_dlm_custom_role_name
 }
