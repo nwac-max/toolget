@@ -3,6 +3,7 @@ module "redis" {
 
   prefix                      = var.prefix
   node_type                   = "redis"
+  node_name       = var.redis_node_name
   node_count                  = var.redis_node_count
   additional_tags             = var.additional_tags
   create_iam_roles            = var.create_iam_roles
@@ -50,6 +51,7 @@ module "redis_cache" {
 
   prefix           = var.prefix
   node_type        = "redis-cache"
+  node_name       = var.redis_cache_node_name
   node_count       = var.redis_cache_node_count
   additional_tags  = var.additional_tags
   create_iam_roles = var.create_iam_roles
@@ -94,6 +96,7 @@ module "redis_persistent" {
 
   prefix           = var.prefix
   node_type        = "redis-persistent"
+  node_name       = var.redis_persistent_node_name
   node_count       = var.redis_persistent_node_count
   additional_tags  = var.additional_tags
   create_iam_roles = var.create_iam_roles

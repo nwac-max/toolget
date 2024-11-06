@@ -3,6 +3,7 @@ module "postgres" {
 
   prefix                      = var.prefix
   node_type                   = "postgres"
+  node_name       = var.postgres_node_name
   node_count                  = var.postgres_node_count
   additional_tags             = var.additional_tags
   create_iam_roles            = var.create_iam_roles

@@ -3,6 +3,7 @@ module "sidekiq" {
 
   prefix                      = var.prefix
   node_type                   = "sidekiq"
+  node_name       = var.sidekiq_node_name
   node_count                  = var.sidekiq_node_count
   additional_tags             = var.additional_tags
   create_iam_roles            = var.create_iam_roles

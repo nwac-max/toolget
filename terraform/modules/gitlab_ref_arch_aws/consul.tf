@@ -3,6 +3,7 @@ module "consul" {
 
   prefix                      = var.prefix
   node_type                   = "consul"
+  node_name       = var.consul_node_name
   node_count                  = var.consul_node_count
   additional_tags             = var.additional_tags
   create_iam_roles            = var.create_iam_roles

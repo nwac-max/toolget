@@ -1825,6 +1825,86 @@ variable "additional_tags" {
   default = {}
 }
 
+variable "consul_node_name" {
+  type    = string
+  default = "consul"
+}
+
+variable "gitaly_node_name" {
+  type    = string
+  default = "gitaly"
+}
+
+variable "gitlab_nfs_node_name" {
+  type    = string
+  default = "gitlab-nfs"
+}
+
+variable "gitlab_rails_node_name" {
+  type    = string
+  default = "gitlab-rails"
+}
+
+variable "haproxy_external_node_name" {
+  type    = string
+  default = "haproxy-external"
+}
+
+variable "haproxy_internal_node_name" {
+  type    = string
+  default = "haproxy-internal"
+}
+
+variable "monitor_node_name" {
+  type    = string
+  default = "monitor"
+}
+
+variable "opensearch_node_name" {
+  type    = string
+  default = "opensearch"
+}
+
+variable "pgbouncer_node_name" {
+  type    = string
+  default = "pgbouncer"
+}
+
+variable "postgres_node_name" {
+  type    = string
+  default = "postgres"
+}
+
+variable "praefect_postgres_node_name" {
+  type    = string
+  default = "praefect-postgres"
+}
+
+variable "praefect_node_name" {
+  type    = string
+  default = "praefect"
+}
+
+variable "redis_node_name" {
+  type    = string
+  default = "redis"
+}
+
+variable "redis_cache_node_name" {
+  type    = string
+  default = "redis-cache"
+}
+
+variable "redis_persistent_node_name" {
+  type    = string
+  default = "redis-persistent"
+}
+
+variable "sidekiq_node_name" {
+  type    = string
+  default = "sidekiq"
+}
+
 # Deprecated - To be removed in 4.x
 variable "eks_ami_id" {
   description = "Deprecated. Replaced by eks_node_group_custom_ami_id"

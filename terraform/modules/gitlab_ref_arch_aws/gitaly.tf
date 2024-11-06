@@ -3,6 +3,7 @@ module "gitaly" {
 
   prefix                      = var.prefix
   node_type                   = "gitaly"
+  node_name       = var.gitaly_node_name
   node_count                  = var.gitaly_node_count
   additional_tags             = var.additional_tags
   create_iam_roles            = var.create_iam_roles

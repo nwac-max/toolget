@@ -3,6 +3,7 @@ module "haproxy_external" {
 
   prefix                      = var.prefix
   node_type                   = "haproxy-external"
+  node_name       = var.haproxy_external_node_name
   node_count                  = var.haproxy_external_node_count
   additional_tags             = var.additional_tags
   create_iam_roles            = var.create_iam_roles
@@ -51,6 +52,7 @@ module "haproxy_internal" {
 
   prefix                      = var.prefix
   node_type                   = "haproxy-internal"
+  node_name       = var.haproxy_internal_node_name
   node_count                  = var.haproxy_internal_node_count
   additional_tags             = var.additional_tags
   create_iam_roles            = var.create_iam_roles

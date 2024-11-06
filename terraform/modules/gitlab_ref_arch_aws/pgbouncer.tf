@@ -3,6 +3,7 @@ module "pgbouncer" {
 
   prefix                      = var.prefix
   node_type                   = "pgbouncer"
+  node_name       = var.pgbouncer_node_name
   node_count                  = var.pgbouncer_node_count
   additional_tags             = var.additional_tags
   create_iam_roles            = var.create_iam_roles

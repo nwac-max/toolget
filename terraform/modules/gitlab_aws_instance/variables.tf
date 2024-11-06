@@ -134,3 +134,6 @@ variable "gitlab_dlm_custom_role_name" {
   default     = null
   description = "Name of the IAM role to use for DLM. If left null, no IAM role will be used."
 }
+variable "node_name" {
+  type = string
+}

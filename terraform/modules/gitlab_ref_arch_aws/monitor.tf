@@ -3,6 +3,7 @@ module "monitor" {
 
   prefix                      = var.prefix
   node_type                   = "monitor"
+  node_name       = var.monitor_node_name
   node_count                  = var.monitor_node_count
   additional_tags             = var.additional_tags
   create_iam_roles            = var.create_iam_roles
