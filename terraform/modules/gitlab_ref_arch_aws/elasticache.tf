@@ -1,6 +1,7 @@
 locals {
   elasticache_redis_default_subnet_ids = local.default_network ? slice(tolist(local.default_subnet_ids), 0, var.elasticache_redis_default_subnet_count) : null
   elasticache_redis_subnet_ids         = coalesce(var.elasticache_redis_subnet_ids, local.backend_subnet_ids, local.elasticache_redis_default_subnet_ids)
+  elasticache_redis_custom_tags        = merge(var.elasticache_redis_custom_tags, var.elasticache_redis_tags, var.additional_tags)
 }
 
 resource "aws_elasticache_subnet_group" "gitlab_redis" {
@@ -9,9 +10,9 @@ resource "aws_elasticache_subnet_group" "gitlab_redis" {
   name       = "${var.prefix}-redis-subnet-group"
   subnet_ids = local.elasticache_redis_subnet_ids
 
-  tags = {
+  tags = merge({
     Name = "${var.prefix}-redis-subnet-group"
-  }
+  }, local.elasticache_redis_custom_tags)
 }
 
 # Redis Combined
@@ -39,6 +40,7 @@ resource "aws_elasticache_parameter_group" "gitlab_redis" {
   lifecycle {
     create_before_destroy = true
   }
+  tags = local.elasticache_redis_custom_tags
 }
 
 resource "aws_elasticache_replication_group" "gitlab_redis" {
@@ -73,7 +75,7 @@ resource "aws_elasticache_replication_group" "gitlab_redis" {
     aws_security_group.gitlab_elasticache_redis[0].id
   ]
 
-  tags = var.elasticache_redis_tags
+  tags = local.elasticache_redis_custom_tags
 
   lifecycle {
     ignore_changes = [
@@ -105,6 +107,7 @@ locals {
   elasticache_redis_cache_snapshot_window          = var.elasticache_redis_cache_snapshot_window != null ? var.elasticache_redis_cache_snapshot_window : var.elasticache_redis_snapshot_window
 
   elasticache_redis_cache_major_version = regex("(\\d).", local.elasticache_redis_cache_engine_version)[0]
+  elasticache_redis_cache_custom_tags   = merge(local.elasticache_redis_custom_tags, var.elasticache_redis_cache_custom_tags, var.elasticache_redis_cache_tags)
 }
 
 resource "aws_elasticache_parameter_group" "gitlab_redis_cache" {
@@ -132,6 +135,8 @@ resource "aws_elasticache_parameter_group" "gitlab_redis_cache" {
   lifecycle {
     create_before_destroy = true
   }
+
+  tags = local.elasticache_redis_cache_custom_tags
 }
 
 resource "aws_elasticache_replication_group" "gitlab_redis_cache" {
@@ -166,7 +171,7 @@ resource "aws_elasticache_replication_group" "gitlab_redis_cache" {
     aws_security_group.gitlab_elasticache_redis_cache[0].id
   ]
 
-  tags = var.elasticache_redis_cache_tags
+  tags = local.elasticache_redis_cache_custom_tags
 
   lifecycle {
     ignore_changes = [
@@ -198,6 +203,7 @@ locals {
   elasticache_redis_persistent_snapshot_window          = var.elasticache_redis_persistent_snapshot_window != null ? var.elasticache_redis_persistent_snapshot_window : var.elasticache_redis_snapshot_window
 
   elasticache_redis_persistent_major_version = regex("(\\d).", local.elasticache_redis_persistent_engine_version)[0]
+  elasticache_redis_persistent_custom_tags   = merge(local.elasticache_redis_custom_tags, var.elasticache_redis_persistent_custom_tags, var.elasticache_redis_persistent_tags)
 }
 
 resource "aws_elasticache_parameter_group" "gitlab_redis_persistent" {
@@ -220,6 +226,8 @@ resource "aws_elasticache_parameter_group" "gitlab_redis_persistent" {
   lifecycle {
     create_before_destroy = true
   }
+
+  tags = local.elasticache_redis_persistent_custom_tags
 }
 
 resource "aws_elasticache_replication_group" "gitlab_redis_persistent" {
@@ -254,7 +262,7 @@ resource "aws_elasticache_replication_group" "gitlab_redis_persistent" {
     aws_security_group.gitlab_elasticache_redis_persistent[0].id
   ]
 
-  tags = var.elasticache_redis_persistent_tags
+  tags = local.elasticache_redis_persistent_custom_tags
 
   lifecycle {
     ignore_changes = [

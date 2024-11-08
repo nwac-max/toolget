@@ -101,7 +101,7 @@ variable "subnet_ids" {
   default = null
 }
 
-variable "additional_tags" {
+variable "custom_tags" {
   type    = map(any)
   default = {}
 }

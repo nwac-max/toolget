@@ -4,6 +4,7 @@ locals {
   gitlab_vm_ssh_access_security_group_create     = (var.subnet_priv_count == 0 && var.subnet_priv_ids == null) && var.ssh_public_key != null
   gitlab_git_ssh_access_security_group_create    = local.gitlab_shell_ssh_port != null
   gitlab_http_https_access_security_group_create = (var.haproxy_external_node_count + var.monitor_node_count + length(var.gitlab_rails_elastic_ip_allocation_ids)) > 0
+  security_custom_tags                           = merge(var.security_custom_tags, var.additional_tags)
 }
 
 resource "aws_key_pair" "ssh_key" {
@@ -11,6 +12,7 @@ resource "aws_key_pair" "ssh_key" {
 
   key_name   = "${var.prefix}-ssh-key"
   public_key = var.ssh_public_key
+  tags       = local.security_custom_tags
 }
 
 data "aws_vpc" "selected" {
@@ -24,9 +26,9 @@ resource "aws_security_group" "gitlab_internal_networking" {
 
   description = "${var.prefix} - Internal Networking Security Group"
 
-  tags = {
+  tags = merge({
     Name = "${var.prefix}-internal-networking"
-  }
+  }, local.security_custom_tags)
 
   lifecycle {
     create_before_destroy = true
@@ -41,9 +43,9 @@ resource "aws_vpc_security_group_ingress_rule" "gitlab_internal_networking" {
 
   referenced_security_group_id = aws_security_group.gitlab_internal_networking.id
 
-  tags = {
+  tags = merge({
     Name = "${var.prefix}-internal-networking"
-  }
+  }, local.security_custom_tags)
 }
 
 resource "aws_vpc_security_group_ingress_rule" "gitlab_internal_networking_security_groups" {
@@ -56,9 +58,9 @@ resource "aws_vpc_security_group_ingress_rule" "gitlab_internal_networking_secur
 
   referenced_security_group_id = each.key
 
-  tags = {
+  tags = merge({
     Name = "${var.prefix}-internal-networking-security-groups-${each.key}"
-  }
+  }, local.security_custom_tags)
 }
 
 resource "aws_vpc_security_group_ingress_rule" "gitlab_internal_networking_peer" {
@@ -71,9 +73,9 @@ resource "aws_vpc_security_group_ingress_rule" "gitlab_internal_networking_peer"
 
   cidr_ipv4 = var.peer_vpc_cidr
 
-  tags = {
+  tags = merge({
     Name = "${var.prefix}-internal-networking-peer"
-  }
+  }, local.security_custom_tags)
 }
 
 resource "aws_vpc_security_group_egress_rule" "gitlab_internal_networking_internet" {
@@ -84,9 +86,9 @@ resource "aws_vpc_security_group_egress_rule" "gitlab_internal_networking_intern
 
   cidr_ipv4 = "0.0.0.0/0"
 
-  tags = {
+  tags = merge({
     Name = "${var.prefix}-internal-networking-internet"
-  }
+  }, local.security_custom_tags)
 }
 
 # External
@@ -99,9 +101,9 @@ resource "aws_security_group" "gitlab_vm_ssh_access" {
 
   description = "${var.prefix} - VM SSH Access Security Group"
 
-  tags = {
+  tags = merge({
     Name = "${var.prefix}-vm-ssh-access"
-  }
+  }, local.security_custom_tags)
 
   lifecycle {
     create_before_destroy = true
@@ -120,9 +122,9 @@ resource "aws_vpc_security_group_ingress_rule" "gitlab_vm_ssh_access" {
 
   cidr_ipv4 = each.key
 
-  tags = {
+  tags = merge({
     Name = "${var.prefix}-vm-ssh-${each.key}"
-  }
+  }, local.security_custom_tags)
 }
 
 ## Git SSH
@@ -134,9 +136,9 @@ resource "aws_security_group" "gitlab_git_ssh_access" {
 
   description = "GitLab ${var.prefix} - Git SSH Access Security Group"
 
-  tags = {
+  tags = merge({
     Name = "${var.prefix}-git-ssh-access"
-  }
+  }, local.security_custom_tags)
 
   lifecycle {
     create_before_destroy = true
@@ -155,9 +157,9 @@ resource "aws_vpc_security_group_ingress_rule" "gitlab_git_ssh_access" {
 
   cidr_ipv4 = each.key
 
-  tags = {
+  tags = merge({
     Name = "${var.prefix}-git-ssh-${each.key}"
-  }
+  }, local.security_custom_tags)
 }
 
 ## HTTP / HTTPS
@@ -169,9 +171,9 @@ resource "aws_security_group" "gitlab_http_https_access" {
   name_prefix = "${var.prefix}-http-https-access"
   vpc_id      = data.aws_vpc.selected.id
 
-  tags = {
+  tags = merge({
     Name = "${var.prefix}-http-https-access"
-  }
+  }, local.security_custom_tags)
 
   lifecycle {
     create_before_destroy = true
@@ -190,9 +192,9 @@ resource "aws_vpc_security_group_ingress_rule" "gitlab_http_access" {
 
   cidr_ipv4 = each.key
 
-  tags = {
+  tags = merge({
     Name = "${var.prefix}-external-http-${each.key}"
-  }
+  }, local.security_custom_tags)
 }
 
 resource "aws_vpc_security_group_ingress_rule" "gitlab_https_access" {
@@ -207,9 +209,9 @@ resource "aws_vpc_security_group_ingress_rule" "gitlab_https_access" {
 
   cidr_ipv4 = each.key
 
-  tags = {
+  tags = merge({
     Name = "${var.prefix}-external-https-${each.key}"
-  }
+  }, local.security_custom_tags)
 }
 
 # Services Security Groups
@@ -221,9 +223,9 @@ resource "aws_security_group" "gitlab_rds" {
   name_prefix = "${var.prefix}-rds-"
   vpc_id      = data.aws_vpc.selected.id
 
-  tags = {
+  tags = merge({
     Name = "${var.prefix}-rds"
-  }
+  }, local.security_custom_tags)
 
   lifecycle {
     create_before_destroy = true
@@ -242,9 +244,9 @@ resource "aws_vpc_security_group_ingress_rule" "gitlab_rds_internal_networking" 
 
   referenced_security_group_id = aws_security_group.gitlab_internal_networking.id
 
-  tags = {
+  tags = merge({
     Name = "${var.prefix}-rds-internal-networking"
-  }
+  }, local.security_custom_tags)
 }
 
 resource "aws_vpc_security_group_ingress_rule" "gitlab_rds_cidr" {
@@ -259,9 +261,9 @@ resource "aws_vpc_security_group_ingress_rule" "gitlab_rds_cidr" {
 
   cidr_ipv4 = each.key
 
-  tags = {
+  tags = merge({
     Name = "${var.prefix}-rds-cidr-${each.key}"
-  }
+  }, local.security_custom_tags)
 }
 
 ### Praefect
@@ -271,9 +273,9 @@ resource "aws_security_group" "gitlab_rds_praefect" {
   name_prefix = "${var.prefix}-rds-praefect-"
   vpc_id      = data.aws_vpc.selected.id
 
-  tags = {
+  tags = merge({
     Name = "${var.prefix}-rds-praefect"
-  }
+  }, local.security_custom_tags)
 
   lifecycle {
     create_before_destroy = true
@@ -292,9 +294,9 @@ resource "aws_vpc_security_group_ingress_rule" "gitlab_rds_praefect_internal_net
 
   referenced_security_group_id = aws_security_group.gitlab_internal_networking.id
 
-  tags = {
+  tags = merge({
     Name = "${var.prefix}-rds-praefect-internal-networking"
-  }
+  }, local.security_custom_tags)
 }
 
 resource "aws_vpc_security_group_ingress_rule" "gitlab_rds_praefect_cidr" {
@@ -309,9 +311,9 @@ resource "aws_vpc_security_group_ingress_rule" "gitlab_rds_praefect_cidr" {
 
   cidr_ipv4 = each.key
 
-  tags = {
+  tags = merge({
     Name = "${var.prefix}-rds-praefect-cidr-${each.key}"
-  }
+  }, local.security_custom_tags)
 }
 
 ### Geo Tracking
@@ -321,9 +323,9 @@ resource "aws_security_group" "gitlab_rds_geo_tracking" {
   name_prefix = "${var.prefix}-rds-geo-tracking-"
   vpc_id      = data.aws_vpc.selected.id
 
-  tags = {
+  tags = merge({
     Name = "${var.prefix}-rds-geo-tracking"
-  }
+  }, local.security_custom_tags)
 
   lifecycle {
     create_before_destroy = true
@@ -342,9 +344,9 @@ resource "aws_vpc_security_group_ingress_rule" "gitlab_rds_geo_tracking_internal
 
   referenced_security_group_id = aws_security_group.gitlab_internal_networking.id
 
-  tags = {
+  tags = merge({
     Name = "${var.prefix}-rds-geo-tracking-internal-networking"
-  }
+  }, local.security_custom_tags)
 }
 
 resource "aws_vpc_security_group_ingress_rule" "gitlab_rds_geo_tracking_cidr" {
@@ -359,9 +361,9 @@ resource "aws_vpc_security_group_ingress_rule" "gitlab_rds_geo_tracking_cidr" {
 
   cidr_ipv4 = each.key
 
-  tags = {
+  tags = merge({
     Name = "${var.prefix}-rds-geo-tracking-cidr-${each.key}"
-  }
+  }, local.security_custom_tags)
 }
 
 ## AWS Elasticache
@@ -372,9 +374,9 @@ resource "aws_security_group" "gitlab_elasticache_redis" {
   name_prefix = "${var.prefix}-elasticache-redis-"
   vpc_id      = data.aws_vpc.selected.id
 
-  tags = {
+  tags = merge({
     Name = "${var.prefix}-elasticache-redis"
-  }
+  }, local.security_custom_tags)
 
   lifecycle {
     create_before_destroy = true
@@ -393,9 +395,9 @@ resource "aws_vpc_security_group_ingress_rule" "gitlab_elasticache_redis_interna
 
   referenced_security_group_id = aws_security_group.gitlab_internal_networking.id
 
-  tags = {
+  tags = merge({
     Name = "${var.prefix}-elasticache-redis-internal-networking"
-  }
+  }, local.security_custom_tags)
 }
 
 resource "aws_vpc_security_group_ingress_rule" "gitlab_elasticache_redis_cidr" {
@@ -410,9 +412,9 @@ resource "aws_vpc_security_group_ingress_rule" "gitlab_elasticache_redis_cidr" {
 
   cidr_ipv4 = each.key
 
-  tags = {
+  tags = merge({
     Name = "${var.prefix}-elasticache-redis-cidr-${each.key}"
-  }
+  }, local.security_custom_tags)
 }
 
 ### Redis Cache
@@ -426,9 +428,9 @@ resource "aws_security_group" "gitlab_elasticache_redis_cache" {
   name_prefix = "${var.prefix}-elasticache-redis-cache-"
   vpc_id      = data.aws_vpc.selected.id
 
-  tags = {
+  tags = merge({
     Name = "${var.prefix}-elasticache-redis-cache"
-  }
+  }, local.security_custom_tags)
 
   lifecycle {
     create_before_destroy = true
@@ -447,9 +449,9 @@ resource "aws_vpc_security_group_ingress_rule" "gitlab_elasticache_redis_cache_i
 
   referenced_security_group_id = aws_security_group.gitlab_internal_networking.id
 
-  tags = {
+  tags = merge({
     Name = "${var.prefix}-elasticache-redis-cache-internal-networking"
-  }
+  }, local.security_custom_tags)
 }
 
 resource "aws_vpc_security_group_ingress_rule" "gitlab_elasticache_redis_cache_cidr" {
@@ -464,9 +466,9 @@ resource "aws_vpc_security_group_ingress_rule" "gitlab_elasticache_redis_cache_c
 
   cidr_ipv4 = each.key
 
-  tags = {
+  tags = merge({
     Name = "${var.prefix}-elasticache-redis-cache-cidr-${each.key}"
-  }
+  }, local.security_custom_tags)
 }
 
 ### Redis Persistent
@@ -480,9 +482,9 @@ resource "aws_security_group" "gitlab_elasticache_redis_persistent" {
   name_prefix = "${var.prefix}-elasticache-redis-persistent-"
   vpc_id      = data.aws_vpc.selected.id
 
-  tags = {
+  tags = merge({
     Name = "${var.prefix}-elasticache-redis-persistent"
-  }
+  }, local.security_custom_tags)
 
   lifecycle {
     create_before_destroy = true
@@ -501,9 +503,9 @@ resource "aws_vpc_security_group_ingress_rule" "gitlab_elasticache_redis_persist
 
   referenced_security_group_id = aws_security_group.gitlab_internal_networking.id
 
-  tags = {
+  tags = merge({
     Name = "${var.prefix}-elasticache-redis-persistent-internal-networking"
-  }
+  }, local.security_custom_tags)
 }
 
 resource "aws_vpc_security_group_ingress_rule" "gitlab_elasticache_redis_persistent_cidr" {
@@ -518,9 +520,9 @@ resource "aws_vpc_security_group_ingress_rule" "gitlab_elasticache_redis_persist
 
   cidr_ipv4 = each.key
 
-  tags = {
+  tags = merge({
     Name = "${var.prefix}-elasticache-redis-persistent-cidr-${each.key}"
-  }
+  }, local.security_custom_tags)
 }
 
 ## AWS OpenSearch
@@ -530,9 +532,9 @@ resource "aws_security_group" "gitlab_opensearch_service" {
   name_prefix = "${var.prefix}-opensearch-service-"
   vpc_id      = data.aws_vpc.selected.id
 
-  tags = {
+  tags = merge({
     Name = "${var.prefix}-opensearch-service"
-  }
+  }, local.security_custom_tags)
 
   lifecycle {
     create_before_destroy = true
@@ -551,9 +553,9 @@ resource "aws_vpc_security_group_ingress_rule" "gitlab_opensearch_service_intern
 
   referenced_security_group_id = aws_security_group.gitlab_internal_networking.id
 
-  tags = {
+  tags = merge({
     Name = "${var.prefix}-opensearch-service-internal-networking"
-  }
+  }, local.security_custom_tags)
 }
 
 resource "aws_vpc_security_group_ingress_rule" "gitlab_opensearch_service_cidr" {
@@ -568,9 +570,9 @@ resource "aws_vpc_security_group_ingress_rule" "gitlab_opensearch_service_cidr" 
 
   cidr_ipv4 = each.key
 
-  tags = {
+  tags = merge({
     Name = "${var.prefix}-opensearch-service-cidr-${each.key}"
-  }
+  }, local.security_custom_tags)
 }
 
 # Moved

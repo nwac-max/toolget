@@ -40,7 +40,7 @@ resource "aws_ebs_volume" "gitlab" {
   tags = merge({
     Name                       = each.key
     gitlab_node_data_disk_role = "${var.prefix}-${var.node_type}-${each.value.name}"
-  }, var.additional_tags)
+  }, var.custom_tags)
 
   lifecycle {
     ignore_changes = [
@@ -93,6 +93,8 @@ resource "aws_iam_role" "gitlab_dlm" {
 
   path                 = var.iam_identifier_path
   permissions_boundary = var.iam_permissions_boundary_arn
+
+  tags = var.custom_tags
 }
 
 resource "aws_iam_role_policy" "gitlab_dlm" {
@@ -182,9 +184,10 @@ resource "aws_dlm_lifecycle_policy" "gitlab_dlm" {
     }
   }
 
-  tags = {
+  tags = merge({
     Name = "${each.key}-snapshot-policy"
-  }
+  }, var.custom_tags)
+
 }
 
 data "aws_iam_role" "gitlab_custom_dlm_role_name" {

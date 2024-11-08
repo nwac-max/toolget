@@ -37,6 +37,7 @@ resource "aws_vpc_peering_connection" "gitlab_vpc_peering_requester" {
   peer_vpc_id = var.peer_vpc_id
   vpc_id      = var.vpc_id
   auto_accept = false
+  tags        = var.custom_tags
 }
 
 resource "aws_vpc_peering_connection_accepter" "gitlab_vpc_peering_accepter" {
@@ -44,4 +45,5 @@ resource "aws_vpc_peering_connection_accepter" "gitlab_vpc_peering_accepter" {
 
   vpc_peering_connection_id = var.peer_connection_id
   auto_accept               = true
+  tags                      = var.custom_tags
 }

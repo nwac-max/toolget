@@ -5,12 +5,14 @@ locals {
   # When multi-az is enabled AZ count must be 2 or 3 and given number of subnets must match
   opensearch_service_multi_az       = var.opensearch_service_node_count > 1 ? var.opensearch_service_multi_az : false
   opensearch_service_multi_az_count = length(local.opensearch_service_subnet_ids) == 2 ? 2 : 3
+  opensearch_service_custom_tags    = merge(var.opensearch_service_custom_tags, var.opensearch_service_tags, var.additional_tags)
 }
 
 resource "aws_iam_service_linked_role" "gitlab_opensearch_role" {
   count = var.opensearch_service_linked_role_create ? min(var.opensearch_service_node_count, 1) : 0
 
   aws_service_name = "opensearchservice.amazonaws.com"
+  tags             = local.opensearch_service_custom_tags
 }
 
 resource "aws_opensearch_domain" "gitlab" {
@@ -71,7 +73,7 @@ resource "aws_opensearch_domain" "gitlab" {
 
   tags = merge({
     Domain = var.prefix
-  }, var.opensearch_service_tags)
+  }, local.opensearch_service_custom_tags)
 
   depends_on = [aws_iam_service_linked_role.gitlab_opensearch_role[0]]
 }

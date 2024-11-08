@@ -1,3 +1,7 @@
+locals {
+  elb_internal_custom_tags = merge(var.elb_internal_custom_tags, var.additional_tags)
+}
+
 resource "aws_lb" "gitlab_internal_lb" {
   count = var.elb_internal_create ? 1 : 0
 
@@ -11,6 +15,8 @@ resource "aws_lb" "gitlab_internal_lb" {
   ]
 
   enable_cross_zone_load_balancing = true
+
+  tags = local.elb_internal_custom_tags
 }
 
 # GitLab Rails
@@ -31,6 +37,8 @@ resource "aws_lb_target_group" "gitlab_internal_gitlab_rails" {
     healthy_threshold   = 2
     unhealthy_threshold = 2
   }
+
+  tags = local.elb_internal_custom_tags
 }
 
 resource "aws_lb_target_group_attachment" "gitlab_internal_gitlab_rails" {
@@ -51,6 +59,8 @@ resource "aws_lb_listener" "gitlab_internal_gitlab_rails" {
     type             = "forward"
     target_group_arn = aws_lb_target_group.gitlab_internal_gitlab_rails[0].arn
   }
+
+  tags = local.elb_internal_custom_tags
 }
 
 # PgBouncer
@@ -71,6 +81,8 @@ resource "aws_lb_target_group" "gitlab_internal_pgbouncer" {
     healthy_threshold   = 2
     unhealthy_threshold = 2
   }
+
+  tags = local.elb_internal_custom_tags
 }
 
 resource "aws_lb_target_group_attachment" "gitlab_internal_pgbouncer" {
@@ -91,6 +103,8 @@ resource "aws_lb_listener" "gitlab_internal_pgbouncer" {
     type             = "forward"
     target_group_arn = aws_lb_target_group.gitlab_internal_pgbouncer[0].arn
   }
+
+  tags = local.elb_internal_custom_tags
 }
 
 # Praefect
@@ -111,6 +125,8 @@ resource "aws_lb_target_group" "gitlab_internal_praefect" {
     healthy_threshold   = 2
     unhealthy_threshold = 2
   }
+
+  tags = local.elb_internal_custom_tags
 }
 
 resource "aws_lb_target_group_attachment" "gitlab_internal_praefect" {
@@ -131,6 +147,8 @@ resource "aws_lb_listener" "gitlab_internal_praefect" {
     type             = "forward"
     target_group_arn = aws_lb_target_group.gitlab_internal_praefect[0].arn
   }
+
+  tags = local.elb_internal_custom_tags
 }
 
 # Postgres Primary for Geo Replication
@@ -152,6 +170,8 @@ resource "aws_lb_target_group" "gitlab_internal_postgres_primary" {
     healthy_threshold   = 2
     unhealthy_threshold = 2
   }
+
+  tags = local.elb_internal_custom_tags
 }
 
 resource "aws_lb_target_group_attachment" "gitlab_internal_postgres_primary" {
@@ -172,6 +192,8 @@ resource "aws_lb_listener" "gitlab_internal_postgres_primary" {
     type             = "forward"
     target_group_arn = aws_lb_target_group.gitlab_internal_postgres_primary[0].arn
   }
+
+  tags = local.elb_internal_custom_tags
 }
 
 output "elb_internal" {

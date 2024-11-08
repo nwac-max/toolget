@@ -1,11 +1,11 @@
 module "praefect" {
   source = "../gitlab_aws_instance"
 
-  prefix                      = var.prefix
-  node_type                   = "praefect"
+  prefix                  = var.prefix
+  node_type               = "praefect"
   node_name       = var.praefect_node_name
-  node_count                  = var.praefect_node_count
-  additional_tags             = var.additional_tags
+  node_count              = var.praefect_node_count
+  custom_tags             = merge(var.praefect_custom_tags, var.additional_tags)
   create_iam_roles            = var.create_iam_roles
   gitlab_dlm_custom_role_name = var.gitlab_dlm_custom_role_name
 

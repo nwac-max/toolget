@@ -1,11 +1,11 @@
 module "redis" {
   source = "../gitlab_aws_instance"
 
-  prefix                      = var.prefix
-  node_type                   = "redis"
+  prefix                  = var.prefix
+  node_type               = "redis"
   node_name       = var.redis_node_name
-  node_count                  = var.redis_node_count
-  additional_tags             = var.additional_tags
+  node_count              = var.redis_node_count
+  custom_tags             = merge(var.redis_custom_tags, var.additional_tags)
   create_iam_roles            = var.create_iam_roles
   gitlab_dlm_custom_role_name = var.gitlab_dlm_custom_role_name
 
@@ -49,11 +49,11 @@ output "redis" {
 module "redis_cache" {
   source = "../gitlab_aws_instance"
 
-  prefix           = var.prefix
-  node_type        = "redis-cache"
+  prefix       = var.prefix
+  node_type    = "redis-cache"
   node_name       = var.redis_cache_node_name
-  node_count       = var.redis_cache_node_count
-  additional_tags  = var.additional_tags
+  node_count   = var.redis_cache_node_count
+  custom_tags  = merge(var.redis_cache_custom_tags, var.additional_tags)
   create_iam_roles = var.create_iam_roles
 
   instance_type              = var.redis_cache_instance_type
@@ -94,11 +94,11 @@ output "redis_cache" {
 module "redis_persistent" {
   source = "../gitlab_aws_instance"
 
-  prefix           = var.prefix
-  node_type        = "redis-persistent"
+  prefix       = var.prefix
+  node_type    = "redis-persistent"
   node_name       = var.redis_persistent_node_name
-  node_count       = var.redis_persistent_node_count
-  additional_tags  = var.additional_tags
+  node_count   = var.redis_persistent_node_count
+  custom_tags  = merge(var.redis_persistent_custom_tags, var.additional_tags)
   create_iam_roles = var.create_iam_roles
 
   instance_type              = var.redis_persistent_instance_type
