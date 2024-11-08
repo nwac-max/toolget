@@ -14,7 +14,7 @@ locals {
     for index in range(var.node_count) : "${var.prefix}-${var.node_type}-${index + 1}"
   ]
   node_names = [
-    for index in range(var.node_count) : "${var.prefix}-${var.node_name}-${index + 1}"
+    for index in range(var.node_count) : "${var.prefix}${var.node_name}00${index + 1}"
   ]
 }
 
