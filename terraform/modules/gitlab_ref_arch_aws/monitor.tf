@@ -1,11 +1,11 @@
 module "monitor" {
   source = "../gitlab_aws_instance"
 
-  prefix                  = var.prefix
-  node_type               = "monitor"
-  node_name       = var.monitor_node_name
-  node_count              = var.monitor_node_count
-  custom_tags             = merge(var.montior_custom_tags, var.additional_tags)
+  prefix                      = var.prefix
+  node_type                   = "monitor"
+  node_name                   = var.monitor_node_name
+  node_count                  = var.monitor_node_count
+  custom_tags                 = merge(var.montior_custom_tags, var.additional_tags)
   create_iam_roles            = var.create_iam_roles
   gitlab_dlm_custom_role_name = var.gitlab_dlm_custom_role_name
 

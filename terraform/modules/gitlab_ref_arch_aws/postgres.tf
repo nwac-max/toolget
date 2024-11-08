@@ -1,11 +1,11 @@
 module "postgres" {
   source = "../gitlab_aws_instance"
 
-  prefix                  = var.prefix
-  node_type               = "postgres"
-  node_name       = var.postgres_node_name
-  node_count              = var.postgres_node_count
-  custom_tags             = merge(var.postgres_custom_tags, var.additional_tags)
+  prefix                      = var.prefix
+  node_type                   = "postgres"
+  node_name                   = var.postgres_node_name
+  node_count                  = var.postgres_node_count
+  custom_tags                 = merge(var.postgres_custom_tags, var.additional_tags)
   create_iam_roles            = var.create_iam_roles
   gitlab_dlm_custom_role_name = var.gitlab_dlm_custom_role_name
 

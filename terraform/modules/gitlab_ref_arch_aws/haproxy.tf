@@ -1,11 +1,11 @@
 module "haproxy_external" {
   source = "../gitlab_aws_instance"
 
-  prefix                  = var.prefix
-  node_type               = "haproxy-external"
-  node_name       = var.haproxy_external_node_name
-  node_count              = var.haproxy_external_node_count
-  custom_tags             = merge(var.haproxy_external_custom_tags, var.additional_tags)
+  prefix                      = var.prefix
+  node_type                   = "haproxy-external"
+  node_name                   = var.haproxy_external_node_name
+  node_count                  = var.haproxy_external_node_count
+  custom_tags                 = merge(var.haproxy_external_custom_tags, var.additional_tags)
   create_iam_roles            = var.create_iam_roles
   gitlab_dlm_custom_role_name = var.gitlab_dlm_custom_role_name
 
@@ -50,11 +50,11 @@ output "haproxy_external" {
 module "haproxy_internal" {
   source = "../gitlab_aws_instance"
 
-  prefix                  = var.prefix
-  node_type               = "haproxy-internal"
-  node_name       = var.haproxy_internal_node_name
-  node_count              = var.haproxy_internal_node_count
-  custom_tags             = merge(var.haproxy_internal_custom_tags, var.additional_tags)
+  prefix                      = var.prefix
+  node_type                   = "haproxy-internal"
+  node_name                   = var.haproxy_internal_node_name
+  node_count                  = var.haproxy_internal_node_count
+  custom_tags                 = merge(var.haproxy_internal_custom_tags, var.additional_tags)
   create_iam_roles            = var.create_iam_roles
   gitlab_dlm_custom_role_name = var.gitlab_dlm_custom_role_name
 

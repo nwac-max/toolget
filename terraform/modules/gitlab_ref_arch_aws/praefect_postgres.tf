@@ -1,11 +1,11 @@
 module "praefect_postgres" {
   source = "../gitlab_aws_instance"
 
-  prefix                  = var.prefix
-  node_type               = "praefect-postgres"
-  node_name       = var.praefect_postgres_node_name
-  node_count              = var.praefect_postgres_node_count
-  custom_tags             = merge(var.praefect_postgres_custom_tags, var.additional_tags)
+  prefix                      = var.prefix
+  node_type                   = "praefect-postgres"
+  node_name                   = var.praefect_postgres_node_name
+  node_count                  = var.praefect_postgres_node_count
+  custom_tags                 = merge(var.praefect_postgres_custom_tags, var.additional_tags)
   create_iam_roles            = var.create_iam_roles
   gitlab_dlm_custom_role_name = var.gitlab_dlm_custom_role_name
 
