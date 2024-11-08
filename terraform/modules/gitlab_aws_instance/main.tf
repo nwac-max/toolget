@@ -14,9 +14,8 @@ locals {
     for index in range(var.node_count) : "${var.prefix}-${var.node_type}-${index + 1}"
   ]
   node_names = [
-    for index in range(var.node_count) : "${var.prefix}${var.node_name}00${index + 1}"
+    for index in range(var.node_count) : "${var.prefix}-${var.node_name}-${index + 1}"
   ]
-  custom_tags = var.additional_tags
 }
 
 resource "aws_instance" "gitlab" {
@@ -25,7 +24,7 @@ resource "aws_instance" "gitlab" {
   ami                    = var.ami_id
   key_name               = var.ssh_key_name
   vpc_security_group_ids = var.security_group_ids
-  iam_instance_profile   = length(var.iam_instance_policy_arns) > 0 ? aws_iam_instance_profile.gitlab[0].name : null
+  iam_instance_profile   = length(var.iam_instance_policy_arns) > 0 && var.iam_profile_name == null ? aws_iam_instance_profile.gitlab[0].name : var.iam_profile_name
   user_data_base64       = var.user_data_base64
 
   subnet_id = var.subnet_ids != null ? element(tolist(var.subnet_ids), count.index) : null
@@ -42,7 +41,7 @@ resource "aws_instance" "gitlab" {
 
     tags = merge({
       Name = "${var.prefix}-${var.node_type}-${count.index + 1}-root"
-    }, local.custom_tags)
+    }, var.additional_tags)
   }
 
   # Enforce IMDSv2 - https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/instance#metadata-options
@@ -62,14 +61,13 @@ resource "aws_instance" "gitlab" {
     gitlab_geo_site       = var.geo_site
     gitlab_geo_deployment = var.geo_deployment
     gitlab_geo_full_role  = var.geo_site == null ? null : (count.index == 0 ? "${var.geo_site}-${var.node_type}-primary" : "${var.geo_site}-${var.node_type}-secondary")
-  }, local.custom_tags)
+  }, var.additional_tags)
 
   lifecycle {
     ignore_changes = [
       ami,
       root_block_device[0].encrypted,
-      root_block_device[0].kms_key_id,
-      tags
+      root_block_device[0].kms_key_id
     ]
   }
 }
@@ -84,15 +82,14 @@ resource "aws_eip_association" "gitlab" {
 
 # IAM Instance Profile
 resource "aws_iam_instance_profile" "gitlab" {
-  count = var.node_count > 0 && length(var.iam_instance_policy_arns) > 0 ? 1 : 0
+  count = var.node_count > 0 && length(var.iam_instance_policy_arns) > 0 && var.create_iam_roles ? 1 : 0
   name  = "${var.prefix}-${var.node_type}-profile"
   path  = var.iam_identifier_path
   role  = aws_iam_role.gitlab[0].name
-  tags  = local.custom_tags
 }
 
 resource "aws_iam_role" "gitlab" {
-  count = var.node_count > 0 && length(var.iam_instance_policy_arns) > 0 ? 1 : 0
+  count = var.node_count > 0 && length(var.iam_instance_policy_arns) > 0 && var.create_iam_roles ? 1 : 0
   name  = "${var.prefix}-${var.node_type}-role"
 
   assume_role_policy = jsonencode({
@@ -111,12 +108,16 @@ resource "aws_iam_role" "gitlab" {
 
   path                 = var.iam_identifier_path
   permissions_boundary = var.iam_permissions_boundary_arn
-  tags                 = local.custom_tags
 }
 
 resource "aws_iam_role_policy_attachment" "gitlab" {
-  count = var.node_count > 0 ? length(var.iam_instance_policy_arns) : 0
+  count = var.node_count > 0 && var.create_iam_roles ? length(var.iam_instance_policy_arns) : 0
 
   role       = aws_iam_role.gitlab[0].name
   policy_arn = var.iam_instance_policy_arns[count.index]
+}
+
+data "aws_iam_role" "gitlab_custom_role_name" {
+  count = var.iam_profile_name != null ? 1 : 0
+  name  = var.iam_profile_name
 }
