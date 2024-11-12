@@ -1,11 +1,11 @@
-zdt_starting_point: 'consul'
-zdt_consul_start_points: ["consul"]
-zdt_postgres_start_points: "{{ zdt_consul_start_points + ['postgres'] }}"
-zdt_pgbouncer_start_points: "{{ zdt_postgres_start_points + ['pgbouncer'] }}"
-zdt_redis_start_points: "{{ zdt_pgbouncer_start_points + ['redis'] }}"
-zdt_gitaly_start_points: "{{ zdt_redis_start_points + ['gitaly'] }}"
-zdt_praefect_start_points: "{{ zdt_gitaly_start_points + ['praefect'] }}"
-zdt_gitlab_rails_start_points: "{{ zdt_praefect_start_points + ['gitlab-rails'] }}"
-zdt_sidekiq_start_points: "{{ zdt_gitlab_rails_start_points + ['sidekiq'] }}"
-zdt_geo_start_points: "{{ zdt_sidekiq_start_points + ['geo'] }}"
-zdt_migrations_start_points: "{{ zdt_geo_start_points + ['migrations'] }}"
+zdu_starting_point: 'consul'
+zdu_consul_start_points: ["consul"]
+zdu_postgres_start_points: "{{ zdu_consul_start_points + ['postgres'] }}"
+zdu_pgbouncer_start_points: "{{ zdu_postgres_start_points + ['pgbouncer'] }}"
+zdu_redis_start_points: "{{ zdu_pgbouncer_start_points + ['redis'] }}"
+zdu_gitaly_start_points: "{{ zdu_redis_start_points + ['gitaly'] }}"
+zdu_praefect_start_points: "{{ zdu_gitaly_start_points + ['praefect'] }}"
+zdu_gitlab_rails_start_points: "{{ zdu_praefect_start_points + ['gitlab-rails'] }}"
+zdu_sidekiq_start_points: "{{ zdu_gitlab_rails_start_points + ['sidekiq'] }}"
+zdu_geo_start_points: "{{ zdu_sidekiq_start_points + ['geo'] }}"
+zdu_migrations_start_points: "{{ zdu_geo_start_points + ['migrations'] }}"
