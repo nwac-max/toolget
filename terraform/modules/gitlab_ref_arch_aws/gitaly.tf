@@ -4,7 +4,7 @@ module "gitaly" {
   prefix          = var.prefix
   node_type       = "gitaly"
   node_count      = var.gitaly_node_count
-  additional_tags = var.additional_tags
+  additional_tags = merge(var.additional_tags, var.gitaly_tags)
 
   instance_type              = var.gitaly_instance_type
   ami_id                     = var.ami_id != null ? var.ami_id : data.aws_ami.ubuntu_default[0].id

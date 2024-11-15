@@ -1840,6 +1840,11 @@ variable "additional_tags" {
   default = {}
 }
 
+variable "gitaly_tags" {
+  type    = map(any)
+  default = {}
+}
+
 # Deprecated - To be removed in 4.x
 variable "eks_ami_id" {
   description = "Deprecated. Replaced by eks_node_group_custom_ami_id"
