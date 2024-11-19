@@ -488,7 +488,7 @@ Note that region is required here but since you've already configured it earlier
 
 The Toolkit has been designed and tested with the main Ansible connection option of SSH throughout. However, there are [other connection options](https://docs.ansible.com/ansible/latest/plugins/connection.html) available for Ansible directly or via community plugins.
 
-In this section we'll list connection options that have been known to work but please be aware that your milage may vary and any issues seen will need to be addressed to Ansible or the community responsible.
+In this section we'll list connection options that have been known to work but please be aware that your mileage may vary and any issues seen will need to be addressed to Ansible or the community responsible.
 
 #### AWS Systems Manager (AWS SSM)
 

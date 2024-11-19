@@ -410,7 +410,7 @@ Note that the default zone configured in `variables.tf` is still required in thi
 
 As per recommended [best practices](https://cloud.google.com/compute/docs/access/create-enable-service-accounts-for-instances#best_practices), the Toolkit will provision and configure the least privileged Service Accounts for GCP resources as required. These accounts are created by whatever account Terraform is running with, which can itself also be a Service Account.
 
-While this is designed to be seemless there are several options available to adjust how Terraform will create or set up these accounts. These are detailed in this section.
+While this is designed to be seamless there are several options available to adjust how Terraform will create or set up these accounts. These are detailed in this section.
 
 ###### Service Account User Members (GCP)
 
