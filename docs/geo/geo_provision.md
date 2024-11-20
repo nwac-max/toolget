@@ -130,6 +130,7 @@ In addition to the above, the following optional settings are also available to 
 
 - `object_storage_replication_delete_marker_status` - Sets if [deletion markers](https://docs.aws.amazon.com/AmazonS3/latest/userguide/delete-marker-replication.html) are replicated. Can be set to `Enabled` or `Disabled`. Optional, default is `Enabled`.
 - `object_storage_replication_metrics_status` - Sets if [replication metrics](https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication-metrics.html) should be enabled. Can be set to `Enabled` or `Disabled`. Optional, default is `Disabled`.
+- `object_storage_replication_role_name` - The name of the IAM role for Amazon S3 to assume when replicating the objects. If `object_storage_create_iam_resources` is set to `false`, you must provide the IAM role. Default is `null`
 
 Once the settings have been added you will need to rerun `terraform apply` for the primary site. This will create the replication rules from the primary's source buckets to the secondaries.
 
