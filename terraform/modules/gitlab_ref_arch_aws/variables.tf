@@ -206,6 +206,12 @@ variable "gitaly_user_data_base64" {
   description = "Custom EC2 user data. See https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/user-data.html for more information"
 }
 
+variable "gitaly_custom_tags" {
+  type        = map(any)
+  default     = {}
+  description = "Additional tags only for Gitaly"
+}
+
 variable "gitlab_nfs_node_count" {
   type    = number
   default = 0
@@ -1836,11 +1842,6 @@ variable "elb_internal_praefect_port" {
 }
 
 variable "additional_tags" {
-  type    = map(any)
-  default = {}
-}
-
-variable "gitaly_tags" {
   type    = map(any)
   default = {}
 }
