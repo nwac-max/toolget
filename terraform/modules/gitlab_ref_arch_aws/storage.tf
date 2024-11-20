@@ -312,7 +312,7 @@ resource "aws_iam_role_policy_attachment" "gitlab_s3_kms_replication_attachment"
 resource "aws_s3_bucket_replication_configuration" "gitlab_s3_replication_configuration" {
   for_each = local.object_storage_replications_list != null ? local.object_storage_replications_map : tomap({})
 
-  role   = local.create_iam_s3_replication ? try(aws_iam_role.gitlab_s3_replication_role[0].arn) : try(data.aws_iam_role.gitlab_s3_replication_role.arn)
+  role   = local.create_iam_s3_replication ? try(aws_iam_role.gitlab_s3_replication_role[0].arn) : try(data.aws_iam_role.gitlab_s3_replication_role[0].arn)
   bucket = split(":::", each.value.source)[1]
 
   rule {
