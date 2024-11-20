@@ -121,8 +121,13 @@ variable "object_storage_create_iam_resources" {
   type        = bool
   default     = true
 }
-variable "object_storage_instance_profile_name" {
-  description = "Name of the instance profile that has access to the S3 buckets"
+variable "object_storage_gitlab_rails_instance_profile_name" {
+  description = "Name of the instance profile for GitLab Rails that has access to the S3 buckets"
+  type        = string
+  default     = null
+}
+variable "object_storage_sidekiq_instance_profile_name" {
+  description = "Name of the instance profile for Sidekiq that has access to the S3 buckets"
   type        = string
   default     = null
 }
