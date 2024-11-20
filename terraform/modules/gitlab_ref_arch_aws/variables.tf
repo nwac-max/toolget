@@ -116,6 +116,11 @@ variable "object_storage_block_public_access" {
   type    = bool
   default = true
 }
+variable "object_storage_replication_role_name" {
+  description = "Name of the object storage replication role"
+  type        = string
+  default     = null
+}
 
 # Machines
 variable "consul_node_count" {
@@ -1838,6 +1843,21 @@ variable "elb_internal_praefect_port" {
 variable "additional_tags" {
   type    = map(any)
   default = {}
+}
+variable "create_iam_s3" {
+  description = "Option to create IAM policies and roles associated to S3 buckets"
+  type        = bool
+  default     = true
+}
+variable "gitlab_rails_instance_profile" {
+  description = "Instance profile to attach to the Gitlab Rails instance(s)"
+  type        = string
+  default     = null
+}
+variable "sidekiq_instance_profile" {
+  description = "Instance profile to attach to the Sidekiq instance(s)"
+  type        = string
+  default     = null
 }
 
 # Deprecated - To be removed in 4.x

@@ -49,10 +49,10 @@ resource "aws_s3_bucket_public_access_block" "gitlab_object_storage_buckets" {
 
 # IAM Policies
 locals {
-  gitlab_s3_policy_create          = length(var.object_storage_buckets) > 0
-  gitlab_s3_backups_policy_create  = length(var.object_storage_buckets) > 0 && contains(var.object_storage_buckets, "backups")
-  gitlab_s3_registry_policy_create = length(var.object_storage_buckets) > 0 && contains(var.object_storage_buckets, "registry")
-  gitlab_s3_kms_policy_create      = length(var.object_storage_buckets) > 0 && (var.object_storage_kms_key_arn != null || var.default_kms_key_arn != null)
+  gitlab_s3_policy_create          = length(var.object_storage_buckets) > 0 && var.create_iam_s3
+  gitlab_s3_backups_policy_create  = length(var.object_storage_buckets) > 0 && contains(var.object_storage_buckets, "backups") && var.create_iam_s3
+  gitlab_s3_registry_policy_create = length(var.object_storage_buckets) > 0 && contains(var.object_storage_buckets, "registry") && var.create_iam_s3
+  gitlab_s3_kms_policy_create      = length(var.object_storage_buckets) > 0 && (var.object_storage_kms_key_arn != null || var.default_kms_key_arn != null) && var.create_iam_s3
   # Special permission required for Geo to process HEAD requests
   # https://docs.aws.amazon.com/AmazonS3/latest/API/API_HeadObject.html
   gitlab_s3_list_bucket_permission = var.geo_site != null ? ["s3:ListBucket"] : []
@@ -171,6 +171,7 @@ resource "aws_iam_policy" "gitlab_s3_kms_policy" {
 # Replication (Geo)
 
 locals {
+  create_iam_s3_replication         = var.create_iam_s3
   enable_object_storage_replication = var.object_storage_destination_buckets != null
   object_storage_replications_list = var.object_storage_destination_buckets != null ? flatten([
     for key, values in aws_s3_bucket.gitlab_object_storage_buckets : {
@@ -188,7 +189,7 @@ locals {
 }
 
 resource "aws_iam_role" "gitlab_s3_replication_role" {
-  count = local.enable_object_storage_replication ? 1 : 0
+  count = local.enable_object_storage_replication && local.create_iam_s3_replication ? 1 : 0
   name  = "${var.prefix}-s3-replication-role"
 
   assume_role_policy = jsonencode({
@@ -210,7 +211,7 @@ resource "aws_iam_role" "gitlab_s3_replication_role" {
 }
 
 resource "aws_iam_policy" "gitlab_s3_replication_policy" {
-  count = local.enable_object_storage_replication ? 1 : 0
+  count = local.enable_object_storage_replication && local.create_iam_s3_replication ? 1 : 0
   name  = "${var.prefix}-s3-replication-policy"
   path  = var.default_iam_identifier_path
 
@@ -296,7 +297,7 @@ resource "aws_iam_policy" "gitlab_s3_kms_replication_policy" {
 }
 
 resource "aws_iam_role_policy_attachment" "gitlab_s3_replication_attachment" {
-  count = local.enable_object_storage_replication ? 1 : 0
+  count = local.enable_object_storage_replication && local.create_iam_s3_replication ? 1 : 0
 
   role       = aws_iam_role.gitlab_s3_replication_role[0].name
   policy_arn = aws_iam_policy.gitlab_s3_replication_policy[0].arn
@@ -311,7 +312,7 @@ resource "aws_iam_role_policy_attachment" "gitlab_s3_kms_replication_attachment"
 resource "aws_s3_bucket_replication_configuration" "gitlab_s3_replication_configuration" {
   for_each = local.object_storage_replications_list != null ? local.object_storage_replications_map : tomap({})
 
-  role   = aws_iam_role.gitlab_s3_replication_role[0].arn
+  role   = local.create_iam_s3_replication ? try(aws_iam_role.gitlab_s3_replication_role[0].arn) : data.aws_iam_role.gitlab_s3_replication_role.arn
   bucket = split(":::", each.value.source)[1]
 
   rule {
@@ -348,6 +349,11 @@ resource "aws_s3_bucket_replication_configuration" "gitlab_s3_replication_config
 
 data "aws_kms_key" "aws_s3" {
   key_id = "alias/aws/s3"
+}
+
+data "aws_iam_role" "gitlab_s3_replication_role" {
+  count = var.object_storage_replication_role_name != null ? 1 : 0
+  name  = var.object_storage_replication_role_name
 }
 
 output "object_storage_buckets" {

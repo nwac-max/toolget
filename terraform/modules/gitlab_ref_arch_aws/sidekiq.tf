@@ -26,6 +26,7 @@ module "sidekiq" {
   ])
   iam_identifier_path          = var.default_iam_identifier_path
   iam_permissions_boundary_arn = var.default_iam_permissions_boundary_arn
+  iam_instance_profile         = var.sidekiq_instance_profile
 
   ssh_key_name = try(aws_key_pair.ssh_key[0].key_name, null)
   security_group_ids = flatten([

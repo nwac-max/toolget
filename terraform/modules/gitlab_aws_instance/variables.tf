@@ -116,3 +116,9 @@ variable "user_data_base64" {
   default     = null
   description = "Custom EC2 user data. See https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/user-data.html for more information"
 }
+
+variable "iam_instance_profile" {
+  type        = string
+  default     = null
+  description = "Custom instance profile"
+}
