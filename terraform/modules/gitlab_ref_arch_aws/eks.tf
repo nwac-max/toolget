@@ -165,7 +165,7 @@ resource "aws_launch_template" "gitlab_webservice" {
       Name               = "${var.prefix}-webservice-node-pool"
       gitlab_node_prefix = var.prefix
       gitlab_node_type   = "gitlab-webservice-node-pool"
-    }, var.additional_tags, webservice_node_instance_custom_tags)
+    }, var.additional_tags, var.webservice_node_instance_custom_tags)
   }
 
   tag_specifications {
@@ -173,7 +173,7 @@ resource "aws_launch_template" "gitlab_webservice" {
 
     tags = merge({
       Name = "${var.prefix}-webservice-pool-root"
-    }, var.additional_tags, webservice_node_storage_custom_tags)
+    }, var.additional_tags, var.webservice_node_storage_custom_tags)
   }
 
   update_default_version = true
