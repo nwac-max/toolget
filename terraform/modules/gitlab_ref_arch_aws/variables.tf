@@ -924,8 +924,8 @@ variable "eks_envelope_kms_key_arn" {
 
 ## Webservice
 variable "webservice_node_instance_custom_tags" {
-  type    = map(any)
-  default = {}
+  type        = map(any)
+  default     = {}
   description = "Additional tags only for gitlab-webservice EKS node EC2 instances"
 }
 variable "webservice_node_pool_count" {
@@ -945,8 +945,8 @@ variable "webservice_node_pool_disk_kms_key_arn" {
   default = null
 }
 variable "webservice_node_storage_custom_tags" {
-  type    = map(any)
-  default = {}
+  type        = map(any)
+  default     = {}
   description = "Additional tags only for gitlab-webservice EKS node storage"
 }
 ## Cluster Autoscaling (Optional)
@@ -966,8 +966,8 @@ variable "webservice_node_pool_max_unavailable" {
 
 ## Sidekiq
 variable "sidekiq_node_instance_custom_tags" {
-  type    = map(any)
-  default = {}
+  type        = map(any)
+  default     = {}
   description = "Additional tags only for gitlab-sidekiq EKS node EC2 instances"
 }
 variable "sidekiq_node_pool_count" {
@@ -987,8 +987,8 @@ variable "sidekiq_node_pool_disk_kms_key_arn" {
   default = null
 }
 variable "sidekiq_node_storage_custom_tags" {
-  type    = map(any)
-  default = {}
+  type        = map(any)
+  default     = {}
   description = "Additional tags only for gitlab-sidekiq EKS node storage"
 }
 ## Cluster Autoscaling (Optional)
@@ -1008,8 +1008,8 @@ variable "sidekiq_node_pool_max_unavailable" {
 
 ## Supporting
 variable "supporting_node_instance_custom_tags" {
-  type    = map(any)
-  default = {}
+  type        = map(any)
+  default     = {}
   description = "Additional tags only for gitlab-supporting EKS node EC2 instances"
 }
 variable "supporting_node_pool_count" {
@@ -1029,8 +1029,8 @@ variable "supporting_node_pool_disk_kms_key_arn" {
   default = null
 }
 variable "supporting_node_storage_custom_tags" {
-  type    = map(any)
-  default = {}
+  type        = map(any)
+  default     = {}
   description = "Additional tags only for gitlab-supporting EKS node storage"
 }
 ## Cluster Autoscaling (Optional)
