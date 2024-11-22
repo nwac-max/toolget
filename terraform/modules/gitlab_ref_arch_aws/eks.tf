@@ -165,7 +165,7 @@ resource "aws_launch_template" "gitlab_webservice" {
       Name               = "${var.prefix}-webservice-node-pool"
       gitlab_node_prefix = var.prefix
       gitlab_node_type   = "gitlab-webservice-node-pool"
-    }, var.additional_tags)
+    }, var.additional_tags, webservice_node_instance_custom_tags)
   }
 
   tag_specifications {
@@ -173,7 +173,7 @@ resource "aws_launch_template" "gitlab_webservice" {
 
     tags = merge({
       Name = "${var.prefix}-webservice-pool-root"
-    }, var.additional_tags)
+    }, var.additional_tags, webservice_node_storage_custom_tags)
   }
 
   update_default_version = true
@@ -276,7 +276,7 @@ resource "aws_launch_template" "gitlab_sidekiq" {
       Name               = "${var.prefix}-sidekiq-node-pool"
       gitlab_node_prefix = var.prefix
       gitlab_node_type   = "gitlab-sidekiq-node-pool"
-    }, var.additional_tags)
+    }, var.additional_tags, var.sidekiq_node_instance_custom_tags)
   }
 
   tag_specifications {
@@ -284,7 +284,7 @@ resource "aws_launch_template" "gitlab_sidekiq" {
 
     tags = merge({
       Name = "${var.prefix}-sidekiq-pool-root"
-    }, var.additional_tags)
+    }, var.additional_tags, var.sidekiq_node_storage_custom_tags)
   }
 
   update_default_version = true
@@ -386,7 +386,7 @@ resource "aws_launch_template" "gitlab_supporting" {
       Name               = "${var.prefix}-supporting-node-pool"
       gitlab_node_prefix = var.prefix
       gitlab_node_type   = "gitlab-supporting-node-pool"
-    }, var.additional_tags)
+    }, var.additional_tags, var.supporting_node_instance_custom_tags)
   }
 
   tag_specifications {
@@ -394,7 +394,7 @@ resource "aws_launch_template" "gitlab_supporting" {
 
     tags = merge({
       Name = "${var.prefix}-supporting-pool-root"
-    }, var.additional_tags)
+    }, var.additional_tags, var.supporting_node_storage_custom_tags)
   }
 
   update_default_version = true
