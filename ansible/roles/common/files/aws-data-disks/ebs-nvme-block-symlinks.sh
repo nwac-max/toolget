@@ -9,11 +9,16 @@ for i in `seq 0 26`; do
             block_device_name="/dev/${block_device_name}"
         fi
 
-        if [ -e $block_device_name ]; then
-            echo "${block_device_name} > ${nvme_device_name} symlink already exists. Skipping..."
-        else
-            echo "Creating ${block_device_name} > ${nvme_device_name} symlink."
-            ln -sfn $nvme_device_name $block_device_name
+        if [ -L $block_device_name ]; then
+            current_target=$(readlink -f $block_device_name)
+
+            if [ "$current_target" == "$nvme_device_name" ]; then
+                echo "${block_device_name} > ${nvme_device_name} symlink already exists. Skipping..."
+                continue
+            fi
         fi
+
+        echo "Configuring ${block_device_name} > ${nvme_device_name} symlink."
+        ln -sfn $nvme_device_name $block_device_name
     fi
 done
