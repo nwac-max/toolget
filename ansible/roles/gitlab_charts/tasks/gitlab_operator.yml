@@ -1,3 +1,9 @@
+# Requires issues https://gitlab.com/gitlab-org/cloud-native/gitlab-operator/-/issues/1734, https://gitlab.com/gitlab-org/cloud-native/gitlab-operator/-/issues/1089, https://gitlab.com/gitlab-org/cloud-native/gitlab-operator/-/issues/1568
+- name: Fail if using unsupported GitLab version for Operator in GET
+  fail:
+    msg: "GET requires 17.6 and up for Operator setup. {{ gitlab_version }} is not compatible. Exiting..."
+  when: gitlab_version != '' and gitlab_version is version('17.6', '<')
+
 - name: Install Cert-manager
   block:
     - name: Download cert-manager manifest
