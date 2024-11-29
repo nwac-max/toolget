@@ -331,6 +331,7 @@ sidekiq_custom_config_file: "{{ inventory_path }}/../files/gitlab_configs/sideki
 monitor_custom_config_file: "{{ inventory_path }}/../files/gitlab_configs/monitor.rb.j2"
 gitlab_charts_custom_config_file: "{{ inventory_path }}/../files/gitlab_configs/gitlab_charts.yml.j2"
 kube_prometheus_stack_charts_custom_config_file: "{{ inventory_path }}/../files/gitlab_configs/kube_prometheus_stack_charts.yml.j2"
+gitlab_operator_custom_config_file: "{{ inventory_path }}/../files/gitlab_configs/gitlab_operator.yml.j2"
 
 ## Custom Tasks
 consul_custom_tasks_file: "{{ inventory_path }}/../files/gitlab_tasks/consul.yml"

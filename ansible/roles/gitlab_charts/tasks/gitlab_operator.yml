@@ -149,7 +149,13 @@
         aws_sa: "{{ aws_iam_arn_prefix }}:role/{{ prefix }}-eks-registry-role"
     when: cloud_provider == 'aws'
 
-# TODO add option for custom values?
+- name: Check if custom GitLab Operator values are provided
+  stat:
+    path: "{{ gitlab_operator_custom_config_file }}"
+  register: custom_operator_config_file
+  tags:
+    - reconfigure
+    - kube-prometheus-stack
 
 - name: Install GitLab Operator
   kubernetes.core.helm:
@@ -157,6 +163,7 @@
     chart_ref: "{{ gitlab_charts_repo_name }}/gitlab-operator"
     chart_version: "{{ gitlab_operator_version | default('') }}"
     namespace: "{{ gitlab_cloud_native_release_namespace }}"
+    values_files: "{{ [gitlab_operator_custom_config_file] if custom_operator_config_file.stat.exists else omit }}"
   tags:
     - reconfigure
     - operator_version
@@ -178,21 +185,25 @@
     - reconfigure
 
 # To allow for the resource to be Ready before proceeding to Post Configure steps
-# TODO fail if not successful
-- name: Wait for GitLab resource to be Ready
-  kubernetes.core.k8s_info:
-    api_version: apps.gitlab.com/v1beta1
-    kind: GitLab
-    name: gitlab
-    namespace: "{{ gitlab_cloud_native_release_namespace }}"
-  register: gitlab_resource
-  until:
-    - gitlab_resource.resources is defined
-    - gitlab_resource.resources | length > 0
-    - gitlab_resource.resources[0].status is defined
-    - gitlab_resource.resources[0].status.phase == 'Running'
-  retries: 50
-  delay: 15
-  ignore_errors: true
+# TODO measure diff in speed between Charts and Operator deployment
+- block:
+    - name: Wait for GitLab resource to be Ready
+      kubernetes.core.k8s_info:
+        api_version: apps.gitlab.com/v1beta1
+        kind: GitLab
+        name: gitlab
+        namespace: "{{ gitlab_cloud_native_release_namespace }}"
+      register: gitlab_resource
+      until:
+        - gitlab_resource.resources is defined
+        - gitlab_resource.resources | length > 0
+        - gitlab_resource.resources[0].status is defined
+        - gitlab_resource.resources[0].status.phase == 'Running'
+      retries: 50
+      delay: 15
+  rescue:
+    - name: Fail with custom message
+      fail:
+        msg: "GitLab resource did not become Ready within the expected time. Current status: {{ gitlab_resource.resources[0].status.phase | default('Unknown') }}"
   tags:
     - reconfigure
