@@ -185,7 +185,6 @@
     - reconfigure
 
 # To allow for the resource to be Ready before proceeding to Post Configure steps
-# TODO measure diff in speed between Charts and Operator deployment
 - block:
     - name: Wait for GitLab resource to be Ready
       kubernetes.core.k8s_info:
