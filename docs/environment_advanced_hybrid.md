@@ -410,9 +410,9 @@ While this should work out of the box for most setups there are a few scenarios 
 
 In Kubernetes, namespaces allow for separating deployments within a cluster. This Toolkit typically manages this for you via Ansible for GitLab components by using the `default` namespace, but this is also configurable via the `gitlab_cloud_native_release_namespace` variable in Ansible.
 
-However, since the Toolkit uses IRSA, Terraform also needs to be aware of the namespace for GitLab to set up the accounts to match correctly via the `eks_gitlab_charts_namespace` variable.
+However, since the Toolkit uses IRSA, Terraform also needs to be aware of the namespace for GitLab to set up the accounts to match correctly via the `eks_gitlab_cloud_native_namespace` variable.
 
-As such, if you do choose to change the namespace for GitLab components you should change both the `eks_gitlab_charts_namespace` and `gitlab_cloud_native_release_namespace` variables to match in both Terraform and Ansible respectively.
+As such, if you do choose to change the namespace for GitLab components you should change both the `eks_gitlab_cloud_native_namespace` and `gitlab_cloud_native_release_namespace` variables to match in both Terraform and Ansible respectively.
 
 ##### AWS IAM ARN Account and Partition
 
