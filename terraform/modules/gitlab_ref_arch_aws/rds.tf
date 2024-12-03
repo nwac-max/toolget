@@ -90,7 +90,7 @@ resource "aws_db_instance" "gitlab" {
 
   backup_window            = local.rds_postgres_is_primary ? var.rds_postgres_backup_window : null
   backup_retention_period  = local.rds_postgres_is_primary ? var.rds_postgres_backup_retention_period : null
-  delete_automated_backups = local.rds_postgres_is_primary ? var.rds_postgres_delete_automated_backups : null
+  delete_automated_backups = local.rds_postgres_is_primary ? var.rds_postgres_delete_automated_backups : var.rds_postgres_replica_delete_automated_backups
   maintenance_window       = var.rds_postgres_maintenance_window
 
   skip_final_snapshot   = true
@@ -148,6 +148,8 @@ resource "aws_db_instance" "gitlab_read_replica" {
   iam_database_authentication_enabled = aws_db_instance.gitlab[0].iam_database_authentication_enabled
 
   backup_retention_period = 0
+
+  delete_automated_backups = var.rds_postgres_replica_delete_automated_backups
 
   skip_final_snapshot   = true
   copy_tags_to_snapshot = true

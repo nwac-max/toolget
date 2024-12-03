@@ -1092,6 +1092,10 @@ variable "rds_postgres_delete_automated_backups" {
   type    = bool
   default = true
 }
+variable "rds_postgres_replica_delete_automated_backups" {
+  type    = bool
+  default = true
+}
 variable "rds_postgres_maintenance_window" {
   type    = string
   default = null
