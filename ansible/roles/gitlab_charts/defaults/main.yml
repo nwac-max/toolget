@@ -18,12 +18,9 @@ aws_eks_metrics_server_version: ""
 aws_eks_metrics_server_manifest_url: "https://github.com/kubernetes-sigs/metrics-server/releases/{{ 'latest/download' if aws_eks_metrics_server_version == '' else 'download/' + aws_eks_metrics_server_version }}/components.yaml"
 
 
-# Prerequisite components
-metrics_server_version: "{{ lookup('env','METRICS_SERVER_VERSION') | default('latest', true) }}" # set to 'latest' for latest version https://github.com/kubernetes-sigs/metrics-server
-
 # Operator settings
-gitlab_operator_cert_manager_version: "{{ lookup('env','CERT_MANAGER_VERSION') | default('v1.15.2', true) }}" # https://cert-manager.io/docs/installation/
-
+gitlab_operator_cert_manager_version: "{{ lookup('env','CERT_MANAGER_VERSION') | default('v1.16.2', true) }}" # https://cert-manager.io/docs/installation/
+metrics_server_version: "{{ lookup('env','METRICS_SERVER_VERSION') | default('latest', true) }}" # set to 'latest' for latest version https://github.com/kubernetes-sigs/metrics-server
 
 # Charts Settings
 gitlab_charts_repo_name: 'gitlab'
