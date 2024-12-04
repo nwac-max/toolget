@@ -400,8 +400,6 @@ Access Entries allow for IAM principals to be configured natively via AWS EKS AP
 
 #### EKS IAM roles for service accounts (IRSA)
 
-:information_source:&nbsp; Only supported for Cloud Native Hybrid setup with Helm Chart installations.
-
 The Toolkit configures the AWS EKS cluster to use [IAM roles for service accounts (IRSA)](https://docs.aws.amazon.com/eks/latest/userguide/iam-roles-for-service-accounts.html) for authenticating to AWS services as a security best practice.
 
 While this should work out of the box for most setups there are a few scenarios when additional configuration may be required as detailed below.
