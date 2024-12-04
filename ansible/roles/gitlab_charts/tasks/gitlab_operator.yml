@@ -53,7 +53,7 @@
     - name: Fetch latest Chart version
       uri:
         url: "https://gitlab.com/gitlab-org/cloud-native/gitlab-operator/-/raw/{{ gitlab_operator_version }}/CHART_VERSIONS"
-        return_content: yes
+        return_content: true
       register: chart_versions_response
 
     - name: Extract latest Chart version
@@ -105,47 +105,47 @@
 # https://gitlab.com/gitlab-org/cloud-native/gitlab-operator/-/issues/1315#note_1796142040
 - name: Create Service Accounts for sub-charts
   block:
-  - name: Create Service Accounts for Workload Identity
-    k8s:
-      definition:
-        apiVersion: v1
-        kind: ServiceAccount
-        metadata:
-          name: "{{ item.name }}"
-          namespace: "{{ gitlab_cloud_native_release_namespace }}"
-          annotations:
-            iam.gke.io/gcp-service-account: "{{ item.gcp_sa }}"
-    loop:
-      - name: "gitlab-sidekiq"
-        gcp_sa: "{{ gcp_service_account_prefix }}-gke-sidekiq@{{ gcp_project }}.iam.gserviceaccount.com"
-      - name: "gitlab-toolbox"
-        gcp_sa: "{{ gcp_service_account_prefix }}-gke-toolbox@{{ gcp_project }}.iam.gserviceaccount.com"
-      - name: "gitlab-webservice"
-        gcp_sa: "{{ gcp_service_account_prefix }}-gke-webservice@{{ gcp_project }}.iam.gserviceaccount.com"
-      - name: "gitlab-registry"
-        gcp_sa: "{{ gcp_service_account_prefix }}-gke-registry@{{ gcp_project }}.iam.gserviceaccount.com"
-    when: gcp_gke_workload_identity_setup
+    - name: Create Service Accounts for Workload Identity
+      k8s:
+        definition:
+          apiVersion: v1
+          kind: ServiceAccount
+          metadata:
+            name: "{{ item.name }}"
+            namespace: "{{ gitlab_cloud_native_release_namespace }}"
+            annotations:
+              iam.gke.io/gcp-service-account: "{{ item.gcp_sa }}"
+      loop:
+        - name: "gitlab-sidekiq"
+          gcp_sa: "{{ gcp_service_account_prefix }}-gke-sidekiq@{{ gcp_project }}.iam.gserviceaccount.com"
+        - name: "gitlab-toolbox"
+          gcp_sa: "{{ gcp_service_account_prefix }}-gke-toolbox@{{ gcp_project }}.iam.gserviceaccount.com"
+        - name: "gitlab-webservice"
+          gcp_sa: "{{ gcp_service_account_prefix }}-gke-webservice@{{ gcp_project }}.iam.gserviceaccount.com"
+        - name: "gitlab-registry"
+          gcp_sa: "{{ gcp_service_account_prefix }}-gke-registry@{{ gcp_project }}.iam.gserviceaccount.com"
+      when: gcp_gke_workload_identity_setup
 
-  - name: Create Service Accounts for IRSA
-    k8s:
-      definition:
-        apiVersion: v1
-        kind: ServiceAccount
-        metadata:
-          name: "{{ item.name }}"
-          namespace: "{{ gitlab_cloud_native_release_namespace }}"
-          annotations:
-            eks.amazonaws.com/role-arn: "{{ item.aws_sa }}"
-    loop:
-      - name: "gitlab-sidekiq"
-        aws_sa: "{{ aws_iam_arn_prefix }}:role/{{ prefix }}-eks-sidekiq-role"
-      - name: "gitlab-toolbox"
-        aws_sa: "{{ aws_iam_arn_prefix }}:role/{{ prefix }}-eks-toolbox-role"
-      - name: "gitlab-webservice"
-        aws_sa: "{{ aws_iam_arn_prefix }}:role/{{ prefix }}-eks-webservice-role"
-      - name: "gitlab-registry"
-        aws_sa: "{{ aws_iam_arn_prefix }}:role/{{ prefix }}-eks-registry-role"
-    when: cloud_provider == 'aws'
+    - name: Create Service Accounts for IRSA
+      k8s:
+        definition:
+          apiVersion: v1
+          kind: ServiceAccount
+          metadata:
+            name: "{{ item.name }}"
+            namespace: "{{ gitlab_cloud_native_release_namespace }}"
+            annotations:
+              eks.amazonaws.com/role-arn: "{{ item.aws_sa }}"
+      loop:
+        - name: "gitlab-sidekiq"
+          aws_sa: "{{ aws_iam_arn_prefix }}:role/{{ prefix }}-eks-sidekiq-role"
+        - name: "gitlab-toolbox"
+          aws_sa: "{{ aws_iam_arn_prefix }}:role/{{ prefix }}-eks-toolbox-role"
+        - name: "gitlab-webservice"
+          aws_sa: "{{ aws_iam_arn_prefix }}:role/{{ prefix }}-eks-webservice-role"
+        - name: "gitlab-registry"
+          aws_sa: "{{ aws_iam_arn_prefix }}:role/{{ prefix }}-eks-registry-role"
+      when: cloud_provider == 'aws'
 
 - name: Check if custom GitLab Operator values are provided
   stat:
@@ -182,7 +182,8 @@
     - reconfigure
 
 # To allow for the resource to be Ready before proceeding to Post Configure steps
-- block:
+- name: Wait for GitLab resource to be Ready after install
+  block:
     - name: Wait for GitLab resource to be Ready
       kubernetes.core.k8s_info:
         api_version: apps.gitlab.com/v1beta1
