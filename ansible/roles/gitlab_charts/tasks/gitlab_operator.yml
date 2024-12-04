@@ -8,7 +8,7 @@
   block:
     - name: Download cert-manager manifest
       ansible.builtin.get_url:
-        url: "https://github.com/cert-manager/cert-manager/releases/download/{{ gitlab_operator_cert_manager_version }}/cert-manager.yaml"
+        url: "{{ gitlab_operator_cert_manager_manifest_url }}"
         dest: /tmp/cert-manager.yaml
         mode: "0664"
 
