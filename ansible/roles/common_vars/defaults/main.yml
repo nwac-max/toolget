@@ -300,7 +300,6 @@ gitlab_charts_release_namespace: default
 # Operator Settings
 gitlab_operator_namespace: default
 gitlab_operator: false
-gitlab_operator_version: ''
 
 # Geo
 cloud_native_hybrid_geo: false
