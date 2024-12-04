@@ -25,6 +25,7 @@
 
 - name: Add Metrics server (AWS EKS)
   import_tasks: 'metrics-server.yml'
+  when: aws_eks_metrics_server_setup
   tags:
     - metrics-server
 
