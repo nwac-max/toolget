@@ -8,6 +8,10 @@ keyed_groups:
     separator: ''
   - key: tags.gitlab_node_level
     separator: ''
+  - key: tags.gitlab_geo_site
+    separator: ''
+  - key: tags.gitlab_geo_full_role
+    separator: ''    
 hostnames:
   # List host by name instead of the default public ip
   - tag:Name

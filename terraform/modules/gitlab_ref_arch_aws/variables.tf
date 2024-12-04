@@ -1037,7 +1037,7 @@ variable "rds_postgres_database_name" {
 }
 variable "rds_postgres_version" {
   type    = string
-  default = "14"
+  default = "14.11"
 }
 variable "rds_postgres_auto_minor_version_upgrade" {
   type    = bool
@@ -1171,7 +1171,7 @@ variable "rds_praefect_postgres_database_name" {
 }
 variable "rds_praefect_postgres_version" {
   type    = string
-  default = "14"
+  default = "14.11"
 }
 variable "rds_praefect_postgres_auto_minor_version_upgrade" {
   type    = bool

@@ -14,3 +14,11 @@ variable "ssh_public_key_file" {
 variable "external_ip_allocation" {
     default = "eipalloc-062c0397231ce07f1"
 }
+
+variable "geo_site" {
+  default = "sudjdp-3k-geo-site"
+}
+
+variable "geo_deployment" {
+  default = "sudjdp-3k-geo-deployment"
+}

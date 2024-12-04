@@ -8,6 +8,11 @@ module "gitlab_ref_arch_aws" {
     create_network = true
     subnet_pub_count = 3
 
+    geo_site       = var.geo_site
+    geo_deployment = var.geo_deployment
+    rds_geo_tracking_postgres_instance_type= "t3.large"
+    rds_geo_tracking_postgres_password = "Gitlabjdp3k"
+
     # External load balancer node
     haproxy_external_node_count = 1
     haproxy_external_instance_type = "c5.xlarge"
@@ -40,8 +45,8 @@ module "gitlab_ref_arch_aws" {
     rds_praefect_postgres_password="Gitlabjdp3k"
 
     # nfs
-    gitlab_nfs_node_count = 1
-    gitlab_nfs_instance_type = "c5.xlarge"
+    # gitlab_nfs_node_count = 1
+    # gitlab_nfs_instance_type = "c5.xlarge"
 
     #rails   
     gitlab_rails_node_count = 2
