@@ -66,7 +66,6 @@
   when: gitlab_version == ''
   tags:
     - reconfigure
-    - operator_version
 
 - name: Fetch compatible GitLab Operator version for GitLab Charts
   block:
@@ -97,7 +96,6 @@
   when: gitlab_version != '' and gitlab_charts_version != ''
   tags:
     - reconfigure
-    - operator_version
 
 - name: Fail if GitLab Operator version can't be found
   fail:
@@ -166,7 +164,6 @@
     values_files: "{{ [gitlab_operator_custom_config_file] if custom_operator_config_file.stat.exists else omit }}"
   tags:
     - reconfigure
-    - operator_version
 
 - name: Deploy a GitLab instance using GitLab CR
   k8s:
