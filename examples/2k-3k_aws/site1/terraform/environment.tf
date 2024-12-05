@@ -6,12 +6,10 @@ module "gitlab_ref_arch_aws" {
 
     # using network mode create with 3 subnets
     create_network = true
-    subnet_pub_count = 3
+    subnet_pub_count = 2
 
     geo_site       = var.geo_site
     geo_deployment = var.geo_deployment
-    rds_geo_tracking_postgres_instance_type= "t3.large"
-    rds_geo_tracking_postgres_password = "Gitlabjdp3k"
 
     # External load balancer node
     haproxy_external_node_count = 1
@@ -43,7 +41,7 @@ module "gitlab_ref_arch_aws" {
     # praefect postgres
     rds_praefect_postgres_instance_type="t3.large"
     rds_praefect_postgres_password="Gitlabjdp3k"
-
+    
     #rails   
     gitlab_rails_node_count = 2
     gitlab_rails_instance_type = "c5.2xlarge"
@@ -51,4 +49,8 @@ module "gitlab_ref_arch_aws" {
     #sidekiq
     sidekiq_node_count = 1
     sidekiq_instance_type = "m5.xlarge"
+}
+
+output "gitlab_ref_arch_aws" {
+  value = module.gitlab_ref_arch_aws
 }
