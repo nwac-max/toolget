@@ -1301,7 +1301,7 @@ variable "rds_geo_tracking_postgres_database_name" {
 }
 variable "rds_geo_tracking_postgres_version" {
   type    = string
-  default = "14"
+  default = "14.11"
 }
 variable "rds_geo_tracking_postgres_auto_minor_version_upgrade" {
   type    = bool

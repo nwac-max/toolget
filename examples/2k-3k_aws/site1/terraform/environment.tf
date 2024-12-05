@@ -14,8 +14,6 @@ module "gitlab_ref_arch_aws" {
     # External load balancer node
     haproxy_external_node_count = 1
     haproxy_external_instance_type = "c5.xlarge"
-
-    # External Load Balancer
     haproxy_external_elastic_ip_allocation_ids = [var.external_ip_allocation]
 
     # Internal Load balancer node
