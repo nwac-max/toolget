@@ -1,5 +1,5 @@
 module "gitlab_ref_arch_aws" {
-    source = "../../modules/gitlab_ref_arch_aws"
+    source = "../../../modules/gitlab_ref_arch_aws"
 
     prefix              = var.prefix
     ssh_public_key      = file(var.ssh_public_key_file)
@@ -43,10 +43,6 @@ module "gitlab_ref_arch_aws" {
     # praefect postgres
     rds_praefect_postgres_instance_type="t3.large"
     rds_praefect_postgres_password="Gitlabjdp3k"
-
-    # nfs
-    # gitlab_nfs_node_count = 1
-    # gitlab_nfs_instance_type = "c5.xlarge"
 
     #rails   
     gitlab_rails_node_count = 2

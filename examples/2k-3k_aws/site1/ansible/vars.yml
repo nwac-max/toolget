@@ -17,8 +17,8 @@ all:
 
       # Geo Settings
     geo_primary_external_url: "<external_url>"
-    geo_primary_site_group_name: "<geo_site>" # Should match the geo_site variable used in Terraform. Replace - with _
-    geo_primary_site_name: "<site_name>" # A name that appears in the UI.
+    geo_primary_site_group_name: "sudjdp-3k-geo-site" # Should match the geo_site variable used in Terraform. Replace - with _
+    geo_primary_site_name: "sudjdpgeosite" # A name that appears in the UI.
 
    # RDS Settings
     postgres_external: true

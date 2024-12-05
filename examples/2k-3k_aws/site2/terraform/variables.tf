@@ -7,7 +7,7 @@ variable "region" {
 }
 
 variable "ssh_public_key_file" {
-    default = "../../../keys/id_rsa.pub"
+    default = "../../../../keys/id_rsa.pub"
 }
 
 # This can be found in the Elastic IPs section
@@ -16,9 +16,9 @@ variable "external_ip_allocation" {
 }
 
 variable "geo_site" {
-  default = "<geo_site>"
+  default = "sudjdp-3k-geo-site2"
 }
 
 variable "geo_deployment" {
-  default = "<geo_deployment>"
+  default = "sudjdp-3k-geo-deployment"
 }
