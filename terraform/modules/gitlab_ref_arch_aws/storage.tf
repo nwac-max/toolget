@@ -1,6 +1,15 @@
+locals {
+  storage_buckets_with_custom_tags = [
+    for name in var.object_storage_buckets : {
+      bucket_name = name
+      bucket_tag  = try( [for item in var.object_storage_buckets_custom_tags : item.tags if item.name == name][0], null)
+    }
+  ]
+}
+
 resource "aws_s3_bucket" "gitlab_object_storage_buckets" {
-  for_each      = toset(var.object_storage_buckets)
-  bucket        = "${var.object_storage_prefix != null ? var.object_storage_prefix : var.prefix}-${each.value}"
+  for_each      = { for item in local.storage_buckets_with_custom_tags: item.bucket_name => item }
+  bucket        = "${var.object_storage_prefix != null ? var.object_storage_prefix : var.prefix}-${each.bucket_name}"
   force_destroy = var.object_storage_force_destroy
 
   lifecycle {
@@ -9,7 +18,7 @@ resource "aws_s3_bucket" "gitlab_object_storage_buckets" {
     ]
   }
 
-  tags = var.object_storage_tags
+  tags = coalesce(var.object_storage_tags, each.bucket_tags)
 }
 
 resource "aws_s3_bucket_versioning" "gitlab_object_storage_buckets" {
