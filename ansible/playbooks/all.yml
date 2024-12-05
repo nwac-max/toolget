@@ -14,4 +14,4 @@
 - import_playbook: monitor.yml
 - import_playbook: elastic.yml
 - import_playbook: opensearch.yml
-# - import_playbook: post_configure.yml
+- import_playbook: post_configure.yml
