@@ -22,11 +22,11 @@ all:
 
    # Gitlab RDS Settings
     postgres_external: true
-    postgres_host: ""
+    postgres_host: "gitlab-sudjdp-3k-rds.c1wo4quemqwe.us-east-1.rds.amazonaws.com"
     
     # Praefect RDS Settings
     praefect_postgres_external: true
-    praefect_postgres_host: ""
+    praefect_postgres_host: "gitlab-sudjdp-3k-rds-praefect.c1wo4quemqwe.us-east-1.rds.amazonaws.com"
 
     # Passwords / Secrets
     gitlab_root_password: "{{ lookup('env', 'GITLAB_PASSWORD') }}"

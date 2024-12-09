@@ -1,5 +1,5 @@
 variable "prefix" {
-    default = "gitlab-sudjdp-3k"
+    default = "gitlab-sudjdp-3k-site2"
 }
 
 variable "region" {

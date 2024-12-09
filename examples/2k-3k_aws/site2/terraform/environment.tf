@@ -6,7 +6,7 @@ module "gitlab_ref_arch_aws" {
 
     # using network mode create with 1 subnets
     create_network = true
-    subnet_pub_count = 1
+    subnet_pub_count = 2
 
     geo_site       = var.geo_site
     geo_deployment = var.geo_deployment
@@ -20,16 +20,16 @@ module "gitlab_ref_arch_aws" {
     gitlab_rails_node_count = 1
     gitlab_rails_instance_type = "c5.2xlarge"
 
-    # Postgres/read replica
+    # RDS Postgres - Gitlab DB read replica
     rds_postgres_read_replica_count = 1
-    #rds_postgres_instance_type= "t3.large"
-    #rds_postgres_password="Gitlabjdp3k"
 
     #rds/postgres/geo tracking
-    rds_geo_tracking_postgres_read_replica_count = 1  
     rds_geo_tracking_postgres_instance_type = "t3.large"
     rds_geo_tracking_postgres_password = "Gitlabjdp3k"
-        
+    rds_geo_tracking_postgres_backup_retention_period = 1
+
+    # RDS/Postgres - Geo Tracking read replica
+    rds_geo_tracking_postgres_read_replica_count = 1    
 }
 
 output "gitlab_ref_arch_aws" {

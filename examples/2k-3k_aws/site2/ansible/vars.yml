@@ -2,7 +2,7 @@ all:
   vars:
     # Ansible Settings
     ansible_user: ubuntu
-    ansible_ssh_private_key_file: "../../keys/id_rsa"
+    ansible_ssh_private_key_file: "../keys/id_rsa"
 
     # Cloud Settings, available options: gcp, aws, azure
     cloud_provider: "aws"
@@ -11,7 +11,7 @@ all:
     aws_region: "us-east-1"
 
     # General Settings Site 2
-    prefix: "gitlab-sudjdp-3k"
+    prefix: "gitlab-sudjdp-3k-site2"
     external_url: "http://52.20.77.31"
     # gitlab_license_file: "../../../sensitive/GitLabBV.gitlab-license"
 
@@ -21,10 +21,8 @@ all:
     geo_secondary_site_name: "sudjdpgeosite2" # A name that appears in the UI.
 
    # RDS Settings/read replica
-    postgres_external: true
-    postgres_host: ""
+    geo_tracking_postgres_external: true
     
     # Passwords / Secrets
     gitlab_root_password: "{{ lookup('env', 'GITLAB_PASSWORD') }}"
     gitaly_token: "{{ lookup('env', 'GITLAB_PASSWORD') }}"
-    postgres_password: "Gitlabjdp3k"

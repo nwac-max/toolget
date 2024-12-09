@@ -4,7 +4,7 @@ module "gitlab_ref_arch_aws" {
     prefix              = var.prefix
     ssh_public_key      = file(var.ssh_public_key_file)
 
-    # using network mode create with 3 subnets
+    # using network mode create with 2 subnets
     create_network = true
     subnet_pub_count = 2
 
