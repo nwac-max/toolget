@@ -561,7 +561,7 @@ resource "aws_eks_node_group" "gitlab_gitaly_pool" {
   }
 
   labels = {
-    workload = "support"
+    workload = "gitaly"
   }
 
   tags = merge({

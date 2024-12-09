@@ -184,7 +184,7 @@ gitlab:
       memoryBytes: "{{ gitlab_charts_gitaly_cgroups_memory_bytes }}"
       cpuShares: '1024' # 100%
       repositories:
-        count: 1
+        count: 1000
     antiAffinity: hard
     securityContext:
       fsGroupChangePolicy: OnRootMismatch

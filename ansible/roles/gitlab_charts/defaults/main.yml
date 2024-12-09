@@ -70,7 +70,7 @@ gitlab_charts_gitaly_requests_memory_gb: ''
 gitlab_charts_gitaly_limits_memory_gb: "{{ gitlab_charts_gitaly_requests_memory_gb }}"
 gitlab_charts_gitaly_requests_cpu: ''
 gitlab_charts_gitaly_storage_size: '50Gi'
-gitlab_charts_gitaly_storage_class: ''
+gitlab_charts_gitaly_storage_class: "{{ 'gitaly-gp3' if cloud_provider == 'aws' else '' }}"
 gitlab_charts_gitaly_storage_names: ['default']
 
 # Gitaly cgroups defaults

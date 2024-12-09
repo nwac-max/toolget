@@ -83,3 +83,9 @@
             skip-nodes-with-local-storage: false
   when: cloud_native_hybrid_cluster_autoscaler_setup
   tags: cluster-autoscaler
+
+- name: Configure Gitaly Storage Class (AWS EKS)
+  kubernetes.core.k8s:
+    template: 'aws_eks/storage_class_gitaly_gp3.aws.yml.j2'
+    state: present
+  when: gitlab_charts_gitaly_setup
