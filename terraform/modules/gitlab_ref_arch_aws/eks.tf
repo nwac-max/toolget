@@ -4,7 +4,7 @@ data "aws_partition" "current" {}
 locals {
   aws_partition = data.aws_partition.current.partition
 
-  total_node_pool_count = var.webservice_node_pool_count + var.sidekiq_node_pool_count + var.supporting_node_pool_count + var.supporting_node_pool_count +  var.webservice_node_pool_max_count + var.sidekiq_node_pool_max_count + var.supporting_node_pool_max_count + var.gitaly_node_pool_max_count
+  total_node_pool_count = var.webservice_node_pool_count + var.sidekiq_node_pool_count + var.supporting_node_pool_count + var.supporting_node_pool_count + var.webservice_node_pool_max_count + var.sidekiq_node_pool_max_count + var.supporting_node_pool_max_count + var.gitaly_node_pool_max_count
 
   webservice_node_pool_autoscaling = var.webservice_node_pool_max_count > 0
   sidekiq_node_pool_autoscaling    = var.sidekiq_node_pool_max_count > 0
