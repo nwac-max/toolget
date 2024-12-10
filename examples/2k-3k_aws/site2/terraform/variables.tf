@@ -3,7 +3,7 @@ variable "prefix" {
 }
 
 variable "region" {
-    default = "us-west-1"
+    default = "us-east-1"
 }
 
 variable "ssh_public_key_file" {

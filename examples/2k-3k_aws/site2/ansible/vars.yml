@@ -8,7 +8,7 @@ all:
     cloud_provider: "aws"
 
     # AWS only settings
-    aws_region: "us-west-1"
+    aws_region: "us-east-1"
 
     # General Settings Site 2
     prefix: "gitlab-sudjdp-3k-site2"
@@ -22,7 +22,12 @@ all:
 
    # RDS Settings/read replica
     geo_tracking_postgres_external: true
+
+    # Gitlab RDS Settings
+    postgres_external: true
+    postgres_host: ""
     
     # Passwords / Secrets
     gitlab_root_password: "{{ lookup('env', 'GITLAB_PASSWORD') }}"
     gitaly_token: "{{ lookup('env', 'GITLAB_PASSWORD') }}"
+    postgres_password: "Gitlabjdp3k"
