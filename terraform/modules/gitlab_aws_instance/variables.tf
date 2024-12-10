@@ -101,12 +101,19 @@ variable "subnet_ids" {
   default = null
 }
 
-variable "additional_tags" {
+variable "disk_delete_on_termination" {
+  type    = bool
+  default = null
+}
+
+variable "custom_tags" {
   type    = map(any)
   default = {}
 }
 
-variable "disk_delete_on_termination" {
-  type    = bool
-  default = null
+## TODO: additional_tags is deprecated and will be removed in 4.x
+variable "additional_tags" {
+  description = "Deprecated. Replaced by custom_tags."
+  type        = map(any)
+  default     = {}
 }

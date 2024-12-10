@@ -100,7 +100,9 @@ resource "aws_db_instance" "gitlab" {
   performance_insights_enabled          = var.rds_postgres_performance_insights_enabled
   performance_insights_retention_period = var.rds_postgres_performance_insights_retention_period
 
-  tags = var.rds_postgres_tags
+
+  ## TODO: var.rds_postgres_tags is deprecated and will be removed in 4.x
+  tags = merge(var.rds_postgres_tags, var.custom_tags, var.rds_postgres_custom_tags)
 
   lifecycle {
     ignore_changes = [
@@ -148,7 +150,8 @@ resource "aws_db_instance" "gitlab_read_replica" {
   enabled_cloudwatch_logs_exports = length(var.rds_postgres_enabled_cloudwatch_logs_exports) > 0 ? toset(var.rds_postgres_enabled_cloudwatch_logs_exports) : null
   monitoring_role_arn             = var.rds_postgres_monitoring_role_arn
 
-  tags = var.rds_postgres_tags
+  ## TODO: var.rds_postgres_tags is deprecated and will be removed in 4.x
+  tags = merge(var.rds_postgres_tags, var.custom_tags, var.rds_postgres_custom_tags)
 
   lifecycle {
     ignore_changes = [
