@@ -91,7 +91,12 @@ resource "aws_db_instance" "gitlab_praefect" {
   enabled_cloudwatch_logs_exports = length(var.rds_praefect_postgres_enabled_cloudwatch_logs_exports) > 0 ? toset(var.rds_praefect_postgres_enabled_cloudwatch_logs_exports) : null
   monitoring_role_arn             = var.rds_praefect_postgres_monitoring_role_arn
 
-  tags = var.rds_praefect_postgres_tags
+  timeouts {
+    create = var.rds_praefect_postgres_create_timeout
+  }
+
+  ## TODO: var.rds_praefect_postgres_tags is deprecated and will be removed in 4.x
+  tags = merge(var.rds_praefect_postgres_tags, var.custom_tags, var.rds_praefect_postgres_custom_tags)
 
   lifecycle {
     ignore_changes = [
@@ -139,7 +144,12 @@ resource "aws_db_instance" "gitlab_praefect_read_replica" {
   enabled_cloudwatch_logs_exports = length(var.rds_praefect_postgres_enabled_cloudwatch_logs_exports) > 0 ? toset(var.rds_praefect_postgres_enabled_cloudwatch_logs_exports) : null
   monitoring_role_arn             = var.rds_praefect_postgres_monitoring_role_arn
 
-  tags = var.rds_praefect_postgres_tags
+  timeouts {
+    create = var.rds_praefect_postgres_read_replica_create_timeout
+  }
+
+  ## TODO: var.rds_praefect_postgres_tags is deprecated and will be removed in 4.x
+  tags = merge(var.rds_praefect_postgres_tags, var.custom_tags, var.rds_praefect_postgres_custom_tags)
 
   lifecycle {
     ignore_changes = [
