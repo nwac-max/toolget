@@ -8,7 +8,7 @@ all:
     cloud_provider: "aws"
 
     # AWS only settings
-    aws_region: "us-east-1"
+    aws_region: "us-west-1"
 
     # General Settings Site 2
     prefix: "gitlab-sudjdp-3k-site2"
