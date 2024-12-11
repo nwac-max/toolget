@@ -99,6 +99,7 @@ variable "custom_tags" {
 
 ## TODO: additional_tags is deprecated and will be removed in 4.x
 variable "additional_tags" {
+  description = "Deprecated. Replaced by custom_tags."
   type    = map(any)
   default = {}
 }
