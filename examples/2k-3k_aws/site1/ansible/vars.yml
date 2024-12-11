@@ -11,22 +11,22 @@ all:
     aws_region: "us-east-1"
 
     # General Settings Site 1
-    prefix: "gitlab-sudjdp-3k"
+    prefix: "jdpsite1"
     external_url: "http://52.44.76.136"
     # gitlab_license_file: "../../../sensitive/GitLabBV.gitlab-license"
 
     # Geo Settings Site 1
     geo_primary_external_url: "http://52.44.76.136"
-    geo_primary_site_group_name: "sudjdp-3k-geo-site1" # Should match the geo_site variable used in Terraform. Replace - with _
-    geo_primary_site_name: "sudjdpgeosite1" # A name that appears in the UI.
+    geo_primary_site_group_name: "jdpgeosite1" # Should match the geo_site variable used in Terraform. Replace - with _
+    geo_primary_site_name: "jdpgeosite1" # A name that appears in the UI.
 
    # Gitlab RDS Settings
     postgres_external: true
-    postgres_host: "gitlab-sudjdp-3k-rds.c1wo4quemqwe.us-east-1.rds.amazonaws.com"
+    postgres_host: ""
     
     # Praefect RDS Settings
     praefect_postgres_external: true
-    praefect_postgres_host: "gitlab-sudjdp-3k-rds-praefect.c1wo4quemqwe.us-east-1.rds.amazonaws.com"
+    praefect_postgres_host: ""
 
     # Passwords / Secrets
     gitlab_root_password: "{{ lookup('env', 'GITLAB_PASSWORD') }}"

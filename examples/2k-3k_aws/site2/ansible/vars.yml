@@ -8,25 +8,25 @@ all:
     cloud_provider: "aws"
 
     # AWS only settings
-    aws_region: "us-east-1"
+    aws_region: "us-west-2"
 
     # General Settings Site 2
-    prefix: "gitlab-sudjdp-3k-site2"
-    external_url: "http://52.20.77.31"
+    prefix: "jdpsite2"
+    external_url: "http://52.10.210.156"
     # gitlab_license_file: "../../../sensitive/GitLabBV.gitlab-license"
 
     # Geo Settings Site 2
-    geo_secondary_external_url: "http://52.20.77.31"
-    geo_secondary_site_group_name: "sudjdp-3k-geo-site2" # Should match the geo_site variable used in Terraform. Replace - with _
-    geo_secondary_site_name: "sudjdpgeosite2" # A name that appears in the UI.
+    geo_secondary_external_url: "http://52.10.210.156"
+    geo_secondary_site_group_name: "jdpgeosite2" # Should match the geo_site variable used in Terraform. Replace - with _
+    geo_secondary_site_name: "jdpgeosite2" # A name that appears in the UI.
 
    # RDS Settings/read replica
     geo_tracking_postgres_external: true
-    geo_tracking_postgres_host: "gitlab-sudjdp-3k-site2-rds-geo-tracking.c1wo4quemqwe.us-east-1.rds.amazonaws.com"
+    geo_tracking_postgres_host: ""
 
     # Gitlab RDS Settings
     postgres_external: true
-    postgres_host: "gitlab-sudjdp-3k-site2-rds.c1wo4quemqwe.us-east-1.rds.amazonaws.com"
+    postgres_host: ""
     
     # Passwords / Secrets
     gitlab_root_password: "{{ lookup('env', 'GITLAB_PASSWORD') }}"
