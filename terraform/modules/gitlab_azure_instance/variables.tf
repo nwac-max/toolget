@@ -92,6 +92,12 @@ variable "geo_deployment" {
   default = null
 }
 
+variable "custom_tags" {
+  type    = map(any)
+  default = {}
+}
+
+## TODO: additional_tags is deprecated and will be removed in 4.x
 variable "additional_tags" {
   type    = map(any)
   default = {}
