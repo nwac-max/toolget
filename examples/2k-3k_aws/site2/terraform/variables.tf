@@ -12,7 +12,7 @@ variable "ssh_public_key_file" {
 
 # This can be found in the Elastic IPs section site2
 variable "external_ip_allocation" {
-    default = "eipalloc-0b7aae051a8d66deb"
+    default = "eipalloc-00b0b565e8d361373"
 }
 
 variable "geo_site" {
