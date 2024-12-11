@@ -25,9 +25,10 @@ all:
 
     # Gitlab RDS Settings
     postgres_external: true
-    postgres_host: ""
+    postgres_host: "gitlab-sudjdp-3k-site2-rds.c1wo4quemqwe.us-east-1.rds.amazonaws.com"
     
     # Passwords / Secrets
     gitlab_root_password: "{{ lookup('env', 'GITLAB_PASSWORD') }}"
     gitaly_token: "{{ lookup('env', 'GITLAB_PASSWORD') }}"
     postgres_password: "Gitlabjdp3k"
+    geo_tracking_postgres_password: "Gitlabjdp3k"
