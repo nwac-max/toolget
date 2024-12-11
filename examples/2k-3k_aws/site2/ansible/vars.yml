@@ -22,11 +22,11 @@ all:
 
    # RDS Settings/read replica
     geo_tracking_postgres_external: true
-    geo_tracking_postgres_host: ""
+    geo_tracking_postgres_host: "jdpsite2-rds-geo-tracking.c5ge842wm6n8.us-west-2.rds.amazonaws.com"
 
     # Gitlab RDS Settings
-    postgres_external: true
-    postgres_host: ""
+    #postgres_external: true
+    #postgres_host: ""
     
     # Passwords / Secrets
     gitlab_root_password: "{{ lookup('env', 'GITLAB_PASSWORD') }}"
