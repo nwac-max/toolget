@@ -7,6 +7,7 @@ locals {
   rds_postgres_major_version = floor(var.rds_postgres_version)
 
   rds_postgres_is_primary = var.rds_postgres_replication_database_arn == null
+  region = var.rds_postgres_read_replica_region
 
   # https://docs.gitlab.com/ee/administration/troubleshooting/postgresql.html#database-deadlocks
   rds_postgres_default_params = { password_encryption = "scram-sha-256", log_min_duration_statement = 1000, idle_in_transaction_session_timeout = 60000, statement_timeout = 15000, deadlock_timeout = 5000 }

@@ -1137,6 +1137,11 @@ variable "rds_postgres_read_replica_create_timeout" {
   type        = string
   default     = "2h"
 }
+variable "rds_postgres_read_replica_region" {
+  description = "Cloud region to create the read replica in"
+  type        = string
+  default     = ""
+}
 variable "rds_postgres_enabled_cloudwatch_logs_exports" {
   description = "Log types to export to Cloudwatch. For Postgres, valid values are `postgresql` and  `upgrade`"
   type        = list(string)
