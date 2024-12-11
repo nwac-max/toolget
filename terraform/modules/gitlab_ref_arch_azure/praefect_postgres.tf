@@ -1,9 +1,9 @@
 module "praefect_postgres" {
   source = "../gitlab_azure_instance"
 
-  prefix          = var.prefix
-  node_type       = "praefect-postgres"
-  node_count      = var.praefect_postgres_node_count
+  prefix     = var.prefix
+  node_type  = "praefect-postgres"
+  node_count = var.praefect_postgres_node_count
 
   # TODO: var.additional_tags is deprecated and will be removed in 4.x
   custom_tags = merge(var.additional_tags, var.custom_tags, var.praefect_postgres_custom_tags)

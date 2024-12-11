@@ -478,8 +478,8 @@ variable "sidekiq_custom_tags" {
 ## Deprecated - To be removed in 4.x
 variable "additional_tags" {
   description = "Deprecated. Replaced by custom_tags."
-  type    = map(any)
-  default = {}
+  type        = map(any)
+  default     = {}
 }
 variable "external_ssh_port" {
   description = "Deprecated. Replaced by gitlab_shell_ssh_port"

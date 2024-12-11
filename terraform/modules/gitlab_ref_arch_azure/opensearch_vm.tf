@@ -1,9 +1,9 @@
 module "opensearch_vm" {
   source = "../gitlab_azure_instance"
 
-  prefix          = var.prefix
-  node_type       = "opensearch"
-  node_count      = var.opensearch_vm_node_count
+  prefix     = var.prefix
+  node_type  = "opensearch"
+  node_count = var.opensearch_vm_node_count
 
   # TODO: var.additional_tags is deprecated and will be removed in 4.x
   custom_tags = merge(var.additional_tags, var.custom_tags, var.opensearch_custom_tags)

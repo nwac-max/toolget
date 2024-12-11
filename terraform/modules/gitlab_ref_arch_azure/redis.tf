@@ -1,9 +1,9 @@
 module "redis" {
   source = "../gitlab_azure_instance"
 
-  prefix          = var.prefix
-  node_type       = "redis"
-  node_count      = var.redis_node_count
+  prefix     = var.prefix
+  node_type  = "redis"
+  node_count = var.redis_node_count
 
   # TODO: var.additional_tags is deprecated and will be removed in 4.x
   custom_tags = merge(var.additional_tags, var.custom_tags, var.redis_custom_tags)
@@ -38,9 +38,9 @@ output "redis" {
 module "redis_cache" {
   source = "../gitlab_azure_instance"
 
-  prefix          = var.prefix
-  node_type       = "redis-cache"
-  node_count      = var.redis_cache_node_count
+  prefix     = var.prefix
+  node_type  = "redis-cache"
+  node_count = var.redis_cache_node_count
 
   # TODO: var.additional_tags is deprecated and will be removed in 4.x
   custom_tags = merge(var.additional_tags, var.custom_tags, var.redis_cache_custom_tags)
@@ -73,9 +73,9 @@ output "redis_cache" {
 module "redis_persistent" {
   source = "../gitlab_azure_instance"
 
-  prefix          = var.prefix
-  node_type       = "redis-persistent"
-  node_count      = var.redis_persistent_node_count
+  prefix     = var.prefix
+  node_type  = "redis-persistent"
+  node_count = var.redis_persistent_node_count
 
   # TODO: var.additional_tags is deprecated and will be removed in 4.x
   custom_tags = merge(var.additional_tags, var.custom_tags, var.redis_persistent_custom_tags)
