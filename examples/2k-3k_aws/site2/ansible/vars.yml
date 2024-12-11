@@ -22,6 +22,7 @@ all:
 
    # RDS Settings/read replica
     geo_tracking_postgres_external: true
+    geo_tracking_postgres_host: "gitlab-sudjdp-3k-site2-rds-geo-tracking.c1wo4quemqwe.us-east-1.rds.amazonaws.com"
 
     # Gitlab RDS Settings
     postgres_external: true

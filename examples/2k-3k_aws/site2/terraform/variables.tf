@@ -1,9 +1,9 @@
 variable "prefix" {
-    default = "gitlab-sudjdp-3k-site2"
+    default = "jdpsite2"
 }
 
 variable "region" {
-    default = "us-east-1"
+    default = "us-west-2"
 }
 
 variable "ssh_public_key_file" {
@@ -16,9 +16,9 @@ variable "external_ip_allocation" {
 }
 
 variable "geo_site" {
-  default = "sudjdp-3k-geo-site2"
+  default = "jdpgeosite2"
 }
 
 variable "geo_deployment" {
-  default = "sudjdp-3k-geo-deployment"
+  default = "jdpgeo"
 }

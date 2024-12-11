@@ -1,5 +1,5 @@
 variable "prefix" {
-    default = "gitlab-sudjdp-3k"
+    default = "jdpsite1"
 }
 
 variable "region" {
@@ -16,9 +16,9 @@ variable "external_ip_allocation" {
 }
 
 variable "geo_site" {
-  default = "sudjdp-3k-geo-site1"
+  default = "jdpgeosite1"
 }
 
 variable "geo_deployment" {
-  default = "sudjdp-3k-geo-deployment"
+  default = "jdpgeo"
 }
