@@ -4,7 +4,9 @@ module "haproxy_external" {
   prefix          = var.prefix
   node_type       = "haproxy-external"
   node_count      = var.haproxy_external_node_count
-  additional_tags = var.additional_tags
+
+  # TODO: var.additional_labels is deprecated and will be removed in 4.x
+  custom_tags = merge(var.additional_tags, var.custom_tags, var.haproxy_external_custom_tags)
 
   size                   = var.haproxy_external_size
   source_image_reference = var.source_image_reference
@@ -36,7 +38,9 @@ module "haproxy_internal" {
   prefix          = var.prefix
   node_type       = "haproxy-internal"
   node_count      = var.haproxy_internal_node_count
-  additional_tags = var.additional_tags
+
+  # TODO: var.additional_labels is deprecated and will be removed in 4.x
+  custom_tags = merge(var.additional_tags, var.custom_tags, var.haproxy_internal_custom_tags)
 
   size                   = var.haproxy_internal_size
   source_image_reference = var.source_image_reference

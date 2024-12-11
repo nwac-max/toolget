@@ -4,7 +4,9 @@ module "gitlab_rails" {
   prefix          = var.prefix
   node_type       = "gitlab-rails"
   node_count      = var.gitlab_rails_node_count
-  additional_tags = var.additional_tags
+
+  # TODO: var.additional_labels is deprecated and will be removed in 4.x
+  custom_tags = merge(var.additional_tags, var.custom_tags, var.gitlab_rails_custom_tags)
 
   size                   = var.gitlab_rails_size
   source_image_reference = var.source_image_reference

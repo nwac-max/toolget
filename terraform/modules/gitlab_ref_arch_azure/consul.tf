@@ -4,7 +4,9 @@ module "consul" {
   prefix          = var.prefix
   node_type       = "consul"
   node_count      = var.consul_node_count
-  additional_tags = var.additional_tags
+
+  # TODO: var.additional_labels is deprecated and will be removed in 4.x
+  custom_tags = merge(var.additional_tags, var.custom_tags, var.consul_custom_tags)
 
   size                   = var.consul_size
   source_image_reference = var.source_image_reference
