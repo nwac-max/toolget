@@ -430,14 +430,6 @@ variable "monitor_custom_tags" {
   type    = map(string)
   default = {}
 }
-variable "object_storage_custom_tags" {
-  type    = map(string)
-  default = {}
-}
-variable "object_storage_buckets_custom_tags" {
-  type    = map(any)
-  default = {}
-}
 variable "opensearch_custom_tags" {
   type    = map(string)
   default = {}
