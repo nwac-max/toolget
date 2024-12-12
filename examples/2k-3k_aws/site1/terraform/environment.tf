@@ -28,7 +28,8 @@ module "gitlab_ref_arch_aws" {
     rds_postgres_instance_type= "t3.large"
     rds_postgres_password="Gitlabjdp3k"
     rds_postgres_backup_retention_period = 1
-    rds_postgres_read_replica_count = 1
+    #rds_postgres_read_replica_count = 1
+    #rds_postgres_read_replica_region="us-west-2"
   
     # gitaly
     gitaly_node_count = 3

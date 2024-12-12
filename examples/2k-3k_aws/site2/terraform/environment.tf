@@ -23,6 +23,12 @@ module "gitlab_ref_arch_aws" {
     #rds/postgres/geo tracking
     rds_geo_tracking_postgres_instance_type = "t3.large"
     rds_geo_tracking_postgres_password = "Gitlabjdp3k"  
+
+    # Postgres
+    rds_postgres_instance_type= "t3.large"
+    rds_postgres_password="Gitlabjdp3k"
+    rds_postgres_backup_retention_period = 1
+    rds_postgres_read_replica_count = 1    
 }
 
 output "gitlab_ref_arch_aws" {
