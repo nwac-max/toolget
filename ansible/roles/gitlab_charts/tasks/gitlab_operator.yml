@@ -22,7 +22,7 @@
       file:
         path: /tmp/cert-manager.yaml
         state: absent
-  when: external_url_ssl
+  # when: external_url_ssl #TODO remove this check??? 
   tags:
     - cert-manager
     - reconfigure
