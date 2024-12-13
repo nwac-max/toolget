@@ -140,4 +140,15 @@
   tags:
     - redeploy-secondary-charts
     - secondary
-  when: secondary_cloud_native_hybrid_geo
+  when:
+    - secondary_cloud_native_hybrid_geo
+    - gitlab_operator is not defined or not gitlab_operator
+
+- name: Redeploy GitLab CR for Cloud Native Hybrid environments with GitLab Operator
+  import_tasks: redeploy-secondary-operator.yml
+  tags:
+    - redeploy-secondary-operator
+    - secondary
+  when:
+    - secondary_cloud_native_hybrid_geo
+    - gitlab_operator is defined and gitlab_operator

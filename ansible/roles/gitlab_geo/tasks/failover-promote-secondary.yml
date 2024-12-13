@@ -46,7 +46,7 @@
       delegate_to: localhost
       run_once: true
       command: "helm repo update {{ gitlab_charts_repo_name }}"
-
+# TODO refactor operator
     - name: Failover Promote Secondary - Get GitLab Charts values
       become: false
       delegate_to: localhost
