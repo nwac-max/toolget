@@ -183,6 +183,15 @@
           until: result is success
           when: repo_file_download.changed or (not gitlab_repo_file.stat.exists)
 
+        # Ensure the correct permissions are applied to the GPG keyring downloaded by the install script
+        # On systems with a more stringent default umask, package installation can fail if the gpg
+        # keyring has the wrong permissions set
+        - name: Set permissions on GitLab gpg keyring
+          file:
+            path: '/usr/share/keyrings/gitlab_nightly-builds-archive-keyring.gpg'
+            mode: '644'
+          when: repo_file_download.changed or (not gitlab_repo_file.stat.exists)
+
         # Install GitLab Package via repo. State of latest means always run apt install
         # If gitlab_version is passed then this will always install that version
         - name: Install GitLab repo package (deb)
