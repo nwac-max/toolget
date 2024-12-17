@@ -187,9 +187,18 @@
         # On systems with a more stringent default umask, package installation can fail if the gpg
         # keyring has the wrong permissions set
         - name: Set permissions on GitLab gpg keyring
-          file:
-            path: '/usr/share/keyrings/gitlab_nightly-builds-archive-keyring.gpg'
-            mode: '644'
+          block:
+            - name: Find GitLab gpg keyring
+              find:
+                paths: '/usr/share/keyrings'
+                patterns: 'gitlab_*.gpg'
+                file_type: file
+              register: gpg_keyrings
+            - name: Set permissions
+              file:
+                path: '{{ item }}'
+                mode: '644'
+              with_items: '{{ gpg_keyrings.files }}'
           when: repo_file_download.changed or (not gitlab_repo_file.stat.exists)
 
         # Install GitLab Package via repo. State of latest means always run apt install
