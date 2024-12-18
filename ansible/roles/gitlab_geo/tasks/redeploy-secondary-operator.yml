@@ -90,8 +90,8 @@
           version: "{{ gitlab_charts_version }}"
           values: "{{ gitlab_charts_values }}"
 
-# To allow for the resource to be Ready before proceeding to Post Configure steps
-- name: Wait for GitLab resource to be Ready after install
+# To allow for the resource to be Ready before proceeding
+- name: Redeploy Secondary Operator - Wait for GitLab resource to be Ready after install
   become: false
   delegate_to: localhost
   run_once: true

@@ -238,7 +238,6 @@
   tags:
     - reconfigure
 
-#TODO this will fail on Secondary? need to ignore?
 # To allow for the resource to be Ready before proceeding to Post Configure steps
 - name: Wait for GitLab resource to be Ready after install
   block:
