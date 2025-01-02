@@ -28,14 +28,6 @@
     - reconfigure
     - prerequisite
 
-- name: Add Metrics server (Operator)
-  import_tasks: 'cloud_provider_prep/metrics-server.yml'
-  when: cloud_provider == 'gcp' # metrics-server installed in AWS as part of Cloud Provider prep tasks
-  tags:
-    - metrics-server
-    - reconfigure
-    - prerequisite
-
 - name: Fetch latest Operator and Chart version if configured
   block:
     - name: Get latest gitlab-operator details
