@@ -292,13 +292,12 @@ cloud_native_hybrid_monitoring_setup: false
 cloud_native_hybrid_cluster_autoscaler_setup: false
 
 # CNG
-gitlab_cloud_native_release_namespace: "{{ gitlab_operator_namespace if gitlab_operator else gitlab_charts_release_namespace }}"
+gitlab_cloud_native_release_namespace: "{{ gitlab_charts_release_namespace }}"
 
 # Charts Settings
 gitlab_charts_release_namespace: default
 
 # Operator Settings
-gitlab_operator_namespace: default
 gitlab_operator: false
 
 # Geo
