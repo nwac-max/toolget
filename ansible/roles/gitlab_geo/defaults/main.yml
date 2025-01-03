@@ -36,7 +36,7 @@ geo_primary_slot_name: "geo_secondary"
 
 gitlab_charts_repo_name: 'gitlab'
 gitlab_charts_repo_url: "https://charts.gitlab.io/"
-gitlab_charts_chart_ref: "{{ gitlab_charts_repo_name }}/gitlab"
+gitlab_charts_ref: "{{ gitlab_charts_repo_name }}/gitlab"
 gitlab_charts_show_values: false
 ### Default Replica / Pod counts as given by Reference Architectures, calculated by equivalent Linux Package (Omnibus) Gitaly CPU counts if available
 webservice_default_replica_counts:
