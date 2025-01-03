@@ -21,6 +21,7 @@ aws_eks_metrics_server_manifest_url: "https://github.com/kubernetes-sigs/metrics
 gitlab_charts_repo_name: 'gitlab'
 gitlab_charts_repo_url: "https://charts.gitlab.io/"
 gitlab_charts_ref: "{{ gitlab_charts_repo_name }}/gitlab"
+gitlab_charts_local_ref_setup: "{{ offline_setup or gitlab_charts_ref.endswith('.tgz') }}"
 
 gitlab_charts_show_values: false
 
