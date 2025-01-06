@@ -16,7 +16,23 @@
       kubernetes.core.k8s:
         state: present
         src: /tmp/cert-manager.yaml
-        namespace: "{{ gitlab_cloud_native_release_namespace }}"
+
+    - name: Wait for cert-manager deployment to be ready
+      kubernetes.core.k8s_info:
+        api_version: apps/v1
+        kind: Deployment
+        namespace: cert-manager
+        label_selectors:
+          - app.kubernetes.io/instance=cert-manager
+      register: cert_manager_deployment
+      until:
+        - cert_manager_deployment.resources is defined
+        - cert_manager_deployment.resources | length > 0
+        - cert_manager_deployment.resources[0].status is defined
+        - cert_manager_deployment.resources[0].status.availableReplicas is defined
+        - cert_manager_deployment.resources[0].status.availableReplicas == cert_manager_deployment.resources[0].status.replicas
+      retries: 30
+      delay: 10
 
     - name: Clean up cert-manager manifest
       file:
