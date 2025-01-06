@@ -552,6 +552,12 @@ nginx-ingress:
     config:
       use-forwarded-headers: true
 {% endif %}
+#TODO it updates promotions???
+{% if cloud_native_hybrid_geo and gitlab_operator %}
+  geo:
+    ingressClass:
+      enabled: true
+{% endif %}
 
 {% if external_url_ssl and external_ssl_source == 'letsencrypt' %}
 certmanager:
