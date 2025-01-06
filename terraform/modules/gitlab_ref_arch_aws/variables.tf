@@ -1921,6 +1921,10 @@ variable "eks_custom_tags" {
   type    = map(string)
   default = {}
 }
+variable "webservice_node_pool_custom_tags" {
+  type    = map(string)
+  default = {}
+}
 variable "sidekiq_node_pool_custom_tags" {
   type    = map(string)
   default = {}
@@ -1929,7 +1933,8 @@ variable "supporting_node_pool_custom_tags" {
   type    = map(string)
   default = {}
 }
-variable "webservice_node_pool_custom_tags" {
+## EXPERIMENTAL. Deploying Gitaly on Kubernetes is not supported in Production - https://gitlab.com/groups/gitlab-org/-/epics/6127
+variable "gitaly_node_pool_custom_tags" {
   type    = map(string)
   default = {}
 }

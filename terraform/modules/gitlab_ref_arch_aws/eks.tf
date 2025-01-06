@@ -514,19 +514,21 @@ resource "aws_launch_template" "gitlab_gitaly" {
   tag_specifications {
     resource_type = "instance"
 
+    ## TODO: additional_tags is deprecated and will be removed in 4.x
     tags = merge({
       Name               = "${var.prefix}-gitaly-node-pool"
       gitlab_node_prefix = var.prefix
       gitlab_node_type   = "gitlab-gitaly-node-pool"
-    }, var.additional_tags)
+    }, var.additional_tags, var.custom_tags, var.gitaly_node_pool_custom_tags)
   }
 
   tag_specifications {
     resource_type = "volume"
 
+    ## TODO: additional_tags is deprecated and will be removed in 4.x
     tags = merge({
       Name = "${var.prefix}-gitaly-pool-root"
-    }, var.additional_tags)
+    }, var.additional_tags, var.custom_tags, var.gitaly_node_pool_custom_tags)
   }
 
   update_default_version = true
@@ -564,13 +566,14 @@ resource "aws_eks_node_group" "gitlab_gitaly_pool" {
     workload = "gitaly"
   }
 
+  ## TODO: additional_tags is deprecated and will be removed in 4.x
   tags = merge({
     gitlab_node_prefix = var.prefix
     gitlab_node_type   = "gitlab-gitaly-node-pool"
 
     "k8s.io/cluster-autoscaler/${aws_eks_cluster.gitlab_cluster[0].name}" = "owned"
     "k8s.io/cluster-autoscaler/enabled"                                   = "true"
-  }, var.additional_tags)
+  }, var.additional_tags, var.custom_tags, var.gitaly_node_pool_custom_tags)
 
   # Ensure that IAM Role policies, Addons and NAT Gateways are created beforehand as required by Node Pool
   depends_on = [
