@@ -1290,7 +1290,7 @@ variable "rds_geo_tracking_postgres_instance_type" {
 }
 variable "rds_geo_tracking_postgres_port" {
   type    = number
-  default = 5431
+  default = 5432
 }
 variable "rds_geo_tracking_postgres_username" {
   type    = string
@@ -1846,3 +1846,21 @@ variable "default_kms_key_arn" {
   type        = string
   default     = null
 }
+
+## External Network LB
+variable "elb_external_create" {
+  type    = bool
+  default = false
+}
+
+##Internal Application LB
+variable "alb_internal_create" {
+  type    = bool
+  default = false
+}
+
+variable "alb_ssl_policy" {
+  type = string
+  default = ""
+}
+

@@ -16,19 +16,21 @@ module "gitlab_ref_arch_aws" {
     haproxy_external_instance_type = "c5.xlarge"
     haproxy_external_elastic_ip_allocation_ids = [var.external_ip_allocation]
 
-    #rails   
+    # rails   
     gitlab_rails_node_count = 1
     gitlab_rails_instance_type = "c5.2xlarge"
 
-    #rds/postgres/geo tracking
+    ############ RDS Postgres/geo tracking #############
     rds_geo_tracking_postgres_instance_type = "t3.large"
     rds_geo_tracking_postgres_password = "Gitlabjdp3k"  
+    #################################################
 
-    # Postgres
+    ########### RDS Postgres read replica ############
     rds_postgres_instance_type= "t3.large"
     rds_postgres_password="Gitlabjdp3k"
     rds_postgres_backup_retention_period = 1
     rds_postgres_read_replica_count = 1    
+    #############################################
 }
 
 output "gitlab_ref_arch_aws" {

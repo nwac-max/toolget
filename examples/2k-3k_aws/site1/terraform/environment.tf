@@ -12,44 +12,50 @@ module "gitlab_ref_arch_aws" {
     geo_deployment = var.geo_deployment
 
     # External load balancer node
-    haproxy_external_node_count = 1
-    haproxy_external_instance_type = "c5.xlarge"
-    haproxy_external_elastic_ip_allocation_ids = [var.external_ip_allocation]
+    #haproxy_external_node_count = 1
+    #haproxy_external_instance_type = "c5.xlarge"
+    #haproxy_external_elastic_ip_allocation_ids = [var.external_ip_allocation]
 
     # Internal Load balancer node
-    haproxy_internal_node_count = 1
-    haproxy_internal_instance_type = "c5.large"
+    #haproxy_internal_node_count = 1
+    #haproxy_internal_instance_type = "c5.large"
+
+    ######## AWS external network load balancer ####
+    elb_external_create = true
+
+    ######## AWS Internal Netwrok LB ##############
+    elb_internal_create = true
    
-    # Redis
-    redis_node_count = 1
-    redis_instance_type = "m5.large"
-   
-    # Postgres
-    rds_postgres_instance_type= "t3.large"
+    ################ Redis (elasticache) ###############
+    elasticache_redis_instance_type = "m5.2xlarge"
+    elasticache_redis_node_count = 1 
+    elasticache_redis_password = "Gitlabjdp3kGitlabjdp3k"
+       
+    ###### RDS GITLAB Postgres ##########
+    rds_postgres_instance_type= "m5.xlarge"
     rds_postgres_password="Gitlabjdp3k"
     rds_postgres_backup_retention_period = 1
-    #rds_postgres_read_replica_count = 1
-    #rds_postgres_read_replica_region="us-west-2"
-  
-    # gitaly
+ 
+    ############# gitaly ###############
     gitaly_node_count = 3
     gitaly_instance_type = "m5.xlarge"
-    
-    # praefect
+        
+    ############## praefect ############
     praefect_node_count = 3
     praefect_instance_type = "c5.large"
-
-    # praefect postgres
-    rds_praefect_postgres_instance_type="t3.large"
-    rds_praefect_postgres_password="Gitlabjdp3k"
     
-    #rails   
+    ########## RDS Praefect Postgres ############
+    rds_praefect_postgres_instance_type="m5.xlarge"
+    rds_praefect_postgres_password="Gitlabjdp3k"
+        
+    ############## rails ###############
     gitlab_rails_node_count = 2
     gitlab_rails_instance_type = "c5.2xlarge"
-        
-    #sidekiq
+            
+    ############## sidekiq ###############
     sidekiq_node_count = 1
     sidekiq_instance_type = "m5.xlarge"
+
 }
 
 output "gitlab_ref_arch_aws" {
