@@ -127,7 +127,7 @@ Running the zero downtime upgrade process with the Toolkit is done in the same w
 
 1. Add or update `gitlab_version` in your [`vars.yml`](environment_configure.md#environment-config-varsyml) to the GitLab version you are updating to. The Toolkit will target the latest version otherwise and this may be too high for a Zero Downtime upgrade.
 1. `cd` to the `ansible/` directory if not already there.
-1. Run `ansible-playbook` with the intended environment's inventory against the `zero-downtime-update.yml` playbook
+1. Run `ansible-playbook` with the intended environment's inventory against the `zero_downtime_update.yml` playbook
 
     `ansible-playbook -i environments/10k/inventory playbooks/zero_downtime_update.yml`
 
