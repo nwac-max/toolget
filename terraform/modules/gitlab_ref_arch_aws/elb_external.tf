@@ -43,8 +43,7 @@ resource "aws_lb" "gitlab_external" {
 
   name               = "${format("%.28s", var.prefix)}-ext-nlb"
   load_balancer_type = "network"
-  security_group = [ aws_security_group.elb_sg.id, aws_security_group.gitlab_internal_networking.id]
-
+  security_group = [aws_security_group.elb_sg.id, aws_security_group.gitlab_internal_networking.id]
   enable_cross_zone_load_balancing = true
 }
 
