@@ -348,7 +348,7 @@ While the Toolkit has primarily been designed to support Cloud Providers, there 
 
 Note the following before proceeding:
 
-- Your mileage may vary - Due to the sheer potential number of customizations this support is offered on a best effort basis.
+- Your milage may vary - Due to the sheer potential number of customizations this support is offered on a best effort basis.
 - Custom Server setups must follow the [requirements](../README.md#requirements).
 - Terraform support is not available. VMs and services must be provisioned separately.
 - [Object Storage](https://docs.gitlab.com/ee/administration/object_storage.html) config must be configured via [Custom Config](#custom-config) on any GitLab Rails or Sidekiq nodes as well as Helm Chart for Cloud Native Hybrid environments.
