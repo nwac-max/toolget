@@ -154,6 +154,13 @@
           aws_sa: "{{ aws_iam_arn_prefix }}:role/{{ prefix }}-eks-registry-role"
       when: cloud_provider == 'aws'
 
+- name: Lookup GitLab Operator values
+  set_fact:
+    gitlab_operator_values: "{{ lookup('template', 'templates/operator.yml.j2') | from_yaml }}"
+  tags:
+    - reconfigure
+    - kube-prometheus-stack
+
 - name: Check if custom GitLab Operator values are provided
   stat:
     path: "{{ gitlab_operator_custom_config_file }}"
@@ -218,7 +225,7 @@
     chart_ref: "{{ gitlab_charts_repo_name }}/gitlab-operator"
     chart_version: "{{ gitlab_operator_version | default('') }}"
     namespace: "{{ gitlab_cloud_native_release_namespace }}"
-    values_files: "{{ [gitlab_operator_custom_config_file] if custom_operator_config_file.stat.exists else omit }}"
+    values: "{{ gitlab_operator_values }}"
   tags:
     - reconfigure
 
