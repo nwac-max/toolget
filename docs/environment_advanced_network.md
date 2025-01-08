@@ -423,7 +423,7 @@ When `offline_setup` is configured the Toolkit will not attempt to do this. As s
 
 By default, the Toolkit will deploy the latest [GitLab Chart](https://gitlab.com/gitlab-org/charts/gitlab) via [the official repo](https://charts.gitlab.io/).
 
-When `offline_setup` is configured the Toolkit will not attempt to do this. As such, you should first prepare your Ansible control node to have a GitLab Charts repository with the up-to-date data. Then configure the Toolkit to specify the `gitlab_charts_ref` with the Helm chart reference for GitLab available in your Ansible control node local repository.
+When `offline_setup` is enabled, the Toolkit won't automatically fetch the GitLab Charts repository. As such, you should first prepare your Ansible control node to have a GitLab Charts reference with the up-to-date data. Once prepared, configure the Toolkit by setting `gitlab_charts_ref` to the appropriate Helm chart [reference](https://docs.ansible.com/ansible/latest/collections/kubernetes/core/helm_module.html#parameter-chart_ref). The `gitlab_charts_ref` value should be either a local path on your Ansible control node to the packaged chart file (`.tgz`) or a URL pointing to the packaged chart file available from your Ansible control node.
 
 ### Version Check and Service Ping
 
