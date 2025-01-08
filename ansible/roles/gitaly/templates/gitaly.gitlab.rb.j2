@@ -99,14 +99,37 @@ gitaly['prometheus_listen_addr'] = "0.0.0.0:9236"
 {% if 'praefect' in groups %}
 gitaly['auth_token'] = '{{ praefect_internal_token }}'
 
+{% if gitlab_version == '' or gitlab_version is version('17.8', '>=') %}
+
+gitaly['configuration']['storage'] = {
+  "{{ gitaly_node }}" => {
+    "path" => "{{ gitaly_cluster_storage_path }}"
+  }
+}
+
+{% else %}
+
 git_data_dirs({
   "{{ gitaly_node }}" => {
     "path" => "{{ gitaly_cluster_storage_path }}"
   }
 })
 
+{% endif %}
+
 {% else %}
 gitaly['auth_token'] = '{{ gitaly_token }}'
+
+{% if gitlab_version == '' or gitlab_version is version('17.8', '>=') %}
+
+gitaly['configuration']['storage'] = {
+{% if 'gitaly_primary' in group_names %}
+  "default" => { "path" => "{{ gitaly_sharded_storage_path }}/default" },
+{% endif %}
+  "storage{{ gitaly_number }}" => { 'path' => "{{ gitaly_sharded_storage_path }}/storage{{ gitaly_number }}" },
+}
+
+{% else %}
 
 git_data_dirs({
 {% if 'gitaly_primary' in group_names %}
@@ -114,8 +137,9 @@ git_data_dirs({
 {% endif %}
   "storage{{ gitaly_number }}" => { 'path' => "{{ gitaly_sharded_storage_path }}/storage{{ gitaly_number }}" },
 })
-{% endif %}
 
+{% endif %}
+{% endif %}
 {% endif %}
 
 custom_confs = Dir.glob(File.join("/etc/gitlab/", "gitlab.{gitaly,common}.*.rb"))
