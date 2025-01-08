@@ -116,14 +116,14 @@
   kubernetes.core.helm_repository:
     name: "{{ gitlab_charts_repo_name }}"
     repo_url: "{{ gitlab_charts_repo_url }}"
-  when: not gitlab_charts_local_ref_setup
+  when: not gitlab_charts_direct_install
   tags:
     - reconfigure
     - charts
 
 - name: Update GitLab Charts repo
   command: "helm repo update {{ gitlab_charts_repo_name }}"
-  when: not gitlab_charts_local_ref_setup
+  when: not gitlab_charts_direct_install
   tags:
     - reconfigure
     - charts
@@ -149,7 +149,7 @@
         msg: "Charts version for {{ gitlab_version }} is {{ gitlab_charts_version }}"
   when:
     - gitlab_version != ""
-    - not gitlab_charts_local_ref_setup
+    - not gitlab_charts_direct_install
   tags:
     - reconfigure
     - charts

@@ -55,7 +55,7 @@
   become: false
   delegate_to: localhost
   run_once: true
-  when: not gitlab_charts_local_ref_setup
+  when: not gitlab_charts_direct_install
   kubernetes.core.helm_repository:
     name: "{{ gitlab_charts_repo_name }}"
     repo_url: "{{ gitlab_charts_repo_url }}"
@@ -81,7 +81,7 @@
   when:
     - gitlab_charts_version is not defined
     - gitlab_version != ""
-    - not gitlab_charts_local_ref_setup
+    - not gitlab_charts_direct_install
 
 - name: Redeploy Secondary Charts - Install GitLab Charts for Cloud Native Hybrid environments
   become: false
