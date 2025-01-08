@@ -43,7 +43,8 @@ resource "aws_lb" "gitlab_external" {
 
   name               = "${format("%.28s", var.prefix)}-ext-nlb"
   load_balancer_type = "network"
-  security_group = [aws_security_group.elb_sg.id, aws_security_group.gitlab_internal_networking.id]
+  subnets            = ["subnet-0fa5b7d238d6ce123","subnet-079a39fac476c10f0"]  
+  security_groups = [aws_security_group.elb_sg.id, aws_security_group.gitlab_internal_networking.id]
   enable_cross_zone_load_balancing = true
 }
 
@@ -88,47 +89,47 @@ resource "aws_lb_listener" "nlb-listener-http" {
   }
 }
 
-##GitLab Rails HTTPs
-resource "aws_lb_target_group" "https_ext_gitlab" {
-  count = var.elb_external_create && var.gitlab_rails_node_count > 0 ? 1 : 0
-  name     = "${format("%.15s", var.prefix)}-ext-gitlab-rails"
-  port     = 443
-  protocol = "TCP"
- #  target_type = "alb" # Uncomment to connect to Application LB
- # vpc_id   = coalesce(local.vpc_id, local.default_vpc_id)
-  vpc_id   = coalesce(var.vpc_id)
+# ##GitLab Rails HTTPs
+# resource "aws_lb_target_group" "https_ext_gitlab" {
+#   count = var.elb_external_create && var.gitlab_rails_node_count > 0 ? 1 : 0
+#   name     = "${format("%.15s", var.prefix)}-ext-gitlab-rails"
+#   port     = 443
+#   protocol = "TCP"
+#  #  target_type = "alb" # Uncomment to connect to Application LB
+#  # vpc_id   = coalesce(local.vpc_id, local.default_vpc_id)
+#   vpc_id   = coalesce(var.vpc_id)
 
-  health_check {
-    enabled = true
-    protocol = "HTTPS"
-    interval            = 10
-    healthy_threshold   = 2
-    unhealthy_threshold = 2
-  }
-}
+#   health_check {
+#     enabled = true
+#     protocol = "HTTPS"
+#     interval            = 10
+#     healthy_threshold   = 2
+#     unhealthy_threshold = 2
+#   }
+# }
 
-resource "aws_lb_target_group_attachment" "https_ext_gitlab_rails" {
-  count = var.elb_external_create ? var.gitlab_rails_node_count : 0
-  target_group_arn = aws_lb_target_group.https_ext_gitlab[0].arn
-  target_id        = module.gitlab_rails.instance_ids[count.index]
-# Uncomment below commands to connect to Internal ALB at port 443
-#  target_id        = aws_lb.gitlab_frontend.arn 
-  port             = 443
-}
+# resource "aws_lb_target_group_attachment" "https_ext_gitlab_rails" {
+#   count = var.elb_external_create ? var.gitlab_rails_node_count : 0
+#   target_group_arn = aws_lb_target_group.https_ext_gitlab[0].arn
+#   target_id        = module.gitlab_rails.instance_ids[count.index]
+# # Uncomment below commands to connect to Internal ALB at port 443
+# #  target_id        = aws_lb.gitlab_frontend.arn 
+#   port             = 443
+# }
 
-resource "aws_lb_listener" "nlb-listener-https" {
-  count = var.elb_external_create && var.gitlab_rails_node_count > 0 ? 1 : 0
+# resource "aws_lb_listener" "nlb-listener-https" {
+#   count = var.elb_external_create && var.gitlab_rails_node_count > 0 ? 1 : 0
 
-  load_balancer_arn = aws_lb.gitlab_external[0].arn
-  port              = 443
-  protocol          = "TCP"
-  ssl_policy        = var.alb_ssl_policy
-  certificate_arn   = aws_acm_certificate.cert.arn
-  default_action {
-    type             = "forward"
-    target_group_arn = aws_lb_target_group.https_ext_gitlab[0].arn
-  }
-}
+#   load_balancer_arn = aws_lb.gitlab_external[0].arn
+#   port              = 443
+#   protocol          = "TCP"
+#   ssl_policy        = var.alb_ssl_policy
+#   certificate_arn   = aws_acm_certificate.cert.arn
+#   default_action {
+#     type             = "forward"
+#     target_group_arn = aws_lb_target_group.https_ext_gitlab[0].arn
+#   }
+# }
 
 ##GitLab Rails Ssh
 resource "aws_lb_target_group" "ssh_ext_gitlab" {

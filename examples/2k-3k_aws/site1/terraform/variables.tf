@@ -23,36 +23,6 @@ variable "geo_deployment" {
   default = "jdpgeo"
 }
 
-variable "rds_praefect_postgres_allocated_storage" {
-  type    = number
-  default = 300
-}
-variable "rds_praefect_postgres_max_allocated_storage" {
-  type    = number
-  default = 1000
-}
-
-variable "rds_postgres_allocated_storage" {
-  type    = number
-  default = 300
-}
-variable "rds_postgres_max_allocated_storage" {
-  type    = number
-  default = 1000
-}
-
-## External Network LB
-variable "elb_external_create" {
-  type    = bool
-  default = false
-}
-
-##Internal Application LB
-variable "alb_internal_create" {
-  type    = bool
-  default = false
-}
-
 variable "alb_ssl_policy" {
   type = string
   default = "ELBSecurityPolicy-TLS13-1-2-2021-06"

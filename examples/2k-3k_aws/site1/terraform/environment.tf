@@ -35,6 +35,7 @@ module "gitlab_ref_arch_aws" {
     rds_postgres_instance_type= "m5.xlarge"
     rds_postgres_password="Gitlabjdp3k"
     rds_postgres_backup_retention_period = 1
+    rds_postgres_allocated_storage=300
  
     ############# gitaly ###############
     gitaly_node_count = 3
@@ -47,6 +48,7 @@ module "gitlab_ref_arch_aws" {
     ########## RDS Praefect Postgres ############
     rds_praefect_postgres_instance_type="m5.xlarge"
     rds_praefect_postgres_password="Gitlabjdp3k"
+    rds_praefect_postgres_allocated_storage=300
         
     ############## rails ###############
     gitlab_rails_node_count = 2
