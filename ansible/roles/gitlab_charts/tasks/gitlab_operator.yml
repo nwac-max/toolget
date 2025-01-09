@@ -156,7 +156,7 @@
 
 - name: Lookup GitLab Operator values
   set_fact:
-    gitlab_operator_values: "{{ lookup('template', 'templates/operator.yml.j2') | from_yaml }}"
+    gitlab_operator_values: "{{ lookup('template', 'templates/operator.yml.j2') | from_yaml | default({}, true) }}"
   tags:
     - reconfigure
     - kube-prometheus-stack
@@ -225,7 +225,7 @@
     chart_ref: "{{ gitlab_charts_repo_name }}/gitlab-operator"
     chart_version: "{{ gitlab_operator_version | default('') }}"
     namespace: "{{ gitlab_cloud_native_release_namespace }}"
-    values: "{{ gitlab_operator_values }}"
+    values: "{{ gitlab_operator_values if gitlab_operator_values else omit }}"
   tags:
     - reconfigure
 
