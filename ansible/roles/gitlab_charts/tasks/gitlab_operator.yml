@@ -266,5 +266,7 @@
     - name: Fail with custom message
       fail:
         msg: "GitLab resource did not become Ready within the expected time. Current status: {{ gitlab_resource.resources[0].status.phase | default('Unknown') }}"
+  # Ignore deployment status for Secondary - it requires tracking database which is configured at Geo playbook
+  when: cloud_native_hybrid_geo_role != 'secondary'
   tags:
     - reconfigure
