@@ -542,9 +542,9 @@ Next are sections covering various aspects for handling the charts from Install 
 The Toolkit can install the Helm Charts via several different methods depending on your requirements or preferences as follows:
 
 - Helm Chart repository - Where the Charts are retrieved from a Helm Charts repository server, either via the official GitLab server (`charts.gitlab.io`) or a custom one.
-- Direct package - Where the Charts are installed directly via a package in the `.tgz format`.
+- Direct package - Where the Charts are installed directly via a package in the `.tgz` format.
 
-The following settings are available in the Toolkit to configure what above method to use:
+The following settings are available in the Toolkit to configure the preferred installation method:
 
 Helm Chart repository:
 
