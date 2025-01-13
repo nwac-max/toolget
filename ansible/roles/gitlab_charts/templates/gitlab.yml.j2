@@ -528,10 +528,7 @@ nginx-ingress-geo:
 
 nginx-ingress:
   controller:
-{% if gitlab_operator is not defined or not gitlab_operator %}
-# GitLab Operator doesn't work with DaemonSet in nginx-ingress - https://gitlab.com/gitlab-org/cloud-native/gitlab-operator/-/issues/1734
     kind: DaemonSet
-{% endif %}
     nodeSelector:
       workload: webservice
     scope:
