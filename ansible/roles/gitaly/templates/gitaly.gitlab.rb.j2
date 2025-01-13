@@ -99,20 +99,14 @@ gitaly['prometheus_listen_addr'] = "0.0.0.0:9236"
 {% if 'praefect' in groups %}
 gitaly['auth_token'] = '{{ praefect_internal_token }}'
 
-{% if gitlab_version != '' and gitlab_version is version('17.7', '<=') %}
-
 git_data_dirs({
   "{{ gitaly_node }}" => {
     "path" => "{{ gitaly_cluster_storage_path }}"
   }
 })
 
-{% endif %}
-
 {% else %}
 gitaly['auth_token'] = '{{ gitaly_token }}'
-
-{% if gitlab_version != '' and gitlab_version is version('17.7', '<=') %}
 
 git_data_dirs({
 {% if 'gitaly_primary' in group_names %}
@@ -121,7 +115,6 @@ git_data_dirs({
   "storage{{ gitaly_number }}" => { 'path' => "{{ gitaly_sharded_storage_path }}/storage{{ gitaly_number }}" },
 })
 
-{% endif %}
 {% endif %}
 {% endif %}
 
