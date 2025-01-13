@@ -201,14 +201,14 @@
 
 - name: Install GitLab Charts
   import_tasks: 'gitlab_charts.yml'
-  when: gitlab_operator is not defined or not gitlab_operator
+  when: not gitlab_operator
   tags:
     - reconfigure
     - charts
 
 - name: Install GitLab Operator
   import_tasks: 'gitlab_operator.yml'
-  when: gitlab_operator is defined and gitlab_operator
+  when: gitlab_operator
   tags:
     - reconfigure
     - operator

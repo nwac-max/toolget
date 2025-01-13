@@ -239,6 +239,6 @@
         chart_version: "{{ gitlab_charts_version | default(None) }}"
         release_namespace: "{{ gitlab_cloud_native_release_namespace }}"
         values: "{{ gitlab_charts_values }}"
-      when: gitlab_operator is not defined or not gitlab_operator
+      when: not gitlab_operator
   when:
     - kube_prometheus_stack_charts_existing_app_version is not defined

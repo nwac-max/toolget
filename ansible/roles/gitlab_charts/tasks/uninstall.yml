@@ -8,7 +8,7 @@
     release_namespace: "{{ gitlab_cloud_native_release_namespace }}"
     state: absent
     wait: true
-  when: gitlab_operator is not defined or not gitlab_operator
+  when: not gitlab_operator
 
 - name: Uninstall GitLab Operator
   block:
