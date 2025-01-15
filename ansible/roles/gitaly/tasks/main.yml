@@ -100,7 +100,6 @@
     group: git
   when:
     - gitaly_cluster_storage_path != "/var/opt/gitlab/git-data"
-    - "'gitaly' in group_names"
     - "'praefect' in groups"
   tags: reconfigure
 
