@@ -91,7 +91,7 @@
     - reconfigure
     - restart
 
-- name: Create custom Gitaly Cluster storage path if configured
+- name: Create custom Gitaly Cluster directory if configured
   file:
     path: "{{ gitaly_cluster_storage_path }}/repositories"
     state: directory
