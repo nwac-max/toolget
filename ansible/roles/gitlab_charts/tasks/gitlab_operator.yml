@@ -159,7 +159,6 @@
     gitlab_operator_values: "{{ lookup('template', 'templates/operator.yml.j2') | from_yaml | default({}, true) }}"
   tags:
     - reconfigure
-    - kube-prometheus-stack
 
 - name: Check if custom GitLab Operator values are provided
   stat:
@@ -167,7 +166,6 @@
   register: custom_operator_config_file
   tags:
     - reconfigure
-    - kube-prometheus-stack
 
 - name: Merge in custom GitLab Operator values if provided
   set_fact:
@@ -175,7 +173,6 @@
   when: custom_config_file.stat.exists
   tags:
     - reconfigure
-    - kube-prometheus-stack
 
 - name: Install GitLab Operator
   kubernetes.core.helm:
