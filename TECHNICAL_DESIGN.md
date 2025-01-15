@@ -251,7 +251,7 @@ Refer to the below for what each status means for a Toolkit feature:
 - Are supported on a commercially-reasonable effort basis, but with the expectation that issues require extra time and assistance from development to troubleshoot.
 - Might be unstable.
 - Have configuration and dependencies that are unlikely to change.
-- Have features and functions that are unlikely to change. However, breaking changes can occur outside of major - releases or with less notice than for generally available features.
+- Have features and functions that are unlikely to change. However, breaking changes can occur outside of major releases or with less notice than for generally available features.
 - Have a low risk of data loss.
 - Have a user experience that is complete or near completion.
 
