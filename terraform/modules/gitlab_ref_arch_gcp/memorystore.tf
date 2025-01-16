@@ -6,7 +6,7 @@ resource "google_redis_instance" "gitlab_redis" {
   tier           = var.memorystore_redis_node_count > 1 ? "STANDARD_HA" : "BASIC"
   memory_size_gb = var.memorystore_redis_memory_size_gb
 
-  auth_enabled            = true
+  auth_enabled            = var.memorystore_redis_auth_enabled
   transit_encryption_mode = var.memorystore_redis_transit_encryption_mode
   customer_managed_key    = var.memorystore_redis_customer_managed_key
   authorized_network      = local.create_network ? google_compute_network.gitlab_vpc[0].self_link : data.google_compute_network.gitlab_network[0].self_link
@@ -66,6 +66,7 @@ output "memorystore_redis_connection" {
 locals {
   ## Use default values if specifics aren't specfied
   memorystore_redis_cache_version                              = coalesce(var.memorystore_redis_cache_version, var.memorystore_redis_version)
+  memorystore_redis_cache_auth_enabled                         = coalesce(var.memorystore_redis_cache_auth_enabled, var.memorystore_redis_auth_enabled)
   memorystore_redis_cache_transit_encryption_mode              = coalesce(var.memorystore_redis_cache_transit_encryption_mode, var.memorystore_redis_transit_encryption_mode)
   memorystore_redis_cache_customer_managed_key                 = var.memorystore_redis_cache_customer_managed_key != null ? var.memorystore_redis_cache_customer_managed_key : var.memorystore_redis_customer_managed_key
   memorystore_redis_cache_weekly_maintenance_window_day        = var.memorystore_redis_cache_weekly_maintenance_window_day != null ? var.memorystore_redis_cache_weekly_maintenance_window_day : var.memorystore_redis_weekly_maintenance_window_day
@@ -80,7 +81,7 @@ resource "google_redis_instance" "gitlab_redis_cache" {
   tier           = var.memorystore_redis_cache_node_count > 1 ? "STANDARD_HA" : "BASIC"
   memory_size_gb = var.memorystore_redis_cache_memory_size_gb
 
-  auth_enabled            = true
+  auth_enabled            = local.memorystore_redis_cache_auth_enabled
   transit_encryption_mode = local.memorystore_redis_cache_transit_encryption_mode
   customer_managed_key    = local.memorystore_redis_cache_customer_managed_key
   authorized_network      = local.create_network ? google_compute_network.gitlab_vpc[0].self_link : data.google_compute_network.gitlab_network[0].self_link
@@ -139,6 +140,7 @@ output "memorystore_redis_cache_connection" {
 locals {
   ## Use default values if specifics aren't specfied
   memorystore_redis_persistent_version                              = coalesce(var.memorystore_redis_persistent_version, var.memorystore_redis_version)
+  memorystore_redis_persistent_auth_enabled                         = coalesce(var.memorystore_redis_persistent_auth_enabled, var.memorystore_redis_auth_enabled)
   memorystore_redis_persistent_transit_encryption_mode              = coalesce(var.memorystore_redis_persistent_transit_encryption_mode, var.memorystore_redis_transit_encryption_mode)
   memorystore_redis_persistent_customer_managed_key                 = var.memorystore_redis_persistent_customer_managed_key != null ? var.memorystore_redis_persistent_customer_managed_key : var.memorystore_redis_customer_managed_key
   memorystore_redis_persistent_weekly_maintenance_window_day        = var.memorystore_redis_persistent_weekly_maintenance_window_day != null ? var.memorystore_redis_persistent_weekly_maintenance_window_day : var.memorystore_redis_weekly_maintenance_window_day
@@ -153,7 +155,7 @@ resource "google_redis_instance" "gitlab_redis_persistent" {
   tier           = var.memorystore_redis_persistent_node_count > 1 ? "STANDARD_HA" : "BASIC"
   memory_size_gb = var.memorystore_redis_persistent_memory_size_gb
 
-  auth_enabled            = true
+  auth_enabled            = local.memorystore_redis_persistent_auth_enabled
   transit_encryption_mode = local.memorystore_redis_persistent_transit_encryption_mode
   customer_managed_key    = local.memorystore_redis_persistent_customer_managed_key
   authorized_network      = local.create_network ? google_compute_network.gitlab_vpc[0].self_link : data.google_compute_network.gitlab_network[0].self_link

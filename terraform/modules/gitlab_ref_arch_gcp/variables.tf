@@ -950,6 +950,10 @@ variable "memorystore_redis_version" {
   type    = string
   default = "REDIS_7_0"
 }
+variable "memorystore_redis_auth_enabled" {
+  type    = bool
+  default = true
+}
 variable "memorystore_redis_transit_encryption_mode" {
   type    = string
   default = "DISABLED"
@@ -985,6 +989,10 @@ variable "memorystore_redis_cache_version" {
   type    = string
   default = null
 }
+variable "memorystore_redis_cache_auth_enabled" {
+  type    = bool
+  default = true
+}
 variable "memorystore_redis_cache_transit_encryption_mode" {
   type    = string
   default = null
@@ -1019,6 +1027,10 @@ variable "memorystore_redis_persistent_memory_size_gb" {
 variable "memorystore_redis_persistent_version" {
   type    = string
   default = null
+}
+variable "memorystore_redis_persistent_auth_enabled" {
+  type    = bool
+  default = true
 }
 variable "memorystore_redis_persistent_transit_encryption_mode" {
   type    = string
