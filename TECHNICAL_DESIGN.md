@@ -243,11 +243,14 @@ In some cases features may be added to the Toolkit under a Beta or Experimental 
 
 It should be noted that the statuses stated here are specific to the Toolkit and features in GitLab with the same [status](https://docs.gitlab.com/ee/policy/development_stages_support.html) don't automatically qualify for Toolkit addition accordingly.
 
-Refer to the below for what each status means for a Toolkit feature:
+Refer to the below for what each status means for a Toolkit feature and how they are marked:
 
 **Beta**
 
+Beta features will be called out clearly in code and / or documentation and are subject to the following:
+
 - Not recommended for production use.
+- May or may not have documentation present.
 - Are supported on a commercially-reasonable effort basis, but with the expectation that issues require extra time and assistance from development to troubleshoot.
 - Might be unstable.
 - Have configuration and dependencies that are unlikely to change.
@@ -257,7 +260,9 @@ Refer to the below for what each status means for a Toolkit feature:
 
 **Experimental**
 
-- Is not ready for production use.
+Experimental features will be called out clearly in code and are subject to the following:
+
+- Are not ready for production use.
 - Has no support available.
 - Could be removed at any time.
 - Might have a risk of data loss.
