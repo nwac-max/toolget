@@ -42,7 +42,7 @@ variable "service_account_user_members" {
   default = []
 }
 variable "setup_default_service_account_user_member" {
-  description = "Sets whether the identity running Terraform is configured with the default Service Account Member User permission on each created Service Account. If disabled, service_account_user_members must be configured with identity running Terraform else builds will fail."
+  description = "Sets whether the identity running Terraform is configured with the default Service Account Member User permission on each created Service Account. If not enabled, service_account_user_members must be configured with identity running Terraform else builds will fail."
 
   type    = bool
   default = false

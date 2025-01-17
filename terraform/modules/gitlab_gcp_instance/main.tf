@@ -104,13 +104,16 @@ module "google_service_account" {
   source = "../gitlab_gcp_service_account"
   count  = min(var.node_count, 1)
 
+  # Create
   account_id   = "${var.service_account_prefix}-${var.node_type}"
   display_name = local.name_prefix
 
   service_account_profiles                  = var.service_account_profiles
   setup_default_service_account_user_member = length(var.service_account_user_members) == 0 ? true : false
   service_account_user_members              = var.service_account_user_members
-  custom_service_account_email              = var.custom_service_account_email
+
+  # Custom
+  custom_service_account_email = var.custom_service_account_email
 }
 
 ## Data Disks
