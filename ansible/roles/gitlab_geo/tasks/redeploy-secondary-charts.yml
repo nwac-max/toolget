@@ -51,7 +51,7 @@
         # The 'values' key conflicts with the dict.values() method, so we need to extract it explicitly
         gitlab_values: "{{ gitlab_cr_info.resources[0].spec.chart | dict2items | selectattr('key', 'eq', 'values') | map(attribute='value') | first }}"
         gitlab_charts_version: "{{ gitlab_cr_info.resources[0].spec.chart.version }}"
-  when:  gitlab_operator
+  when: gitlab_operator
 
 - name: Redeploy Secondary Cloud Native deployment - Update Geo Role from primary to secondary
   become: false

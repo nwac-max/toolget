@@ -49,23 +49,23 @@
 
     - name: Failover Promote Secondary - GitLab Chart values preparation
       block:
-      - name: Failover Promote Secondary - Get GitLab Charts values
-        become: false
-        delegate_to: localhost
-        run_once: true
-        kubernetes.core.helm_info:
-          name: gitlab
-          release_namespace: "{{ gitlab_cloud_native_release_namespace }}"
-        register: gitlab_info
+        - name: Failover Promote Secondary - Get GitLab Charts values
+          become: false
+          delegate_to: localhost
+          run_once: true
+          kubernetes.core.helm_info:
+            name: gitlab
+            release_namespace: "{{ gitlab_cloud_native_release_namespace }}"
+          register: gitlab_info
 
-      - name: Failover Promote Secondary - Set gitlab_values
-        become: false
-        delegate_to: localhost
-        run_once: true
-        set_fact:
-          gitlab_values: "{{ item.value }}"
-        loop: "{{ lookup('dict', gitlab_info.status) }}"
-        when: "'values' in item.key"
+        - name: Failover Promote Secondary - Set gitlab_values
+          become: false
+          delegate_to: localhost
+          run_once: true
+          set_fact:
+            gitlab_values: "{{ item.value }}"
+          loop: "{{ lookup('dict', gitlab_info.status) }}"
+          when: "'values' in item.key"
       when: not gitlab_operator
 
     - name: Failover Promote Secondary - GitLab Operator values preparation
