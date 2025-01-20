@@ -172,7 +172,7 @@
   tags:
     - reconfigure
 
-- name: Deploy a GitLab instance using GitLab CR
+- name: Deploy a GitLab instance via a GitLab custom resource (CR)
   k8s:
     state: present
     definition:
