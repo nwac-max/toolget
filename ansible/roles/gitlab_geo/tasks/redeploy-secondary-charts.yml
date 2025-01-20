@@ -143,7 +143,7 @@
       run_once: true
       command: "helm repo update gitlab-operator"
 
-    - name: Redeploy Secondary Operator - Deploy a GitLab instance using GitLab CR
+    - name: Redeploy Secondary Operator - Deploy a GitLab instance via a GitLab custom resource (CR)
       become: false
       delegate_to: localhost
       run_once: true
