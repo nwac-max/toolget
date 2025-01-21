@@ -189,20 +189,30 @@ gitlab_rails['monitoring_whitelist'] = [
 ### Combined Queues
 gitlab_rails['redis_host'] = '{{ redis_host }}'
 gitlab_rails['redis_port'] = '{{ redis_port }}'
-gitlab_rails['redis_password'] = '{{ redis_password }}'
 gitlab_rails['redis_ssl'] = {{ redis_external_ssl | lower }}
 gitlab_rails['redis_enable_client'] = {{ redis_external_enable_client | lower }}
+
+{% if redis_password is defined %}
+gitlab_rails['redis_password'] = '{{ redis_password }}'
+{% endif %}
 
 {% elif redis_cache_external and redis_persistent_external %}
 ### Separate Queues
 #### Default
 gitlab_rails['redis_host'] = '{{ redis_persistent_host }}'
 gitlab_rails['redis_port'] = '{{ redis_persistent_port }}'
-gitlab_rails['redis_password'] = '{{ redis_persistent_password }}'
 gitlab_rails['redis_ssl'] = {{ redis_persistent_external_ssl | lower }}
 
+{% if redis_persistent_password is defined %}
+gitlab_rails['redis_password'] = '{{ redis_persistent_password }}'
+{% endif %}
+
 #### Cache
+{% if redis_cache_password is defined %}
 gitlab_rails['redis_cache_instance'] = '{{ "rediss" if redis_cache_external_ssl else "redis" }}://:{{ redis_cache_password}}@{{ redis_cache_host }}:{{ redis_cache_port }}'
+{% else %}
+gitlab_rails['redis_cache_instance'] = '{{ "rediss" if redis_cache_external_ssl else "redis" }}://{{ redis_cache_host }}:{{ redis_cache_port }}'
+{% endif %}
 
 {% elif 'redis' in groups %}
 ## Redis Omnibus - Separate Node(s)
