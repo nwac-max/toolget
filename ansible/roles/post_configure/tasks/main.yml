@@ -35,6 +35,8 @@
         kind: Pod
         label_selectors:
           - app=toolbox
+        field_selectors:
+          - status.phase=Running
       register: toolbox_pod_list
 
     - name: Save Toolbox pod name
