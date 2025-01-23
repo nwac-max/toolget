@@ -756,12 +756,17 @@ variable "eks_access_config_iam_arns" {
   type    = list(string)
   default = []
 }
+variable "eks_subnet_ids" {
+  description = "List of existing subnet IDs in VPC to be used by the EKS Cluster"
+  type        = list(string)
+  default     = null
+}
 variable "eks_default_disk_kms_key_arn" {
   type    = string
   default = null
 }
 
-## Node Group AMI
+## Node Group
 variable "eks_node_group_ami_type" {
   description = "Optimised AMI type to use based on machine spec. Can be one of 'AL2_x86_64', 'AL2_ARM_64', 'AL2023_x86_64_STANDARD' or 'AL2023_ARM_64_STANDARD'. Will default to AWS x86 default for EKS version. Ignored if eks_node_group_custom_ami_id is set. For more information visit https://docs.aws.amazon.com/eks/latest/APIReference/API_Nodegroup.html#AmazonEKS-Type-Nodegroup-amiType"
   type        = string
@@ -784,6 +789,12 @@ variable "eks_node_group_custom_ami_userdata_type" {
   description = "Userdata type to use for given eks_node_group_custom_ami_id. Can be either 'bootstrap' or 'nodeadm' (AL2023). For more information visit https://docs.aws.amazon.com/eks/latest/userguide/launch-templates.html#launch-template-user-data"
   type        = string
   default     = "bootstrap"
+}
+
+variable "eks_node_group_subnet_ids" {
+  description = "List of existing subnet IDs in VPC to be used by the EKS Node Groups"
+  type        = list(string)
+  default     = null
 }
 
 ## Addons Versions
@@ -963,6 +974,11 @@ variable "rds_postgres_default_subnet_count" {
   type    = number
   default = 2
 }
+variable "rds_postgres_subnet_ids" {
+  description = "List of existing subnet IDs in VPC to be used by RDS instance"
+  type        = list(string)
+  default     = null
+}
 variable "rds_postgres_iops" {
   type    = number
   default = null
@@ -989,7 +1005,7 @@ variable "rds_postgres_backup_window" {
 }
 variable "rds_postgres_delete_automated_backups" {
   type    = bool
-  default = true
+  default = null
 }
 variable "rds_postgres_maintenance_window" {
   type    = string
@@ -1005,8 +1021,13 @@ variable "rds_postgres_iam_database_authentication_enabled" {
 }
 variable "rds_postgres_params" {
   description = "Additional RDS parameter group settings"
-  type        = map(any)
+  type        = any
   default     = {}
+}
+variable "rds_postgres_create_timeout" {
+  description = "How long to wait for the create to finish before timing out"
+  type        = string
+  default     = "2h"
 }
 variable "rds_postgres_create_timeout" {
   description = "How long to wait for the create to finish before timing out"
@@ -1025,6 +1046,11 @@ variable "rds_postgres_read_replica_port" {
 variable "rds_postgres_read_replica_multi_az" {
   type    = bool
   default = false
+}
+variable "rds_postgres_read_replica_create_timeout" {
+  description = "How long to wait for the create to finish before timing out"
+  type        = string
+  default     = "2h"
 }
 variable "rds_postgres_enabled_cloudwatch_logs_exports" {
   description = "Log types to export to Cloudwatch. For Postgres, valid values are `postgresql` and  `upgrade`"
@@ -1082,6 +1108,11 @@ variable "rds_praefect_postgres_default_subnet_count" {
   type    = number
   default = 2
 }
+variable "rds_praefect_postgres_subnet_ids" {
+  description = "List of existing subnet IDs in VPC to be used by RDS instance"
+  type        = list(string)
+  default     = null
+}
 variable "rds_praefect_postgres_iops" {
   type    = number
   default = null
@@ -1104,7 +1135,7 @@ variable "rds_praefect_postgres_backup_window" {
 }
 variable "rds_praefect_postgres_delete_automated_backups" {
   type    = bool
-  default = true
+  default = null
 }
 variable "rds_praefect_postgres_maintenance_window" {
   type    = string
@@ -1129,6 +1160,11 @@ variable "rds_praefect_postgres_create_timeout" {
   type        = string
   default     = "2h"
 }
+variable "rds_praefect_postgres_create_timeout" {
+  description = "How long to wait for the create to finish before timing out"
+  type        = string
+  default     = "2h"
+}
 
 variable "rds_praefect_postgres_read_replica_count" {
   type    = number
@@ -1141,6 +1177,11 @@ variable "rds_praefect_postgres_read_replica_port" {
 variable "rds_praefect_postgres_read_replica_multi_az" {
   type    = bool
   default = false
+}
+variable "rds_praefect_postgres_read_replica_create_timeout" {
+  description = "How long to wait for the create to finish before timing out"
+  type        = string
+  default     = "2h"
 }
 variable "rds_praefect_postgres_enabled_cloudwatch_logs_exports" {
   description = "Log types to export to Cloudwatch. For Postgres, valid values are `postgresql` and  `upgrade`"
@@ -1198,6 +1239,11 @@ variable "rds_geo_tracking_default_subnet_count" {
   type    = number
   default = 2
 }
+variable "rds_geo_tracking_postgres_subnet_ids" {
+  description = "List of existing subnet IDs in VPC to be used by RDS instance"
+  type        = list(string)
+  default     = null
+}
 variable "rds_geo_tracking_postgres_iops" {
   type    = number
   default = null
@@ -1220,7 +1266,7 @@ variable "rds_geo_tracking_postgres_backup_window" {
 }
 variable "rds_geo_tracking_postgres_delete_automated_backups" {
   type    = bool
-  default = true
+  default = null
 }
 variable "rds_geo_tracking_postgres_maintenance_window" {
   type    = string
@@ -1244,6 +1290,11 @@ variable "rds_geo_tracking_postgres_create_timeout" {
   type        = string
   default     = "2h"
 }
+variable "rds_geo_tracking_postgres_create_timeout" {
+  description = "How long to wait for the create to finish before timing out"
+  type        = string
+  default     = "2h"
+}
 
 variable "rds_geo_tracking_postgres_read_replica_count" {
   type    = number
@@ -1256,6 +1307,11 @@ variable "rds_geo_tracking_postgres_read_replica_port" {
 variable "rds_geo_tracking_postgres_read_replica_multi_az" {
   type    = bool
   default = false
+}
+variable "rds_geo_tracking_postgres_read_replica_create_timeout" {
+  description = "How long to wait for the create to finish before timing out"
+  type        = string
+  default     = "2h"
 }
 variable "rds_geo_tracking_postgres_enabled_cloudwatch_logs_exports" {
   description = "Log types to export to Cloudwatch. For Postgres, valid values are `postgresql` and  `upgrade`"
@@ -1310,6 +1366,11 @@ variable "elasticache_redis_port" {
 variable "elasticache_redis_multi_az" {
   type    = bool
   default = true
+}
+variable "elasticache_redis_subnet_ids" {
+  description = "List of existing subnet IDs in VPC to be used by the Elasticache instance"
+  type        = list(string)
+  default     = null
 }
 variable "elasticache_redis_maintenance_window" {
   type    = string
@@ -1485,6 +1546,10 @@ variable "opensearch_service_volume_iops" {
   type    = number
   default = null
 }
+variable "opensearch_service_volume_throughput" {
+  type    = number
+  default = null
+}
 variable "opensearch_service_multi_az" {
   type    = bool
   default = true
@@ -1492,6 +1557,11 @@ variable "opensearch_service_multi_az" {
 variable "opensearch_service_default_subnet_count" {
   type    = number
   default = 2
+}
+variable "opensearch_service_subnet_ids" {
+  description = "List of existing subnet IDs in VPC to be used by the OpenSearch Cluster"
+  type        = list(string)
+  default     = null
 }
 variable "opensearch_service_kms_key_arn" {
   type    = string

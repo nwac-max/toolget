@@ -1,7 +1,9 @@
 locals {
   rds_postgres_create = var.rds_postgres_instance_type != ""
 
-  rds_postgres_subnet_ids    = local.backend_subnet_ids != null ? local.backend_subnet_ids : slice(tolist(local.default_subnet_ids), 0, var.rds_postgres_default_subnet_count)
+  rds_postgres_default_subnet_ids = local.default_network ? slice(tolist(local.default_subnet_ids), 0, var.rds_postgres_default_subnet_count) : null
+  rds_postgres_subnet_ids         = coalesce(var.rds_postgres_subnet_ids, local.backend_subnet_ids, local.rds_postgres_default_subnet_ids)
+
   rds_postgres_major_version = floor(var.rds_postgres_version)
 
   rds_postgres_is_primary = var.rds_postgres_replication_database_arn == null
@@ -37,8 +39,9 @@ resource "aws_db_parameter_group" "gitlab" {
   dynamic "parameter" {
     for_each = merge(local.rds_postgres_default_params, var.rds_postgres_params)
     content {
-      name  = parameter.key
-      value = parameter.value
+      name         = parameter.key
+      value        = try(parameter.value.value, parameter.value)
+      apply_method = try(parameter.value.apply_method, null)
     }
   }
 
@@ -72,7 +75,7 @@ resource "aws_db_instance" "gitlab" {
 
   storage_type          = var.rds_postgres_storage_type
   iops                  = var.rds_postgres_storage_type == "io1" && var.rds_postgres_iops == null ? 1000 : var.rds_postgres_iops
-  allocated_storage     = var.rds_postgres_allocated_storage
+  allocated_storage     = local.rds_postgres_is_primary ? var.rds_postgres_allocated_storage : null
   max_allocated_storage = var.rds_postgres_max_allocated_storage
   storage_encrypted     = true
   kms_key_id            = coalesce(var.rds_postgres_kms_key_arn, var.default_kms_key_arn, try(data.aws_kms_key.aws_rds[0].arn, null))
@@ -86,9 +89,9 @@ resource "aws_db_instance" "gitlab" {
 
   iam_database_authentication_enabled = var.rds_postgres_iam_database_authentication_enabled
 
-  backup_window            = local.rds_postgres_is_primary ? var.rds_postgres_backup_window : null
-  backup_retention_period  = local.rds_postgres_is_primary ? var.rds_postgres_backup_retention_period : null
-  delete_automated_backups = local.rds_postgres_is_primary ? var.rds_postgres_delete_automated_backups : null
+  backup_window            = local.rds_postgres_major_version >= 14 ? var.rds_postgres_backup_window : null
+  backup_retention_period  = local.rds_postgres_major_version >= 14 ? var.rds_postgres_backup_retention_period : null
+  delete_automated_backups = local.rds_postgres_major_version >= 14 ? var.rds_postgres_delete_automated_backups : null
   maintenance_window       = var.rds_postgres_maintenance_window
 
   skip_final_snapshot   = true
@@ -106,6 +109,7 @@ resource "aws_db_instance" "gitlab" {
 
   ## TODO: var.rds_postgres_tags is deprecated and will be removed in 4.x
   tags = merge(var.rds_postgres_tags, var.custom_tags, var.rds_postgres_custom_tags)
+
 
   lifecycle {
     ignore_changes = [
@@ -145,7 +149,9 @@ resource "aws_db_instance" "gitlab_read_replica" {
 
   iam_database_authentication_enabled = aws_db_instance.gitlab[0].iam_database_authentication_enabled
 
-  backup_retention_period = 0
+  backup_window            = local.rds_postgres_major_version >= 14 ? var.rds_postgres_backup_window : null
+  backup_retention_period  = local.rds_postgres_major_version >= 14 ? var.rds_postgres_backup_retention_period : null
+  delete_automated_backups = local.rds_postgres_major_version >= 14 ? var.rds_postgres_delete_automated_backups : null
 
   skip_final_snapshot   = true
   copy_tags_to_snapshot = true
@@ -159,6 +165,7 @@ resource "aws_db_instance" "gitlab_read_replica" {
 
   ## TODO: var.rds_postgres_tags is deprecated and will be removed in 4.x
   tags = merge(var.rds_postgres_tags, var.custom_tags, var.rds_postgres_custom_tags)
+
 
   lifecycle {
     ignore_changes = [
