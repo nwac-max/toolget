@@ -97,7 +97,8 @@ resource "aws_db_instance" "gitlab_praefect" {
     create = var.rds_praefect_postgres_create_timeout
   }
 
-  tags = var.rds_praefect_postgres_tags
+  ## TODO: var.rds_praefect_postgres_tags is deprecated and will be removed in 4.x
+  tags = merge(var.rds_praefect_postgres_tags, var.custom_tags, var.rds_praefect_postgres_custom_tags)
 
   lifecycle {
     ignore_changes = [
@@ -151,7 +152,8 @@ resource "aws_db_instance" "gitlab_praefect_read_replica" {
     create = var.rds_praefect_postgres_read_replica_create_timeout
   }
 
-  tags = var.rds_praefect_postgres_tags
+  ## TODO: var.rds_praefect_postgres_tags is deprecated and will be removed in 4.x
+  tags = merge(var.rds_praefect_postgres_tags, var.custom_tags, var.rds_praefect_postgres_custom_tags)
 
   lifecycle {
     ignore_changes = [
