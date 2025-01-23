@@ -5,7 +5,7 @@
 
 - name: Wait for GitLab to be available
   uri:
-    url: '{{ external_url_sanitised }}/-/readiness'
+    url: "{{ health_check_url }}"
     validate_certs: false
     timeout: 60
   register: result
@@ -27,7 +27,7 @@
 
     - name: Check Toolbox Deployment & Pod is ready
       shell: |
-        kubectl wait --for=condition=available --timeout=360s deployment/gitlab-toolbox -n {{ gitlab_charts_release_namespace }}
+        kubectl wait --for=condition=available --timeout=360s deployment -n {{ gitlab_charts_release_namespace }} -l release=gitlab -l app=toolbox
         kubectl wait --for=condition=ready --timeout=360s pod -l app=toolbox -n {{ gitlab_charts_release_namespace }}
 
     - name: Retrieve Toolbox pod details

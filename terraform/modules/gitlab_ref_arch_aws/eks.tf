@@ -11,9 +11,9 @@ locals {
   supporting_node_pool_autoscaling = var.supporting_node_pool_max_count > 0
 
   # Subnet selection
-  eks_default_subnet_ids      = local.default_network ? slice(tolist(local.default_subnet_ids), 0, var.eks_default_subnet_count) : []
-  eks_cluster_subnet_ids      = !local.default_network ? local.all_subnet_ids : local.eks_default_subnet_ids
-  eks_backend_node_subnet_ids = !local.default_network ? local.backend_subnet_ids : local.eks_default_subnet_ids
+  eks_default_subnet_ids    = local.default_network ? slice(tolist(local.default_subnet_ids), 0, var.eks_default_subnet_count) : null
+  eks_cluster_subnet_ids    = coalesce(var.eks_subnet_ids, local.all_subnet_ids, local.eks_default_subnet_ids)
+  eks_node_group_subnet_ids = coalesce(var.eks_node_group_subnet_ids, local.backend_subnet_ids, local.eks_default_subnet_ids)
 
   # Node Group AMI selection (Optimized or Custom)
   eks_node_group_custom_ami_id    = var.eks_node_group_custom_ami_id != null ? var.eks_node_group_custom_ami_id : var.eks_ami_id
@@ -186,7 +186,7 @@ resource "aws_eks_node_group" "gitlab_webservice_pool" {
 
   node_group_name_prefix = "${format("%.25s", var.prefix)}-webservice-" # Create a unique name to allow nodepool replacements
   cluster_name           = aws_eks_cluster.gitlab_cluster[0].name
-  subnet_ids             = local.eks_backend_node_subnet_ids
+  subnet_ids             = local.eks_node_group_subnet_ids
   node_role_arn          = aws_iam_role.gitlab_eks_node_role[0].arn
 
   launch_template {
@@ -297,7 +297,7 @@ resource "aws_eks_node_group" "gitlab_sidekiq_pool" {
 
   node_group_name_prefix = "${format("%.28s", var.prefix)}-sidekiq-" # Create a unique name to allow nodepool replacements
   cluster_name           = aws_eks_cluster.gitlab_cluster[0].name
-  subnet_ids             = local.eks_backend_node_subnet_ids
+  subnet_ids             = local.eks_node_group_subnet_ids
   node_role_arn          = aws_iam_role.gitlab_eks_node_role[0].arn
 
   launch_template {
@@ -407,7 +407,7 @@ resource "aws_eks_node_group" "gitlab_supporting_pool" {
 
   node_group_name_prefix = "${format("%.25s", var.prefix)}-supporting-" # Create a unique name to allow nodepool replacements
   cluster_name           = aws_eks_cluster.gitlab_cluster[0].name
-  subnet_ids             = local.eks_backend_node_subnet_ids
+  subnet_ids             = local.eks_node_group_subnet_ids
   node_role_arn          = aws_iam_role.gitlab_eks_node_role[0].arn
 
   launch_template {
@@ -594,7 +594,9 @@ output "kubernetes" {
     "kubernetes_addon_ebs_csi_driver_version" = try(aws_eks_addon.ebs_csi_driver[0].addon_version, "")
 
     # Exporting network configuration so that additional nodepools can be added with the same settings
-    "gitlab_internal_networking_id" = try(aws_security_group.gitlab_internal_networking.id, "")
-    "cluster_security_group_id"     = try(aws_eks_cluster.gitlab_cluster[0].vpc_config[0].cluster_security_group_id, "")
+    "kubernetes_cluster_security_group_ids"               = try(aws_eks_cluster.gitlab_cluster[0].vpc_config[0].cluster_security_group_id, "")
+    "kubernetes_webservice_node_group_security_group_ids" = try(flatten(aws_launch_template.gitlab_webservice[0].vpc_security_group_ids), "")
+    "kubernetes_sidekiq_node_group_security_group_ids"    = try(flatten(aws_launch_template.gitlab_sidekiq[0].vpc_security_group_ids), "")
+    "kubernetes_supporting_node_group_security_group_ids" = try(flatten(aws_launch_template.gitlab_supporting[0].vpc_security_group_ids), "")
   }
 }

@@ -139,6 +139,13 @@ Running the zero downtime update process with the Toolkit is done in the same wa
 
 The update process can take a couple of hours to complete, and the full runtime will depend on the number of nodes in the deployment.
 
+In advanced cases where the playbook fails for any reason but you're confident that you can start again from where it stopped, you can configure the process to start from a different point via the following variable:
+
+- `zdu_start_point` - The starting point for the Zero Downtime Upgrade process. Defaults to the first component, which is `consul`.
+  - Can be set to `consul`, `postgres`, `pgbouncer`, `redis`, `gitaly`, `praefect`, `gitlab_rails`, `sidekiq`, `geo`, `post_migration`
+
+:information_source:&nbsp; If the process has failed and you're in doubt as to why it's recommend to reach out to Support for further guidance.
+
 ### Environment Downgrades
 
 Downgrades are not supported directly by the Toolkit as it can be a delicate process, requiring the use of backups and is best done manually to ensure it's done correctly.

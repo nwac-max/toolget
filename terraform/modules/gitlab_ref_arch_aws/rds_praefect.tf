@@ -1,7 +1,9 @@
 locals {
   rds_praefect_postgres_create = var.rds_praefect_postgres_instance_type != ""
 
-  rds_praefect_postgres_subnet_ids    = local.backend_subnet_ids != null ? local.backend_subnet_ids : slice(tolist(local.default_subnet_ids), 0, var.rds_praefect_postgres_default_subnet_count)
+  rds_praefect_postgres_default_subnet_ids = local.default_network ? slice(tolist(local.default_subnet_ids), 0, var.rds_praefect_postgres_default_subnet_count) : null
+  rds_praefect_postgres_subnet_ids         = coalesce(var.rds_praefect_postgres_subnet_ids, local.backend_subnet_ids, local.rds_praefect_postgres_default_subnet_ids)
+
   rds_praefect_postgres_major_version = floor(var.rds_praefect_postgres_version)
 
   # https://docs.gitlab.com/ee/administration/troubleshooting/postgresql.html#database-deadlocks
@@ -80,9 +82,9 @@ resource "aws_db_instance" "gitlab_praefect" {
 
   iam_database_authentication_enabled = var.rds_praefect_postgres_iam_database_authentication_enabled
 
-  backup_window            = var.rds_praefect_postgres_backup_window
-  backup_retention_period  = var.rds_praefect_postgres_backup_retention_period
-  delete_automated_backups = var.rds_praefect_postgres_delete_automated_backups
+  backup_window            = local.rds_praefect_postgres_major_version >= 14 ? var.rds_praefect_postgres_backup_window : null
+  backup_retention_period  = local.rds_praefect_postgres_major_version >= 14 ? var.rds_praefect_postgres_backup_retention_period : null
+  delete_automated_backups = local.rds_praefect_postgres_major_version >= 14 ? var.rds_praefect_postgres_delete_automated_backups : null
   maintenance_window       = var.rds_praefect_postgres_maintenance_window
 
   skip_final_snapshot   = true
@@ -90,6 +92,10 @@ resource "aws_db_instance" "gitlab_praefect" {
 
   enabled_cloudwatch_logs_exports = length(var.rds_praefect_postgres_enabled_cloudwatch_logs_exports) > 0 ? toset(var.rds_praefect_postgres_enabled_cloudwatch_logs_exports) : null
   monitoring_role_arn             = var.rds_praefect_postgres_monitoring_role_arn
+
+  timeouts {
+    create = var.rds_praefect_postgres_create_timeout
+  }
 
   tags = var.rds_praefect_postgres_tags
 
@@ -131,13 +137,19 @@ resource "aws_db_instance" "gitlab_praefect_read_replica" {
 
   iam_database_authentication_enabled = aws_db_instance.gitlab_praefect[0].iam_database_authentication_enabled
 
-  backup_retention_period = 0
+  backup_window            = local.rds_praefect_postgres_major_version >= 14 ? var.rds_praefect_postgres_backup_window : null
+  backup_retention_period  = local.rds_praefect_postgres_major_version >= 14 ? var.rds_praefect_postgres_backup_retention_period : null
+  delete_automated_backups = local.rds_praefect_postgres_major_version >= 14 ? var.rds_praefect_postgres_delete_automated_backups : null
 
   skip_final_snapshot   = true
   copy_tags_to_snapshot = true
 
   enabled_cloudwatch_logs_exports = length(var.rds_praefect_postgres_enabled_cloudwatch_logs_exports) > 0 ? toset(var.rds_praefect_postgres_enabled_cloudwatch_logs_exports) : null
   monitoring_role_arn             = var.rds_praefect_postgres_monitoring_role_arn
+
+  timeouts {
+    create = var.rds_praefect_postgres_read_replica_create_timeout
+  }
 
   tags = var.rds_praefect_postgres_tags
 
