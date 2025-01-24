@@ -1013,6 +1013,7 @@ variable "rds_postgres_create_timeout" {
   type        = string
   default     = "2h"
 }
+
 variable "rds_postgres_read_replica_count" {
   type    = number
   default = 0
@@ -1122,11 +1123,13 @@ variable "rds_praefect_postgres_params" {
   type        = map(any)
   default     = {}
 }
+
 variable "rds_praefect_postgres_create_timeout" {
   description = "How long to wait for the create to finish before timing out"
   type        = string
   default     = "2h"
 }
+
 variable "rds_praefect_postgres_read_replica_count" {
   type    = number
   default = 0
@@ -1241,6 +1244,7 @@ variable "rds_geo_tracking_postgres_create_timeout" {
   type        = string
   default     = "2h"
 }
+
 variable "rds_geo_tracking_postgres_read_replica_count" {
   type    = number
   default = 0
