@@ -4,7 +4,7 @@ external_url '{{ external_url_sanitised }}'
 
 puma['listen'] = '0.0.0.0'
 
-{% if gitlab_root_password != '' %}
+{% if gitlab_root_password is defined and gitlab_root_password != '' %}
 gitlab_rails['initial_root_password'] = "{{ gitlab_root_password }}"
 {% endif %}
 
@@ -50,11 +50,23 @@ nginx['real_ip_trusted_addresses'] = [
 ]
 
 {% if external_url_ssl %}
+## SSL Config
+{% if gitlab_single_node_without_lb %}
+## GitLab Rails Single Node External SSL
+{% if external_ssl_source == 'letsencrypt' %}
+letsencrypt['enable'] = true
+letsencrypt['contact_emails'] = {{ [external_ssl_letsencrypt_issuer_email] }}
+{% endif %}
+
+{% else %}
+## External Load Balancer SSL termination
+## With HAProxy or custom Load balancer
 nginx['listen_port'] = 80
 nginx['listen_https'] = false
 nginx['hsts_max_age'] = 0
 
 letsencrypt['enable'] = false
+{% endif %}
 {% endif %}
 
 {% if container_registry_enable %}
@@ -329,7 +341,7 @@ geo_confs.each { |conf|
   from_file conf
 }
 
-custom_confs = Dir.glob(File.join("/etc/gitlab/", "gitlab.gitlab_rails.*.rb"))
+custom_confs = Dir.glob(File.join("/etc/gitlab/", "gitlab.{gitlab_rails,common}.*.rb"))
 custom_confs.each { |conf|
   from_file conf
 }

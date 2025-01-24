@@ -146,7 +146,7 @@ The latest Terraform version we support is noted [here in the documentation](REA
 
 #### Styling
 
-- Terraform code should follow the [Terraform Style Conventions](https://www.terraform.io/docs/language/syntax/style.html). All code should pass a `terraform fmt` check (automatically checked in CI).
+- Terraform code should follow the [Terraform Style Conventions](https://developer.hashicorp.com/terraform/language/style). All code should pass a `terraform fmt` check (automatically checked in CI).
 - Terraform code should pass the project's lint checks. We utilize [`tflint`](https://github.com/terraform-linters/tflint) and a customized [rules list](.tflint.hcl).
 - Variables should be set in the relevant `variables.tf` file for the module.
 - All names in both resources and variables should follow the [Snake Case](https://en.wikipedia.org/wiki/Snake_case) naming convention.
@@ -211,7 +211,7 @@ The latest Ansible version we support is noted [here in the documentation](READM
 The following rules apply for Toolkit releases and support between them:
 
 - The Toolkit follows [Semantic Versions](https://semver.org/) where we release Major, Minor and Patch versions via [project releases](https://gitlab.com/gitlab-org/gitlab-environment-toolkit/-/releases).
-- Releases are not tied directly to GitLab versions, we currently support GitLab versions from `14.0` onwards.
+- Releases are not tied directly to GitLab versions, we currently support GitLab versions from `15.0` onwards.
 - Breaking changes such as minimum supported GitLab version may be changed in Major releases with adequate notice and an upgrade path given to users.
 - We aim to support Backwards Compatibility between minor releases. Although some small breaking changes may be added with adequate notice if the need is justified.
 - Backwards Compatibility is not guaranteed for in development code on the main branch.

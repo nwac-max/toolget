@@ -78,7 +78,7 @@ module "gitlab_ref_arch_gcp" {
 
 In addition to the above the following _optional_ settings change how the network is configured:
 
-- `subnet_cidr`- A [CIDR block](https://cloud.google.com/vpc/docs/vpc#manually_created_subnet_ip_ranges) that will be used for the created subnet. This shouldn't need to be changed in most scenarios unless you want to use a specific CIDR blocks. Default is `"10.86.0.0/16"`
+- `create_network_subnet_cidr_block`- A [CIDR block](https://cloud.google.com/vpc/docs/vpc#manually_created_subnet_ip_ranges) that will be used for the created subnet. This shouldn't need to be changed in most scenarios unless you want to use a specific CIDR blocks. Default is `"10.86.0.0/16"`
 
 ### Existing (GCP)
 
@@ -208,7 +208,7 @@ There are several possible combinations supported. The Toolkit will dynamically 
 
 - Public Subnets - The default. All resources are placed in public subnets and have public IPs.
   - When `subnet_pub_count` is higher than `0` and `subnet_priv_count` is `0`.
-- Public + Private Subnets - All resources are placed in Private subnets by default except for those externally facing (HAProxy External, EKS Cluster + EKS Supporting Node that runs NGinx).
+- Public + Private Subnets - All resources are placed in Private subnets by default except for those externally facing (HAProxy External, EKS Cluster).
   - When `subnet_pub_count` is higher than `0` and `subnet_priv_count` is higher than `0`.
   - :information_source:&nbsp; **In this setup the number of Public and Private subnets must be the same**. This is to ensure [NAT Gateways](https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html) can be configured for each private subnet on the corresponding public subnet to allow Internet access.
 - Private Subnets - A fully offline environment. All resources are placed in private subnets, additional setup will be required for GitLab to install, such as private OS package repos for example, along with resources such as private links to access.
@@ -391,6 +391,18 @@ The Toolkit also installs several Python packages via PyPI as required by Ansibl
 When `offline_setup` is configured the Toolkit will not attempt to set up these packages. As such, you are required to ensure the packages are present before running Ansible. Similar to [System Packages](#system-packages) this can be done in [several ways](https://pip.pypa.io/en/stable/cli/pip_install/#pip-install-examples) such as installing the packages via an offline PyPI repo or directly.
 
 :information_source:&nbsp; For the most up-to-date list of Python packages it's recommend to check the `python_packages` variable [in this file](../ansible/roles/common/defaults/main.yml).
+
+### Ansible Galaxy Roles
+
+The Toolkit also depends on several [Ansible Galaxy](https://galaxy.ansible.com/ui/) roles to install some dependencies depending on the setup.
+
+When `offline_setup` is configured, the Toolkit will not attempt to run these roles unless specific variables have been provided to configure those roles to work in a local setup accordingly. Read below for more details on each:
+
+- [`geerlingguy.node_exporter`](https://github.com/geerlingguy/ansible-role-node_exporter) - Installs Node Exporter on HAProxy, OpenSearch and NFS nodes.
+  - If `node_exporter_download_url` has been configured to a URL, the Toolkit will assume this is available locally and run the role.
+- [`geerlingguy.docker`](https://github.com/geerlingguy/ansible-role-docker) - Installs Docker on HAProxy and OpenSearch nodes.
+  - If `docker_add_repo` has been configured to `false` the Toolkit will assume a local repo is already present on the node and run the role.
+  - If `docker_repo_url` has been configured to a URL, the Toolkit will assume this is available locally and run the role.
 
 ### GitLab Omnibus Package
 

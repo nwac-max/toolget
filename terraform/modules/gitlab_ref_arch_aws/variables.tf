@@ -43,7 +43,7 @@ variable "default_disk_encrypt" {
   type    = bool
   default = true
 }
-variable "default_kms_key_arn" {
+variable "default_disk_kms_key_arn" {
   type    = string
   default = null
 }
@@ -77,11 +77,6 @@ variable "object_storage_force_destroy" {
   description = "Toggle to enable force-destruction of S3 Bucket. Consider setting this value to false for production systems"
   type        = bool
   default     = true
-}
-variable "object_storage_tags" {
-  description = "Tags to apply to S3 buckets"
-  type        = map(any)
-  default     = {}
 }
 variable "object_storage_versioning" {
   description = "Enable S3 bucket versioning"
@@ -271,6 +266,11 @@ variable "gitlab_rails_iam_instance_policy_arns" {
 }
 variable "gitlab_rails_security_group_ids" {
   description = "List of additional Security Group IDs to apply to GitLab Rails nodes"
+  type        = list(string)
+  default     = []
+}
+variable "gitlab_rails_elastic_ip_allocation_ids" {
+  description = "List of Elastic IP Allocation IDs to apply to GitLab Rails node"
   type        = list(string)
   default     = []
 }
@@ -735,10 +735,6 @@ variable "eks_version" {
   type    = string
   default = null
 }
-variable "eks_ami_id" {
-  type    = string
-  default = null
-}
 variable "eks_default_subnet_count" {
   type    = number
   default = 2
@@ -760,8 +756,17 @@ variable "eks_access_config_iam_arns" {
   type    = list(string)
   default = []
 }
+variable "eks_default_disk_kms_key_arn" {
+  type    = string
+  default = null
+}
 
-## Node Group / Addons Versions
+## Node Group AMI
+variable "eks_node_group_ami_type" {
+  description = "Optimised AMI type to use based on machine spec. Can be one of 'AL2_x86_64', 'AL2_ARM_64', 'AL2023_x86_64_STANDARD' or 'AL2023_ARM_64_STANDARD'. Will default to AWS x86 default for EKS version. Ignored if eks_node_group_custom_ami_id is set. For more information visit https://docs.aws.amazon.com/eks/latest/APIReference/API_Nodegroup.html#AmazonEKS-Type-Nodegroup-amiType"
+  type        = string
+  default     = null
+}
 variable "eks_node_group_ami_release_version" {
   type    = string
   default = null
@@ -770,6 +775,18 @@ variable "eks_node_group_ami_force_update_version" {
   type    = bool
   default = null
 }
+
+variable "eks_node_group_custom_ami_id" {
+  type    = string
+  default = null
+}
+variable "eks_node_group_custom_ami_userdata_type" {
+  description = "Userdata type to use for given eks_node_group_custom_ami_id. Can be either 'bootstrap' or 'nodeadm' (AL2023). For more information visit https://docs.aws.amazon.com/eks/latest/userguide/launch-templates.html#launch-template-user-data"
+  type        = string
+  default     = "bootstrap"
+}
+
+## Addons Versions
 variable "eks_kube_proxy_version" {
   type    = string
   default = null
@@ -816,12 +833,21 @@ variable "webservice_node_pool_disk_size" {
   type    = string
   default = null
 }
+variable "webservice_node_pool_disk_kms_key_arn" {
+  type    = string
+  default = null
+}
 ## Cluster Autoscaling (Optional)
 variable "webservice_node_pool_max_count" {
   type    = number
   default = 0
 }
 variable "webservice_node_pool_min_count" {
+  type    = number
+  default = 0
+}
+## Cluster Updates (Optional)
+variable "webservice_node_pool_max_unavailable" {
   type    = number
   default = 0
 }
@@ -839,12 +865,21 @@ variable "sidekiq_node_pool_disk_size" {
   type    = string
   default = null
 }
+variable "sidekiq_node_pool_disk_kms_key_arn" {
+  type    = string
+  default = null
+}
 ## Cluster Autoscaling (Optional)
 variable "sidekiq_node_pool_max_count" {
   type    = number
   default = 0
 }
 variable "sidekiq_node_pool_min_count" {
+  type    = number
+  default = 0
+}
+## Cluster Updates (Optional)
+variable "sidekiq_node_pool_max_unavailable" {
   type    = number
   default = 0
 }
@@ -862,12 +897,21 @@ variable "supporting_node_pool_disk_size" {
   type    = string
   default = null
 }
+variable "supporting_node_pool_disk_kms_key_arn" {
+  type    = string
+  default = null
+}
 ## Cluster Autoscaling (Optional)
 variable "supporting_node_pool_max_count" {
   type    = number
   default = 0
 }
 variable "supporting_node_pool_min_count" {
+  type    = number
+  default = 0
+}
+## Cluster Updates (Optional)
+variable "supporting_node_pool_max_unavailable" {
   type    = number
   default = 0
 }
@@ -897,7 +941,7 @@ variable "rds_postgres_database_name" {
 }
 variable "rds_postgres_version" {
   type    = string
-  default = "13"
+  default = "14"
 }
 variable "rds_postgres_auto_minor_version_upgrade" {
   type    = bool
@@ -951,15 +995,23 @@ variable "rds_postgres_maintenance_window" {
   type    = string
   default = null
 }
+variable "rds_postgres_ca_cert_identifier" {
+  type    = string
+  default = null
+}
+variable "rds_postgres_iam_database_authentication_enabled" {
+  type    = bool
+  default = true
+}
 variable "rds_postgres_params" {
   description = "Additional RDS parameter group settings"
   type        = map(any)
   default     = {}
 }
-variable "rds_postgres_tags" {
-  description = "Tags to apply to RDS Postgres"
-  type        = map(any)
-  default     = {}
+variable "rds_postgres_create_timeout" {
+  description = "How long to wait for the create to finish before timing out"
+  type        = string
+  default     = "2h"
 }
 
 variable "rds_postgres_read_replica_count" {
@@ -973,6 +1025,16 @@ variable "rds_postgres_read_replica_port" {
 variable "rds_postgres_read_replica_multi_az" {
   type    = bool
   default = false
+}
+variable "rds_postgres_enabled_cloudwatch_logs_exports" {
+  description = "Log types to export to Cloudwatch. For Postgres, valid values are `postgresql` and  `upgrade`"
+  type        = list(string)
+  default     = []
+}
+variable "rds_postgres_monitoring_role_arn" {
+  description = "An assumable IAM Role used to publish RDS logs to Cloudwatch"
+  type        = string
+  default     = null
 }
 
 ## Praefect PostgreSQL
@@ -998,7 +1060,7 @@ variable "rds_praefect_postgres_database_name" {
 }
 variable "rds_praefect_postgres_version" {
   type    = string
-  default = "13"
+  default = "14"
 }
 variable "rds_praefect_postgres_auto_minor_version_upgrade" {
   type    = bool
@@ -1048,15 +1110,24 @@ variable "rds_praefect_postgres_maintenance_window" {
   type    = string
   default = null
 }
+variable "rds_praefect_postgres_ca_cert_identifier" {
+  type    = string
+  default = null
+}
+variable "rds_praefect_postgres_iam_database_authentication_enabled" {
+  type    = bool
+  default = true
+}
 variable "rds_praefect_postgres_params" {
   description = "Additional RDS Praefect parameter group settings"
   type        = map(any)
   default     = {}
 }
-variable "rds_praefect_postgres_tags" {
-  description = "Tags to apply to RDS Praefect Postgres"
-  type        = map(any)
-  default     = {}
+
+variable "rds_praefect_postgres_create_timeout" {
+  description = "How long to wait for the create to finish before timing out"
+  type        = string
+  default     = "2h"
 }
 
 variable "rds_praefect_postgres_read_replica_count" {
@@ -1070,6 +1141,16 @@ variable "rds_praefect_postgres_read_replica_port" {
 variable "rds_praefect_postgres_read_replica_multi_az" {
   type    = bool
   default = false
+}
+variable "rds_praefect_postgres_enabled_cloudwatch_logs_exports" {
+  description = "Log types to export to Cloudwatch. For Postgres, valid values are `postgresql` and  `upgrade`"
+  type        = list(string)
+  default     = []
+}
+variable "rds_praefect_postgres_monitoring_role_arn" {
+  description = "An assumable IAM Role used to publish RDS logs to Cloudwatch"
+  type        = string
+  default     = null
 }
 
 ## Geo Tracking PostgreSQL
@@ -1095,7 +1176,7 @@ variable "rds_geo_tracking_postgres_database_name" {
 }
 variable "rds_geo_tracking_postgres_version" {
   type    = string
-  default = "13"
+  default = "14"
 }
 variable "rds_geo_tracking_postgres_auto_minor_version_upgrade" {
   type    = bool
@@ -1145,15 +1226,23 @@ variable "rds_geo_tracking_postgres_maintenance_window" {
   type    = string
   default = null
 }
+variable "rds_geo_tracking_postgres_ca_cert_identifier" {
+  type    = string
+  default = null
+}
+variable "rds_geo_tracking_postgres_iam_database_authentication_enabled" {
+  type    = bool
+  default = true
+}
 variable "rds_geo_tracking_postgres_params" {
   description = "Additional RDS Geo Tracking parameter group settings"
   type        = map(any)
   default     = {}
 }
-variable "rds_geo_tracking_postgres_tags" {
-  description = "Tags to apply to RDS Geo Tracking Postgres"
-  type        = map(any)
-  default     = {}
+variable "rds_geo_tracking_postgres_create_timeout" {
+  description = "How long to wait for the create to finish before timing out"
+  type        = string
+  default     = "2h"
 }
 
 variable "rds_geo_tracking_postgres_read_replica_count" {
@@ -1167,6 +1256,16 @@ variable "rds_geo_tracking_postgres_read_replica_port" {
 variable "rds_geo_tracking_postgres_read_replica_multi_az" {
   type    = bool
   default = false
+}
+variable "rds_geo_tracking_postgres_enabled_cloudwatch_logs_exports" {
+  description = "Log types to export to Cloudwatch. For Postgres, valid values are `postgresql` and  `upgrade`"
+  type        = list(string)
+  default     = []
+}
+variable "rds_geo_tracking_postgres_monitoring_role_arn" {
+  description = "An assumable IAM Role used to publish RDS logs to Cloudwatch"
+  type        = string
+  default     = null
 }
 
 ## RDS Performance Insights
@@ -1197,7 +1296,7 @@ variable "elasticache_redis_kms_key_arn" {
 }
 variable "elasticache_redis_engine_version" {
   type    = string
-  default = "6.x"
+  default = "7.0"
 }
 variable "elasticache_redis_password" {
   type      = string
@@ -1237,11 +1336,6 @@ variable "elasticache_redis_snapshot_name" {
 variable "elasticache_redis_default_subnet_count" {
   type    = number
   default = 2
-}
-variable "elasticache_redis_tags" {
-  description = "Tags to apply to ElastiCache Redis"
-  type        = map(any)
-  default     = {}
 }
 
 ### Separate - Cache
@@ -1296,11 +1390,6 @@ variable "elasticache_redis_cache_snapshot_name" {
   type        = string
   default     = null
 }
-variable "elasticache_redis_cache_tags" {
-  description = "Tags to apply to ElastiCache Redis Cache"
-  type        = map(any)
-  default     = {}
-}
 
 ### Separate - Persistent
 variable "elasticache_redis_persistent_node_count" {
@@ -1353,11 +1442,6 @@ variable "elasticache_redis_persistent_snapshot_name" {
   description = "Name of a snapshot from which to restore data into the new node group. Changing this setting forces a new resource."
   type        = string
   default     = null
-}
-variable "elasticache_redis_persistent_tags" {
-  description = "Tags to apply to ElastiCache Redis Persistent"
-  type        = map(any)
-  default     = {}
 }
 
 ## OpenSearch (AWS Service)
@@ -1416,11 +1500,6 @@ variable "opensearch_service_kms_key_arn" {
 variable "opensearch_service_linked_role_create" {
   type    = bool
   default = false
-}
-variable "opensearch_service_tags" {
-  description = "Tags to apply to OpenSearch"
-  type        = map(any)
-  default     = {}
 }
 
 # Networking
@@ -1517,9 +1596,9 @@ variable "ssh_allowed_ingress_cidr_blocks" {
   type    = list(any)
   default = []
 }
-variable "external_ssh_port" {
+variable "gitlab_shell_ssh_port" {
   type    = number
-  default = 2222
+  default = null
 }
 
 variable "internal_allowed_ingress_security_group_ids" {
@@ -1572,7 +1651,191 @@ variable "elb_internal_praefect_port" {
 }
 
 
-variable "additional_tags" {
+# Tags
+variable "custom_tags" {
+  type    = map(string)
+  default = {}
+}
+variable "consul_custom_tags" {
+  type    = map(string)
+  default = {}
+}
+variable "gitaly_custom_tags" {
+  type    = map(string)
+  default = {}
+}
+variable "gitlab_rails_custom_tags" {
+  type    = map(string)
+  default = {}
+}
+variable "haproxy_external_custom_tags" {
+  type    = map(string)
+  default = {}
+}
+variable "haproxy_internal_custom_tags" {
+  type    = map(string)
+  default = {}
+}
+variable "monitor_custom_tags" {
+  type    = map(string)
+  default = {}
+}
+variable "object_storage_custom_tags" {
+  type    = map(string)
+  default = {}
+}
+variable "object_storage_buckets_custom_tags" {
   type    = map(any)
   default = {}
+}
+variable "opensearch_custom_tags" {
+  type    = map(string)
+  default = {}
+}
+variable "pgbouncer_custom_tags" {
+  type    = map(string)
+  default = {}
+}
+variable "postgres_custom_tags" {
+  type    = map(string)
+  default = {}
+}
+variable "praefect_postgres_custom_tags" {
+  type    = map(string)
+  default = {}
+}
+variable "praefect_custom_tags" {
+  type    = map(string)
+  default = {}
+}
+variable "redis_custom_tags" {
+  type    = map(string)
+  default = {}
+}
+variable "redis_cache_custom_tags" {
+  type    = map(string)
+  default = {}
+}
+variable "redis_persistent_custom_tags" {
+  type    = map(string)
+  default = {}
+}
+variable "sidekiq_custom_tags" {
+  type    = map(string)
+  default = {}
+}
+
+variable "elb_internal_custom_tags" {
+  type    = map(string)
+  default = {}
+}
+
+variable "eks_custom_tags" {
+  type    = map(string)
+  default = {}
+}
+variable "sidekiq_node_pool_custom_tags" {
+  type    = map(string)
+  default = {}
+}
+variable "supporting_node_pool_custom_tags" {
+  type    = map(string)
+  default = {}
+}
+variable "webservice_node_pool_custom_tags" {
+  type    = map(string)
+  default = {}
+}
+
+variable "elasticache_custom_tags" {
+  type    = map(string)
+  default = {}
+}
+variable "elasticache_cache_custom_tags" {
+  type    = map(string)
+  default = {}
+}
+variable "elasticache_persistent_custom_tags" {
+  type    = map(string)
+  default = {}
+}
+
+variable "opensearch_service_custom_tags" {
+  type    = map(string)
+  default = {}
+}
+
+variable "rds_postgres_custom_tags" {
+  type    = map(string)
+  default = {}
+}
+variable "rds_geo_tracking_postgres_custom_tags" {
+  type    = map(string)
+  default = {}
+}
+variable "rds_praefect_postgres_custom_tags" {
+  type    = map(string)
+  default = {}
+}
+
+# Deprecated - To be removed in 4.x
+variable "additional_tags" {
+  description = "Deprecated. Replaced by custom_tags."
+  type        = map(any)
+  default     = {}
+}
+variable "elasticache_redis_tags" {
+  description = "Deprecated. Replaced by elasticache_custom_tags."
+  type        = map(any)
+  default     = {}
+}
+variable "elasticache_redis_cache_tags" {
+  description = "Deprecated. Replaced by elasticache_cache_custom_tags."
+  type        = map(any)
+  default     = {}
+}
+variable "elasticache_redis_persistent_tags" {
+  description = "Deprecated. Replaced by elasticache_persistent_custom_tags."
+  type        = map(any)
+  default     = {}
+}
+variable "object_storage_tags" {
+  description = "Deprecated. Replaced by object_storage_custom_tags."
+  type        = map(any)
+  default     = {}
+}
+variable "opensearch_service_tags" {
+  description = "Deprecated. Replaced by opensearch_service_custom_tags."
+  type        = map(any)
+  default     = {}
+}
+variable "rds_geo_tracking_postgres_tags" {
+  description = "Deprecated. Replaced by rds_geo_tracking_postgres_custom_tags."
+  type        = map(any)
+  default     = {}
+}
+variable "rds_postgres_tags" {
+  description = "Deprecated. Replaced by rds_postgres_custom_tags."
+  type        = map(any)
+  default     = {}
+}
+variable "rds_praefect_postgres_tags" {
+  description = "Deprecated. Replaced by rds_praefect_postgres_custom_tags."
+  type        = map(any)
+  default     = {}
+}
+variable "eks_ami_id" {
+  description = "Deprecated. Replaced by eks_node_group_custom_ami_id"
+  type        = string
+  default     = null
+}
+variable "external_ssh_port" {
+  description = "Deprecated. Replaced by gitlab_shell_ssh_port"
+  type        = number
+  default     = 2222
+}
+variable "default_kms_key_arn" {
+  description = "Deprecated. Replaced by default_disk_kms_key_arn, object_storage_kms_key_arn, eks_default_disk_kms_key_arn, rds_postgres_kms_key_arn, elasticache_redis_kms_key_arn and opensearch_service_kms_key_arn"
+  type        = string
+  default     = null
 }

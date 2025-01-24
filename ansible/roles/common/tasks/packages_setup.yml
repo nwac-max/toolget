@@ -4,7 +4,6 @@
   apt:
     name: "{{ system_packages_deb }}"
     update_cache: true
-    state: "latest"
   register: result
   retries: 60
   delay: 5
@@ -39,7 +38,6 @@
   yum:
     name: "{{ system_packages_rhel }}"
     update_cache: true
-    state: "latest"
   register: result
   retries: 60
   delay: 5
@@ -67,7 +65,6 @@
   yum:
     name: "{{ system_packages_amazon[ansible_facts['distribution_major_version']] }}"
     update_cache: true
-    state: "latest"
   register: result
   retries: 60
   delay: 5
@@ -79,3 +76,10 @@
   pip:
     name: "{{ python_packages }}"
     extra_args: "--upgrade-strategy only-if-needed"
+  when: ansible_facts['distribution'] != 'Amazon'
+
+- name: Install python packages (Amazon Linux)
+  pip:
+    name: "{{ python_packages_amazon[ansible_facts['distribution_major_version']] }}"
+    extra_args: "--upgrade-strategy only-if-needed"
+  when: ansible_facts['distribution'] == 'Amazon'

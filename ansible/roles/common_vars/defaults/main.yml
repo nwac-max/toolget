@@ -8,6 +8,8 @@ internal_cidr_16: "{{ (ansible_default_ipv4.address + '/16') | ansible.utils.ipa
 inventory_dir_failsafe: "{{ (ansible_inventory_sources[0] | dirname) if ansible_inventory_sources[0] is search('.ini|.yml|.yaml') else ansible_inventory_sources[0] }}"
 inventory_path: "{{ inventory_dir | default(inventory_dir_failsafe, true) }}"
 
+ansible_facts_gathered: false
+
 ################################################################################
 ## Cloud Provider Settings
 ################################################################################
@@ -102,8 +104,10 @@ gitlab_rpm_target_path: "{{ lookup('env','GITLAB_TARGET_RPM_PATH') | default('/t
 
 gitlab_admin_email: "admin@example.com"
 
+gitlab_single_node_without_lb: false
+
 gitlab_shell_ssh_daemon: "openssh"  # openssh or gitlab-sshd
-gitlab_shell_ssh_port: "{{ '22' if cloud_native_hybrid_environment else '2222' }}"
+gitlab_shell_ssh_port: "{{ '22' if cloud_native_hybrid_environment or (gitlab_single_node_without_lb and gitlab_shell_ssh_daemon == 'openssh') else '2222' }}"
 gitlab_shell_ssh_internal_port: "{{ '2222' if (gitlab_shell_ssh_daemon == 'gitlab-sshd' or cloud_native_hybrid_environment) else '22' }}"
 gitlab_shell_ssh_key_path: "{{ '/var/opt/gitlab/gitlab-sshd' if gitlab_shell_ssh_daemon == 'gitlab-sshd' else '/etc/ssh/' }}"
 
@@ -298,49 +302,21 @@ cloud_native_hybrid_monitoring_setup: false
 cloud_native_hybrid_cluster_autoscaler_setup: false
 kubeconfig_setup: false
 
+# Charts Settings
+gitlab_charts_release_namespace: default
+
 # Geo
 cloud_native_hybrid_geo: false
 primary_cloud_native_hybrid_geo: "{{ cloud_native_hybrid_geo and geo_primary_site_group_name + '_gitlab_rails_primary' not in groups }}"
 secondary_cloud_native_hybrid_geo: "{{ cloud_native_hybrid_geo and geo_secondary_site_group_name + '_gitlab_rails_primary' not in groups }}"
 cloud_native_hybrid_geo_role: ""
 
-# Charts Settings
-## GitLab
-gitlab_charts_release_namespace: default
-
-### Webservice
-gitlab_charts_webservice_requests_memory_gb: 5
-gitlab_charts_webservice_limits_memory_gb: 5.25
-gitlab_charts_webservice_requests_cpu: 4
-gitlab_charts_webservice_min_replicas_scaler: 0.75
-gitlab_charts_webservice_max_replicas: ""
-gitlab_charts_webservice_min_replicas: ""
-
-### Sidekiq
-gitlab_charts_sidekiq_requests_memory_gb: 2
-gitlab_charts_sidekiq_limits_memory_gb: 4
-gitlab_charts_sidekiq_requests_cpu: 0.9
-gitlab_charts_sidekiq_min_replicas_scaler: 0.75
-gitlab_charts_sidekiq_max_replicas: ""
-gitlab_charts_sidekiq_min_replicas: ""
-
-## Kube Prometheus Stack
-kube_prometheus_stack_charts_namespace: monitoring
-kube_prometheus_stack_charts_storage_size: 100Gi
-kube_prometheus_stack_charts_storage_class: ""
-kube_prometheus_stack_charts_app_version: "v0.63.0"
-
-kube_prometheus_stack_charts_prometheus_scrape_config_setup: true
-kube_prometheus_stack_charts_custom_scrape_config: []
-
-consul_charts_namespace: consul
-consul_charts_app_version: "1.12.3"
-
 ################################################################################
 ## GitLab Component Custom Config / Tasks / Files
 ################################################################################
 
 ## Custom Config
+common_custom_config_file: "{{ inventory_path }}/../files/gitlab_configs/common.rb.j2"
 consul_custom_config_file: "{{ inventory_path }}/../files/gitlab_configs/consul.rb.j2"
 postgres_custom_config_file: "{{ inventory_path }}/../files/gitlab_configs/postgres.rb.j2"
 pgbouncer_custom_config_file: "{{ inventory_path }}/../files/gitlab_configs/pgbouncer.rb.j2"
@@ -379,6 +355,7 @@ uninstall_custom_tasks_file: "{{ inventory_path }}/../files/gitlab_tasks/uninsta
 
 ## Custom Files
 
+common_custom_files_paths: []
 consul_custom_files_paths: []
 postgres_custom_files_paths: []
 pgbouncer_custom_files_paths: []
@@ -406,7 +383,7 @@ gitlab_license_text: "{{ lookup('file', gitlab_license_file) if gitlab_license_f
 
 maintenance_mode_message: "GitLab is undergoing maintenance"
 
-geo_primary_external_url: "{{ external_url }}"
+geo_primary_external_url: ""
 geo_primary_internal_url: "{{ geo_primary_external_url | default('') }}"
 geo_secondary_external_url: "{{ secondary_external_url if secondary_external_url is defined }}"
 geo_secondary_internal_url: "{{ geo_secondary_external_url | default('') }}"
@@ -426,8 +403,6 @@ geo_secondary_site_postgres_int_ip: "{{ (groups[geo_secondary_site_postgres_grou
 geo_secondary_postgres_host: ""
 geo_secondary_praefect_postgres_host: ""
 
-geo_secondary_skip_hybrid_redeploy: false
-
 geo_disable_secondary_proxying: false
 geo_enable_object_storage_replication: true
 
@@ -440,15 +415,20 @@ geo_sql_replication_password_md5: "{{ (geo_sql_replication_password + 'gitlab_re
 
 geo_external_primary: "{{ geo_primary_secrets_file != '' or geo_primary_secrets_json != '' or geo_primary_ssh_host_keys != '' or geo_primary_ssh_host_keys_folder != '' or geo_primary_registry_keys != '' or geo_primary_registry_key_file != '' or geo_primary_psql_crt_file != '' }}"
 
+geo_primary_postgres_host: ""
+
+geo_container_registry_notification_secret: "{{ container_registry_token if container_registry_token is defined else '' }} "
+
+# Custom Primary Secrets
 geo_primary_secrets_file: ""
 geo_primary_secrets_json: "{{ lookup('file', geo_primary_secrets_file) | from_json if geo_primary_secrets_file != '' else '' }}"
-geo_primary_ssh_host_keys: ""
+## Omnibus
 geo_primary_ssh_host_keys_folder: ""
-geo_primary_registry_keys: ""
 geo_primary_registry_key_file: ""
 geo_primary_psql_crt_file: ""
-
-geo_primary_postgres_host: ""
+## CNH
+geo_primary_ssh_host_keys: ""
+geo_primary_registry_keys: ""
 
 # Geo Tracking Postgres
 geo_tracking_postgres_host: "{% if geo_secondary_praefect_postgres_host != '' and postgres_external %}{{ geo_secondary_praefect_postgres_host }}{% elif cloud_native_hybrid_geo and postgres_external %}{{ praefect_postgres_host }}{% else %}{{ geo_secondary_site_postgres_int_ip }}{% endif %}"
@@ -456,7 +436,8 @@ geo_tracking_postgres_user: "gitlab_geo"
 geo_tracking_postgres_port: "5431"
 geo_tracking_postgres_password: "{{ postgres_password }}"
 geo_tracking_postgres_database: "gitlabhq_geo_production"
+geo_tracking_postgres_trust_auth_cidr_blocks: ['0.0.0.0/0']
 geo_tracking_postgres_md5_auth_cidr_blocks: ['0.0.0.0/0']
 
 # Registry
-geo_primary_registry_url: "https://registry.{{ geo_primary_external_url | regex_replace('^https?:\/\/') }}"
+geo_primary_registry_url: "{{ ('https://registry.' + geo_primary_external_url | regex_replace('^https?:\/\/')) if geo_primary_external_url != '' else '' }}"

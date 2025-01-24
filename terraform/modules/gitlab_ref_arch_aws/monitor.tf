@@ -1,17 +1,19 @@
 module "monitor" {
   source = "../gitlab_aws_instance"
 
-  prefix          = var.prefix
-  node_type       = "monitor"
-  node_count      = var.monitor_node_count
-  additional_tags = var.additional_tags
+  prefix     = var.prefix
+  node_type  = "monitor"
+  node_count = var.monitor_node_count
+
+  # TODO: var.additional_labels is deprecated and will be removed in 4.x
+  custom_tags = merge(var.additional_tags, var.custom_tags, var.monitor_custom_tags)
 
   instance_type              = var.monitor_instance_type
   ami_id                     = var.ami_id != null ? var.ami_id : data.aws_ami.ubuntu_default[0].id
   disk_size                  = coalesce(var.monitor_disk_size, var.default_disk_size)
   disk_type                  = coalesce(var.monitor_disk_type, var.default_disk_type)
   disk_encrypt               = coalesce(var.monitor_disk_encrypt, var.default_disk_encrypt)
-  disk_kms_key_arn           = var.monitor_disk_kms_key_arn != null ? var.monitor_disk_kms_key_arn : var.default_kms_key_arn
+  disk_kms_key_arn           = var.monitor_disk_kms_key_arn != null ? var.monitor_disk_kms_key_arn : (var.default_disk_kms_key_arn != null ? var.default_disk_kms_key_arn : var.default_kms_key_arn)
   disk_delete_on_termination = var.monitor_disk_delete_on_termination != null ? var.monitor_disk_delete_on_termination : var.default_disk_delete_on_termination
   data_disks                 = var.monitor_data_disks
   subnet_ids                 = local.backend_subnet_ids

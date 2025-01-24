@@ -14,15 +14,6 @@ variable "geo_deployment" {
   default = null
 }
 
-variable "geo_primary_site_object_storage_buckets" {
-  type    = list(string)
-  default = []
-}
-variable "geo_primary_site_object_storage_prefix" {
-  type    = string
-  default = null
-}
-
 # GCP Settings
 variable "machine_image" {
   type    = string
@@ -97,6 +88,10 @@ variable "object_storage_versioning" {
   description = "Enable GCS bucket versioning"
   type        = bool
   default     = false
+}
+variable "object_storage_kms_key" {
+  type    = string
+  default = null
 }
 
 # Machines
@@ -198,6 +193,11 @@ variable "gitlab_rails_disk_kms_key" {
 variable "gitlab_rails_disks" {
   type    = list(any)
   default = []
+}
+variable "gitlab_rails_external_ips" {
+  description = "List of External IPs to apply to GitLab Rails node"
+  type        = list(string)
+  default     = []
 }
 
 variable "haproxy_external_node_count" {
@@ -515,6 +515,10 @@ variable "gke_release_channel" {
   type    = string
   default = "STABLE"
 }
+variable "gke_gitlab_charts_namespace" {
+  type    = string
+  default = "default"
+}
 variable "gke_enable_workload_identity" {
   type    = bool
   default = false
@@ -655,7 +659,7 @@ variable "cloud_sql_postgres_edition" {
 }
 variable "cloud_sql_postgres_version" {
   type    = string
-  default = "POSTGRES_13"
+  default = "POSTGRES_14"
 }
 variable "cloud_sql_postgres_root_password" {
   type      = string
@@ -664,7 +668,7 @@ variable "cloud_sql_postgres_root_password" {
 }
 variable "cloud_sql_postgres_disk_type" {
   type    = string
-  default = "PD-HDD"
+  default = null
 }
 variable "cloud_sql_postgres_disk_size" {
   type    = number
@@ -747,7 +751,7 @@ variable "cloud_sql_praefect_postgres_edition" {
 }
 variable "cloud_sql_praefect_postgres_version" {
   type    = string
-  default = "POSTGRES_13"
+  default = "POSTGRES_14"
 }
 variable "cloud_sql_praefect_postgres_root_password" {
   type      = string
@@ -823,7 +827,7 @@ variable "memorystore_redis_memory_size_gb" {
 }
 variable "memorystore_redis_version" {
   type    = string
-  default = "REDIS_6_X"
+  default = "REDIS_7_0"
 }
 variable "memorystore_redis_transit_encryption_mode" {
   type    = string
@@ -903,46 +907,22 @@ variable "memorystore_redis_persistent_weekly_maintenance_window_start_time" {
 }
 
 # Networking
-## Create new network
+## Created network
 variable "create_network" {
   type    = bool
   default = false
 }
-
-## Default network
-variable "default_allowed_ingress_cidr_blocks" {
-  type    = list(string)
-  default = ["0.0.0.0/0"]
-}
-
-variable "http_allowed_ingress_cidr_blocks" {
-  type    = list(any)
-  default = []
-}
-
-variable "ssh_allowed_ingress_cidr_blocks" {
-  type    = list(any)
-  default = []
-}
-
-variable "external_ssh_port" {
-  type    = number
-  default = 2222
-}
-variable "external_ssh_allowed_ingress_cidr_blocks" {
-  type    = list(any)
-  default = []
-}
-
-variable "icmp_allowed_ingress_cidr_blocks" {
-  type    = list(any)
-  default = []
-}
-
-## Created network
-variable "subnet_cidr" {
+variable "create_network_subnet_cidr_block" {
   type    = string
   default = "10.86.0.0/16"
+}
+variable "create_network_peer" {
+  type    = string
+  default = null
+}
+variable "create_network_peer_subnet_cidr_block" {
+  type    = string
+  default = null
 }
 
 ## Existing network
@@ -972,6 +952,35 @@ variable "gke_zones" {
   description = "Zones to use for all GKE resources. Overrides var.zones if present."
 
   type    = list(any)
+  default = null
+}
+
+## Security Groups
+variable "default_allowed_ingress_cidr_blocks" {
+  type    = list(string)
+  default = ["0.0.0.0/0"]
+}
+
+variable "http_allowed_ingress_cidr_blocks" {
+  type    = list(any)
+  default = []
+}
+variable "ssh_allowed_ingress_cidr_blocks" {
+  type    = list(any)
+  default = []
+}
+
+variable "external_ssh_allowed_ingress_cidr_blocks" {
+  type    = list(any)
+  default = []
+}
+variable "icmp_allowed_ingress_cidr_blocks" {
+  type    = list(any)
+  default = []
+}
+
+variable "gitlab_shell_ssh_port" {
+  type    = number
   default = null
 }
 
@@ -1019,4 +1028,16 @@ variable "cloud_sql_praefect_postgres_require_ssl" {
   type        = bool
   default     = false
   description = "Deprecated. Replaced by cloud_sql_praefect_postgres_ssl_mode"
+}
+
+variable "external_ssh_port" {
+  type        = number
+  default     = 2222
+  description = "Deprecated. Replaced by gitlab_shell_ssh_port"
+}
+
+variable "subnet_cidr" {
+  type        = string
+  default     = null
+  description = "Deprecated. Replaced by create_network_subnet_cidr_block"
 }

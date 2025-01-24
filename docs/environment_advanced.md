@@ -50,7 +50,7 @@ Providing custom config for components deployed via Omnibus is done as follows:
 1. By default, the Toolkit looks for [Jinja2 template files](https://docs.ansible.com/ansible/latest/user_guide/playbooks_templating.html) in the [environment's](environment_configure.md#2-set-up-the-environments-inventory-and-config) `files/gitlab_configs` folder path. E.G. `ansible/environments/<env_name>/files/gitlab_configs/<component>.rb.j2`. Save your file in this location with the same name.
     - Files should be saved in Ansible template format - `.j2`.
     - If you wish to store your file in a different location or use a different name the full path that Ansible should use can be set via a variable for each different component e.g. `<component>_custom_config_file`.
-    - Available component options: `consul`, `postgres`, `pgbouncer`, `redis`, `redis_cache`, `redis_persistent`, `praefect_postgres`, `praefect`, `gitaly`, `gitlab_rails`, `sidekiq` and `monitor`.
+    - Available component options: `common`, `consul`, `postgres`, `pgbouncer`, `redis`, `redis_cache`, `redis_persistent`, `praefect_postgres`, `praefect`, `gitaly`, `gitlab_rails`, `sidekiq` and `monitor`.
 
 :information_source:&nbsp; From GitLab 16.0 onwards note that the config format for [Gitaly](https://docs.gitlab.com/ee/update/#gitaly-omnibus-gitlab-configuration-structure-change) and [Praefect](https://docs.gitlab.com/ee/update/#praefect-omnibus-gitlab-configuration-structure-change) respectively have changed to be under a new `['configuration']` key. When looking to add Custom Config for either of these components you can still do so normal, but you should follow the new structure. For example, to change the logging level for Gitaly you would set configure this as `gitaly['configuration']['logging']['level']`.
 
@@ -111,7 +111,7 @@ Setting up common files is straightforward. All that's required is for you to ha
 
 1. Place the files you wish to be copied for each component node group in a location that's reachable by Ansible. Similar to Custom Tasks we recommend you place your files or folder in the inventory under the `files/` folder, E.G. `ansible/environments/<env_name>/files/<component>/`.
 1. Configure Ansible to copy the files and where to via the `*_custom_files_paths` setting (see structure below) in your [`vars.yml`](environment_configure.md#environment-config-varsyml) file.
-    - Available component options: `consul`, `postgres`, `pgbouncer`, `redis`, `redis_cache`, `redis_persistent`, `praefect_postgres`, `praefect`, `gitaly`, `gitlab_rails`, `sidekiq` and `monitor`.
+    - Available component options: `common`, `consul`, `postgres`, `pgbouncer`, `redis`, `redis_cache`, `redis_persistent`, `praefect_postgres`, `praefect`, `gitaly`, `gitlab_rails`, `sidekiq` and `monitor`.
 
 :information_source:&nbsp; Files are always copied before any components are configured.
 
@@ -278,23 +278,23 @@ The Toolkit allows you to configure the External and Internal ports used for ser
 
 - `gitlab_shell_ssh_port` - The external port to be used for serving Git operations over SSH. This port will be used to configure all parts of the external connection - HAProxy (Linux installs) or Kubernetes Ingress. Optional, default is `2222` (Linux) / `22` (Cloud Native Hybrid).
   - :information_source:&nbsp; On Linux installs with the Toolkit, the external SSH port can not be `22` to prevent clashes with the system SSH service. This is due to Ansible needing to connect over SSH in most cases.
-  - :information_source:&nbsp; On Linux installs using the default HAProxy External load balancer, if the default port of `2222` is intended to be changed the port will need to be adjusted on the HAProxy External node as well. This can be done by changing the `external_ssh_port` in your Terraform [Environment config file](environment_provision.md#configure-module-settings-environmenttf) to the new value.
+  - :information_source:&nbsp; On Linux installs using the default HAProxy External load balancer, if the default port of `2222` is intended to be changed the port will need to be adjusted on the HAProxy External node as well. This can be done by changing the `gitlab_shell_ssh_port` in your Terraform [Environment config file](environment_provision.md#configure-module-settings-environmenttf) to the new value.
     - Additionally, it should be noted in this setup that the external SSH port can not be `22` to prevent clashes with the system SSH service. This is due to Ansible needing to connect over SSH in most cases.
 - `gitlab_shell_ssh_internal_port` - The internal port the GitLab SSH daemon is running on. This port depends on the environmental type as well as the SSH Daemon being used. For `openssh` this port should match what the system SSH is running on and for `gitlab-sshd` this will change whatever port the service runs on (Note for `gitlab-sshd` [it can not be run on a port number lower than `1024`](https://docs.gitlab.com/ee/administration/operations/gitlab_sshd.html#enable-gitlab-sshd)). Optional, default is `22` (Linux `openssh`) / `2222` (Linux `gitlab-sshd`, Cloud Native Hybrid).
 
 ## Advanced Search
 
-The Toolkit supports automatically setting up GitLab's [Advanced Search](https://docs.gitlab.com/ee/integration/advanced_search/elasticsearch.html) functionality. This includes provisioning and configuring [OpenSearch](https://opensearch.org/) nodes to be a cluster as well as configuring GitLab to use it.
+The Toolkit supports automatically setting up GitLab's [Advanced Search](https://docs.gitlab.com/ee/integration/advanced_search/elasticsearch.html) functionality. This includes optionally provisioning and configuring [OpenSearch](https://opensearch.org/) nodes as a convenience to be a cluster as well as configuring GitLab to use it.
 
 :information_source:&nbsp; Note that to be able to enable Advanced Search you'll require at least a GitLab Premium License.
 
-Due to the nature of OpenSearch it's difficult to give specific guidance on what size and shape the cluster should take as it's heavily dependent on aspects such as data or expected usage. That being said [some guidance for Elasticsearch that also applies to OpenSearch can be found in our Advanced Search documentation](https://docs.gitlab.com/ee/integration/advanced_search/elasticsearch.html#guidance-on-choosing-optimal-cluster-configuration). As a starting point sizing similar to Gitaly seems to work well in most cases.
+Due to the nature of OpenSearch it's not possible to give specific guidance on what size and shape the cluster should take as it's heavily dependent on aspects such as data or expected usage. That being said [some guidance for Elasticsearch that also applies to OpenSearch can be found in our Advanced Search documentation](https://docs.gitlab.com/ee/integration/advanced_search/elasticsearch.html#guidance-on-choosing-optimal-cluster-configuration).
 
 Enabling Advanced Search on your environment is designed to be as easy possible and can be done as follows:
 
 - OpenSearch nodes should be provisioned as normal via Terraform.
 - Once the nodes are available Ansible will automatically configure them, downloading and setting up the OpenSearch Docker image.
-  - To deploy a specific version you can set the `opensearch_version` variable in Ansible accordingly. Otherwise the Toolkit deploys the latest supported version.
+  - To deploy a specific version you can set the `opensearch_version` variable in Ansible accordingly. Otherwise, the Toolkit deploys the latest supported version.
 - Ansible will then configure the GitLab environment near the end of its run to enable Advanced Search against those nodes and perform the first index.
   - If it's desired to complete indexing before enabling the search feature (e.g. for large datasets that may require long indexing times), set the `advanced_search_enable` variable to `false`. Indexing will be started while the search feature is still disabled. Once indexing is complete, set `advanced_search_enable` to `true` (or remove the variable to use the default setting) and run Ansible again to enable search.
 
@@ -785,7 +785,7 @@ In addition to this it will configure automated security upgrades and can option
 The Toolkit will set up automatic security upgrades as a convenience on the target OS as follows:
 
 - Ubuntu / Debian - [Unattended Upgrades](https://help.ubuntu.com/community/AutomaticSecurityUpdates).
-- RHEL 8 / Amazon Linux 2023 - [DNF Automatic](https://dnf.readthedocs.io/en/latest/automatic.html).
+- RHEL 8 & 9 / Amazon Linux 2023 - [DNF Automatic](https://dnf.readthedocs.io/en/latest/automatic.html).
 - Amazon Linux 2 - [Yum Cron](https://man7.org/linux/man-pages/man8/yum-cron.8.html)
 
 The role(s) configure the following:
@@ -868,3 +868,89 @@ To configure custom Path add the following variable in the Terraform [Environmen
 - `default_iam_identifier_path` - The IAM [Path](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_identifiers.html) to be applied to all IAM Policies and Roles the Toolkit creates. Defaults to `null` which in turn results in `/` default path in AWS.
 
 The Toolkit will then apply the path on the next `terraform apply` run.
+
+## Custom Tags/Labels
+
+Resources on Cloud Providers such as instances, clusters, cloud services, data disks or buckets can be tagged (or labelled in the case of GCP) for automation or identification purposes. The Toolkit adds multiple tags accordingly for automation purposes.
+
+It's also possible to add additional tags as desired with Custom Tags. The following settings can be set to configure the tags for each component. Note that each setting expects a map of key value pairs as shown below:
+
+- `custom_(tags/labels)`: These tags/labels will be applied to all instances, clusters, cloud services, data disks and buckets created by the Toolkit.
+- `object_storage_custom_(tags/labels)`: Will be applied to all object storage buckets.
+- `object_storage_buckets_custom_(tags/labels)`: A map of different tags/labels to apply to specific buckets.
+- `(instance type)_custom_(tags/labels)`: Will be applied to the specific instance type and any associated data disks.
+- `(cloud service)_custom_(tags/labels)`: Will be applied to the specific Cloud Service resources and any associated disks if applicable.
+
+```tf
+custom_(tags/labels)                = { <key-name> : <value> }
+
+object_storage_custom_(tags/labels) = { <key-name> : <value> }
+object_storage_bucket_custom_tags = {
+  "artifacts"        = { <key-name> : <value> },
+  "backups"          = { <key-name> : <value> },
+  "dependency-proxy" = { <key-name> : <value> },
+  "lfs"              = { <key-name> : <value> },
+  "mr-diffs"         = { <key-name> : <value> },
+  "packages"         = { <key-name> : <value> },
+  "terraform-state"  = { <key-name> : <value> },
+  "uploads"          = { <key-name> : <value> },
+  "registry"         = { <key-name> : <value> },
+  "ci-secure-files"  = { <key-name> : <value> },
+  "pages"            = { <key-name> : <value> },
+}
+
+consul_custom_(tags/labels)            = { <key-name> : <value> }
+gitaly_custom_(tags/labels)            = { <key-name> : <value> }
+gitlab_rails_custom_(tags/labels)      = { <key-name> : <value> }
+haproxy_external_custom_(tags/labels)  = { <key-name> : <value> }
+haproxy_internal_custom_(tags/labels)  = { <key-name> : <value> }
+monitor_custom_(tags/labels)           = { <key-name> : <value> }
+opensearch_custom_(tags/labels)        = { <key-name> : <value> }
+pgbouncer_custom_(tags/labels)         = { <key-name> : <value> }
+postgres_custom_(tags/labels)          = { <key-name> : <value> }
+praefect_custom_(tags/labels)          = { <key-name> : <value> }
+praefect_postgres_custom_(tags/labels) = { <key-name> : <value> }
+redis_cache_custom_(tags/labels)       = { <key-name> : <value> }
+redis_custom_(tags/labels)             = { <key-name> : <value> }
+redis_persistent_custom_(tags/labels)  = { <key-name> : <value> }
+sidekiq_custom_(tags/labels)           = { <key-name> : <value> }
+```
+
+### GCP Services
+
+```tf
+gke_custom_labels                  = { <key-name> : <value> }
+webservice_node_pool_custom_labels = { <key-name> : <value> }
+sidekiq_node_pool_custom_labels    = { <key-name> : <value> }
+supporting_node_pool_custom_labels = { <key-name> : <value> }
+
+cloud_sql_postgres_custom_labels              = { <key-name> : <value> }
+cloud_sql_geo_tracking_postgres_custom_labels = { <key-name> : <value> }
+cloud_sql_praefect_postgres_custom_labels     = { <key-name> : <value> }
+
+memorystore_custom_labels            = { <key-name> : <value> }
+memorystore_cache_custom_labels      = { <key-name> : <value> }
+memorystore_persistent_custom_labels = { <key-name> : <value> }
+```
+
+### AWS Services
+
+```tf
+eks_custom_tags                  = { <key-name> : <value> }
+webservice_node_pool_custom_tags = { <key-name> : <value> }
+sidekiq_node_pool_custom_tags    = { <key-name> : <value> }
+supporting_node_pool_custom_tags = { <key-name> : <value> }
+
+rds_postgres_custom_tags              = { <key-name> : <value> }
+rds_geo_tracking_postgres_custom_tags = { <key-name> : <value> }
+rds_praefect_postgres_custom_tags     = { <key-name> : <value> }
+
+elasticache_custom_tags            = { <key-name> : <value> }
+elasticache_cache_custom_tags      = { <key-name> : <value> }
+elasticache_persistent_custom_tags = { <key-name> : <value> }
+
+opensearch_custom_tags         = { <key-name> : <value> }
+opensearch_service_custom_tags = { <key-name> : <value> }
+
+elb_internal_custom_tags = { <key-name> : <value> }
+```

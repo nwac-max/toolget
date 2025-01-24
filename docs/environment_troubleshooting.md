@@ -243,26 +243,51 @@ After the cache is reset the setup should work again as normal.
 
 [This can occur for some people if Ansible is trying run multiple tasks at once](https://github.com/ansible/ansible/issues/12259). The safest way to resolve this is to lower the `forks` setting in your `ansible.cfg` file to `20`. The `ansible.cfg` file can be found at `./ansible/ansible.cfg` within your toolkit checkout.
 
-### GitHub Rate Limit exceeded error by Node Exporter role
+### "Update GitLab settings" task failure
 
-The Toolkit makes use of the `geerlingguy.node_exporter` Ansible role to install the Prometheus Node Exporter on several nodes where the GitLab Linux package isn't used (such as HAProxy or OpenSearch). This role checks for the latest version of Node Exporter via the GitHub API by default.
-
-However in some cases you may find this check may fail as GitHub has a [rate limit of 60 per hour for unauthenticated requests](https://docs.github.com/en/rest/overview/resources-in-the-rest-api?apiVersion=2022-11-28#rate-limits-for-requests-from-personal-accounts). This may happen in situations such as running the install multiple times in succession or if the nodes access the internet via the same point such as a NAT. If this happens you would see an error similar to the following:
+The following error can occur when GET is running the task `ApplicationSetting.last.update` in GitLab Rails. For example:
 
 ```sh
-FAILED - RETRYING: [REDACTED_HOSTNAME -> localhost]: Determine latest GitHub release (local) (1 retries left).
-TASK [geerlingguy.node_exporter : Determine latest GitHub release (local)] *****
-...
-fatal: [REDACTED_HOSTNAME -> localhost]: FAILED! => changed=false
-    documentation_url: https://docs.github.com/rest/overview/resources-in-the-rest-api#rate-limiting
-    message: 'API rate limit exceeded for [REDACTED_IP]. (But here''s the good news: Authenticated requests get a higher rate limit. Check out the documentation for more details.)'
-  msg: 'Status code was 403 and not [200]: HTTP Error 403: rate limit exceeded
+TASK [post_configure : Disable Write to "authorized_keys" file setting via GitLab Rails] ***
+fatal: [localhost -> gitlab-rails-1(1.2.3.4)]: FAILED! => changed=true
+  cmd:
+  - gitlab-rails
+  - runner
+  - 'ApplicationSetting.last.update(authorized_keys_enabled: false)'
+  msg: non-zero return code
+  rc: 1
+  stderr: |-
+    Please specify a valid ruby command or the path of a script to run.
+    Run 'rails runner -h' for help.
+
+    undefined method `diff_max_files' for #<ApplicationSetting:0x00007f99dff105d8>
+    Did you mean?  diff_max_patch_bytes
 ```
 
-If this error is happening you can work around this by pinning the Node Exporter version, which in turn will disable this check. This is done by setting the version in your Ansible environment config file [`vars.yml`](environment_configure.md#environment-config-varsyml) with the `node_exporter_version` variable. Here is an example to pin the version to `1.6.1`:
+This error is usually caused by incomplete database migrations that happened during the GitLab upgrade. The issue is outside of the Toolkit and related to GitLab itself. To debug, the following steps can be done:
+
+1. Run the command manually in the [Rails console](https://docs.gitlab.com/ee/administration/operations/rails_console.html) to get further error output
+1. Check the [status of database migrations](https://docs.gitlab.com/ee/administration/raketasks/maintenance.html#display-status-of-database-migrations) - all migrations should be `up`. If some migrations have the `down` status, follow [Run incomplete database migrations](https://docs.gitlab.com/ee/administration/raketasks/maintenance.html#run-incomplete-database-migrations) guidance or contact the Support team for assistance. [Database migration logs](https://docs.gitlab.com/ee/administration/logs/#migrationslog) can be checked for the progress of migrations.
+
+### Python install failure due to `module 'tarfile' has no attribute 'data_filter'` on RHEL 8
+
+The following error could occur on RHEL 8 based distros due to a [security update](https://rpmfind.net/linux/RPM/centos/8-stream/appstream/x86_64/Packages/python3-pip-9.0.3-23.el8.noarch.html) to the specific variant of Python that comes installed:
 
 ```sh
-node_exporter_version: "1.6.1"
+    :stderr: WARNING: Running pip install with root privileges is generally not a good idea. Try `__main__.py install --user` instead.
+    Exception:
+    Traceback (most recent call last):
+      File "/usr/lib/python3.6/site-packages/pip/utils/__init__.py", line 565, in untar_file
+        tarfile.data_filter(member.replace(name=fn), location)
+    AttributeError: module 'tarfile' has no attribute 'data_filter'
+```
+
+This update introduced a new dependency on the [`python-libs` package](https://rpmfind.net/linux/RPM/centos/8-stream/baseos/x86_64/Packages/python3-libs-3.6.8-56.el8.x86_64.html) but was notably not linked correctly in the package manager config so subsequently didn't update as expected.
+
+This issue looks to have subsequently been fixed but if you see the above error this can be addressed by running the following package command on the box and then running GET Ansible again:
+
+```sh
+yum update python3-pip python-libs
 ```
 
 ## Cloud Native Hybrid
@@ -375,7 +400,7 @@ Another solution suggested is to deploy [Karpenter](https://karpenter.sh/) manua
 
 #### Unable to adjust Node Pool sizes due to Minimum / Desired Size limitations after deployment
 
-[Due to limitations with AWS EKS](https://github.com/terraform-aws-modules/terraform-aws-eks/issues/1568) there are times when attempting to adjust Node Pool sizes may fail due to limitations with Desired Size. Specifically if the adjustment has the Minimum Size higher than the current Desired Size it will fail as follows:
+[Due to limitations with AWS EKS](https://github.com/hashicorp/terraform-provider-aws/issues/31613) there are times when attempting to adjust Node Pool sizes may fail due to limitations with Desired Size. Specifically if the adjustment has the Minimum Size higher than the current Desired Size it will fail as follows:
 
 ```tf
 Error: error updating EKS Node Group (<REDACTED>:gitlab_supporting_pool_20220721011642956500000011) config: InvalidParameterException: Minimum capacity 3 can't be greater than desired size 2

@@ -1,17 +1,19 @@
 module "postgres" {
   source = "../gitlab_aws_instance"
 
-  prefix          = var.prefix
-  node_type       = "postgres"
-  node_count      = var.postgres_node_count
-  additional_tags = var.additional_tags
+  prefix     = var.prefix
+  node_type  = "postgres"
+  node_count = var.postgres_node_count
+
+  # TODO: var.additional_labels is deprecated and will be removed in 4.x
+  custom_tags = merge(var.additional_tags, var.custom_tags, var.postgres_custom_tags)
 
   instance_type              = var.postgres_instance_type
   ami_id                     = var.ami_id != null ? var.ami_id : data.aws_ami.ubuntu_default[0].id
   disk_size                  = coalesce(var.postgres_disk_size, var.default_disk_size)
   disk_type                  = coalesce(var.postgres_disk_type, var.default_disk_type)
   disk_encrypt               = coalesce(var.postgres_disk_encrypt, var.default_disk_encrypt)
-  disk_kms_key_arn           = var.postgres_disk_kms_key_arn != null ? var.postgres_disk_kms_key_arn : var.default_kms_key_arn
+  disk_kms_key_arn           = var.postgres_disk_kms_key_arn != null ? var.postgres_disk_kms_key_arn : (var.default_disk_kms_key_arn != null ? var.default_disk_kms_key_arn : var.default_kms_key_arn)
   disk_delete_on_termination = var.postgres_disk_delete_on_termination != null ? var.postgres_disk_delete_on_termination : var.default_disk_delete_on_termination
   data_disks                 = var.postgres_data_disks
   subnet_ids                 = local.backend_subnet_ids

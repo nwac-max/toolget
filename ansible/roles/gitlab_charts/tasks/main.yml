@@ -17,6 +17,10 @@
     - "{{ kube_prometheus_stack_charts_namespace }}"
     - "{{ consul_charts_namespace }}"
   when: cloud_native_hybrid_monitoring_setup
+  tags:
+    - reconfigure
+    - charts
+    - kube-prometheus-stack
 
 - name: Configure chart secrets
   import_tasks: secrets.yml
@@ -25,14 +29,14 @@
     - charts
     - secrets
 
-- name: Run secrets chart tasks
+- name: Run custom secrets chart tasks
   block:
-    - name: Check if Secrets Chart tasks file exists
+    - name: Check if Custom Secrets Chart tasks file exists
       stat:
         path: "{{ gitlab_charts_secrets_tasks_file }}"
       register: gitlab_charts_secrets_tasks_file_path
 
-    - name: Run Secrets Chart tasks
+    - name: Run Custom Secrets Chart tasks
       include_tasks: "{{ gitlab_charts_secrets_tasks_file }}"
       when: gitlab_charts_secrets_tasks_file_path.stat.exists
   tags:
@@ -113,22 +117,11 @@
   tags:
     - reconfigure
     - db_migrate
-    - postgres_external
+    - postgres_external_prep
   run_once: true
 
 - name: Calculate Pod Counts based on Environment size
   block:
-    - name: Gather Gitaly group facts
-      setup:
-        filter: ansible_processor_vcpus
-      register: result
-      retries: 3
-      delay: 2
-      until: result is success
-      delegate_to: "{{ item }}"
-      delegate_facts: true
-      with_items: "{{ groups['gitaly'] }}"
-
     - name: Get Gitaly CPU count
       set_fact:
         gitaly_cpus: "{{ groups['gitaly'] | sort | map('extract', hostvars, ['ansible_processor_vcpus']) | list | sum }}"

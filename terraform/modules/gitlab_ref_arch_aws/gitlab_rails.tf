@@ -1,20 +1,23 @@
 module "gitlab_rails" {
   source = "../gitlab_aws_instance"
 
-  prefix          = var.prefix
-  node_type       = "gitlab-rails"
-  node_count      = var.gitlab_rails_node_count
-  additional_tags = var.additional_tags
+  prefix     = var.prefix
+  node_type  = "gitlab-rails"
+  node_count = var.gitlab_rails_node_count
+
+  # TODO: var.additional_labels is deprecated and will be removed in 4.x
+  custom_tags = merge(var.additional_tags, var.custom_tags, var.gitlab_rails_custom_tags)
 
   instance_type              = var.gitlab_rails_instance_type
   ami_id                     = var.ami_id != null ? var.ami_id : data.aws_ami.ubuntu_default[0].id
   disk_size                  = coalesce(var.gitlab_rails_disk_size, var.default_disk_size)
   disk_type                  = coalesce(var.gitlab_rails_disk_type, var.default_disk_type)
   disk_encrypt               = coalesce(var.gitlab_rails_disk_encrypt, var.default_disk_encrypt)
-  disk_kms_key_arn           = var.gitlab_rails_disk_kms_key_arn != null ? var.gitlab_rails_disk_kms_key_arn : var.default_kms_key_arn
+  disk_kms_key_arn           = var.gitlab_rails_disk_kms_key_arn != null ? var.gitlab_rails_disk_kms_key_arn : (var.default_disk_kms_key_arn != null ? var.default_disk_kms_key_arn : var.default_kms_key_arn)
   disk_delete_on_termination = var.gitlab_rails_disk_delete_on_termination != null ? var.gitlab_rails_disk_delete_on_termination : var.default_disk_delete_on_termination
   data_disks                 = var.gitlab_rails_data_disks
   subnet_ids                 = local.backend_subnet_ids
+  elastic_ip_allocation_ids  = var.gitlab_rails_elastic_ip_allocation_ids
 
   iam_instance_policy_arns = flatten([
     local.gitlab_s3_policy_create ? [aws_iam_policy.gitlab_s3_policy[0].arn] : [],
@@ -31,7 +34,11 @@ module "gitlab_rails" {
   security_group_ids = flatten([
     aws_security_group.gitlab_internal_networking.id,
     try(aws_security_group.gitlab_external_ssh[0].id, null),
-    var.gitlab_rails_security_group_ids
+    var.gitlab_rails_security_group_ids,
+    length(var.gitlab_rails_elastic_ip_allocation_ids) > 0 && var.haproxy_external_node_count == 0 ? [
+      try(aws_security_group.gitlab_external_git_ssh[0].id, null),
+      try(aws_security_group.gitlab_external_http_https[0].id, null)
+    ] : []
   ])
 
   geo_site       = var.geo_site
