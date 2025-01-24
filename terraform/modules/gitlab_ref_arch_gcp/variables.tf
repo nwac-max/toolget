@@ -914,7 +914,7 @@ variable "cloud_sql_geo_tracking_postgres_ssl_mode" {
 }
 
 variable "cloud_sql_geo_tracking_postgres_deletion_protection" {
-  description = "If Terraform will be prevented from destroying the instance."
+  description = "Whether Terraform will be prevented from destroying the instance."
   type        = bool
   default     = false
 }
