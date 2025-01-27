@@ -126,6 +126,7 @@ consul_additional_config: ''
 gitlab_rails_int_addrs: "{{ (groups['gitlab_rails'] | sort | map('extract', hostvars, internal_addr_lookup) | list) if 'gitlab_rails' in groups else [] }}"
 gitlab_rails_monitoring_cidr_blocks: ['0.0.0.0/0']
 gitlab_rails_nginx_real_ip_trusted_cidr_blocks: []
+gitlab_rails_propagate_ssh_keys: true
 
 ## GitLab Rails NGINX SSL
 gitlab_rails_nginx_ssl_cert: "{{ lookup('file', gitlab_rails_nginx_ssl_cert_file) if gitlab_rails_nginx_ssl_cert_file != '' else '' }}"

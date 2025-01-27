@@ -311,6 +311,12 @@ The Toolkit allows you to configure the External and Internal ports used for ser
     - Note however that if the desired port is `22` in this setup the system SSH port on the HAProxy External node will need to be adjusted first manually and Ansible subsequently configured to use that new system SSH port.
 - `gitlab_shell_ssh_internal_port` - The internal port the GitLab SSH daemon is running on. This port depends on the environmental type as well as the SSH Daemon being used. For `openssh` this port should match what the system SSH is running on and for `gitlab-sshd` this will change whatever port the service runs on (Note for `gitlab-sshd` [it can not be run on a port number lower than `1024`](https://docs.gitlab.com/ee/administration/operations/gitlab_sshd.html#enable-gitlab-sshd)). Optional, default is `22` (Linux `openssh`) / `2222` (Linux `gitlab-sshd`, Cloud Native Hybrid).
 
+## Gitlab Rails SSH Host Keys (>1 Rails Node)
+
+By default the Toolkit will copy the SSH host keys (all in the name format /etc/ssh/ssh_host_*_key*) from the first Rails node you configured and add or replace the files of the same name on each rails secondary. This ensures host mismatch errors aren’t thrown for your users as they hit the load balanced Rails nodes.
+
+- `gitlab_rails_propagate_ssh_keys` - Whether to have the Toolkit copy the SSH host keys from the first Rails node you configured to each rails secondary. This should stay `true` unless you are managing all the ssh host keys yourself and have systems in place for ensuring the host SSH keys match accordingly.
+
 ## Advanced Search
 
 The Toolkit supports automatically setting up GitLab's [Advanced Search](https://docs.gitlab.com/ee/integration/advanced_search/elasticsearch.html) functionality. This includes optionally provisioning and configuring [OpenSearch](https://opensearch.org/) nodes as a convenience to be a cluster as well as configuring GitLab to use it.
