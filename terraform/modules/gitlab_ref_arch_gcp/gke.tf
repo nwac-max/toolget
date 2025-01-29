@@ -471,8 +471,6 @@ output "kubernetes" {
 
 
 output "node_pool_service_accounts" {
-  description = "List of service accounts used by all node pools"
-  value = toset([
-    for pool in local.node_pools : pool.node_config[0].service_account
-  ])
+  description = "Map of service accounts used by each node pool"
+  value       = { for name, pool in local.node_pools : name => pool.node_config[0].service_account }
 }
