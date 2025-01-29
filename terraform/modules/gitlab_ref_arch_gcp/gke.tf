@@ -447,7 +447,7 @@ output "kubernetes" {
     "kubernetes_cluster_id"      = try(google_container_cluster.gitlab_cluster[0].id, "")
 
     # Service Accounts
-     # Service Accounts - Node
+    # Service Accounts - Node
     "kubernetes_webservice_node_group_service_account_email" = try(module.gitlab_gke_node_service_account[0].email, module.gitlab_gke_webservice_service_account[0].email, "")
     "kubernetes_sidekiq_node_group_service_account_email"    = try(module.gitlab_gke_node_service_account[0].email, module.gitlab_gke_sidekiq_service_account[0].email, "")
     "kubernetes_supporting_node_group_service_account_email" = try(module.gitlab_gke_node_service_account[0].email, module.gitlab_gke_supporting_service_account[0].email, "")
