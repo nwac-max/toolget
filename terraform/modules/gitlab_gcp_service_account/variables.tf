@@ -6,7 +6,7 @@ variable "custom_service_account_email" {
 }
 
 variable "account_id" {
-  description = "Account ID of Service Account to be created if configured"
+  description = "Account ID of Service Account to be created if configured. Must be 30 characters or lower to meet GCP limits."
   type        = string
   nullable    = false
 }
