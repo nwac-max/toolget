@@ -313,7 +313,7 @@ The Toolkit allows you to configure the External and Internal ports used for ser
 
 ## Gitlab Rails SSH Host Keys handling
 
-By default the Toolkit will copy the SSH host keys from the first Rails node you configured and add or replace the files of the same name on each rails secondary depending. This ensures host mismatch errors aren’t thrown for your users as they hit the load balanced Rails nodes.
+By default the Toolkit will copy the SSH host keys from the first Rails node you configured and add or replace the files of the same name on each secondary Rails node. This ensures host mismatch errors aren’t thrown for your users when they hit the load balanced Rails nodes.
 
 The locations and keys it copies from and to are depending on the SSH Daemon being used:
 

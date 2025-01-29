@@ -217,7 +217,7 @@
       run_once: true
   when:
     - groups['gitlab_rails'] | length > 1
-    - gitlab_rails_propagate_ssh_keys
+    - gitlab_shell_ssh_sync_keys
   tags:
     - reconfigure
     - secrets
