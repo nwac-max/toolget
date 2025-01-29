@@ -2,12 +2,6 @@ locals {
   total_node_pool_count = var.webservice_node_pool_count + var.sidekiq_node_pool_count + var.supporting_node_pool_count + var.webservice_node_pool_max_count + var.sidekiq_node_pool_max_count + var.supporting_node_pool_max_count + var.gitaly_node_pool_count
 
   node_pool_locations = var.gke_zones != null ? var.gke_zones : (var.kubernetes_zones != null ? var.kubernetes_zones : var.zones)
-  node_pools = {
-    gitaly     = google_container_node_pool.gitlab_gitaly_pool
-    webservice = google_container_node_pool.gitlab_webservice_pool
-    sidekiq    = google_container_node_pool.gitlab_sidekiq_pool
-    supporting = google_container_node_pool.gitlab_supporting_pool
-  }
 }
 
 resource "google_container_cluster" "gitlab_cluster" {
@@ -453,10 +447,10 @@ output "kubernetes" {
     "kubernetes_cluster_id"      = try(google_container_cluster.gitlab_cluster[0].id, "")
 
     # Service Accounts
-    "kubernetes_webservice_node_group_service_account_email" = try(module.gitlab_gke_webservice_service_account[0].email, "")
-    "kubernetes_sidekiq_node_group_service_account_email"    = try(module.gitlab_gke_sidekiq_service_account[0].email, "")
-    "kubernetes_supporting_node_group_service_account_email" = try(module.gitlab_gke_supporting_service_account[0].email, "")
-    "kubernetes_gitaly_node_group_service_account_email"     = try(module.gitlab_gke_supporting_service_account[0].email, "")
+    "kubernetes_webservice_node_group_service_account_email" = google_container_node_pool.gitlab_webservice_pool.node_config[0].service_account
+    "kubernetes_sidekiq_node_group_service_account_email"    = google_container_node_pool.gitlab_sidekiq_pool.node_config[0].service_account
+    "kubernetes_supporting_node_group_service_account_email" = google_container_node_pool.gitlab_supporting_pool.node_config[0].service_account
+    "kubernetes_gitaly_node_group_service_account_email"     = google_container_node_pool.gitlab_gitaly_pool.node_config[0].service_account
     "kubernetes_node_group_service_account_email"            = try(module.gitlab_gke_node_service_account[0].email, "")
     "kubernetes_toolbox_service_account_email"               = try(module.gitlab_gke_toolbox_service_account[0].email, "")
     "kubernetes_registry_service_account_email"              = try(module.gitlab_gke_registry_service_account[0].email, "")
@@ -467,10 +461,4 @@ output "kubernetes" {
     "kubernetes_supporting_node_group_version" = try(google_container_node_pool.gitlab_supporting_pool[0].version, "")
     "kubernetes_gitaly_node_group_version"     = try(google_container_node_pool.gitlab_gitaly_pool[0].version, "")
   }
-}
-
-
-output "node_pool_service_accounts" {
-  description = "Map of service accounts used by each node pool"
-  value       = { for name, pool in local.node_pools : name => pool.node_config[0].service_account }
 }
