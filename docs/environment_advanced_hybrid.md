@@ -218,14 +218,6 @@ There are two options available to pass the key to Ansible to be subsequently co
 
 Note that you can also create a separate Service Account and key if desired as long as it has the correct permissions as given above.
 
-#### GKE Persistent Volumes (StorageClass)
-
-[GKE configures several Storage Classes](https://cloud.google.com/kubernetes-engine/docs/concepts/persistent-volumes) for any new cluster via its CSI driver along with setting a default class for workloads that request a Persistent Volume.
-
-However as a best practice it's recommended to use separate Storage Classes where possible to avoid clashing with any changes to the defaults, such as by the Cloud Provider or by the user. As such, for areas where this is applicable, the Toolkit either allows for users to pass in their own specific Storage Class or it will create it's own Storage Classes accordingly. This is applicable for the following features:
-
-- [`kube-prometheus-stack`](environment_advanced_monitoring.md)
-
 #### Encryption
 
 [GCP by default encrypts storage with service provided encryption keys](https://cloud.google.com/docs/security/encryption/default-encryption#googles_default_encryption) across all services.
@@ -536,6 +528,7 @@ First let's detail the general settings that apply to any Cloud Provider:
   - Services such as [`nip.io`](https://nip.io/) can provide hostnames without needing to configure DNS but note that this wouldn't be recommended for production environments.
 - `gitlab_operator` - Flag to use GitLab Operator for deployment instead of Charts. Only for new installations with GitLab version 17.6 and up. The Toolkit doesn't handle migration to Operator. Optional, default is `false`.
   - :exclamation:&nbsp; This feature is available in Toolkit under [Beta](../TECHNICAL_DESIGN.md#beta-or-experimental-support) status. The GitLab Operator has [known limitations](https://docs.gitlab.com/operator/#known-issues) and is only suitable for specific scenarios in production use. Make sure to confirm that your use case is applicable before enabling.
+  - :information_source:&nbsp; Geo support for Operator Cloud Native Hybrid setup with the Toolkit is currently not available. Progress on this feature is being tracked in [this issue](https://gitlab.com/gitlab-org/gitlab-environment-toolkit/-/issues/1016).
 
 Next are sections covering various aspects for handling the charts from Install choices, Cloud Provider specifics as well as any other additional settings that can be considered.
 
