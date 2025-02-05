@@ -102,6 +102,10 @@
           gitlab-rails runner "
             ApplicationSetting.last.update(elasticsearch_url: \"{{ advanced_search_hosts | join(',') }}\")
             ApplicationSetting.last.update(elasticsearch_indexing: true)
+            if '{{ advanced_search_password }}' != ''
+              ApplicationSetting.last.update(elasticsearch_username: \"{{ advanced_search_username }}\")
+              ApplicationSetting.last.update(elasticsearch_password: \"{{ advanced_search_password }}\")
+            end 
           "
       register: advanced_search_status_result
       retries: 5
