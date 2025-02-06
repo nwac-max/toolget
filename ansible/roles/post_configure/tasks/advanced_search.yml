@@ -86,7 +86,7 @@
           if '{{ advanced_search_password }}' != ''
             ApplicationSetting.last.update(elasticsearch_username: \"{{ advanced_search_username }}\")
             ApplicationSetting.last.update(elasticsearch_password: \"{{ advanced_search_password }}\")
-          end      
+          end
         "
       delegate_to: "{{ groups['gitlab_rails'][0] }}"
       delegate_facts: true
@@ -109,7 +109,7 @@
             if '{{ advanced_search_password }}' != ''
               ApplicationSetting.last.update(elasticsearch_username: \"{{ advanced_search_username }}\")
               ApplicationSetting.last.update(elasticsearch_password: \"{{ advanced_search_password }}\")
-            end 
+            end
           "
       register: advanced_search_status_result
       retries: 5
