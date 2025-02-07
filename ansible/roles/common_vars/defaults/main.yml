@@ -417,6 +417,8 @@ geo_external_primary: "{{ geo_primary_secrets_file != '' or geo_primary_secrets_
 
 geo_container_registry_notification_secret: "{{ container_registry_token if container_registry_token is defined else '' }}"
 
+geo_cloud_native_without_omnibus_backend: "{{ (groups['gitaly'] | default([]) | length) == 0 and (groups['gitlab_rails'] | default([]) | length) == 0 }}"
+
 # Custom Primary Secrets
 geo_primary_secrets_file: ""
 geo_primary_secrets_json: "{{ lookup('file', geo_primary_secrets_file) | from_json if geo_primary_secrets_file != '' else '' }}"

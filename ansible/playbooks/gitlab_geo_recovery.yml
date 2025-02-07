@@ -9,7 +9,7 @@
       import_role:
         name: gitlab_geo
         tasks_from: recovery
-      when: (groups['gitaly'] | default([]) | length) > 0 or (groups['gitlab_rails'] | default([]) | length) > 0
+      when: not geo_cloud_native_without_omnibus_backend
 
 # Cloud Native with no Omnibus backends
 - hosts: localhost
@@ -20,4 +20,4 @@
       import_role:
         name: gitlab_geo
         tasks_from: recovery
-      when: (groups['gitaly'] | default([]) | length) == 0 and (groups['gitlab_rails'] | default([]) | length) == 0
+      when: geo_cloud_native_without_omnibus_backend

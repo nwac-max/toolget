@@ -14,7 +14,7 @@
         name: gitlab_geo
         tasks_from: failover-disable-primary
       tags: disable-primary
-      when: (groups['gitaly'] | default([]) | length) > 0 or (groups['gitlab_rails'] | default([]) | length) > 0
+      when: not geo_cloud_native_without_omnibus_backend
 
 - hosts: all:!gitlab_*_node_pool:!ungrouped
   become: true
@@ -27,7 +27,7 @@
         name: gitlab_geo
         tasks_from: failover-promote-secondary
       tags: promote-secondary
-      when: (groups['gitaly'] | default([]) | length) > 0 or (groups['gitlab_rails'] | default([]) | length) > 0
+      when: not geo_cloud_native_without_omnibus_backend
 
 # Cloud Native with no Omnibus backends
 - hosts: localhost
@@ -42,7 +42,7 @@
         name: gitlab_geo
         tasks_from: failover-disable-primary
       tags: disable-primary
-      when: (groups['gitaly'] | default([]) | length) == 0 and (groups['gitlab_rails'] | default([]) | length) == 0
+      when: geo_cloud_native_without_omnibus_backend
 
 - hosts: localhost
   roles:
@@ -53,4 +53,4 @@
         name: gitlab_geo
         tasks_from: failover-promote-secondary
       tags: promote-secondary
-      when: (groups['gitaly'] | default([]) | length) == 0 and (groups['gitlab_rails'] | default([]) | length) == 0
+      when: geo_cloud_native_without_omnibus_backend

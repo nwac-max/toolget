@@ -7,10 +7,10 @@
 - hosts: all:!gitlab_*_node_pool:!ungrouped
   become: true
   roles:
-    - { role: gitlab_geo, when: "(groups['gitaly'] | default([]) | length) > 0 or (groups['gitlab_rails'] | default([]) | length) > 0" }
+    - { role: gitlab_geo, when: not geo_cloud_native_without_omnibus_backend }
 
 # Cloud Native with no Omnibus backends
 - hosts: localhost
   gather_facts: false
   roles:
-    - { role: gitlab_geo, when: "(groups['gitaly'] | default([]) | length) == 0 and (groups['gitlab_rails'] | default([]) | length) == 0" }
+    - { role: gitlab_geo, when: geo_cloud_native_without_omnibus_backend }
