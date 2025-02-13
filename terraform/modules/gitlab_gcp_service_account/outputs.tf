@@ -20,7 +20,6 @@ output "member" {
 
 output "details" {
   value = {
-    id        = local.create_service_account ? google_service_account.gitlab[0].id : data.google_service_account.gitlab[0].id
     unique_id = local.create_service_account ? google_service_account.gitlab[0].unique_id : data.google_service_account.gitlab[0].unique_id
     name      = local.create_service_account ? google_service_account.gitlab[0].name : data.google_service_account.gitlab[0].name
     email     = local.create_service_account ? google_service_account.gitlab[0].email : data.google_service_account.gitlab[0].email
