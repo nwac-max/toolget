@@ -43,7 +43,7 @@
               ApplicationSetting.last.update(elasticsearch_url: '')
               ApplicationSetting.last.update(elasticsearch_indexing: false)
               ApplicationSetting.last.update(elasticsearch_search: false)
-              if '{{ advanced_search_password }}' != ''
+              if '{{ advanced_search_username }}' != '' && '{{ advanced_search_password }}' != ''
                 ApplicationSetting.last.update(elasticsearch_username: '')
                 ApplicationSetting.last.update(elasticsearch_password: '')
               end
