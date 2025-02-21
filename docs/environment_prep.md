@@ -48,7 +48,7 @@ When using Terraform, one important caveat is preparing its [State](https://www.
 
 :information_source:&nbsp; These docs assume the target Cloud Provider's Object Storage is being used.
 
-:warning: When installing GitLab on several sites, it is necessary to define and configure Terraform State storage for each site.
+:information_source:&nbsp; When using the Toolkit to deploy GitLab on several environments or Geo sites, it is necessary to define and configure the Terraform State storage with a unique `prefix` for each environment or site.
 
 ### Static External IP
 
