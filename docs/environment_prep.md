@@ -48,6 +48,8 @@ When using Terraform, one important caveat is preparing its [State](https://www.
 
 :information_source:&nbsp; These docs assume the target Cloud Provider's Object Storage is being used.
 
+:warning: When installing GitLab on several sites, it is necessary to define and configure Terraform State storage for each site.
+
 ### Static External IP
 
 Environments also require a Static External IP to be generated manually. This will be the main IP for accessing the environment and is required to be generated separately to prevent Terraform from destroying it during a teardown and breaking any subsequent DNS entries.
