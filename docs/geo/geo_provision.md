@@ -51,11 +51,11 @@ module "gitlab_ref_arch_*" {
 
 ### Makefile storage
 
-Each site needs to have a specific makefile to store its configuration. The preparation step that setups the Terraform State storage ([GCP](https://gitlab.com/gitlab-org/gitlab-environment-toolkit/-/blob/main/docs/environment_prep.md#5-setup-terraform-state-storage-bucket-gcp-cloud-storage), [AWS](https://gitlab.com/gitlab-org/gitlab-environment-toolkit/-/blob/main/docs/environment_prep.md#3-setup-terraform-state-storage-aws-s3), [Azure](https://gitlab.com/gitlab-org/gitlab-environment-toolkit/-/blob/main/docs/environment_prep.md#4-setup-terraform-state-storage-azure-blob-storage)) must be followed for each site. Make sure to use a `prefix` value that identifies the site.
+Each site needs to have a specific makefile to store its configuration. The preparation step that setups the Terraform State storage ([GCP](../environment_prep.md#5-setup-terraform-state-storage-bucket-gcp-cloud-storage), [AWS](../environment_prep.md#3-setup-terraform-state-storage-aws-s3), [Azure](../environment_prep.md#4-setup-terraform-state-storage-azure-blob-storage)) must be followed for each site. Make sure to use a `prefix` value that identifies the site.
 
 - `prefix` - Used to set the names and labels of the VMs consistently. Therefore this value is different between sites.
 
-Edit `variables.tf` and `main.tf` with the site-specific `prefix` value and bucket name for each site as per the [provisioning guide](https://gitlab.com/gitlab-org/gitlab-environment-toolkit/-/blob/main/docs/environment_provision.md#3-set-up-the-environments-config).
+Edit `variables.tf` and `main.tf` with the site-specific `prefix` value and bucket name for each site as per the [provisioning guide](../environment_provision.md#3-set-up-the-environments-config).
 
 
 ### Geo variables configuration
