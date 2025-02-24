@@ -36,6 +36,7 @@ Release steps:
     - Cherry-picked commits that should be backported
     - Cherry-picked commit for updated GET version
 - [ ] Milestone created - A Milestone should typically already exist for the release with all Issues and Merge Requests attached. In some cases, such as a patch release, a Milestone may still need to be created.
+  - If this is for a patch release, update Issues and Merge Requests that were cherry-picked to point to the new Milestone. 
 - [ ] Release notes created - Should follow similar style as previous releases. [Use this link](https://gitlab.com/gitlab-org/gitlab-environment-toolkit/-/commits/main?ref_type=heads) to go through and collect all notes from last release SHA.
   - Use previous releases for formatting. Big items → Smaller items → Upgrade notes / Breaking changes
   - Cite authors when appropriate
