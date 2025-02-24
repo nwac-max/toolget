@@ -14,6 +14,7 @@ We aim to review all MRs within 2 weeks although generally it's much quicker tha
 
 
 <!-- Set the GET milestone this MR will be part of - https://gitlab.com/gitlab-org/gitlab-environment-toolkit/-/milestones -->
+<!-- If you are unsure set to the next minor release and ask a maintainer to check -->
 /milestone %GET
 
 <!-- Set Work Type and Subtype Classification label(s) for the MR - https://about.gitlab.com/handbook/engineering/metrics/#work-type-classification -->
