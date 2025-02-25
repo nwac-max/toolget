@@ -148,8 +148,6 @@ resource "google_compute_disk" "gitlab" {
     }
   }
 
-  labels = var.additional_labels
-
   lifecycle {
     ignore_changes = [
       disk_encryption_key[0].kms_key_self_link
