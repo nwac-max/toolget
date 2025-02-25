@@ -176,7 +176,7 @@ ansible-inventory -i environments/10k/inventory --graph --host mytest-gitaly-1
 
 ### GCP SSH OS Login fails due to permission denied error
 
-For SSH OS Login to work on GCP [a specific role is required](environment_provision.md#service-account-user-members-gcp), `Service Account User Member`, on the Service Account running the VM in question. This role should be in turn set to the User or Service Account that is intending to SSH into the VM via OS Login.
+For SSH OS Login to work on GCP [a specific role is required](environment_provision.md#service-account-user-members-gcp), `Service Account User`, on the Service Account running the VM in question. This role should be in turn set to the User or Service Account that is intending to SSH into the VM via OS Login.
 
 As per GCP's guidance this role is recommended to be set on each Service Account that the VM runs with. The Toolkit's Terraform module will set this by default for the role that Terraform is run with.
 
