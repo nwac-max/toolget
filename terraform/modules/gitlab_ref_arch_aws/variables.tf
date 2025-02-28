@@ -1151,6 +1151,11 @@ variable "rds_postgres_lifecycle_support" {
   type        = string
   default     = null
 }
+variable "rds_snapshot_identifier" {
+  description = "Specifies whether or not to create this database from a snapshot. This correlates to the snapshot ID you'd find in the RDS console"
+  type        = string
+  default     = null
+}
 
 variable "rds_postgres_read_replica_count" {
   type    = number
