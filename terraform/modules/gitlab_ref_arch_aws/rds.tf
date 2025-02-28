@@ -7,6 +7,7 @@ locals {
   rds_postgres_major_version = floor(var.rds_postgres_version)
 
   rds_postgres_is_primary = var.rds_postgres_replication_database_arn == null
+  rds_postgres_is_snapshot = var.rds_snapshot_identifier == null
 
   # https://docs.gitlab.com/ee/administration/troubleshooting/postgresql.html#database-deadlocks
   rds_postgres_default_params = { password_encryption = "scram-sha-256", log_min_duration_statement = 1000, idle_in_transaction_session_timeout = 60000, statement_timeout = 15000, deadlock_timeout = 5000 }
@@ -57,13 +58,13 @@ resource "aws_db_instance" "gitlab" {
   instance_class = "db.${var.rds_postgres_instance_type}"
 
   # Required unless replicate_source_db is provided
-  engine                   = local.rds_postgres_is_primary ? "postgres" : null
-  engine_version           = local.rds_postgres_is_primary ? var.rds_postgres_version : null
+  engine         = local.rds_postgres_is_primary || local.rds_postgres_is_snapshot ? "postgres" : null
+  engine_version = local.rds_postgres_is_primary || local.rds_postgres_is_snapshot ? var.rds_postgres_version : null
   engine_lifecycle_support = local.rds_postgres_is_primary ? var.rds_postgres_lifecycle_support : null
 
   db_name  = local.rds_postgres_is_primary ? var.rds_postgres_database_name : null
-  username = local.rds_postgres_is_primary ? var.rds_postgres_username : null
-  password = local.rds_postgres_is_primary ? var.rds_postgres_password : null
+  username = local.rds_postgres_is_primary || local.rds_postgres_is_snapshot ? var.rds_postgres_username : null
+  password = local.rds_postgres_is_primary || local.rds_postgres_is_snapshot ? var.rds_postgres_password : null
 
   port     = var.rds_postgres_port
   multi_az = var.rds_postgres_multi_az
@@ -98,6 +99,7 @@ resource "aws_db_instance" "gitlab" {
 
   deletion_protection = var.rds_postgres_deletion_protection
 
+  snapshot_identifier   = local.rds_postgres_is_snapshot ? null : var.rds_snapshot_identifier
   skip_final_snapshot   = true
   copy_tags_to_snapshot = true
 
