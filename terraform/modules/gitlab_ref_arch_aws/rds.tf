@@ -91,9 +91,9 @@ resource "aws_db_instance" "gitlab" {
 
   iam_database_authentication_enabled = var.rds_postgres_iam_database_authentication_enabled
 
-  backup_window            = local.rds_postgres_major_version >= 14 ? var.rds_postgres_backup_window : null
-  backup_retention_period  = local.rds_postgres_major_version >= 14 ? var.rds_postgres_backup_retention_period : null
-  delete_automated_backups = local.rds_postgres_major_version >= 14 ? var.rds_postgres_delete_automated_backups : null
+  backup_window            = local.rds_postgres_major_version >= 16 ? var.rds_postgres_backup_window : null
+  backup_retention_period  = local.rds_postgres_major_version >= 16 ? var.rds_postgres_backup_retention_period : null
+  delete_automated_backups = local.rds_postgres_major_version >= 16 ? var.rds_postgres_delete_automated_backups : null
   maintenance_window       = var.rds_postgres_maintenance_window
 
   deletion_protection = var.rds_postgres_deletion_protection
@@ -153,9 +153,9 @@ resource "aws_db_instance" "gitlab_read_replica" {
 
   iam_database_authentication_enabled = aws_db_instance.gitlab[0].iam_database_authentication_enabled
 
-  backup_window            = local.rds_postgres_major_version >= 14 ? var.rds_postgres_backup_window : null
-  backup_retention_period  = local.rds_postgres_major_version >= 14 ? var.rds_postgres_backup_retention_period : null
-  delete_automated_backups = local.rds_postgres_major_version >= 14 ? var.rds_postgres_delete_automated_backups : null
+  backup_window            = local.rds_postgres_major_version >= 16 ? var.rds_postgres_backup_window : null
+  backup_retention_period  = local.rds_postgres_major_version >= 16 ? var.rds_postgres_backup_retention_period : null
+  delete_automated_backups = local.rds_postgres_major_version >= 16 ? var.rds_postgres_delete_automated_backups : null
 
   deletion_protection = var.rds_postgres_read_replica_deletion_protection
 
