@@ -541,7 +541,7 @@ variable "gke_default_disk_kms_key" {
   default = null
 }
 variable "gke_binary_authorization_evaluation_mode" {
-  type = string
+  type    = string
   default = "DISABLED"
 }
 
