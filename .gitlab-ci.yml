@@ -222,16 +222,16 @@ molecule:single-node-with-haproxy:
   variables:
     DOCKER_DRIVER: overlay2
     DOCKER_HOST: tcp://docker:2375
+    PIP_CACHE_DIR: "$CI_PROJECT_DIR/.pip"
   before_script:
-    - apk add --no-cache
-      python3 python3-dev py3-pip gcc git curl build-base
-      autoconf automake py3-cryptography linux-headers
-      musl-dev libffi-dev openssl-dev openssh rust
+    - apk add --no-cache python3 python3-dev py3-pip gcc git curl build-base autoconf automake py3-cryptography linux-headers musl-dev libffi-dev openssl-dev openssh rust
     - docker info
     - python3 --version
-    - python3 -m pip install ansible molecule-plugins[docker]
-    - ansible --version
-    - molecule --version
+    - pip install virtualenv
+    - virtualenv virtenv
+    - source virtenv/bin/activate
+    - pip install ansible molecule docker
+
   script:
     - cd ansible
     - molecule test --scenario-name single-node-with-haproxy
