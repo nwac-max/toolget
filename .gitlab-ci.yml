@@ -212,3 +212,19 @@ upload-docker-image-release:
       fi
   rules:
     - !reference [.on_tag_events, rules]
+
+########################
+##      Molecule      ##
+########################
+
+molecule:single-node-with-haproxy:
+  stage: molecule
+  image:
+    name: alpine:latest
+    entrypoint: [ "" ]
+  script:
+    - cd ansible
+    - pip3 install molecule docker
+    - molecule test --scenario-name single-node-with-haproxy
+  rules:
+    - !reference [.on_merge_request_and_merged_events_except_schedule_and_tag, rules]
