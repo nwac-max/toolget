@@ -1067,9 +1067,17 @@ variable "rds_postgres_database_name" {
   type    = string
   default = "gitlabhq_production"
 }
+variable "rds_postgres_default_version" {
+  type    = string
+  default = "16"
+}
 variable "rds_postgres_version" {
   type    = string
-  default = "14"
+  default = null
+}
+variable "rds_postgres_upgrade_check" {
+  type    = bool
+  default = false
 }
 variable "rds_postgres_auto_minor_version_upgrade" {
   type    = bool

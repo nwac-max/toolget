@@ -4,7 +4,8 @@ locals {
   rds_postgres_default_subnet_ids = local.default_network ? slice(tolist(local.default_subnet_ids), 0, var.rds_postgres_default_subnet_count) : null
   rds_postgres_subnet_ids         = coalesce(var.rds_postgres_subnet_ids, local.backend_subnet_ids, local.rds_postgres_default_subnet_ids)
 
-  rds_postgres_major_version = floor(var.rds_postgres_version)
+  rds_postgres_version       = coalesce(var.rds_postgres_version, var.rds_postgres_default_version)
+  rds_postgres_major_version = floor(local.rds_postgres_version)
 
   rds_postgres_is_primary = var.rds_postgres_replication_database_arn == null
 
@@ -58,7 +59,7 @@ resource "aws_db_instance" "gitlab" {
 
   # Required unless replicate_source_db is provided
   engine                   = local.rds_postgres_is_primary ? "postgres" : null
-  engine_version           = local.rds_postgres_is_primary ? var.rds_postgres_version : null
+  engine_version           = local.rds_postgres_is_primary ? local.rds_postgres_version : null
   engine_lifecycle_support = local.rds_postgres_is_primary ? var.rds_postgres_lifecycle_support : null
 
   db_name  = local.rds_postgres_is_primary ? var.rds_postgres_database_name : null
@@ -120,6 +121,11 @@ resource "aws_db_instance" "gitlab" {
       storage_encrypted,
       kms_key_id
     ]
+
+    precondition {
+      condition     = !(var.rds_postgres_upgrade_check && var.rds_postgres_version == null)
+      error_message = "AWS RDS Upgrade Check Failed - AWS RDS has been configured without a version explicitly set. To prevent any unintended upgrades in the future it's recommended to set the version explicitly via 'rds_postgres_version'."
+    }
   }
 }
 
