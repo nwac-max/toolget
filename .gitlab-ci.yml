@@ -226,7 +226,7 @@ molecule:single-node-with-haproxy:
     DOCKER_DRIVER: overlay2
     DOCKER_HOST: tcp://docker:2375
   before_script:
-    - pip install molecule docker
+    - pip install molecule docker molecule-plugins[docker]
   script:
     - cd ansible
     - molecule test --scenario-name single-node-with-haproxy
