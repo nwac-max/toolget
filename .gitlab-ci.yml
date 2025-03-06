@@ -223,6 +223,7 @@ molecule:single-node-with-haproxy:
     name: alpine:latest
     entrypoint: [ "" ]
   script:
+    - apt-get update -y && apt-get install -y python3
     - cd ansible
     - pip3 install molecule docker
     - molecule test --scenario-name single-node-with-haproxy
