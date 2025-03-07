@@ -77,7 +77,15 @@ variable "disk_kms_key_arn" {
 }
 
 variable "data_disks" {
-  type    = any
+  type = list(object({
+    name           = string
+    device_name    = string
+    final_snapshot = optional(bool)
+    type           = optional(string)
+    size           = optional(number)
+    iops           = optional(number)
+    skip_destroy   = optional(bool)
+  }))
   default = []
 }
 
