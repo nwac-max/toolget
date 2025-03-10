@@ -221,7 +221,7 @@ molecule:single-node-with-haproxy:
   stage: molecule
   image: registry.gitlab.com/gitlab-org/gitlab-environment-toolkit:dev
   tags:
-    - saas-linux-2xlarge-amd64
+    - saas-linux-large-amd64
   services:
     - docker:26-dind
   variables:
