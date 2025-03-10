@@ -1,6 +1,6 @@
 all:
   vars:
-    external_url: "http://localhost"
+    external_url: "http://docker"
     cloud_provider: none
 
     gitlab_repo_script_url: "https://packages.gitlab.com/install/repositories/gitlab/nightly-builds/script.deb.sh"

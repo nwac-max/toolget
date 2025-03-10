@@ -1,10 +1,10 @@
 all:
   vars:
-    external_url: "http://localhost"
+    external_url: "http://docker"
     cloud_provider: none
 
-    geo_primary_external_url: "https://localhost"
-    geo_primary_internal_url: "https://localhost"
+    geo_primary_external_url: "https://docker"
+    geo_primary_internal_url: "https://docker"
     geo_primary_site_group_name: "site1"
     geo_primary_site_name: "Site 1"
 

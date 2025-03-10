@@ -18,6 +18,7 @@
     - pip install molecule docker molecule-plugins[docker]
   script:
     - cd ansible
+    - echo "Running molecule test --scenario-name $SCENARIO"
     - molecule test --scenario-name $SCENARIO
   rules:
     - !reference [.on_merge_request_and_merged_events_except_schedule_and_tag, rules]
