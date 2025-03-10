@@ -45,8 +45,6 @@
 
 ubuntu2404:single-node-with-haproxy:
   extends: .molecule
-  tags:
-    - saas-linux-small-amd64
   variables:
     MOLECULE_SCENARIO: single-node-with-haproxy
   rules:
