@@ -33,3 +33,13 @@ platforms:
     published_ports:
       - 0.0.0.0:80:80/udp
       - 0.0.0.0:80:80/tcp
+scenario:
+  test_sequence:
+    - dependency
+    - destroy
+    - syntax
+    - create
+    - prepare
+    - converge
+    - verify
+    - destroy
