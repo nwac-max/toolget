@@ -30,41 +30,57 @@
 
 molecule:single-node-without-haproxy-s:
   extends: .molecule
+  tags:
+    - saas-linux-small-amd64
   variables:
     SCENARIO: single-node-without-haproxy
 
 molecule:single-node-without-haproxy-m:
   extends: .molecule
+  tags:
+    - saas-linux-medium-amd64
   variables:
     SCENARIO: single-node-without-haproxy
 
 molecule:single-node-without-haproxy-l:
   extends: .molecule
+  tags:
+    - saas-linux-large-amd64
   variables:
     SCENARIO: single-node-without-haproxy
 
 molecule:single-node-without-haproxy-xl:
   extends: .molecule
+  tags:
+    - saas-linux-xlarge-amd64
   variables:
     SCENARIO: single-node-without-haproxy
 
 molecule:single-node-without-haproxy-xxl:
   extends: .molecule
+  tags:
+    - saas-linux-2xlarge-amd64
   variables:
     SCENARIO: single-node-without-haproxy
 
 molecule:single-node-without-haproxy-arm-s:
   extends: .molecule
+  tags:
+    - saas-linux-small-arm64
   variables:
     SCENARIO: single-node-without-haproxy
 
 molecule:single-node-without-haproxy-arm-m:
   extends: .molecule
+  tags:
+    - saas-linux-medium-arm64
   variables:
     SCENARIO: single-node-without-haproxy
 
 molecule:single-node-without-haproxy-arm-l:
   extends: .molecule
+  tags:
+    - saas-linux-large-arm64
   variables:
     SCENARIO: single-node-without-haproxy
 
