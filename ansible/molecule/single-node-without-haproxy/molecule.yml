@@ -24,8 +24,6 @@ platforms:
       - /run/lock
     networks:
       - name: "single-node-without-haproxy"
-        driver_options:
-          com.docker.network.driver.mtu: 1442
     network_mode: "single-node-without-haproxy"
     exposed_ports:
       - 80/udp
