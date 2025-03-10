@@ -24,7 +24,7 @@ platforms:
       - /run/lock
     networks:
       - name: "single-node-with-haproxy"
-    network_mode: "single-node-with-haproxy"
+    network_mode: "host"
   - <<: *default_platform
     name: haproxy-external-1
     exposed_ports:
