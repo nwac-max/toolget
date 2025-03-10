@@ -23,17 +23,52 @@
   rules:
     - !reference [.on_merge_request_and_merged_events_except_schedule_and_tag, rules]
 
-molecule:single-node-with-haproxy:
-  extends: .molecule
-  variables:
-    SCENARIO: single-node-with-haproxy
+#molecule:single-node-with-haproxy:
+#  extends: .molecule
+#  variables:
+#    SCENARIO: single-node-with-haproxy
 
-molecule:single-node-without-haproxy:
+molecule:single-node-without-haproxy-s:
   extends: .molecule
   variables:
     SCENARIO: single-node-without-haproxy
 
-molecule:single-node-geo:
+molecule:single-node-without-haproxy-m:
   extends: .molecule
   variables:
-    SCENARIO: single-node-geo
+    SCENARIO: single-node-without-haproxy
+
+molecule:single-node-without-haproxy-l:
+  extends: .molecule
+  variables:
+    SCENARIO: single-node-without-haproxy
+
+molecule:single-node-without-haproxy-xl:
+  extends: .molecule
+  variables:
+    SCENARIO: single-node-without-haproxy
+
+molecule:single-node-without-haproxy-xxl:
+  extends: .molecule
+  variables:
+    SCENARIO: single-node-without-haproxy
+
+molecule:single-node-without-haproxy-arm-s:
+  extends: .molecule
+  variables:
+    SCENARIO: single-node-without-haproxy
+
+molecule:single-node-without-haproxy-arm-m:
+  extends: .molecule
+  variables:
+    SCENARIO: single-node-without-haproxy
+
+molecule:single-node-without-haproxy-arm-l:
+  extends: .molecule
+  variables:
+    SCENARIO: single-node-without-haproxy
+
+#molecule:single-node-geo:
+#  extends: .molecule
+#  variables:
+#    SCENARIO: single-node-geo

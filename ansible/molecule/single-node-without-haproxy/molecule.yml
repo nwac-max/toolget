@@ -10,7 +10,7 @@ provisioner:
     ANSIBLE_ROLES_PATH: ~/.ansible/roles:/usr/share/ansible/roles:/etc/ansible/roles:../../roles
 platforms:
   - &default_platform
-    name: gitlab-rails-1
+    name: snwoh-gitlab-rails-1
     image: "geerlingguy/docker-${MOLECULE_DISTRO:-ubuntu2204}-ansible:latest"
     pre_build_image: true
     privileged: true
@@ -23,8 +23,10 @@ platforms:
       - /tmp
       - /run/lock
     networks:
-      - name: "single-node-with-haproxy"
-    network_mode: "single-node-with-haproxy"
+      - name: "single-node-without-haproxy"
+        driver_options:
+          com.docker.network.driver.mtu: 1442
+    network_mode: "single-node-without-haproxy"
     exposed_ports:
       - 80/udp
       - 80/tcp
