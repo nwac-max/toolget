@@ -11,7 +11,7 @@ Developers should prioritize Molecule testing during regular development cycles,
 
 ## Molecule Testing
 
-
+blah
 
 ## Testing on cloud infrastructure
 
@@ -29,13 +29,13 @@ The Toolkit has been designed to have reasonable defaults for production deploym
 
 #### General
 
-###### Instance Counts & Sizes
+##### Instance Counts & Sizes
 
 Instance count and sizes are blank by default for both VMs and all Cloud Services. However when using the Toolkit for testing it's not required to use the exact counts and sizings for a particular [Reference Architecture](https://docs.gitlab.com/ee/administration/reference_architectures) size.
 
 Unless you're deploying an environment for Performance or HA test purposes it's recommended to deploy the smallest environment size required for what you're looking to test. Additionally you can further deploy smaller instance sizes and counts. As a general guide 2 CPU core boxes are sufficient for deploying GitLab components in a functioning way.
 
-###### Non-HA Variants (Postgres, Gitaly, Redis)
+##### Non-HA Variants (Postgres, Gitaly, Redis)
 
 If HA isn't a concern for testing you can choose to deploy the non-HA setups of various components such as Redis, Postgres and Gitaly in Terraform as follows:
 
@@ -43,7 +43,7 @@ If HA isn't a concern for testing you can choose to deploy the non-HA setups of 
 - Postgres - Reduce Postgres node count to 1 and PgBouncer node count to 0. If monitoring isn't a concern you can also then reduce Consul node count to 0
 - Gitaly - Reduce Gitaly node count to 1 and Praefect & Praefect Postgres node count to 0.
 
-###### Select component reconfigure requirements
+##### Select component reconfigure requirements
 
 Select components in the GitLab stack will require a reconfigure if resized notably after deploying. This is to ensure the component's config is adjusted to match the node specs.
 
@@ -53,7 +53,7 @@ At the time of writing GitLab Rails and Postgres need to be reconfigured after a
 
 The following options have default values set in the AWS Terraform module (default given in `[]` brackets) that can be adjusted to reduce costs:
 
-###### EC2 Disks
+##### EC2 Disks
 
 [Documentation](docs/environment_provision.md#configure-module-settings-environmenttf-1)
 
@@ -62,7 +62,7 @@ The following options have default values set in the AWS Terraform module (defau
   - `opensearch_vm_disk_size` [`500`].
 - `gitaly_disk_iops` [`8000`] - The default here is the recommendation for running Gitaly in production. But for testing purposes this can be reduce to the [minimum of `3000`](https://docs.aws.amazon.com/emr/latest/ManagementGuide/emr-plan-storage-compare-volume-types.html) if performance isn't a factor.
 
-###### RDS
+##### RDS
 
 [Documentation](docs/environment_advanced_services.md#aws-rds)
 
@@ -72,20 +72,20 @@ The following options have default values set in the AWS Terraform module (defau
   - `rds_postgres_iops` [`null`] is also available but the Toolkit automatically sets this to the minimum available for the selected storage type.
 - `rds_postgres_multi_az` [`true`] - If a standby replica is configured. Can be switched to `false` to reduce costs.
 
-###### OpenSearch Service
+##### OpenSearch Service
 
 - `opensearch_service_volume_size` [`500`]
 - `opensearch_service_volume_type` [`io1`] - Disk type, can be switched to `gp3` to save costs.
   - `opensearch_service_volume_iops` [`null`] is also available but the Toolkit automatically sets this to the minimum available for the selected storage type.
 - `opensearch_service_multi_az` [`true`] - If a standby replica is configured. Can be switched to `false` to reduce costs but this will flip to `false` automatically when `opensearch_service_node_count` has be set to `1` as well.
 
-###### Other notes
+##### Other notes
 
 - Deploying AWS Elasticache instances with a node count of 1 disables any standby replicas - This is sufficient for testing.
 - Enabling [Cluster Autoscaler for AWS EKS clusters](docs/environment_advanced_hybrid.md#eks-cluster-autoscaling) can lead to savings if testing is expected to last a while.
 - When deploying EKS clusters with provisioned volume claims (PVCs) it should be noted that destroying the cluster via Terraform does not in turn delete any PVCs (as they were created by the Kubernetes service and not under Terraform's purview). When spinning down an environment you will need to clean up these disks manually. Note this only applies to PVCs, any other disks are cleared up accordingly via a Terraform Destroy.
 
-###### Example config (AWS)
+##### Example config (AWS)
 
 An example config for testing an AWS environment (2K CNH) with Gitaly Sharded would be as follows:
 
@@ -140,7 +140,7 @@ module "gitlab_ref_arch_aws" {
 
 The following options have default values set in the GCP Terraform module (default given in `[]` brackets) that can be adjusted to reduce costs:
 
-###### GCE Disks
+##### GCE Disks
 
 [Documentation](docs/environment_provision.md#configure-module-settings-environmenttf)
 
@@ -153,14 +153,14 @@ The following options have default values set in the GCP Terraform module (defau
 
 Note that [Disk IOPS is calculated by VM CPU count and disk size](https://cloud.google.com/compute/docs/disks/performance#iops_limits_zonal_pd).
 
-###### Cloud SQL
+##### Cloud SQL
 
 [Documentation](docs/environment_advanced_services.md#gcp-cloud-sql)
 
 - `cloud_sql_postgres_disk_size` [`100`] - Disk size.
 - `cloud_sql_postgres_disk_type` [`null`] - Disk type, default on GCP is `PD_SSD` so can be switched to `PD_HDD` to save costs.
 
-###### Other notes
+##### Other notes
 
 - Deploying Google Memorystore instances with a node count of 1 disables any standby replicas - This is sufficient for testing.
 - Availability type for GCP Cloud SQL is `ZONAL` by default on GCP's end - This is the cheapest option.
@@ -168,7 +168,7 @@ Note that [Disk IOPS is calculated by VM CPU count and disk size](https://cloud.
 - GKE clusters default to regional in the GCP provider. With Cluster Autoscaler this is fine as it will adjust the node pools accordingly to meet the total node count across zones. However it is technically a little cheaper to deploy a cluster in it's zonal form to reduce networking costs, which can be done by setting `gke_location` to a specific zone.
 - When deploying GKE clusters with provisioned volume claims (PVCs) it should be noted that destroying the cluster via Terraform does not in turn delete any PVCs (as they were created by the Kubernetes service and not under Terraform's purview). When spinning down an environment you will need to clean up these disks manually. Note this only applies to PVCs, any other disks are cleared up accordingly via a Terraform Destroy.
 
-###### Example config (GCP)
+##### Example config (GCP)
 
 An example config for testing a GCP environment (2K CNH) would be as follows:
 
@@ -218,7 +218,7 @@ module "gitlab_ref_arch_gcp" {
 
 The following options have default values set in the Azure Terraform module (default given in `[]` brackets) that can be adjusted to reduce costs:
 
-###### Azure Storage Disks
+##### Azure Storage Disks
 
 [Documentation](docs/environment_provision.md#configure-module-settings-environmenttf)
 
@@ -229,7 +229,7 @@ The following options have default values set in the Azure Terraform module (def
 
 Note that [Disk IOPS is calculated by VM CPU count and disk size](https://learn.microsoft.com/en-us/azure/virtual-machines/disks-types#premium-ssd-size).
 
-###### Example config (Azure)
+##### Example config (Azure)
 
 An example config for testing an Azure environment (2K CNH) would be as follows:
 
