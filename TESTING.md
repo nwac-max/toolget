@@ -1,6 +1,11 @@
-# GitLab Environment Toolkit - Testing
+# Testing in the GitLab Environment Toolkit
 
+The GitLab Environment Toolkit (GET) provides a collection of tools and automation to deploy and manage GitLab instances across various environments. To ensure reliability and functionality, the toolkit employs a comprehensive testing strategy split into two main approaches:
 
+- Molecule testing covers the core critical paths within the toolkit. This testing approach is designed to be run either locally during development or automatically as part of the merge request pipeline. Molecule tests validate the functionality of individual components without requiring full cloud deployments.
+- Cloud infrastructure testing complements Molecule by addressing scenarios that specifically require actual cloud services or production-like environments. While more resource-intensive and costly, these tests validate the toolkit's behavior in environments that closely resemble customer deployments, ensuring compatibility with real-world infrastructure.
+
+Developers should prioritize Molecule testing during regular development cycles, reserving cloud infrastructure testing for comprehensive validation of features that directly interact with cloud provider services.
 
 [[_TOC_]]
 
@@ -10,7 +15,9 @@
 
 ## Testing on cloud infrastructure
 
-To fully test the GitLab Environment Toolkit testing on cloud infrastructure is unavoidable. As such, testing of the Toolkit with cloud infrastructure needs to be done in as efficient manner as possible with select automated pipelines with a high coverage matrix as well as ad hoc testing when required.
+Certain critical aspects of the GitLab Environment Toolkit require validation against actual cloud services to ensure proper functionality. Our cloud infrastructure testing strategy balances thoroughness with resource efficiency through automated test pipelines and targeted Ad Hoc testing.
+
+This approach ensures we maintain comprehensive cloud verification while optimizing resource utilization and testing costs.
 
 **For benefit of doubt - Deploying to cloud infrastructure always results in costs, sometimes significant, and as a result testing in this manner should only be done when necessary such as when testing a new Toolkit feature or when a scaled GitLab environment is needed as part of an investigation.**
 
@@ -267,6 +274,6 @@ module "gitlab_ref_arch_azure" {
 }
 ```
 
-# Further guidance or questions
+## Further guidance or questions
 
 If you require any additional guidance or have any questions please [reach out to the Framework team](https://handbook.gitlab.com/handbook/engineering/infrastructure-platforms/gitlab-delivery/framework/#working-with-us).
