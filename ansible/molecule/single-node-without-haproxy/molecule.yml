@@ -22,9 +22,6 @@ platforms:
       - /run
       - /tmp
       - /run/lock
-    networks:
-      - name: "single-node-without-haproxy"
-    network_mode: "single-node-without-haproxy"
     exposed_ports:
       - 80/udp
       - 80/tcp
