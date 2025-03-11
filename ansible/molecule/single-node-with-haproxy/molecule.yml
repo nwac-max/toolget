@@ -24,7 +24,10 @@ platforms:
       - /run/lock
     networks:
       - name: "single-node-with-haproxy"
-    network_mode: "single-node-with-haproxy"
+        links:
+          - haproxy-external-1
+          - gitlab-rails-1
+    network_mode: bridge
   - <<: *default_platform
     name: haproxy-external-1
     exposed_ports:
