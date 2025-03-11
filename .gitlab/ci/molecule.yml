@@ -24,6 +24,8 @@
 
 molecule:single-node-with-haproxy:
   extends: .molecule
+  tags:
+    - saas-linux-medium-amd64
   variables:
     SCENARIO: single-node-with-haproxy
 
