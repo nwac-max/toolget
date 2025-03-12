@@ -32,9 +32,9 @@ For setting up backups, implement a strategy as per your requirements. Refer to 
 
 - The Toolkit _does_ create a `backups` Object Storage bucket and configures GitLab to use it by default as a convenience with its Rake task. Automated backups aren't configured however so if using this Object Storage as the backup source the actual backup Rake process [should be configured as desired](https://docs.gitlab.com/ee/administration/backup_restore/backup_gitlab.html#configuring-cron-to-make-daily-backups).
   - The Toolkit _does_ support configuration for [Gitaly server-side backups](https://docs.gitlab.com/administration/gitaly/configure_gitaly/#configure-server-side-backups) to assist to [Back up and restore large reference architectures](https://docs.gitlab.com/administration/backup_restore/backup_large_reference_architectures). To implement the configurations:
-    - ___AWS & GCP Only___ Add `gitaly_server_side_backup_enable = true` to the `environments.tf` terraform configuration file. This will create the required IAM configurations for the Gitaly to be able to access the `backups` bucket.
+    - **AWS & GCP Only** - Add `gitaly_server_side_backup_enable = true` to the `environments.tf` terraform configuration file. This will create the required IAM configurations for the Gitaly to be able to access the `backups` bucket.
     - Add `gitaly_server_side_backup_enable: true` to the `vars.yaml` ansible configuration file in the `inventory` directory. This will add the configuration to the Gitaly nodes to direct them to the bucket.
-    - ___Azure Only___ In the custom configuration for Gitaly, `./ansible/file/gitlab_configs/gitaly.rb.j2`, set the environment variables for `AZURE_STORAGE_ACCOUNT` and `AZURE_STORAGE_KEY_ACCOUNT`:
+    - **Azure Only** - In the custom configuration for Gitaly, `./ansible/file/gitlab_configs/gitaly.rb.j2`, set the environment variables for `AZURE_STORAGE_ACCOUNT` and `AZURE_STORAGE_KEY_ACCOUNT`:
     
       ```ruby
       gitaly['env'] = {
