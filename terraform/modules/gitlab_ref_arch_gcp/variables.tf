@@ -139,6 +139,10 @@ variable "gitaly_disks" {
   type    = list(any)
   default = []
 }
+variable "gitaly_server_side_backup_enable" {
+  type = bool
+  default = false
+}
 
 variable "gitlab_nfs_node_count" {
   type    = number
