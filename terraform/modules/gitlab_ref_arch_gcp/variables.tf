@@ -144,7 +144,7 @@ variable "gitaly_disks" {
   default = []
 }
 variable "gitaly_server_side_backup_enable" {
-  type = bool
+  type    = bool
   default = false
 }
 
