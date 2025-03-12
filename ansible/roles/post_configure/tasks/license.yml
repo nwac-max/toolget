@@ -8,6 +8,9 @@
             exit
           end
 
+          if '{{ gitlab_subscription_activation_code }}' == '' && '{{ gitlab_license_text }}' == ''
+            exit
+
           if '{{ gitlab_subscription_activation_code }}' != ''
             GitlabSubscriptions::ActivateService.new.execute('{{ gitlab_subscription_activation_code }}')
           elsif '{{ gitlab_license_text }}' != ''
@@ -15,7 +18,10 @@
             license.save
           end
 
-          print License.current&.plan
+          if License.current&.plan != nil
+            print License.current&.plan
+          else
+            exit(1)
         "
       delegate_to: "{{ groups['gitlab_rails'][0] }}"
       delegate_facts: true
