@@ -18,10 +18,7 @@
             license.save
           end
 
-          if License.current&.plan != nil
-            print License.current&.plan
-          else
-            exit(1)
+          License.current&.plan != nil ? (print License.current&.plan) : exit(1)
         "
       delegate_to: "{{ groups['gitlab_rails'][0] }}"
       delegate_facts: true
