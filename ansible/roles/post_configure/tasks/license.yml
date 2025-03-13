@@ -8,9 +8,6 @@
             exit
           end
 
-          if '{{ gitlab_subscription_activation_code }}' == '' && '{{ gitlab_license_text }}' == ''
-            exit
-
           if '{{ gitlab_subscription_activation_code }}' != ''
             GitlabSubscriptions::ActivateService.new.execute('{{ gitlab_subscription_activation_code }}')
           elsif '{{ gitlab_license_text }}' != ''
