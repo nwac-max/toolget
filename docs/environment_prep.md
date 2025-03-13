@@ -46,6 +46,8 @@ When using Terraform, one important caveat is preparing its [State](https://www.
 
 [Terraform has numerous possible backends](https://developer.hashicorp.com/terraform/language/state/remote-state-data) where the state can be stored. As a general guidance we recommend a remote backend that can be shared between applicable users such as the targeted Cloud Provider's Object Storage or [GitLab's own managed Terraform State backend](https://docs.gitlab.com/ee/user/infrastructure/iac/terraform_state.html). Whatever backend is chosen the configuration is set in the same location - the environment's `main.tf` file.
 
+:information_source:&nbsp; You should ensure that the Terraform state is stored in a unique location, regardless of whatever backend is being used. For Cloud Provider Object Storage this would typically mean using separate buckets or using the specific Cloud Provider's Terraform backend options to store the state in a unique folder, such as the [`prefix` option for GCP GCS](https://developer.hashicorp.com/terraform/language/backend/gcs) or [`key` option for AWS](https://developer.hashicorp.com/terraform/language/backend/s3). Refer to the relevant Terraform backend documentation for more information.
+
 :information_source:&nbsp; These docs assume the target Cloud Provider's Object Storage is being used.
 
 ### Static External IP
@@ -82,7 +84,9 @@ With the above set create the Service Account as follows:
    - `Kubernetes Engine Admin`
    - `Storage Admin` (Note - Not `Compute Storage Admin`)
    - `Service Account Admin`
-1. Assign the following additional IAM roles if you're planning on deploying the respective optional service:
+1. Assign the following additional IAM roles if you're planning on deploying with the respective GCP service:
+   - [Google Kubernetes Engine (GKE)](environment_advanced_hybrid.md#google-cloud-platform-gcp) - For Cloud Native environments.
+     - `Project IAM Admin`
    - [Cloud SQL](environment_advanced_services.md#gcp-cloud-sql)
      - `Cloud SQL Admin`
      - `Compute Network Admin`
@@ -130,6 +134,8 @@ In addition to creating the Service Account, set up [OS Login](https://cloud.goo
    ```terminal
    gcloud config set account <account-email-address>
    ```
+
+:information_source:&nbsp; To enable this Service Account to use OS Login it in turn needs to be given the `Service Account User` role on each node's Service Account, that the Toolkit creates. In Terraform this is done automatically for the role it's run with. If you are not using the Service Account to run Terraform additional configuration will be required, refer to this [documentation section for more information](environment_provision.md#service-account-user-members-gcp).
 
 SSH access should now be enabled on the Service Account and this will be used by Ansible to SSH login to each VM.
 More info on OS Login and how it's configured can be found [in Google's documentation](https://cloud.google.com/compute/docs/oslogin/).
