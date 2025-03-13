@@ -50,7 +50,7 @@
               license.save
             end
 
-            print License.current&.plan
+            License.current&.plan != nil ? (print License.current&.plan) : exit(1)
           "
       no_log: true
       diff: false
