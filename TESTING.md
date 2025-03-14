@@ -2,7 +2,7 @@
 
 The GitLab Environment Toolkit (GET) provides a collection of tools and automation to deploy and manage GitLab instances across various environments. To ensure reliability and functionality, the toolkit employs a comprehensive testing strategy split into two main approaches:
 
-- Molecule testing covers the core critical paths within the toolkit. This testing approach is designed to be run either locally during development or automatically as part of the merge request pipeline. Molecule tests validate the functionality of individual components without requiring full cloud deployments.
+- Molecule testing covers the core critical paths within the toolkit. This testing approach is designed to be run either locally during development or automatically as part of the merge request pipeline. Molecule utilizes Docker to validate the functionality of individual components without requiring full cloud deployments.
 - Cloud infrastructure testing complements Molecule by addressing scenarios that specifically require actual cloud services or production-like environments. While more resource-intensive and costly, these tests validate the toolkit's behavior in environments that closely resemble customer deployments, ensuring compatibility with real-world infrastructure.
 
 Developers should prioritize Molecule testing during regular development cycles, reserving cloud infrastructure testing for comprehensive validation of features that directly interact with cloud provider services.
@@ -11,7 +11,33 @@ Developers should prioritize Molecule testing during regular development cycles,
 
 ## Molecule Testing
 
-blah
+### Installation
+
+Molecule is exclusively available through pip, Python's package installer. To install Molecule along with its required dependencies, run the following command:
+
+```sh
+pip install molecule molecule-plugins 'molecule-plugins[docker]'
+```
+
+Once installation is complete, you'll be ready to execute Molecule testing scenarios for the Toolkit.
+
+### Running tests
+
+The Toolkit's test scenarios are designed to use Docker. Before running any scenario, ensure Docker is running on your machine and the docker command is accessible from your terminal.
+
+All Molecule commands should be executed from the Toolkit's ansible directory. Available test scenarios can be found in the molecule directory, with scenario names matching their respective directory names. To run a specific scenario, use:
+
+```sh
+molecule test --scenario-name single-node-with-haproxy
+```
+
+### Molecule commands
+
+In the command above, the test keyword triggers the complete Molecule sequence: creating Docker images, running the scenario, verifying results, and destroying the infrastructure.
+
+When debugging, it's often helpful to keep the infrastructure running after tests complete. To do this, replace test with converge in the command. This creates and runs the scenario but doesn't destroy it afterward. You can later remove the infrastructure separately using the destroy keyword.
+
+For more information on available commands, refer to the [Getting started with Molecule](https://ansible.readthedocs.io/projects/molecule/getting-started/#run-a-full-test-sequence) documentation.
 
 ## Testing on cloud infrastructure
 
