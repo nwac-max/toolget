@@ -31,6 +31,8 @@ All Molecule commands should be executed from the Toolkit's ansible directory. A
 molecule test --scenario-name single-node-with-haproxy
 ```
 
+To enable compatibility with being run inside of a pipeline, the `external_url` for each scenario uses `http://docker`. When running the scenarios locally you will need to ensure that you update your `/etc/hosts` file to point `http://docker` to `localhost`.
+
 ### Molecule commands
 
 In the command above, the test keyword triggers the complete Molecule sequence: creating Docker images, running the scenario, verifying results, and destroying the infrastructure.
