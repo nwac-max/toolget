@@ -9,8 +9,7 @@ provisioner:
   env:
     ANSIBLE_ROLES_PATH: ~/.ansible/roles:/usr/share/ansible/roles:/etc/ansible/roles:../../roles
 platforms:
-  - &default_platform
-    name: snwoh-gitlab-rails-1
+  - name: gitlab-rails-1
     image: "geerlingguy/docker-${MOLECULE_DISTRO:-ubuntu2204}-ansible:latest"
     pre_build_image: true
     privileged: true
