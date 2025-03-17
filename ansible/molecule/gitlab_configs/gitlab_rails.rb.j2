@@ -5,9 +5,6 @@ postgresql['shared_buffers'] = '256MB'
 # Disable Prometheus node_exporter inside Docker.
 node_exporter['enable'] = false
 
-# Manage accounts with docker
-#manage_accounts['enable'] = false
-
 # Explicitly disable init detection since we are running on a container
 package['detect_init'] = false
 
