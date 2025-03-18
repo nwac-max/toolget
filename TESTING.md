@@ -2,7 +2,7 @@
 
 The GitLab Environment Toolkit (GET) provides a collection of tools and automation to deploy and manage GitLab instances across various environments. To ensure reliability and functionality, the toolkit employs a comprehensive testing strategy split into two main approaches:
 
-- Molecule testing covers the core critical paths within the toolkit. This testing approach is designed to be run either locally during development or automatically as part of the merge request pipeline. Molecule utilizes Docker to validate the functionality of individual components without requiring full cloud deployments.
+- Molecule testing covers several important Ansible paths within the toolkit. This testing approach is designed to be run either locally during development or automatically as part of the merge request pipeline. Molecule utilizes Docker to validate the functionality of individual components without requiring full cloud deployments.
 - Cloud infrastructure testing complements Molecule by addressing scenarios that specifically require actual cloud services or production-like environments. While more resource-intensive and costly, these tests validate the toolkit's behavior in environments that closely resemble customer deployments, ensuring compatibility with real-world infrastructure.
 
 Developers should prioritize Molecule testing during regular development cycles, reserving cloud infrastructure testing for comprehensive validation of features that directly interact with cloud provider services.
