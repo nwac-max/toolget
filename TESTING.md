@@ -39,9 +39,9 @@ To enable compatibility with being run inside of a pipeline, the `external_url` 
 
 ### Molecule commands
 
-In the command above, the test keyword triggers the complete Molecule sequence: creating Docker images, running the scenario, verifying results, and destroying the infrastructure.
+In the command above, the `test` keyword triggers the complete Molecule sequence: creating Docker images, running the scenario, verifying results, and destroying the infrastructure.
 
-When debugging, it's often helpful to keep the infrastructure running after tests complete. To do this, replace test with converge in the command. This creates and runs the scenario but doesn't destroy it afterward. You can later remove the infrastructure separately using the destroy keyword.
+When debugging, it's often helpful to keep the infrastructure running after tests complete. To do this, replace `test` with `converge` in the command. This creates and runs the scenario but doesn't destroy it afterward. You can later remove the infrastructure separately using the `destroy` keyword.
 
 For more information on available commands, refer to the [Getting started with Molecule](https://ansible.readthedocs.io/projects/molecule/getting-started/#run-a-full-test-sequence) documentation.
 
