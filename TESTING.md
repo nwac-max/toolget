@@ -39,6 +39,12 @@ To enable compatibility with being run inside of a pipeline, the `external_url` 
 
 When using Molecule to build infrastructure, if you need to log in to the instance you can define the environment variable `GITLAB_ROOT_PASSWORD` which will be used as the initial root password when building the instance. If you have not defined the environment variable then you will need to [reset the root password](https://docs.gitlab.com/security/reset_user_password/) before you can log in.
 
+By default, Molecule will assume that the Docker socket is in the default location of `/var/run/docker.sock` if this is not the case on your machine you will need to set the `DOCKER_HOST` environment variable before running Molecule commands. If there is an issue with the Docker socket location this will typically show as the following error:
+
+```sh
+CRITICAL Unable to contact the Docker daemon. Please refer to https://docs.docker.com/config/daemon/ for managing the daemon
+```
+
 ### Molecule commands
 
 In the command above, the `test` keyword triggers the complete Molecule sequence: creating Docker images, running the scenario, verifying results, and destroying the infrastructure.
