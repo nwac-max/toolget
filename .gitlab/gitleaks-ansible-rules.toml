@@ -1,0 +1,49 @@
+[allowlist]
+description = "global allow lists"
+paths = [
+    '''node_modules''',
+    '''.git''',
+    '''vendor''',
+    '''ansible/environments/.*''',
+    '''ansible/inventories/.*''',
+    '''examples/.*''',
+    '''docs/.*''',
+    '''test/.*'''
+]
+
+[[rules]]
+id = "ansible-password"
+description = "Detects Ansible password variables"
+regex = '''(?i)(?:password|passwd|pass)(?:[0-9a-z\-_\t .]{0,20})(?:[\s|']|[\s|"]){0,3}(?::)(?:\s+)?(?:'|\"|\s|=|\x60){0,5}([0-9a-zA-Z\-_=@$!%*#?&\.]{3,50})(?:['|\"|\n|\r|\s|\x60|;]|$)'''
+entropy = 3.5
+secretGroup = 1
+keywords = [
+    "password",
+    "passwd",
+    "pass"
+]
+
+[[rules]]
+id = "ansible-token"
+description = "Detects Ansible token/key variables"
+regex = '''(?i)(?:token|key|secret|api|auth)(?:[0-9a-z\-_\t .]{0,20})(?:[\s|']|[\s|"]){0,3}(?::)(?:\s+)?(?:'|\"|\s|=|\x60){0,5}([0-9a-zA-Z\-_=@$!%*#?&\.]{3,50})(?:['|\"|\n|\r|\s|\x60|;]|$)'''
+entropy = 3.5
+secretGroup = 1
+keywords = [
+    "token",
+    "key",
+    "secret",
+    "api",
+    "auth"
+]
+
+[[rules]]
+id = "ansible-url-with-auth"
+description = "Detects URLs with authentication credentials"
+regex = '''(?i)(?:url|uri|connection|endpoint)(?:[0-9a-z\-_\t .]{0,20})(?:[\s|']|[\s|"]){0,3}(?::)(?:\s+)?['"]?https?:\/\/[^:]+:[^@]+@[^'"]+['"]?'''
+keywords = [
+    "url",
+    "uri",
+    "connection",
+    "endpoint"
+]
