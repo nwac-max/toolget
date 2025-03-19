@@ -13,6 +13,4 @@ all:
     common_custom_tasks_file: "{{ lookup('env', 'PWD') }}/molecule/gitlab_tasks/common.yml"
     gitlab_rails_custom_config_file: "{{ lookup('env', 'PWD') }}/molecule/gitlab_configs/gitlab_rails.yml"
 
-    gitlab_root_password: 'K!ll3rT!gr3x'
-
     hosts_filter: "{{ lookup('env', 'HOSTS_FILTER') }}"
