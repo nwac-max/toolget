@@ -22,19 +22,36 @@
   rules:
     - !reference [.on_merge_request_and_merged_events_except_schedule_and_tag, rules]
 
-molecule:single-node-with-haproxy:
+ubuntu2204:single-node-with-haproxy:
   extends: .molecule
   tags:
     - saas-linux-medium-amd64
   variables:
     SCENARIO: single-node-with-haproxy
 
-molecule:single-node-without-haproxy:
+ubuntu2204:single-node-without-haproxy:
   extends: .molecule
   tags:
     - saas-linux-medium-amd64
   variables:
     SCENARIO: single-node-without-haproxy
+
+debian11:single-node-without-haproxy:
+  extends: .molecule
+  tags:
+    - saas-linux-medium-amd64
+  variables:
+    SCENARIO: single-node-without-haproxy
+    MOLECULE_DISTRO: debian11
+
+debian11:single-node-with-haproxy:
+  extends: .molecule
+  tags:
+    - saas-linux-medium-amd64
+  variables:
+    SCENARIO: single-node-with-haproxy
+    MOLECULE_DISTRO: debian11
+
 
 #molecule:single-node-geo:
 #  extends: .molecule
