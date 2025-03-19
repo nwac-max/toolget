@@ -25,12 +25,9 @@ platforms:
       - /run
       - /tmp
       - /run/lock
+    network_mode: "molecule_network"
     networks:
-      - name: "single-node-with-haproxy"
-        links:
-          - haproxy-external-1
-          - gitlab-rails-1
-    network_mode: bridge
+      - name: molecule_network
   - <<: *default_platform
     name: haproxy-external-1
     exposed_ports:
