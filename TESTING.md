@@ -37,6 +37,8 @@ To enable compatibility with being run inside of a pipeline, the `external_url` 
 127.0.0.1 localhost docker
 ```
 
+When using Molecule to build infrastructure, if you need to log in to the instance you can define the environment variable `GITLAB_ROOT_PASSWORD` which will be used as the initial root password when building the instance. If you have not defined the environment variable then you will need to [reset the root password](https://docs.gitlab.com/security/reset_user_password/) before you can log in.
+
 ### Molecule commands
 
 In the command above, the `test` keyword triggers the complete Molecule sequence: creating Docker images, running the scenario, verifying results, and destroying the infrastructure.
