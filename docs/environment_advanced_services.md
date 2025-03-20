@@ -794,7 +794,7 @@ After Ansible is finished running your environment will now be ready.
 The Toolkit supports provisioning and / or configuring an alternative search backend for [GitLab Advanced Search](https://docs.gitlab.com/ee/user/search/advanced_search.html).
 
 > [!note]
-> The Reference Architectures [don't proffer guidance on sizing Search backends at this time](https://docs.gitlab.com/ee/administration/reference_architectures/10k_users.html#configure-advanced-search). This is due to search backend requirements varying notably depending on data shape and search index design. However, as a general guidance in testing we've found that sizing the Search backends similarly to the Gitaly nodes looks to be a good starting point that you can then adjust accordingly.
+> The [Reference Architectures do not provide specific guidance on Search backend sizing](https://docs.gitlab.com/ee/administration/reference_architectures/10k_users.html#configure-advanced-search) as requirements vary based on data shape and search index design. Based on testing, we recommend initially sizing Search backends similar to Gitaly nodes, then adjusting as needed.
 
 When using an alternative search backend the following changes apply when deploying via the Toolkit:
 
