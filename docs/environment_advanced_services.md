@@ -438,7 +438,7 @@ The standard setup above will deploy a standalone GCP Cloud SQL instance that op
 As an additional feature Cloud SQL also offers the ability to spin up separate [Read Replicas](https://cloud.google.com/sql/docs/postgres/replication/create-replica) that can be reached and serve read requests. With GitLab this feature can be used to enable [Database Load Balancing](https://docs.gitlab.com/ee/administration/postgresql/database_load_balancing.html) for additional performance and stability - As such, the Toolkit supports provisioning 1 or more read replicas per database.
 
 > [!note]
-> Read Replicas are only desired for the main GitLab instance and not others like Praefect as only the main database can utilize Database Load Balancing.
+> Read Replicas can only be configured for the main GitLab database, as Database Load Balancing is not supported for other databases like Praefect.
 
 Read Replicas, as implied, mimic their main database in most ways, so the number of options here is lower. Configuring Read Replicas is done via the following variables:
 
