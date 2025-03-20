@@ -12,20 +12,14 @@
     DOCKER_DRIVER: overlay2
     DOCKER_HOST: tcp://docker:2375
   before_script:
-    - echo getenforce
-    - if command -v getenforce; then setenforce 0; fi
+    - docker network inspect bridge
     - curl -fsSL https://get.docker.com -o get-docker.sh && chmod +x ./get-docker.sh
     - ./get-docker.sh
     - pip install molecule docker molecule-plugins[docker]
   script:
     - cd ansible
     - echo "Running molecule test --scenario-name $SCENARIO"
-    - molecule converge --scenario-name $SCENARIO
-  after_script:
-    - docker info
-    - cd ansible
-    - molecule verify --scenario-name $SCENARIO
-    - molecule destroy --scenario-name $SCENARIO
+    - molecule test --scenario-name $SCENARIO
   rules:
     - !reference [.on_merge_request_and_merged_events_except_schedule_and_tag, rules]
 
