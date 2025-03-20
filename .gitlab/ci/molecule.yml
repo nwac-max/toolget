@@ -12,10 +12,10 @@
     DOCKER_DRIVER: overlay2
     DOCKER_HOST: tcp://docker:2375
   before_script:
-    - docker network inspect bridge
     - curl -fsSL https://get.docker.com -o get-docker.sh && chmod +x ./get-docker.sh
     - ./get-docker.sh
     - pip install molecule docker molecule-plugins[docker]
+    - docker network inspect bridge
   script:
     - cd ansible
     - echo "Running molecule test --scenario-name $SCENARIO"
