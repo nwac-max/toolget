@@ -14,3 +14,9 @@
     - name: Display HAProxy status
       ansible.builtin.debug:
         msg: "GitLab Rails status: {{ haproxy_status.stdout }}"
+
+    - name: Wait for GitLab to be available
+      uri:
+        url: "http://docker:81/-/healthcheck"
+        validate_certs: false
+        timeout: 60
