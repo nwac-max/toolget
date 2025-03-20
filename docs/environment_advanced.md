@@ -326,10 +326,13 @@ By default, `openssh` will be used, but you can switch over to `gitlab-sshd` via
 The Toolkit allows you to configure the External and Internal ports used for serving Git operations over SSH, where external is the port users will use and internal is the port that the selected SSH daemon runs on. These can be configured via the following Ansible variables in the [Environment `vars.yml` file](environment_configure.md#environment-config-varsyml):
 
 - `gitlab_shell_ssh_port` - The external port to be used for serving Git operations over SSH. This port will be used to configure all parts of the external connection - HAProxy (Linux installs) or Kubernetes Ingress. Optional, default is `2222` (Linux - HAProxy External) / `22` (Cloud Native Hybrid, Linux - Single Node).
-  - > [!note]
-    > On Linux installs using the optional Toolkit provided HAProxy External load balancer the default port is set to `2222` to avoid clashes with system SSH on the HAProxy node as this is what Ansible expects to use. If a different port is desired this can be done by changing the `gitlab_shell_ssh_port` in your Terraform [Environment config file](environment_provision.md#configure-module-settings-environmenttf) to the new value.
-    - Note however that if the desired port is `22` in this setup the system SSH port on the HAProxy External node will need to be adjusted first manually and Ansible subsequently configured to use that new system SSH port.
-- `gitlab_shell_ssh_internal_port` - The internal port the GitLab SSH daemon is running on. This port depends on the environmental type as well as the SSH Daemon being used. For `openssh` this port should match what the system SSH is running on and for `gitlab-sshd` this will change whatever port the service runs on (Note for `gitlab-sshd` [it can not be run on a port number lower than `1024`](https://docs.gitlab.com/ee/administration/operations/gitlab_sshd.html#enable-gitlab-sshd)). Optional, default is `22` (Linux `openssh`) / `2222` (Linux `gitlab-sshd`, Cloud Native Hybrid).
+- `gitlab_shell_ssh_internal_port` - The internal port the GitLab SSH daemon is running on. This port depends on the environmental type as well as the SSH Daemon being used. For `openssh` this port should match what the system SSH is running on and for [`gitlab-sshd`](https://docs.gitlab.com/ee/administration/operations/gitlab_sshd.html#enable-gitlab-sshd)) this will change whatever port the service is running on. Optional, default is `22` (Linux `openssh`) / `2222` (Linux `gitlab-sshd`, Cloud Native Hybrid).
+
+>>> [!note]
+When using the Toolkit's optional HAProxy External load balancer, GitLab SSH traffic runs on port `2222` by default to avoid conflicts with the system SSH service (port `22`) that Ansible requires.
+
+The port can be changed via the gitlab_shell_ssh_port variable in your Terraform config. If port 22 is required for GitLab SSH, using a separate external load balancer is recommended.
+>>>
 
 ## Gitlab Rails SSH Host Keys handling
 
