@@ -289,7 +289,7 @@ The primary site can use a single RDS instance to house both the main GitLab dat
 The Toolkit supports provisioning a [GCP Cloud SQL PostgreSQL service](https://cloud.google.com/sql/docs/postgres) instance with everything GitLab requires or recommends such as built in HA support over AZs and encryption.
 
 > [!important]
-> Ensure that [Cloud Resource Manager](https://cloud.google.com/resource-manager/reference/rest) and the [Cloud SQL Admin](https://console.cloud.google.com/apis/library/sqladmin.googleapis.com) APIs are enabled on the target GCP project. The account that Terraform is running with also requires the `Cloud SQL Admin` and `Compute Network Admin` IAM roles.
+> Before proceeding, enable the [Cloud Resource Manager](https://cloud.google.com/resource-manager/reference/rest) and [Cloud SQL Admin](https://console.cloud.google.com/apis/library/sqladmin.googleapis.com) APIs in your GCP project. Your Terraform service account must have the `Cloud SQL Admin` and `Compute Network Admin` IAM roles also.
 
 The variables for this service start with the prefix `cloud_sql_*` and should replace any previous `postgres_*`, `pgbouncer_*` and `praefect_postgres_*` settings. The available variables are as follows:
 
