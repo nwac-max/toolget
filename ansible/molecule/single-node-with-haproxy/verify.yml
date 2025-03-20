@@ -3,7 +3,7 @@
   tasks:
     - name: Get HAProxy stats
       ansible.builtin.shell: >
-        curl -s 'http://localhost:1936/haproxy?stats'
+        curl -s 'http://docker:1936/haproxy?stats'
       register: haproxy_stats
       changed_when: false
 
