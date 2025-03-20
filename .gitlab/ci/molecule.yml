@@ -12,6 +12,9 @@
     DOCKER_DRIVER: overlay2
     DOCKER_HOST: tcp://docker:2375
   before_script:
+    - sysctl -w net.ipv4.ip_forward=1
+    - echo getenforce
+    - if command -v getenforce; then setenforce 0; fi
     - curl -fsSL https://get.docker.com -o get-docker.sh && chmod +x ./get-docker.sh
     - ./get-docker.sh
     - pip install molecule docker molecule-plugins[docker]
