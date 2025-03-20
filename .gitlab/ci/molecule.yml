@@ -15,8 +15,7 @@
     FF_NETWORK_PER_BUILD: true
   interruptible: true
   before_script:
-    - echo getenforce
-    - if command -v getenforce; then setenforce 0; fi
+    - docker network inspect bridge
     - curl -fsSL https://get.docker.com -o get-docker.sh && chmod +x ./get-docker.sh
     - ./get-docker.sh
     - pip install molecule docker molecule-plugins[docker]
