@@ -38,7 +38,7 @@ The module for GCP can configure the [network stack](https://cloud.google.com/vp
 In this section you will find the config required to set up each depending on your requirements.
 
 > [!warning]
-> **{- Changing network setup on an existing environment must be treated with the utmost caution-}**. **Doing so can be considered a significant change in GCP and may trigger the recreation of the entire environment leading to data loss**.
+> You should not change the network type on an existing environment. This will typically trigger a total environment rebuild and result in downtime and data loss.
 
 ### Default (GCP)
 
