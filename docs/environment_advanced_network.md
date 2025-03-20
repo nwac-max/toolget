@@ -297,13 +297,11 @@ For these scenarios the Toolkit supports customisation of node Security groups a
 
 ### Internal Security Group Access (Default / Existing networks)
 
-An Internal Networking security group is created by the Toolkit on AWS that allows for internal networking access to be configured between resources such as VMs or EKS Clusters in the VPC. This group is membership based as a best practice, as a result anything not in this group does not have access.
+The Toolkit creates an Internal Networking security group on AWS that manages access between VPC resources (VMs, EKS Clusters) through membership. By default, resources outside this group have no access.
 
-In some advanced cases though where your resources need internal access, such as a Bastion host on the same VPC, the Toolkit does provide for a way to configure this via [Security Group referencing](https://docs.aws.amazon.com/vpc/latest/userguide/security-group-rules.html#security-group-referencing).
+For advanced cases requiring internal access, such as Bastion hosts, you can configure additional access via [Security Group referencing](https://docs.aws.amazon.com/vpc/latest/userguide/security-group-rules.html#security-group-referencing). This feature is only available with Default or Existing network types.
 
-In this setup you would put your resources in separate Security Group(s) within the same VPC and in turn pass those group names into the Toolkit. The Internal Networking security group will then be configured to allow internal networking access for resources in those groups. Note that due to the nature of AWS networking this is only applicable to the Default or Existing network types where the network exists separately to allow for other internal resources to be deployed outside the Toolkit.
-
-To pass in your Security Groups to be added for internal access this is done with the following variable in the [module's environment config file](environment_provision.md#configure-module-settings-environmenttf):
+Configure additional Security Groups for internal access using this variable in your [environment config file](environment_provision.md#configure-module-settings-environmenttf):
 
 > [!caution]
 > It's recommended that this setting be used with caution. Full Internal Networking access will be granted to all resources in the configured Security Groups.
