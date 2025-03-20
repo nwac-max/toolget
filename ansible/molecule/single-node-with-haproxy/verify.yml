@@ -1,0 +1,16 @@
+---
+- name: HAProxy Verify
+  hosts: localhost
+  tasks:
+    - name: Check HAProxy status for gitlab-rails connection
+      ansible.builtin.shell: >
+        curl -s 'http://localhost:1936/haproxy?stats' |
+        grep 'gitlab-rails1' |
+        grep -o 'class=ac>[0-9]*m[0-9]*s UP\|class=ac>[0-9]*m[0-9]*s DOWN' |
+        sed 's/class=ac>[0-9]*m[0-9]*s //'
+      register: haproxy_status
+      changed_when: false
+
+    - name: Display HAProxy status
+      ansible.builtin.debug:
+        msg: "GitLab Rails status: {{ haproxy_status.stdout }}"
