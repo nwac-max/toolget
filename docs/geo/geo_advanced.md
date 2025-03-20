@@ -285,6 +285,9 @@ When setting up Geo secondary sites it is possible to add more than one secondar
 For environments based on reference architectures 3k+, replication is handled by Patroni. When adding a new secondary site you will need to add/update the below settings in the primary site as well as the new secondary site.
 
 > [!note]
+> You will need to run the Geo playbook for each Geo secondary and should not add all secondaries into 1 command.
+
+> [!note]
 > The below settings are only required when adding new secondary sites when the database is being managed by GitLab. For external databases, replication would be set up externally.
 
 ### Primary site settings
@@ -297,6 +300,3 @@ For environments based on reference architectures 3k+, replication is handled by
 - `geo_primary_slot_name` - The replication slot to use for replication. This should match one of the values in `geo_primary_replication_slots`. Defaults to `"geo_secondary"`.
 
 For all reference architecture sizes, once the primary and secondary inventories have been updated, follow the normal [Geo process](./README.md) for adding a secondary site.
-
-> [!note]
-> You will need to run the Geo playbook for each Geo secondary and should not add all secondaries into 1 command.
