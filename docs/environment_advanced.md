@@ -293,7 +293,7 @@ There are several options for deploying and configuring Gitaly as detailed below
 
 The Toolkit supports setting up both of these setups. This is controlled simply by not provisioning the Praefect nodes required in Cluster. If these nodes aren't present the Toolkit automatically assumes that the environment is using Gitaly Sharded and will configure in that way.
 
-> [!note]
+> [!caution]
 > Attempting to switch an existing environment from using Gitaly Cluster to Sharded or vice versa is not supported in the Toolkit and may lead to data loss.
 
 ### Gitaly Internal API Callback URL
