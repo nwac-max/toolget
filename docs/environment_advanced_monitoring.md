@@ -194,7 +194,7 @@ Once the rules are in place you can then configure the Toolkit to set these up a
 For details on how to do this for each setup, refer to the applicable section below.
 
 > [!note]
-> [Custom Config](#custom-config) will take precedence over this if the same underlying variables are specified.
+> If you're using [Custom Config](#custom-config) with the same variables configured it will take precedence over custom rules.
 
 ### Omnibus
 
