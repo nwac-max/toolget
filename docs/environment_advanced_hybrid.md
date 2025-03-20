@@ -166,7 +166,7 @@ Private clusters can be configured in Terraform  as follows in your [`environmen
 - `gke_master_ipv4_cidr_block` - The CIDR block to be used by the Private Cluster for its internal network. The block must be a `/28` subnet and must not overlap with any other ranges in use within the cluster's network. Optional, default is `10.87.0.0/28`.
 
 > [!note]
-> It's not possible to convert an existing GKE cluster to be Private and attempting to enable this will trigger a full recreation of the GKE Cluster.
+> It's not possible to convert an existing GKE cluster to be Private. Attempting to do this will trigger a full recreation of the GKE Cluster.
 
 > [!note]
 > When the `gke_enable_private_endpoint` is enabled the `master_authorized_networks_config` setting is also enabled as required by GCP to block all addresses except Cluster IPs. Though additional private address access can be configured. See [GKE Authorized Network config](#gke-authorized-network-config) for more information.
