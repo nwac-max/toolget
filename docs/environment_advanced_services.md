@@ -262,7 +262,7 @@ Read Replicas, as implied, mimic their main database in most ways, so the number
 - `rds_postgres_read_replica_multi_az` - Whether each replica should itself have a standby replica to provide HA. Optional, default is `false`.
 
 > [!note]
-> AWS requires that the main RDS database for which Read Replicas are being configured for must have its Backup Retention Period value (e.g. `rds_postgres_backup_retention_period`) set to 1 or higher.
+> To enable Read Replicas, AWS RDS requires the main database's Backup Retention Period (`rds_postgres_backup_retention_period`) to be set to 1 or higher.
 
 Once provisioned you'll see a new output added at the end of the Terraform process. Of note is the output from this is the `rds_read_replica_hosts` output (also `rds_praefect_read_replica_hosts` / `rds_geo_read_replica_hosts`), which contains the addresses of the read replicas that in turn can be used for [Database Load Balancing configuration later](#configuring-with-ansible-1).
 
