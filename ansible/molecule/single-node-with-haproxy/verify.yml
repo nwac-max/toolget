@@ -13,7 +13,17 @@
 
     - name: Display HAProxy status
       ansible.builtin.debug:
-        msg: "GitLab Rails status: {{ haproxy_status.stdout }}"
+        msg: "GitLab Rails status: {{ haproxy_status.stdout_lines }}"
+
+    - name: Check full HAProxy status for gitlab-rails connection
+      ansible.builtin.shell: >
+        curl -s 'http://docker:1936/haproxy?stats'
+      register: haproxy_status_full
+      changed_when: false
+
+    - name: Display HAProxy status
+      ansible.builtin.debug:
+        msg: "GitLab Rails status: {{ haproxy_status_full.stdout_lines }}"
 
     - name: Wait for GitLab to be available
       uri:
