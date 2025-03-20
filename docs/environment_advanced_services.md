@@ -308,7 +308,7 @@ The variables for this service start with the prefix `cloud_sql_*` and should re
 - `cloud_sql_postgres_data_cache_enabled` - Toggle for [Data Cache](https://cloud.google.com/sql/docs/postgres/data-cache) feature in Cloud SQL. Feature is only available for the  Enterprise Plus edition (`cloud_sql_postgres_edition`). Optional, default is `false`.
 
 > [!note]
-> If a separate Database Instance for Praefect or Geo Tracking is desired then this can be done with the same settings above but with the `cloud_sql_praefect_postgres_*` or `cloud_sql_geo_tracking_postgres_*` prefixes respectively.
+> For separated out databases, use the same parameters with different prefixes. Use `cloud_sql_praefect_postgres_*` for Praefect databases or `cloud_sql_geo_tracking_postgres_*` for Geo Tracking databases respectively.
 
 To set up a standard GCP Cloud SQL PostgreSQL service for a 10k environment with the required variables, it should look like the following in the [Environment config file](environment_provision.md#configure-module-settings-environmenttf) (`environment.tf`):
 
