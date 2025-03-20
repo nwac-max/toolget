@@ -20,10 +20,10 @@
     - echo "Running molecule test --scenario-name $SCENARIO"
     - molecule converge --scenario-name $SCENARIO
   after_script:
+    - docker info
     - cd ansible
     - molecule verify --scenario-name $SCENARIO
-    - docker run --rm alpine ip route
-    - molecule destroy --all
+    - molecule destroy --scenario-name $SCENARIO
   rules:
     - !reference [.on_merge_request_and_merged_events_except_schedule_and_tag, rules]
 

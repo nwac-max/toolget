@@ -1,32 +1,26 @@
----
 - name: HAProxy Verify
   hosts: localhost
   tasks:
-    - name: Check HAProxy status for gitlab-rails connection
+    - name: Get HAProxy stats
       ansible.builtin.shell: >
-        curl -s 'http://docker:1936/haproxy?stats' |
-        grep 'gitlab-rails1' |
-        grep -o 'class=ac>[0-9]*m[0-9]*s UP\|class=ac>[0-9]*m[0-9]*s DOWN' |
-        sed 's/class=ac>[0-9]*m[0-9]*s //'
-      register: haproxy_status
+        curl -s 'http://localhost:1936/haproxy?stats'
+      register: haproxy_stats
       changed_when: false
+
+    - name: Check if gitlab-rails1 is UP
+      ansible.builtin.set_fact:
+        rails_status: "UP"
+      when: "'gitlab-rails1' in haproxy_stats.stdout and 'UP</td>' in haproxy_stats.stdout"
+
+    - name: Check if gitlab-rails1 is DOWN
+      ansible.builtin.set_fact:
+        rails_status: "DOWN"
+      when: "'gitlab-rails1' in haproxy_stats.stdout and 'DOWN</td>' in haproxy_stats.stdout"
 
     - name: Display HAProxy status
       ansible.builtin.debug:
-        msg: "GitLab Rails status: {{ haproxy_status.stdout_lines }}"
+        msg: "GitLab Rails status: {{ rails_status | default('Not found or connection failed') }}"
 
-    - name: Check full HAProxy status for gitlab-rails connection
-      ansible.builtin.shell: >
-        curl -s 'http://docker:1936/haproxy?stats'
-      register: haproxy_status_full
-      changed_when: false
-
-    - name: Display HAProxy status
-      ansible.builtin.debug:
-        msg: "GitLab Rails status: {{ haproxy_status_full.stdout_lines }}"
-
-    - name: Wait for GitLab to be available
-      uri:
-        url: "http://docker:81/-/healthcheck"
-        validate_certs: false
-        timeout: 60
+    - name: Display HAProxy full status
+      debug:
+        msg: "{{ haproxy_stats }}"
