@@ -20,9 +20,8 @@
     - echo "Running molecule test --scenario-name $SCENARIO"
     - molecule converge --scenario-name $SCENARIO
   after_script:
+    - cd ansible
     - molecule verify --scenario-name $SCENARIO
-    - docker network ls
-    - docker info
     - docker run --rm alpine ip route
     - molecule destroy --all
   rules:
