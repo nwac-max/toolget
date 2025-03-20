@@ -1,9 +1,9 @@
 - name: HAProxy Verify
   hosts: localhost
   tasks:
-    - name: Get HAProxy stats
+    - name: Get HAProxy stats Docker exec
       ansible.builtin.shell: >
-        curl -s 'http://docker:1936/haproxy?stats'
+        docker exec -it haproxy-external-1 curl -s 'http://localhost:1936/haproxy?stats'
       register: haproxy_stats
       changed_when: false
 
