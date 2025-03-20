@@ -29,5 +29,6 @@
   },
   "proper-names": false,
   "links": false,
-  "no-blanks-blockquote": false
+  "no-blanks-blockquote": false,
+  "MD024": false
 }
