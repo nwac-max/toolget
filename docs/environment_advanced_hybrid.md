@@ -169,7 +169,7 @@ Private clusters can be configured in Terraform  as follows in your [`environmen
 > It's not possible to convert an existing GKE cluster to be Private. Attempting to do this will trigger a full recreation of the GKE Cluster.
 
 > [!note]
-> When the `gke_enable_private_endpoint` is enabled the `master_authorized_networks_config` setting is also enabled as required by GCP to block all addresses except Cluster IPs. Though additional private address access can be configured. See [GKE Authorized Network config](#gke-authorized-network-config) for more information.
+> When `gke_enable_private_endpoint` is enabled, GCP requires the `master_authorized_networks_config` setting to be enabled to block external access to the cluster's control plane. By default, only cluster node IPs will be allowed, though you can configure additional private network access. See [GKE Authorized Network config](#gke-authorized-network-config) for more information.
 
 #### GKE Authorized Network config
 
