@@ -195,8 +195,8 @@ Enabling Workload Identity will instruct the Toolkit to not only enable that opt
 
 - `gke_enable_workload_identity` - Enable [Workload Identity](https://cloud.google.com/kubernetes-engine/docs/concepts/workload-identity) in the GKE cluster to deployments to authenticate directly via their own service accounts. Optional, default is `false`.
 
-> [!note]
-> [Subsequent configuration via Ansible](#google-cloud-platform-gcp-1) will be required to configure Workload Identity fully. Namely, the `gcp_gke_workload_identity_setup` variable will need to be set as well as the `gcp_service_account_prefix` setting if [GCP Service Account prefix](environment_provision.md#service-account-prefix-gcp) has been changed.
+> [!important]
+> To complete the Workload Identity setup, additional Ansible configuration is required. Refer to the [section](#google-cloud-platform-gcp-1) for more information.
 
 ##### GitLab Chart Namespace
 
