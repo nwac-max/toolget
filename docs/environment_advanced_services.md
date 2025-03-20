@@ -45,9 +45,6 @@ Several components of the GitLab setup can be switched to a cloud service or cus
 
 The Toolkit supports select provisioning and/or configuring Load Balancer(s) that GitLab requires.
 
-> [!note]
-> Load Balancer service support will continue to expand in the future. Custom load balancers are also supported.
-
 When using an alternative Load Balancer the following changes apply when deploying via the Toolkit (depending on the load balancer):
 
 Internal:
