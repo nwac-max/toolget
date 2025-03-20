@@ -176,7 +176,7 @@ The variables for this service start with the prefix `rds_postgres_*` and should
 To set up a standard AWS RDS PostgreSQL service for a 10k environment with the required variables, it should look like the following in the [Environment config file](environment_provision.md#configure-module-settings-environmenttf) (`environment.tf`):
 
 > [!note]
-> If a separate Database Instance for Praefect is desired then this can be done with the same settings above but with the `rds_praefect_postgres_*` prefix instead.
+> For separated out databases, use the same parameters with different prefixes. Use `rds_praefect_postgres_*` for Praefect databases or `rds_geo_tracking_postgres_*` for Geo Tracking databases respectively.
 
 ```tf
 module "gitlab_ref_arch_aws" {
