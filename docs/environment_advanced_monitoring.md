@@ -147,7 +147,7 @@ By default, the Toolkit has the following options depending on the setup:
 How this works for each environment type differs as detailed in the below sections.
 
 > [!note]
-> [Custom Config](#custom-config) will take precedence over this if the same underlying variables are specified.
+> If you're using [Custom Config](#custom-config) with the same variables configured it will take precedence over custom scrape options.
 
 ### Omnibus
 
