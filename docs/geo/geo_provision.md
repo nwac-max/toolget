@@ -212,7 +212,7 @@ To set up VPC peering:
 
 The Toolkit can set up peering for networks it creates in GCP. This can be used for certain Geo setups to allow traffic to flow in both directions.
 
-> [!note]
+> [!important]
 > [GCP Cloud SQL does not support setting up replicas directly in a different VPC network or a different project](../environment_advanced_services.md#gcp-cloud-sql---geo). VPC Peering in turn is not applicable to that service as a result.
 
 Setting up peering for created networks is done as follows:
