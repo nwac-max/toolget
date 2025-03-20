@@ -4,7 +4,7 @@
   tasks:
     - name: Check HAProxy status for gitlab-rails connection
       ansible.builtin.shell: >
-        curl -s 'http://localhost:1936/haproxy?stats' |
+        curl -s 'http://docker:1936/haproxy?stats' |
         grep 'gitlab-rails1' |
         grep -o 'class=ac>[0-9]*m[0-9]*s UP\|class=ac>[0-9]*m[0-9]*s DOWN' |
         sed 's/class=ac>[0-9]*m[0-9]*s //'
