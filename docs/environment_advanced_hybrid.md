@@ -450,8 +450,8 @@ The Toolkit will configure this endpoint to be both Public and Private by defaul
 In some cases you may prefer to restrict who can connect to the Public endpoint or disable it entirely. This is configurable in the Toolkit via Terraform with the following settings in your [`environment.tf`](environment_provision.md#configure-module-settings-environmenttf) file:
 
 - `eks_endpoint_public_access` - Controls if the Public endpoint is enabled. Defaults to `true`.
-  - > [!important]
-    > If this is disabled Ansible needs to be run within the same VPC as the Kubernetes cluster to ensure access.
+  > [!important]
+  > If this is disabled Ansible needs to be run within the same VPC as the Kubernetes cluster to ensure access.
 - `eks_endpoint_public_access_cidr_blocks` - A list of CIDR blocks that are allowed access to the Public endpoint. Defaults to `['0.0.0.0/0']`.
 
 #### EKS Control-Plane Logging
