@@ -13,6 +13,7 @@
     DOCKER_OPTS: >
       --mtu=1400
       --icc=true
+      --network=host
   before_script:
     - curl -fsSL https://get.docker.com -o get-docker.sh && chmod +x ./get-docker.sh
     - ./get-docker.sh
@@ -20,7 +21,13 @@
   script:
     - cd ansible
     - echo "Running molecule test --scenario-name $SCENARIO"
-    - molecule test --scenario-name $SCENARIO
+    - molecule converge --scenario-name $SCENARIO
+  after_script:
+    - docker network ls
+    - docker info
+    - ip addr show
+    - docker run --rm alpine ip route
+    - molecule destroy --all
   rules:
     - !reference [.on_merge_request_and_merged_events_except_schedule_and_tag, rules]
 
