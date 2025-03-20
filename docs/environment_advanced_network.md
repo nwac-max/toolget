@@ -164,7 +164,7 @@ Additionally, for the Created and Existing network types above you can configure
 In this section you will find the config required to set up each depending on your requirements.
 
 > [!warning]
-> **{- Changing network setup on an existing environment must be avoided-}**. **Doing so is considered a significant change in AWS and will essentially trigger the recreation of the entire environment leading to data loss**.
+> You should not change the network type on an existing environment. This will typically trigger a total environment rebuild and result in downtime and data loss.
 
 ### Default (AWS)
 
