@@ -15,10 +15,10 @@
     FF_NETWORK_PER_BUILD: true
   interruptible: true
   before_script:
-    - docker network inspect bridge
     - curl -fsSL https://get.docker.com -o get-docker.sh && chmod +x ./get-docker.sh
     - ./get-docker.sh
     - pip install molecule docker molecule-plugins[docker]
+    - docker network inspect bridge
   script:
     - cd ansible
     - echo "Running molecule test --scenario-name $MOLECULE_SCENARIO"
