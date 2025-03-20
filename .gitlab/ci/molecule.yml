@@ -6,14 +6,11 @@
   stage: molecule
   image: registry.gitlab.com/gitlab-org/gitlab-environment-toolkit:dev
   services:
-    - docker:26-dind
+    - name: docker:26-dind
+      command: ["--mtu", "1400", "--icc", "true", "--network", "host"]
   variables:
     DOCKER_DRIVER: overlay2
     DOCKER_HOST: tcp://docker:2375
-    DOCKER_OPTS: >
-      --mtu=1400
-      --icc=true
-      --network=host
   before_script:
     - curl -fsSL https://get.docker.com -o get-docker.sh && chmod +x ./get-docker.sh
     - ./get-docker.sh
