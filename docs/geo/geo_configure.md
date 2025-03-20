@@ -91,7 +91,7 @@ Once all the settings are added, the steps for [GitLab Environment Toolkit - Con
 Once done we can then run the command to enable Geo itself - `ansible-playbook -i environments/my-geo-deployment/<secondary>/inventory -i environments/my-geo-deployment/<primary>/inventory playbooks/gitlab_geo.yml`.
 
 > [!note]
-> Due to the way the GitLab Chart works, Cloud Native Hybrid sites will not work until the full Geo setup has been completed.
+> Due to the way the GitLab Charts work, Cloud Native Hybrid sites will not work until the full Geo setup has been completed.
 
 > [!note]
 > When passing in multiple inventories the second inventory's variables will take precedence over the first.
