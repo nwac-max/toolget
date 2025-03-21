@@ -5,6 +5,8 @@
 .molecule:
   stage: molecule
   image: registry.gitlab.com/gitlab-org/gitlab-environment-toolkit:dev
+  tags:
+    - saas-linux-medium-amd64
   services:
     - docker:26-dind
   variables:
@@ -25,39 +27,18 @@
 
 ubuntu2204:single-node-with-haproxy:
   extends: .molecule
-  tags:
-    - saas-linux-medium-amd64
   variables:
     SCENARIO: single-node-with-haproxy
 
-#ubuntu2204:single-node-without-haproxy:
-#  extends: .molecule
-#  tags:
-#    - saas-linux-medium-amd64
-#  variables:
-#    SCENARIO: single-node-without-haproxy
+ubuntu2204:single-node-without-haproxy:
+  extends: .molecule
+  variables:
+    SCENARIO: single-node-without-haproxy
 
-#debian11:single-node-without-haproxy:
-#  extends: .molecule
-#  tags:
-#    - saas-linux-medium-amd64
-#  variables:
-#    SCENARIO: single-node-without-haproxy
-#    MOLECULE_DISTRO: debian11
-
-#debian11:single-node-with-haproxy:
-#  extends: .molecule
-#  tags:
-#    - saas-linux-medium-amd64
-#  variables:
-#    SCENARIO: single-node-with-haproxy
-#    MOLECULE_DISTRO: debian11
-
-
-#molecule:single-node-geo:
-#  extends: .molecule
-#  variables:
-#    SCENARIO: single-node-geo
+ubuntu2204:single-node-geo:
+  extends: .molecule
+  variables:
+    SCENARIO: single-node-geo
 
 # - saas-linux-small-amd64
 # - saas-linux-medium-amd64

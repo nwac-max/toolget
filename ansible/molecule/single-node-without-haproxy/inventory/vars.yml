@@ -3,6 +3,7 @@ all:
     external_url: "http://docker"
     cloud_provider: none
 
+    gitlab_license_text: "{{ lookup('env', 'EE_LICENSE') }}"
     gitlab_repo_script_url: "https://packages.gitlab.com/install/repositories/gitlab/nightly-builds/script.deb.sh"
 
     common_custom_tasks_file: "{{ lookup('env', 'PWD') }}/molecule/gitlab_tasks/common.yml"
