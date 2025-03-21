@@ -1,2 +1,2 @@
 ---
-- import_playbook: ../../playbooks/all.yml
+- import_playbook: ../../playbooks/haproxy.yml

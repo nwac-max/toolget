@@ -3,7 +3,7 @@
   tasks:
     - name: Get HAProxy stats Docker exec
       ansible.builtin.shell: >
-        docker exec -it haproxy-external-1 curl -s 'http://localhost:1936/haproxy?stats'
+        docker exec -i haproxy-external-1 curl -s 'http://localhost:1936/haproxy?stats'
       register: haproxy_stats
       changed_when: false
 
@@ -21,6 +21,22 @@
       ansible.builtin.debug:
         msg: "GitLab Rails status: {{ rails_status | default('Not found or connection failed') }}"
 
-    - name: Display HAProxy full status
+    - name: Get HAProxy docker info
+      ansible.builtin.shell: >
+        docker exec -i haproxy-external-1 docker info
+      register: docker_info
+      changed_when: false
+
+    - name: Display Docker info
       debug:
-        msg: "{{ haproxy_stats }}"
+        msg: "{{ docker_info }}"
+
+    - name: Get HAProxy docker network info
+      ansible.builtin.shell: >
+        docker exec -i haproxy-external-1 docker network ls
+      register: docker_network
+      changed_when: false
+
+    - name: Display Docker network
+      debug:
+        msg: "{{ docker_network }}"
