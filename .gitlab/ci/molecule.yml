@@ -26,12 +26,19 @@
   rules:
     - !reference [.on_merge_request_and_merged_events_except_schedule_and_tag, rules]
 
-ubuntu2204:single-node-with-haproxy:
+ubuntu2204:haproxy:
   extends: .molecule
   tags:
     - saas-linux-medium-amd64
   variables:
-    SCENARIO: single-node-with-haproxy
+    SCENARIO: haproxy
+
+#ubuntu2204:single-node-with-haproxy:
+#  extends: .molecule
+#  tags:
+#    - saas-linux-medium-amd64
+#  variables:
+#    SCENARIO: single-node-with-haproxy
 
 #ubuntu2204:single-node-without-haproxy:
 #  extends: .molecule
