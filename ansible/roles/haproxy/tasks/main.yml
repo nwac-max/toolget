@@ -82,14 +82,13 @@
     pull: true
     recreate: true
     restart_policy: always
-    network_mode: host
     state: started
     ports: ['80:80', '443:443', '1936:1936', "{{ gitlab_shell_ssh_port }}:{{ gitlab_shell_ssh_port }}"]
     volumes:
       - /opt/haproxy:/usr/local/etc/haproxy:ro
     user: '99' # HAProxy Docker User ID
-    #sysctls:
-    #  net.ipv4.ip_unprivileged_port_start: 0
+    sysctls:
+      net.ipv4.ip_unprivileged_port_start: 0
     etc_hosts:
       host.docker.internal: host-gateway
   register: result
