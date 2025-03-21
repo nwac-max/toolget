@@ -22,8 +22,6 @@ By default, the Toolkit will configure network setup using the default cloud pro
 
 On this page we'll detail all the supported advanced setups you can do with the Toolkit. We recommend you only do these setups if you have a good working knowledge of both the Toolkit and what the specific setups involve.
 
-> [!warning]
-> **{- Changing network setup on an existing environment must be treated with the utmost caution-}**. **Doing so can be considered a significant change and may trigger the recreation of the entire environment leading to data loss**.
 
 [[_TOC_]]
 
