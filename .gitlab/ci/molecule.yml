@@ -37,6 +37,8 @@ ubuntu2204:single-node-without-haproxy:
 
 ubuntu2204:single-node-geo:
   extends: .molecule
+  tags:
+    - saas-linux-xlarge-amd64
   variables:
     SCENARIO: single-node-geo
 
