@@ -167,6 +167,7 @@ resource "google_container_node_pool" "gitlab_webservice_pool" {
       gitlab_node_prefix = var.prefix
       gitlab_node_type   = "gitlab-webservice-node-pool"
     }, var.additional_labels, var.custom_labels, var.webservice_node_pool_custom_labels)
+    tags = [var.prefix]
   }
 
   lifecycle {
@@ -247,6 +248,7 @@ resource "google_container_node_pool" "gitlab_sidekiq_pool" {
       gitlab_node_prefix = var.prefix
       gitlab_node_type   = "gitlab-sidekiq-node-pool"
     }, var.additional_labels, var.custom_labels, var.sidekiq_node_pool_custom_labels)
+    tags = [var.prefix]
   }
 
   lifecycle {
@@ -327,6 +329,7 @@ resource "google_container_node_pool" "gitlab_supporting_pool" {
       gitlab_node_prefix = var.prefix
       gitlab_node_type   = "gitlab-supporting-node-pool"
     }, var.additional_labels, var.custom_labels, var.supporting_node_pool_custom_labels)
+    tags = [var.prefix]
   }
 
   lifecycle {
@@ -408,6 +411,7 @@ resource "google_container_node_pool" "gitlab_gitaly_pool" {
       gitlab_node_prefix = var.prefix
       gitlab_node_type   = "gitlab-gitaly-node-pool"
     }, var.additional_labels, var.custom_labels, var.gitaly_node_pool_custom_labels)
+    tags = [var.prefix]
   }
 
   lifecycle {
