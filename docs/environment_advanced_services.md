@@ -27,20 +27,6 @@ On this page we'll detail how to set up the Toolkit to provision and/or configur
 
 [[_TOC_]]
 
-## Overview
-
-It can be more convenient to use an alternative source for select components rather than having to manage them more directly. For example, cloud services have built in HA and don't require instance level maintenance.
-
-Several components of the GitLab setup can be switched to a cloud service or custom server:
-
-- [Load Balancers](https://docs.gitlab.com/ee/administration/load_balancer.html) - [AWS ELB](https://aws.amazon.com/elasticloadbalancing/), _Custom_
-- [PostgreSQL](https://docs.gitlab.com/ee/administration/reference_architectures/10k_users.html#provide-your-own-postgresql-instance) - [AWS RDS](https://aws.amazon.com/rds/postgresql/), _Custom_
-- [Redis](https://docs.gitlab.com/ee/administration/reference_architectures/10k_users.html#providing-your-own-redis-instance) - [AWS ElastiCache](https://aws.amazon.com/elasticache/redis/), _Custom_
-- [Advanced Search](https://docs.gitlab.com/ee/user/search/advanced_search.html) - [AWS OpenSearch](https://aws.amazon.com/opensearch-service/), _Custom_
-
-> [!note]
-> Support for more services is ongoing. Unless specified otherwise the above is the currently supported services by the Toolkit.
-
 ## Load Balancers
 
 The Toolkit supports select provisioning and/or configuring Load Balancer(s) that GitLab requires.
