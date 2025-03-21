@@ -11,7 +11,6 @@ provisioner:
     ANSIBLE_COLLECTIONS_DUPLICATE_WARNINGS: false
     MOLECULE_DISPLAY_MISSING_SCHEMA: false
     ANSIBLE_GALAXY_DISPLAY_SKIPPED: false
-    DOCKER_HOST: tcp://docker:2375
 platforms:
   - &default_platform
     name: gitlab-rails-1
