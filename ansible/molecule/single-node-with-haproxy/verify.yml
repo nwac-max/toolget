@@ -40,3 +40,9 @@
     - name: Display Docker network
       debug:
         msg: "{{ docker_network }}"
+
+    - name: Get HAProxy stats
+      ansible.builtin.shell: >
+        docker exec -i haproxy-external-1 curl -s 'http://docker:1936/haproxy?stats'
+      register: haproxy_stats
+      changed_when: false
