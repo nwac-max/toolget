@@ -403,8 +403,8 @@ There are [various variables available](#full-config-list-and-further-examples) 
 
 By default, the Toolkit will deploy the latest [GitLab EE Omnibus package](https://packages.gitlab.com/gitlab/gitlab-ee) via the official repo. However, there are other methods with options available.
 
-> [!note]
-> The [standard GitLab Upgrade rules still apply](https://docs.gitlab.com/ee/update/#upgrade-paths) when upgrading across multiple GitLab versions. You should refer to the docs to ensure the intended upgrade can be performed directly or if you need to upgrade to a certain version first.
+> [!important]
+> GitLab must be upgraded following the [standard upgrade paths](https://docs.gitlab.com/ee/update/#upgrade-paths). You must verify the upgrade path before proceeding.
 
 The package can be installed via two different methods - Repository or Direct. Below we detail each and the options available:
 
