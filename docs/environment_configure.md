@@ -22,8 +22,8 @@ With [Ansible](https://docs.ansible.com/ansible/latest/index.html), you can auto
 
 The Toolkit provides multiple curated [Ansible Playbooks and Roles](../ansible) that will install and configure GitLab as per the [Reference Architectures](https://docs.gitlab.com/ee/administration/reference_architectures/).
 
-> [!tip]
-> It's recommended that users have a good working knowledge of Ansible and GitLab administration before proceeding. This documentation assumes this throughout.
+> [!important]
+> A good working knowledge of Ansible and GitLab administration before proceeding is recommended. This documentation assumes this throughout.
 
 [[_TOC_]]
 
