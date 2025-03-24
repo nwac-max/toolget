@@ -352,8 +352,6 @@ To lock down external network access to particular CIDR blocks these _optional_ 
   - `external_ssh_allowed_ingress_cidr_blocks`- A list of CIDR blocks that configures the IP ranges that will be able to access the network over SSH.
   - `icmp_allowed_ingress_cidr_blocks`- **GCP and Azure only** - A list of CIDR blocks that configures the IP ranges that will be able to access the network over ICMP.
 
-> [!warning]
-> You should not change the network type on an existing environment. This will typically trigger a total environment rebuild and result in downtime and data loss.
 
 ### Internal (Ansible)
 
