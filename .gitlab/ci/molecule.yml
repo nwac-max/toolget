@@ -138,6 +138,13 @@ rockylinux9:os-verification:
 
 ## Runner tag sizes
 
+ubuntu2204:single-node-geo-2xl:
+  extends: .molecule
+  tags:
+    - saas-linux-2xlarge-amd64
+  variables:
+    SCENARIO: single-node-geo
+
 # - saas-linux-small-amd64
 # - saas-linux-medium-amd64
 # - saas-linux-large-amd64
