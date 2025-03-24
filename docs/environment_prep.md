@@ -94,7 +94,8 @@ With the above set create the Service Account as follows:
    - [Cloud SQL](environment_advanced_services.md#gcp-cloud-sql)
      - `Cloud SQL Admin`
      - `Compute Network Admin`
-     - Note that the [Cloud Resource Manager](https://cloud.google.com/resource-manager/reference/rest) and the [Cloud SQL Admin](https://console.cloud.google.com/apis/library/redis.googleapis.com) APIs will also need to be enabled on the project for Cloud SQL.
+     > [!note]
+     > The [Cloud Resource Manager](https://cloud.google.com/resource-manager/reference/rest) and the [Cloud SQL Admin](https://console.cloud.google.com/apis/library/redis.googleapis.com) APIs need to be enabled on the project to configure Cloud SQL.
    - [Cloud Memorystore](environment_advanced_services.md#gcp-memorystore)
      - `Cloud Memorystore Redis Admin`
      - `Cloud Memorystore Redis Editor`
