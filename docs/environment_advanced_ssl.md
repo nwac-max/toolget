@@ -145,7 +145,7 @@ Due to this, how the Toolkit approaches Internal SSL varies depending on the com
 In this section we'll go through the process for each.
 
 > [!note]
-> It's also worth noting that the Cloud Providers have default encryption options that may be suitable to your needs but as stated above this should be reviewed independently to verify. Refer to the [Cloud Provider default encryption](#cloud-provider-default-encryption) section below for more details.
+> Cloud Providers have default encryption options that may be suitable to your needs but as stated above this should be reviewed independently to verify. Refer to the [Cloud Provider default encryption](#cloud-provider-default-encryption) section below for more details.
 
 ### Preparing Certificates
 
