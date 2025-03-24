@@ -261,8 +261,11 @@ All that's required for an SSH key is to be created and then for this to be acce
 
 1. [Generate an SSH key pair](https://docs.gitlab.com/ee/user/ssh/#generate-an-ssh-key-pair) using [supported encryption](https://learn.microsoft.com/en-us/azure/virtual-machines/linux/mac-create-ssh-keys#supported-ssh-key-formats) and store it in the [`keys`](../keys) directory by specifying the path, for example: `-f ./keys/id_rsa`.
 
+   > [!important]
+   > Ansible will require this key later to access nodes. If the key has further configuration applied, such as a passphrase, [additional set up in Ansible may be required](https://docs.ansible.com/ansible/latest/inventory_guide/connection_details.html)
+
    > [!tip]
-   > If you specify a passphrase when creating the key pair, Ansible will prompt for the passphrase many times.
+   > The SSH username is configurable and will be set later in [Terraform](environment_provision.md#configure-variables-variablestf-2).
    [Set up SSH agent to avoid this](https://docs.ansible.com/ansible/latest/inventory_guide/connection_details.html#setting-up-ssh-keys).
 
 It is also possible to use an existing SSH key pair, but it is recommended to use a new key to avoid any potential security implications.
