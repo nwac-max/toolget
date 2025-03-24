@@ -51,8 +51,8 @@ As an example, installing Terraform with `mise` is done as follows:
     mise install terraform -y
     ```
 
-> [!note]
-> The version of Terraform that's installed is set in the [`.tool-versions` file](../.tool-versions). Other versions can be installed as required via `mise` - `mise install terraform <version> -y`
+  > [!note]
+  > The version of Terraform installed is set in the [`.tool-versions` file](../.tool-versions). Other versions can be installed as required via `mise` - `mise install terraform <version> -y`
 
 With the above completed Terraform should now be available on your command line. You can check this by running `terraform version`.
 
