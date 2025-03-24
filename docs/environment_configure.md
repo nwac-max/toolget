@@ -590,12 +590,6 @@ After the config has been set up you're now ready to configure the environment. 
 
 The same commands are used when you wish to update an existing environment.
 
-> [!note]
-> If you ever want to uninstall GitLab, you can do so by running:
-
-```shell
-ansible-playbook -i environments/10k/inventory playbooks/uninstall.yml
-```
 
 ### Running with Ansible Collection (optional)
 
