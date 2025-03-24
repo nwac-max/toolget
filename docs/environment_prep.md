@@ -230,7 +230,7 @@ A static IP, AKA an Elastic IP, can be generated in AWS as follows:
 Once the IP is available take note of its **allocation ID** [to specify in the Terraform `variables.tf` file](environment_provision.md#configure-variables-variablestf-1) during the environment provision steps.
 
 > [!note]
-> If you are deploying a Cloud Native Hybrid GitLab setup you'll need to create an Elastic IP for each subnet in the intended VPC instead of a single one.
+> If you are deploying a [Cloud Native Hybrid setup](environment_advanced_hybrid.md), Elastic IPs for each individual subnet in the intended VPC will be required.
 
 ## Azure
 
