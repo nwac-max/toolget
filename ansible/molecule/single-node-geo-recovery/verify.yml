@@ -1,0 +1,20 @@
+- name: Verify
+  hosts: all
+  tasks:
+    - name: Wait for GitLab to be available
+      uri:
+        url: "{{ external_url }}/-/readiness"
+        validate_certs: false
+        timeout: 60
+      register: result
+      until: result.status == 200
+      retries: 30
+      delay: 10
+      delegate_to: localhost
+
+    - name: Check if Geo is enabled
+      command: |
+        gitlab-rails runner "puts Gitlab::Geo.current_node_enabled?"
+      register: result_2
+      when: ('gitlab_rails_primary' in group_names)
+      failed_when: result_2.stdout != "true"
