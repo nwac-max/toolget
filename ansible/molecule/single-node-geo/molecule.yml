@@ -31,11 +31,15 @@ platforms:
     published_ports:
       - 0.0.0.0:80:80/udp
       - 0.0.0.0:80:80/tcp
+      - 0.0.0.0:1936:1936/udp
+      - 0.0.0.0:1936:1936/tcp
   - <<: *default_platform
     name: site2-gitlab-rails-1
     published_ports:
       - 0.0.0.0:81:80/udp
       - 0.0.0.0:81:80/tcp
+      - 0.0.0.0:1937:1936/udp
+      - 0.0.0.0:1937:1936/tcp
 scenario:
   test_sequence:
     - dependency
