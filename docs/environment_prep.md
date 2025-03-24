@@ -215,8 +215,8 @@ That's all that's required for now. Later on in this guide we'll configure the T
 
 Create a standard [AWS storage bucket](https://docs.aws.amazon.com/AmazonS3/latest/userguide/create-bucket-overview.html) on the intended environment's project for its Terraform State. Give this a meaningful name such named as `<env_short_name>-get-terraform-state`.
 
-> [!note]
-> The bucket may be named as desired. However, note that the Toolkit will create a bucket later with the naming format `<prefix>-terraform-state` for the [Terraform Module Registry](https://docs.gitlab.com/ee/user/packages/terraform_module_registry/) feature in GitLab by default (which can also be changed if required). Each bucket requires a unique name to avoid clashes.
+> [!important]
+> The bucket name should be unique and specifically not in the format of `<prefix>-terraform-state`, which is reserved for GitLab's [Terraform Module Registry](https://docs.gitlab.com/ee/user/packages/terraform_module_registry/).
 
 After the Bucket is created this is all that's required for now. We'll configure Terraform to use it later in these docs.
 
