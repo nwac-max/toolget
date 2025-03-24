@@ -129,12 +129,15 @@ In addition to creating the Service Account, set up [OS Login](https://cloud.goo
 
 1. Add the project's public SSH key to the Service Account
 
-   > [!important]
-   > **This command will output the SSH Username for the Service Account, typically in the format of `sa_<ID>`. Take a note of this username as later, it will be used in the Ansible [Environment config - vars.yml](environment_configure.md#environment-config-varsyml) section.**
-
    ```terminal
    gcloud compute os-login ssh-keys add --key-file=<SSH key>.pub --impersonate-service-account=<service-account-email-address>
    ```
+
+   >>> [!tip]
+   This command will output the SSH Username for the Service Account, typically in the format of `sa_<ID>`.
+
+   Take a note of this username as later, it will be used in the Ansible [Environment config - vars.yml](environment_configure.md#environment-config-varsyml) section.
+   >>>
 
 1. Switch back your logged in account in `gcloud` to your regular account using your email address.
 
