@@ -278,8 +278,8 @@ Create a [storage account](https://docs.microsoft.com/en-us/azure/storage/common
 
 Then create a standard [Azure blob container](https://docs.microsoft.com/en-us/azure/storage/blobs/storage-quickstart-blobs-portal) on the intended environment's storage account for its Terraform State. Give this a meaningful name such as `<env_short_name>-get-terraform-state`.
 
-> [!note]
-> The bucket may be named as desired. However, note that the Toolkit will create a bucket later with the naming format `<prefix>-terraform-state` for the [Terraform Module Registry](https://docs.gitlab.com/ee/user/packages/terraform_module_registry/) feature in GitLab by default (which can also be changed if required). Each bucket requires a unique name to avoid clashes.
+> [!important]
+> The bucket name should be unique and specifically not in the format of `<prefix>-terraform-state`, which is reserved for GitLab's [Terraform Module Registry](https://docs.gitlab.com/ee/user/packages/terraform_module_registry/).
 
 After the container is created this is all that's required for now. We'll configure Terraform to use it later in these docs.
 
