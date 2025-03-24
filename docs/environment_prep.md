@@ -76,7 +76,7 @@ Existing projects can also be used, but this should be checked with the Project'
 Authentication with GCP directly is done with a [Service Account](https://cloud.google.com/iam/docs/understanding-service-accounts), which is required by both Terraform and Ansible.
 
 > [!important]
-> To create and manage Service Accounts you may require permissions on your own account. Refer to the [GCP documentation for more information](https://cloud.google.com/iam/docs/service-accounts-create).
+> Creating and managing Service Accounts requires additional permissions. Refer to the [GCP documentation for more information](https://cloud.google.com/iam/docs/service-accounts-create).
 
 With the above set create the Service Account as follows:
 
