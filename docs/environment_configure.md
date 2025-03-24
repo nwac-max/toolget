@@ -73,10 +73,10 @@ Hopefully with this overview its clearer how Ansible in the Toolkit works. Below
 
 The Toolkit requires Ansible to be installed. We follow the [Ansible lifecycle](https://docs.ansible.com/ansible/latest/reference_appendices/release_and_maintenance.html#ansible-community-changelogs) and aim to support the latest maintained version, in this case Ansible `11.0` or higher (`ansible-core 2.18`).
 
-> [!note]
-> Ansible itself typically has requirements on what Python version is installed on the control node. Whatever version you chose will have a corresponding Python version requirement. **For Ansible `11.x` (`ansible-core 2.18`), [Python `3.11` or higher is required](https://docs.ansible.com/ansible/latest/installation_guide/intro_installation.html#control-node-requirements)**. Note that this Python requirement only applies to the box actually running Ansible and not for the target boxes - Typically the latest available version from the OS is sufficient for the latter.
+> [!important]
+> Ansible 11.x (ansible-core 2.18) requires Python 3.11+ on the node it runs from. Target nodes can use the latest Python version available from their OS.
 
-> [!note]
+> [!important]
 > For RHEL 8 / Amazon Linux 2 targets an older version of Ansible is required due to Ansible support removal. See [this section for more information](environment_troubleshooting.md#deprecation-ansible-support-for-rhel-8--amazon-linux-2-targets-from-release-100-ansible-core-217).
 
 When choosing an [Ansible control node](https://docs.ansible.com/ansible/latest/installation_guide/intro_installation.html#control-node-requirements), we recommend that it's in the same or near location as the environment being built to avoid network slowdown. Additionally, if you plan to use a cloud machine as a control node it is _not_ recommended to use [burstable instances](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/burstable-performance-instances.html) as they can lead to inconsistent behaviour.
