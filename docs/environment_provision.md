@@ -22,8 +22,8 @@ With [Terraform](https://www.terraform.io/), you can automatically provision mac
 
 The Toolkit provides multiple curated [Terraform Modules](../terraform/modules) that will provision the machines for a GitLab environment as per the [Reference Architectures](https://docs.gitlab.com/ee/administration/reference_architectures/).
 
-> [!note]
-> It's recommended that users have a good working knowledge of Terraform and GitLab administration before proceeding. This documentation assumes this throughout.
+> [!important]
+> A good working knowledge of Terraform and GitLab administration before proceeding is recommended. This documentation assumes this throughout.
 
 [[_TOC_]]
 
