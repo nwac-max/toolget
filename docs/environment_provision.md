@@ -70,10 +70,10 @@ Before you start setting up the config you should select a Terraform Module sour
 
 Terraform can retrieve Modules from various [sources](https://www.terraform.io/language/modules/sources). The Toolkit's Modules are available from Local paths, Git URL or this Project's Terraform Module Registry.
 
-> [!note]
-> This documentation assumes the Local method is being used but any of these sources can be used as desired.
-
 Below we detail each source and how to configure them:
+
+> [!note]
+> This documentation assumes the Local Path method is being used but any of these sources can be used as desired.
 
 ### Local Path
 
