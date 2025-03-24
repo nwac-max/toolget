@@ -113,7 +113,7 @@ In addition to creating the Service Account, set up [OS Login](https://cloud.goo
 1. [Generate an SSH key pair](https://docs.gitlab.com/ee/user/ssh/#generate-an-ssh-key-pair) (ED25519 recommended) and store it in your preferred SSH key location.
 
    > [!important]
-   > Ansible will require access to this key later via OS default setup or specific config. If the key has a passphrase, setting up an SSH Agent for Ansible is also recommended to avoid prompts.
+   > Ansible will require this key later to access nodes. If the key has further configuration applied, such as a passphrase, [additional set up in Ansible may be required](https://docs.ansible.com/ansible/latest/inventory_guide/connection_details.html).
 
 1. With the `gcloud` command set it to point at your intended project
 
