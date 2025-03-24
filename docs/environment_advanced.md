@@ -188,17 +188,17 @@ The config is given per node type and is passed an array of hashes (each hash re
 
 ```tf
 gitaly_disks = [
-  { device_name = "data", size = 500, type = "pd-ssd", source_snapshots = { "gitlab-gitaly-data-0": "<snapshot_id>" }, source_snapshot_kms_key = "<key_id>" },
+  { device_name = "data", size = 500, type = "pd-ssd", source_snapshots = { "gitlab-gitaly-data-0": "<snapshot_0_id>", { "gitlab-gitaly-data-1: "<snapshot_1_id>" } }, source_snapshot_kms_key = "<key_id>" },
   { device_name = "logs", size = 50 }
 ]
 ```
 
-- `*_disks` - The main setting for each node group.
+- `*_disks` - The data disk configuration that will be used for every node in the group.
   - `device_name` - The name _and_ block device identifier for each disk attached. Must be unique per machine. **Required**.
   - `size` - The size of the disk in GB. **Optional**, default is `100`.
   - `type` - The [type](https://cloud.google.com/compute/docs/disks) of the disk. **Optional**, default is `pd-standard`.
-  - `source_snapshots` - A map of source snapshot IDs to create specific disks from, designated by the target disk name. **Optional**, default is `null`.
-    - The target disk name will typically be shown as part of the snapshots details but it will follow the format used by the Toolkit - `<prefix>-<node_type>-<data_disk_device_name>-<node_number>`. For example to set a source snapshot for the first Gitaly node with a data disk named `data` on an environment where [`prefix`](environment_provision.md#configure-variables-variablestf) has been configured as `gitlab` this would result in the target disk name of `gitlab-gitaly-data-0` (Note that node numbers start at 0).
+  - `source_snapshots` - A map that defines which snapshot should be used when creating each node's specific data disk, designated by the target disk name. **Optional**, default is `null`.
+    - Target disk names follow the format: `<prefix>-<node_type>-<data_disk_device_name>-<node_number>`. For example, with a `prefix` of `gitlab`, target disk names for a three-node Gitaly group would be `gitlab-gitaly-data-0`, `gitlab-gitaly-data-1`, and `gitlab-gitaly-data-2` (node numbers start at 0).
     - Snapshot IDs can be passed in various formats, [refer to the Terraform GCP documentation for more information](https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/compute_disk#snapshot). **Optional**, default is `null`.
   - `source_snapshot_kms_key` - KMS Key ID if snapshots have been encrypted by a Customer Managed Encryption Key (CMEK). **Optional**, default is `null`.
 

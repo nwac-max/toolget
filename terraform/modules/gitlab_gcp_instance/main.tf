@@ -150,7 +150,9 @@ resource "google_compute_disk" "gitlab" {
 
   lifecycle {
     ignore_changes = [
-      disk_encryption_key[0].kms_key_self_link
+      disk_encryption_key[0].kms_key_self_link,
+      snapshot,
+      source_snapshot_encryption_key[0].kms_key_self_link
     ]
   }
 }
