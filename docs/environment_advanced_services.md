@@ -332,8 +332,6 @@ With the following variable you can configure any [available parameter](https://
 
 - `cloud_sql_postgres_params` - A map of [Postgres parameters](https://cloud.google.com/sql/docs/postgres/flags#list-flags-postgres) to configure in Cloud SQL. Any param set here will take precedence. Optional, default is `{}`.
 
-> [!note]
-> Parameters for the Praefect and Geo Tracking database can also be done if provisioned via the `cloud_sql_praefect_postgres_params` and `cloud_sql_geo_tracking_postgres_params` variables respectively.
 
 ##### GCP Cloud SQL - SSL config
 
