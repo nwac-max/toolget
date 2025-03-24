@@ -151,15 +151,17 @@ In this section we'll go through the process for each.
 
 The first step is to prepare your certificates via whatever your chosen method is.
 
+> [!note]
+> The Toolkit by default uses IPs for internal connections. [However, this can be switched to use internal hostnames as discovered by Ansible](environment_advanced_network.md#configuring-internal-connection-type-ips-and-hostnames) which is generally preferred for Internal SSL.
+
+> [!tip]
+> Terraform output contains the Hostnames / IPs for you to configure your certificates with.
+
 When preparing the certificates the following conditions should be met:
 
 - Certificates are in the `.pem` format and Keys in the `.pem` or `.key` format.
 - Certificates must contain a Subject Alternative Name (SAN) as Common Name (CN) use only is deprecated.
 - The files will be copied to each component node group. As such the SAN entries should either match each node group machine's specific hostname or be an appropriate wildcard.
-  - > [!note]
-    > The Toolkit by default uses IPs for internal connections. [However, this can be switched to use internal hostnames as discovered by Ansible](environment_advanced_network.md#configuring-internal-connection-type-ips-and-hostnames) which is generally preferred for Internal SSL.
-  - > [!note]
-    > Terraform output contains the Hostnames / IPs for you to configure your certificates with.
 - For GitLab components to verify each certificate you will need either the CA file for your certificates or to upload the certificate itself to client components. Further guidance on this is given later.
 
 Once the certificates are prepared you should place them in a location that's accessible to Ansible. We recommend placing these in a folder for each component under the `ansible/environments/<env_name>/files/certificates` folder, e.g. for Postgres that would be `ansible/environments/<env_name>/files/certificates/postgres`.
