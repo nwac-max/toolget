@@ -117,11 +117,8 @@ In addition to creating the Service Account, set up [OS Login](https://cloud.goo
 
 1. With the `gcloud` command set it to point at your intended project
 
-   > [!important]
-   > You need the project's [ID](https://support.google.com/googleapi/answer/7014113?hl=en) here and not the name. You can find it in project's dashboard in GCP Console.
-
    ```terminal
-   gcloud config set project <project-id>
+   gcloud config set project <project-id> # Refer to GCP documentation on how to find ID - https://support.google.com/googleapi/answer/7014113?hl=en
    ```
 
 1. Enable OS Login by setting the metadata `enable-oslogin=TRUE`. This can either be set [project-wide](https://cloud.google.com/compute/docs/metadata/setting-custom-metadata#set-projectwide) or [per instance](https://cloud.google.com/compute/docs/metadata/setting-custom-metadata#set-custom), once the instances have been provisioned by Terraform. To set the metadata project-wide, run the following command:
