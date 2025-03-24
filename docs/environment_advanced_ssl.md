@@ -204,7 +204,7 @@ Refer to the relevant section below on how to configure encryption directly for 
 The Toolkit can configure internal SSL setup between an external load balancer and GitLab Rails NGINX.
 
 > [!note]
-> This will set up SSL encryption for all components served through NGINX depending on setup such as Container Registry.
+> This will set up SSL encryption for all components served through NGINX depending on setup, such as Container Registry.
 
 Certificates still need to be prepared but once ready follow the below to configure.
 
