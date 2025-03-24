@@ -115,8 +115,7 @@ If installing Ansible locally, we recommend using this approach as your local en
 
 1. Install OpenSSH Client if not already installed as per your OS.
 
-> [!note]
-> If you're on a macOS machine you'll also need to install `gnu-tar` by running `brew install gnu-tar`
+1. On macOS, the `gnu-tar` utility is required by some Ansible modules. It can be installed via package managers such as Homebrew - `brew install gnu-tar`
 
 ### Bring-Your-Own Ansible
 
