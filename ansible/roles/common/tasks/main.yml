@@ -193,7 +193,7 @@
             lock_timeout: 360
             allow_change_held_packages: true
           register: result
-          serial: 3
+          throttle: 3
           retries: 12
           delay: 5
           until: result is success
