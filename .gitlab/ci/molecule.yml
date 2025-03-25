@@ -30,10 +30,10 @@ ubuntu2204:single-node-with-haproxy:
   variables:
     SCENARIO: single-node-with-haproxy
 
-ubuntu2204:single-node-without-haproxy:
+ubuntu2204:single-node:
   extends: .molecule
   variables:
-    SCENARIO: single-node-without-haproxy
+    SCENARIO: single-node
 
 ubuntu2204:single-node-geo:
   extends: .molecule
