@@ -145,6 +145,14 @@ ubuntu2204:single-node-geo-2xl:
   variables:
     SCENARIO: single-node-geo
 
+ubuntu2204:multi-node:
+  extends: .molecule
+  tags:
+    - saas-linux-large-amd64
+  variables:
+    SCENARIO: multi-node
+  when: manual
+
 # - saas-linux-small-amd64
 # - saas-linux-medium-amd64
 # - saas-linux-large-amd64
