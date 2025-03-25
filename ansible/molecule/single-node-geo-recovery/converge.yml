@@ -2,8 +2,8 @@
 - name: Configure GitLab
   hosts: localhost
   tasks:
-    - name: Run all.yml for site1
-      command: ansible-playbook -i ./inventories/site1 ./geo_setup.yml
+    - name: Run GitLab setup for site1
+      command: ansible-playbook -i ./inventories/site1 ./gitlab_setup.yml
       ignore_errors: true
       no_log: true
       register: site1_playbook_run
@@ -12,12 +12,12 @@
       debug:
         msg: "{{ site1_playbook_run.stdout_lines }}"
 
-    - name: Site1 all.yml failure
+    - name: Site1 GitLab setup failure
       fail: "ERROR: {{ site1_playbook_run.stderr_lines }}"
       when: site1_playbook_run is failure
 
-    - name: Run all.yml for site2
-      command: ansible-playbook -i ./inventories/site2 ./geo_setup.yml
+    - name: Run GitLab setup for site2
+      command: ansible-playbook -i ./inventories/site2 ./gitlab_setup.yml
       ignore_errors: true
       no_log: true
       register: site2_playbook_run
@@ -26,7 +26,7 @@
       debug:
         msg: "{{ site2_playbook_run.stdout_lines }}"
 
-    - name: Site2 all.yml failure
+    - name: Site2 GitLab setup failure
       fail: "ERROR: {{ site2_playbook_run.stderr_lines }}"
       when: site2_playbook_run is failure
 

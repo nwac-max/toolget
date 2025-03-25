@@ -6,8 +6,8 @@
         url: "{{ external_url }}/-/readiness"
         validate_certs: false
         timeout: 60
-      register: result
-      until: result.status == 200
+      register: gitlab_status
+      until: gitlab_status.status == 200
       retries: 30
       delay: 10
       delegate_to: localhost
@@ -15,6 +15,44 @@
     - name: Check if Geo is enabled
       command: |
         gitlab-rails runner "puts Gitlab::Geo.current_node_enabled?"
-      register: result_2
+      register: geo_enabled
       when: ('gitlab_rails_primary' in group_names)
-      failed_when: result_2.stdout != "true"
+      failed_when: geo_enabled.stdout != "true"
+
+    - name: Disable Primary Site
+      command: |
+        sudo gitlab-ctl stop
+      register: geo_primary_disabled
+      failed_when: geo_primary_disabled.stdout != "true"
+
+    - name: Check Primary Site Disabled
+      uri:
+        url: "{{ external_url }}"
+        validate_certs: false
+        timeout: 60
+      register: result
+      until: result.status == 503
+      retries: 3
+      delay: 10
+      delegate_to: localhost
+      when:
+        - ('geo' in group_names)
+        - ('site1' in inventory_hostname)
+
+    - name: Promote Secondary Site to Primary
+      command: |
+        sudo gitlab-ctl geo promote --force
+      register: geo_secondary_promoted
+      failed_when: geo_secondary_promoted.rc != 0
+
+    - name: Wait for GitLab to be available
+      uri:
+        url: "{{ external_url }}:81/-/readiness"
+        validate_certs: false
+        timeout: 60
+      register: gitlab_status
+      until: gitlab_status.status == 200
+      retries: 30
+      delay: 10
+      delegate_to: localhost
+
