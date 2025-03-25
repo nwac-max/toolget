@@ -28,3 +28,7 @@ output "data_disk_volume_ids" {
 output "security_group_ids" {
   value = try(flatten(aws_instance.gitlab[0].vpc_security_group_ids), "")
 }
+
+output "data_disks" {
+  value = aws_ebs_volume.gitlab[*]
+}

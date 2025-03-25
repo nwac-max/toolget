@@ -9,10 +9,11 @@ locals {
       for data_disk in var.data_disks : {
         name                           = data_disk.name
         num                            = index(var.data_disks, data_disk)
+        device_name                    = data_disk.device_name
         type                           = lookup(data_disk, "type", var.disk_type)
         size                           = lookup(data_disk, "size", var.disk_size)
         iops                           = lookup(data_disk, "iops", null)
-        device_name                    = data_disk.device_name
+        snapshot_id                    = try(data_disk.source_snapshots["${data_disk.instance_name}-${data_disk.name}"], null)
         availability_zone              = aws_instance.gitlab[i].availability_zone
         instance_id                    = aws_instance.gitlab[i].id
         instance_name                  = local.instance_names[i]
@@ -69,7 +70,7 @@ locals {
       name      = data_disk.name
       snapshots = data_disk.snapshots
     }
-    if contains(keys(data_disk), "snapshots")
+    if lookup(data_disk, "snapshots", null) != null
   ]
 }
 
