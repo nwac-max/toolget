@@ -91,8 +91,8 @@ locals {
     [
       for data_disk in var.disks : {
         device_name = data_disk.device_name
-        size        = lookup(data_disk, "size", var.disk_size)
-        type        = lookup(data_disk, "type", var.disk_type)
+        size        = coalesce(data_disk.size, var.disk_size)
+        type        = coalesce(data_disk.type, var.disk_type)
         node_num    = i
         zone        = var.zones == null ? null : element(var.zones, i)
 
