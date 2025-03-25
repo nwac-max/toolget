@@ -542,7 +542,7 @@ variable "gke_default_disk_kms_key" {
 }
 variable "gke_binary_authorization_evaluation_mode" {
   type    = string
-  default = "DISABLED"
+  default = null
 }
 
 ### Private Cluster
