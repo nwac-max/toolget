@@ -6,7 +6,7 @@
   stage: molecule
   image: registry.gitlab.com/gitlab-org/gitlab-environment-toolkit:dev
   tags:
-    - saas-linux-medium-amd64
+    - saas-linux-large-amd64
   services:
     - docker:dind
   variables:
@@ -45,6 +45,8 @@
 
 ubuntu2404:single-node-with-haproxy:
   extends: .molecule
+  tags:
+    - saas-linux-medium-amd64
   variables:
     MOLECULE_SCENARIO: single-node-with-haproxy
   rules:
@@ -144,12 +146,36 @@ ubuntu2204:single-node-geo-2xl:
   variables:
     SCENARIO: single-node-geo
 
+## Manual Jobs
+
 ubuntu2204:multi-node:
   extends: .molecule
-  tags:
-    - saas-linux-2xlarge-amd64
   variables:
     SCENARIO: multi-node
+  when: manual
+
+ubuntu2204:multi-node-gitaly:
+  extends: .molecule
+  variables:
+    SCENARIO: multi-node-gitaly
+  when: manual
+
+ubuntu2204:multi-node-gitaly-cluster:
+  extends: .molecule
+  variables:
+    SCENARIO: multi-node-gitaly-cluster
+  when: manual
+
+ubuntu2204:multi-node-redis:
+  extends: .molecule
+  variables:
+    SCENARIO: multi-node-redis
+  when: manual
+
+ubuntu2204:multi-node-redis-cache-persistent:
+  extends: .molecule
+  variables:
+    SCENARIO: multi-node-redis-cache-persistent
   when: manual
 
 # - saas-linux-small-amd64
