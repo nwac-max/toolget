@@ -36,27 +36,11 @@ platforms:
       - 0.0.0.0:1936:1936/udp
       - 0.0.0.0:1936:1936/tcp
   - <<: *default_platform
-    name: consul-1
-  - <<: *default_platform
-    name: consul-2
-  - <<: *default_platform
-    name: consul-3
-  - <<: *default_platform
-    name: haproxy-internal-1
-  - <<: *default_platform
     name: gitaly-1
   - <<: *default_platform
-    name: pgbouncer-1
-  - <<: *default_platform
-    name: pgbouncer-2
-  - <<: *default_platform
-    name: pgbouncer-3
+    name: gitlab-rails-2
   - <<: *default_platform
     name: postgres-1
-  - <<: *default_platform
-    name: postgres-2
-  - <<: *default_platform
-    name: postgres-3
   - <<: *default_platform
     name: redis-1
   - <<: *default_platform
