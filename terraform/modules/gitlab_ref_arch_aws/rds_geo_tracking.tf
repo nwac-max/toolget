@@ -112,7 +112,8 @@ resource "aws_db_instance" "gitlab_geo_tracking" {
     ignore_changes = [
       username,
       storage_encrypted,
-      kms_key_id
+      kms_key_id,
+      snapshot_identifier
     ]
   }
 }
