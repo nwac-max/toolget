@@ -23,20 +23,23 @@
       command: |
         sudo gitlab-ctl stop
       register: geo_primary_disabled
-      failed_when: geo_primary_disabled.stdout != "true"
+      failed_when: geo_primary_disabled.rc != 0
+      when:
+        - ('gitlab-rails' in inventory_hostname)
+        - ('site1' in inventory_hostname)
+      become: true
 
     - name: Check Primary Site Disabled
       uri:
         url: "{{ external_url }}"
         validate_certs: false
         timeout: 60
-      register: result
-      until: result.status == 503
-      retries: 3
-      delay: 10
+      register: primary_site_disabled
+      failed_when:
+        - primary_site_disabled.status != 503
       delegate_to: localhost
       when:
-        - ('geo' in group_names)
+        - ('gitlab-rails' in inventory_hostname)
         - ('site1' in inventory_hostname)
 
     - name: Promote Secondary Site to Primary
@@ -44,10 +47,14 @@
         sudo gitlab-ctl geo promote --force
       register: geo_secondary_promoted
       failed_when: geo_secondary_promoted.rc != 0
+      become: true
+      when:
+        - ('gitlab-rails' in inventory_hostname)
+        - ('site2' in inventory_hostname)
 
     - name: Wait for GitLab to be available
       uri:
-        url: "{{ external_url }}:81/-/readiness"
+        url: "{{ external_url }}/-/readiness"
         validate_certs: false
         timeout: 60
       register: gitlab_status
@@ -55,4 +62,6 @@
       retries: 30
       delay: 10
       delegate_to: localhost
-
+      when:
+        - ('gitlab-rails' in inventory_hostname)
+        - ('site2' in inventory_hostname)
