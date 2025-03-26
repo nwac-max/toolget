@@ -65,6 +65,12 @@ ubuntu2204:multi-node-gitaly-cluster:
     SCENARIO: multi-node-gitaly-cluster
   when: manual
 
+ubuntu2204:multi-node-patroni:
+  extends: .molecule
+  variables:
+    SCENARIO: multi-node-patroni
+  when: manual
+
 ubuntu2204:multi-node-redis:
   extends: .molecule
   variables:
