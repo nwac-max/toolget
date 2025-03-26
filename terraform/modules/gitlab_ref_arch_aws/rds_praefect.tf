@@ -6,6 +6,8 @@ locals {
 
   rds_praefect_postgres_major_version = floor(var.rds_praefect_postgres_version)
 
+  rds_praefect_postgres_is_snapshot = var.rds_praefect_snapshot_identifier == null
+
   # https://docs.gitlab.com/ee/administration/troubleshooting/postgresql.html#database-deadlocks
   rds_praefect_postgres_default_params = { password_encryption = "scram-sha-256", log_min_duration_statement = 1000, idle_in_transaction_session_timeout = 60000, statement_timeout = 15000, deadlock_timeout = 5000 }
 }
@@ -51,13 +53,13 @@ resource "aws_db_instance" "gitlab_praefect" {
   identifier     = "${var.prefix}-rds-praefect"
   instance_class = "db.${var.rds_praefect_postgres_instance_type}"
 
-  engine                   = "postgres"
-  engine_version           = var.rds_praefect_postgres_version
+  engine                   = local.rds_praefect_postgres_is_snapshot ? "postgres" : null
+  engine_version           = local.rds_praefect_postgres_is_snapshot ? var.rds_praefect_postgres_version : null
   engine_lifecycle_support = var.rds_praefect_postgres_lifecycle_support
 
   db_name  = var.rds_praefect_postgres_database_name
-  username = var.rds_praefect_postgres_username
-  password = var.rds_praefect_postgres_password
+  username = local.rds_praefect_postgres_is_snapshot ? var.rds_praefect_postgres_username : null
+  password = local.rds_praefect_postgres_is_snapshot ? var.rds_praefect_postgres_password : null
 
   port     = var.rds_praefect_postgres_port
   multi_az = var.rds_praefect_postgres_multi_az
@@ -91,6 +93,7 @@ resource "aws_db_instance" "gitlab_praefect" {
 
   deletion_protection = var.rds_praefect_postgres_deletion_protection
 
+  snapshot_identifier   = local.rds_praefect_postgres_is_snapshot ? null : var.rds_praefect_snapshot_identifier
   skip_final_snapshot   = true
   copy_tags_to_snapshot = true
 
