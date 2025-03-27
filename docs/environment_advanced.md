@@ -233,7 +233,7 @@ gitaly_data_disks = [
   - `type` - The [type](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ebs-volume-types.html) of the disk. **Optional**, default is `gp3`.
   - `iops` - The amount of IOPS to provision for the disk. Only valid for types of `io1`, `io2` or `gp3`. **Optional**, default is `null`.
   - `skip_destroy` - Set this to `true` if you do not wish to detach the volume from the instance to which it is attached at destroy time, and instead just remove the attachment from Terraform state. This is useful when destroying an instance which has volumes created by some other means attached. **Optional**, defaults to `false`.
-  - `source_snapshots` - A map of snapshots to restore from when creating target data disks. Specified in the format `<target_data_disk_name>: <snapshot_id>`. **Optional**, default is `null`.
+  - `source_snapshots` - A map that defines which snapshot should be used for the initial creation of each node's specific data disk. Specified in the format `<target_data_disk_name>: <snapshot_id>`. **Optional**, default is `null`.
     - Target disk names follow the format: `<prefix>-<node_type>-<node_number>-<data_disk_name>`. For example, with a `prefix` of `gitlab`, target disk names for a three-node Gitaly group would be `gitlab-gitaly-1-data`, `gitlab-gitaly-2-data`, and `gitlab-gitaly-3-data`.
     - Snapshot IDs should be passed in the expected AWS format of `snap-<ID>`. Refer to the [AWS documentation](https://docs.aws.amazon.com/ebs/latest/userguide/ebs-describing-snapshots.html) on how to retrieve the IDs.
   - `snapshots` - Configuration to schedule backup snapshots of the disk via AWS Data Lifecycle Manager. **Optional**
