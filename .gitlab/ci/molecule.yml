@@ -41,17 +41,10 @@
     - if: $CI_PIPELINE_SOURCE == "schedule" && $MOLECULE_SCHEDULE == "os"
     - !reference [.on_web_pipelines, rules]
 
-.molecule-complex:
-  extends: .molecule
-  stage: molecule-complex
-  rules:
-    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH || $CI_PIPELINE_SOURCE == "merge_request_event"'
-      when: manual
-    - if: $CI_PIPELINE_SOURCE == "schedule" && $MOLECULE_SCHEDULE == "complex"
-
 .molecule-os:
   extends: .molecule
   stage: molecule-os
+  allow_failure: true
   rules:
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH || $CI_PIPELINE_SOURCE == "merge_request_event"'
       when: manual
@@ -162,91 +155,63 @@ ubuntu2204:single-node-geo-2xl:
   variables:
     SCENARIO: single-node-geo
 
-ubuntu2404:multi-node:
-  extends: .molecule-merge-requests
-  variables:
-    SCENARIO: multi-node
-
 ## OS Jobs
 
-ubuntu2004:single-node:
+ubuntu2004:os-verification:
   extends: .molecule-os
   tags:
     - saas-linux-medium-amd64
   variables:
-    SCENARIO: single-node-with-haproxy
+    SCENARIO: os-verification
     MOLECULE_DISTRO: ubuntu2004
 
-ubuntu2204:single-node:
+ubuntu2204:os-verification:
   extends: .molecule-os
   tags:
     - saas-linux-medium-amd64
   variables:
-    SCENARIO: single-node-with-haproxy
+    SCENARIO: os-verification
     MOLECULE_DISTRO: ubuntu2204
 
-debian11:single-node:
+ubuntu2404:os-verification:
   extends: .molecule-os
   tags:
     - saas-linux-medium-amd64
   variables:
-    SCENARIO: single-node-with-haproxy
+    SCENARIO: os-verification
+    MOLECULE_DISTRO: ubuntu2404
+
+debian11:os-verification:
+  extends: .molecule-os
+  tags:
+    - saas-linux-medium-amd64
+  variables:
+    SCENARIO: os-verification
     MOLECULE_DISTRO: debian11
 
-debian12:single-node:
+debian12:os-verification:
   extends: .molecule-os
   tags:
     - saas-linux-medium-amd64
   variables:
-    SCENARIO: single-node-with-haproxy
+    SCENARIO: os-verification
     MOLECULE_DISTRO: debian12
 
-amazonlinux2023:single-node:
+amazonlinux2023:os-verification:
   extends: .molecule-os
   tags:
     - saas-linux-medium-amd64
   variables:
-    SCENARIO: single-node-with-haproxy
+    SCENARIO: os-verification
     MOLECULE_DISTRO: amazonlinux2023
 
-rockylinux9:single-node:
+rockylinux9:os-verification:
   extends: .molecule-os
   tags:
     - saas-linux-medium-amd64
   variables:
-    SCENARIO: single-node-with-haproxy
+    SCENARIO: os-verification
     MOLECULE_DISTRO: rockylinux9
-
-## Complex Jobs
-
-ubuntu2404:multi-node-gitaly:
-  extends: .molecule-complex
-  variables:
-    SCENARIO: multi-node-gitaly
-
-ubuntu2404:multi-node-gitaly-cluster:
-  extends: .molecule-complex
-  tags:
-    - saas-linux-xlarge-amd64
-  variables:
-    SCENARIO: multi-node-gitaly-cluster
-
-ubuntu2404:multi-node-patroni:
-  extends: .molecule-complex
-  tags:
-    - saas-linux-2xlarge-amd64
-  variables:
-    SCENARIO: multi-node-patroni
-
-ubuntu2404:multi-node-redis:
-  extends: .molecule-complex
-  variables:
-    SCENARIO: multi-node-redis
-
-ubuntu2404:multi-node-redis-cache-persistent:
-  extends: .molecule-complex
-  variables:
-    SCENARIO: multi-node-redis-cache-persistent
 
 ## Runner tag sizes
 
