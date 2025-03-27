@@ -7,10 +7,10 @@ include:
   - local: .gitlab/ci/molecule.yml
 
 stages:
+  - test
   - molecule
   - molecule-os
   - molecule-complex
-  - test
   - upload
   - container_scan
 
