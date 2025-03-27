@@ -156,6 +156,8 @@ resource "google_container_node_pool" "gitlab_webservice_pool" {
       gitlab_node_prefix = var.prefix
       gitlab_node_type   = "gitlab-webservice-node-pool"
     }
+
+    tags = var.setup_iap_ssh_access ? ["${var.prefix}-iap"] : []
   }
 
   lifecycle {
@@ -230,6 +232,8 @@ resource "google_container_node_pool" "gitlab_sidekiq_pool" {
       gitlab_node_prefix = var.prefix
       gitlab_node_type   = "gitlab-sidekiq-node-pool"
     }
+
+    tags = var.setup_iap_ssh_access ? ["${var.prefix}-iap"] : []
   }
 
   lifecycle {
@@ -304,6 +308,8 @@ resource "google_container_node_pool" "gitlab_supporting_pool" {
       gitlab_node_prefix = var.prefix
       gitlab_node_type   = "gitlab-supporting-node-pool"
     }
+
+    tags = var.setup_iap_ssh_access ? ["${var.prefix}-iap"] : []
   }
 
   lifecycle {
