@@ -8,6 +8,8 @@ include:
 
 stages:
   - molecule
+  - molecule-os
+  - molecule-complex
   - test
   - upload
   - container_scan

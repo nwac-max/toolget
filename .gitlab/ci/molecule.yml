@@ -27,15 +27,17 @@
   rules:
     - !reference [.on_merge_request_and_merged_events_except_schedule_and_tag, rules]
 
-.molecule-schedule:
+.molecule-complex:
   extends: .molecule
+  stage: molecule-complex
   rules:
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH || $CI_PIPELINE_SOURCE == "merge_request_event"'
       when: manual
-    - if: $CI_PIPELINE_SOURCE == "schedule" && $MOLECULE_SCHEDULE == "full"
+    - if: $CI_PIPELINE_SOURCE == "schedule" && $MOLECULE_SCHEDULE == "complex"
 
-.molecule-os-schedule:
+.molecule-os:
   extends: .molecule
+  stage: molecule-os
   rules:
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH || $CI_PIPELINE_SOURCE == "merge_request_event"'
       when: manual
@@ -117,7 +119,7 @@ rockylinux9:single-node:
     SCENARIO: single-node-with-haproxy
     MOLECULE_DISTRO: rockylinux9
 
-## Schedule Jobs
+## Complex Jobs
 
 ubuntu2404:multi-node-gitaly:
   extends: .molecule-schedule
