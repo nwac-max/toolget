@@ -7,9 +7,8 @@ include:
   - local: .gitlab/ci/molecule.yml
 
 stages:
-  - test
+  - check
   - molecule
-  - molecule-os
   - upload
   - container_scan
 
@@ -71,7 +70,7 @@ kics-iac-sast:
 #########################
 
 check:terraform-fmt:
-  stage: test
+  stage: check
   image:
     name: "hashicorp/terraform"
     entrypoint: [ "" ]
@@ -83,7 +82,7 @@ check:terraform-fmt:
     - !reference [.on_merge_request_and_merged_events_except_schedule_and_tag, rules]
 
 check:tflint:
-  stage: test
+  stage: check
   image:
     name: ghcr.io/terraform-linters/tflint:latest
     entrypoint: [""]
@@ -94,7 +93,7 @@ check:tflint:
     - !reference [.on_merge_request_and_merged_events_except_schedule_and_tag, rules]
 
 check:ansible-lint:
-  stage: test
+  stage: check
   image: registry.gitlab.com/pipeline-components/ansible-lint:latest
   script:
     - chmod 700 ansible
@@ -107,7 +106,7 @@ check:ansible-lint:
   retry: 2
 
 check:markdownlint:
-  stage: test
+  stage: check
   image:
     name: node:lts-alpine3.19
     entrypoint: [ "" ]
@@ -118,7 +117,7 @@ check:markdownlint:
     - !reference [.on_merge_request_and_merged_events_except_schedule_and_tag, rules]
 
 check:markdown-external-link-check:
-  stage: test
+  stage: check
   image:
     name: ghcr.io/tcort/markdown-link-check:3.12.2
     entrypoint: [""]
@@ -129,7 +128,7 @@ check:markdown-external-link-check:
   retry: 2
 
 check:markdown-internal-link-check:
-  stage: test
+  stage: check
   image:
     name: lycheeverse/lychee:latest-alpine
     entrypoint: [""]
@@ -169,7 +168,7 @@ upload-terraform-module:
     - docker
 
 check:docker-image:
-  stage: test
+  stage: check
   extends: .upload-docker-image-base
   script:
     - docker build -t $CI_REGISTRY_IMAGE:test .
