@@ -41,6 +41,16 @@
     - if: $CI_PIPELINE_SOURCE == "schedule" && $MOLECULE_SCHEDULE == "os"
     - !reference [.on_web_pipelines, rules]
 
+.molecule-schedule:
+  extends: .molecule
+  rules:
+    - !reference [.on_schedules_and_manual_on_merge_request_and_merged_events, rules]
+
+.molecule-os-schedule:
+  extends: .molecule-schedule
+  rules:
+    - if: $MOLECULE_SCHEDULE == "os"
+
 ## Merge Request Jobs
 
 ubuntu2404:single-node-with-haproxy:
@@ -146,43 +156,98 @@ ubuntu2204:single-node-geo-2xl:
   variables:
     SCENARIO: single-node-geo
 
-## Manual Jobs
-
-ubuntu2204:multi-node:
-  extends: .molecule
+ubuntu2404:multi-node:
+  extends: .molecule-merge-requests
   variables:
     SCENARIO: multi-node
-  when: manual
 
-ubuntu2204:multi-node-gitaly:
-  extends: .molecule
+## OS Jobs
+
+ubuntu2004:single-node:
+  extends: .molecule-os-schedule
+  tags:
+    - saas-linux-medium-amd64
+  variables:
+    SCENARIO: single-node-with-haproxy
+    MOLECULE_DISTRO: ubuntu2004
+
+ubuntu2204:single-node:
+  extends: .molecule-os-schedule
+  tags:
+    - saas-linux-medium-amd64
+  variables:
+    SCENARIO: single-node-with-haproxy
+    MOLECULE_DISTRO: ubuntu2204
+
+debian11:single-node:
+  extends: .molecule-os-schedule
+  tags:
+    - saas-linux-medium-amd64
+  variables:
+    SCENARIO: single-node-with-haproxy
+    MOLECULE_DISTRO: debian11
+
+debian12:single-node:
+  extends: .molecule-os-schedule
+  tags:
+    - saas-linux-medium-amd64
+  variables:
+    SCENARIO: single-node-with-haproxy
+    MOLECULE_DISTRO: debian12
+
+amazonlinux2023:single-node:
+  extends: .molecule-os-schedule
+  tags:
+    - saas-linux-medium-amd64
+  variables:
+    SCENARIO: single-node-with-haproxy
+    MOLECULE_DISTRO: amazonlinux2023
+
+rockylinux9:single-node:
+  extends: .molecule-os-schedule
+  tags:
+    - saas-linux-medium-amd64
+  variables:
+    SCENARIO: single-node-with-haproxy
+    MOLECULE_DISTRO: rockylinux9
+
+## Schedule Jobs
+
+ubuntu2404:multi-node-gitaly:
+  extends: .molecule-schedule
   variables:
     SCENARIO: multi-node-gitaly
   when: manual
 
-ubuntu2204:multi-node-gitaly-cluster:
-  extends: .molecule
+ubuntu2404:multi-node-gitaly-cluster:
+  extends: .molecule-schedule
+  tags:
+    - saas-linux-xlarge-amd64
   variables:
     SCENARIO: multi-node-gitaly-cluster
   when: manual
 
-ubuntu2204:multi-node-patroni:
-  extends: .molecule
+ubuntu2404:multi-node-patroni:
+  extends: .molecule-schedule
+  tags:
+    - saas-linux-2xlarge-amd64
   variables:
     SCENARIO: multi-node-patroni
   when: manual
 
-ubuntu2204:multi-node-redis:
-  extends: .molecule
+ubuntu2404:multi-node-redis:
+  extends: .molecule-schedule
   variables:
     SCENARIO: multi-node-redis
   when: manual
 
-ubuntu2204:multi-node-redis-cache-persistent:
-  extends: .molecule
+ubuntu2404:multi-node-redis-cache-persistent:
+  extends: .molecule-schedule
   variables:
     SCENARIO: multi-node-redis-cache-persistent
   when: manual
+
+## Runner tag sizes
 
 # - saas-linux-small-amd64
 # - saas-linux-medium-amd64
