@@ -3,7 +3,7 @@
   hosts: localhost
   tasks:
     - name: Run GitLab setup for site1
-      command: ansible-playbook -i ./inventories/site1 ./gitlab_setup.yml
+      command: ansible-playbook -i ./inventories/site1 ../../playbooks/all.yml
       ignore_errors: true
       no_log: true
       register: site1_playbook_run
@@ -17,7 +17,7 @@
       when: site1_playbook_run is failure
 
     - name: Run GitLab setup for site2
-      command: ansible-playbook -i ./inventories/site2 ./gitlab_setup.yml
+      command: ansible-playbook -i ./inventories/site2 ../../playbooks/all.yml
       ignore_errors: true
       no_log: true
       register: site2_playbook_run

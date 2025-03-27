@@ -1,5 +1,0 @@
----
-- import_playbook: ../../playbooks/common.yml
-- import_playbook: ../../playbooks/haproxy.yml
-- import_playbook: ../../playbooks/gitlab_rails.yml
-- import_playbook: ../../playbooks/post_configure.yml
