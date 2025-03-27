@@ -32,28 +32,28 @@ For the purpose of this guide we'll go through the steps required for one of the
 Before starting the quick guide there are some prerequisites you should go through below.
 
 > [!note]
-> **Any variable values in this guide with surrounding `<>` brackets indicates that they should be replaced.**
+> Any variable values in this guide with surrounding `<>` brackets indicates that they should be replaced.
 
 ### Select an Environment Name
 
 The Toolkit needs an appropriate environment name for it to name all the infrastructure accordingly. This should be something short and unique.
 
 > [!note]
-> **This will be referred to as `<ENV_NAME>` later in this guide.**
+> This will be referred to as `<ENV_NAME>` later in this guide.
 
 ### Select an AWS Region
 
 You should also select an [AWS Region](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-regions-availability-zones.html#concepts-regions) where you want to deploy the environment such as `us-east-1`.
 
 > [!note]
-> **This will be referred to as `<AWS_REGION>` later in this guide.**
+> This will be referred to as `<AWS_REGION>` later in this guide.
 
 ### Select Passwords and Tokens
 
 There are various passwords and tokens to be set for GitLab. Later on in the guide you'll be asked to fill these in with any values you desire. You can generate these now or later accordingly.
 
 > [!note]
-> **Passwords will be referred to as `<*_PASSWORD>` and `<*_TOKEN>` respectively later in this guide.**
+> Passwords will be referred to as `<*_PASSWORD>` and `<*_TOKEN>` respectively later in this guide.
 
 ## 1. Preparing the environment provider
 
@@ -83,7 +83,7 @@ Next we need an SSH key to be configured on the machines to allow Ansible access
 Generating the key itself is as normal and covered in the main [GitLab docs](https://docs.gitlab.com/ee/user/ssh.html#generate-an-ssh-key-pair) (ED25519 recommended). Name the public and private keys as desired and copy them to `gitlab-environment-toolkit/keys`.
 
 > [!note]
-> **The public SSH file name will be referred to as `<SSH_PUBLIC_KEY_FILE_NAME>` and private `<SSH_PRIVATE_KEY_FILE_NAME>` later in this guide.**
+> The public SSH file name will be referred to as `<SSH_PUBLIC_KEY_FILE_NAME>` and private `<SSH_PRIVATE_KEY_FILE_NAME>` later in this guide.
 
 ### 1c. Terraform State Storage
 
@@ -94,7 +94,7 @@ With AWS this is straightforward as we can store the file on S3 object storage. 
 This can be named as desired, but note that **AWS requires the name to be globally unique across all users**. _Avoid_ using `<ENV_NAME>-terraform-state` as Toolkit will create a bucket with this naming format for the [Terraform Module Registry](https://docs.gitlab.com/ee/user/packages/terraform_module_registry/) feature.
 
 > [!note]
-> **The Terraform state Bucket name will be referred to as `<TERRAFORM_STATE_BUCKET_NAME>` later in this guide.**
+> The Terraform state Bucket name will be referred to as `<TERRAFORM_STATE_BUCKET_NAME>` later in this guide.
 
 ### 1d. Static External IP
 
@@ -105,7 +105,7 @@ Follow [AWS's docs on how to do this](https://docs.aws.amazon.com/AWSEC2/latest/
 Once created you'll be given an allocation ID and IP address. Keep a note of this to be used later.
 
 > [!note]
-> **The IP will be referred to as `<AWS_IP>` and the allocation ID `<AWS_IP_ALLOCATION_ID>` later in this guide.**
+> The IP will be referred to as `<AWS_IP>` and the allocation ID `<AWS_IP_ALLOCATION_ID>` later in this guide.
 
 ## 2. Provisioning the environment with Terraform
 
@@ -320,7 +320,7 @@ First we need to install Ansible. There are various ways to install Ansible, we 
 
 Now we'll set up the Ansible config for the environment. There are 2 config files to configure - Dynamic Inventory (`<ENV_NAME>.aws_ec2.yml`) and Environment (`vars.yml`) - as follows:
 
-> [!note]
+> [!tip]
 > Some of the config we set here matches config set in Terraform.
 
 First is the Dynamic Inventory file, which configures Ansible to retrieve the machine list from AWS and their details:

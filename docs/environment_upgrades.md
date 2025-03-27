@@ -165,7 +165,7 @@ In advanced cases where the playbook fails for any reason but you're confident t
 [GitLab Downgrades](https://docs.gitlab.com/ee/update/package/downgrade.html) are an involved process and have several prerequisites that need to be met beforehand and manual steps that need to be performed depending on your set up such as requiring a backup of the exact version to be restored.
 
 > [!warning]
-> **{- Attempting to downgrade without ensuring all prerequisites are met has a significant risk of breaking your environment and can result in downtime or data loss.-}**
+> Attempting to downgrade without ensuring all prerequisites are met has a significant risk of breaking your environment and can result in downtime or data loss.
 
 > [!note]
 > It's generally recommended you contact the [GitLab Support](https://about.gitlab.com/support/) team when doing a downgrade for additional support and guidance. This is especially so if the process has failed in any way.
@@ -178,8 +178,8 @@ To configure the Toolkit to install an older package version several flags are r
 - `gitlab_downgrade_prerequisites_met` - Set to `true` only and when you have all prerequisites in place and know how to complete the remaining downgrade process steps manually. Disable again after downgrade has been completed.
 - `gitlab_version` - Set to the version you wish to downgrade to.
 
-> [!note]
-> After the remaining downgrade steps have been completed manually it's strongly recommended to disable the above settings again (except for `gitlab_version`) to prevent any further unintentional downgrades.
+> [!important]
+> After the remaining downgrade steps have been completed manually you must disable the above settings again (except for `gitlab_version`) to prevent any further unintentional downgrades.
 
 ## OS Upgrades
 
