@@ -13,7 +13,7 @@ provisioner:
     ANSIBLE_GALAXY_DISPLAY_SKIPPED: false
 platforms:
   - name: gitlab-rails-1
-    image: "geerlingguy/docker-${MOLECULE_DISTRO:-ubuntu2204}-ansible:latest"
+    image: "geerlingguy/docker-${MOLECULE_DISTRO:-ubuntu2404}-ansible:latest"
     pre_build_image: true
     privileged: true
     command: ""
