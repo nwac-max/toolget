@@ -10,7 +10,6 @@ stages:
   - test
   - molecule
   - molecule-os
-  - molecule-complex
   - upload
   - container_scan
 
