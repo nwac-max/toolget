@@ -144,7 +144,7 @@ Specifically it can create the required Firewall rules for IAP tunnels to connec
 - `setup_iap_ssh_access` - Configures firewall rule(s) to allow GCP IAP tunnel access to Linux package and GKE nodes.
 
 > [!note]
-> Additional setup is required for users to connect to nodes via IAP. Refer to the [GCP documentation](https://cloud.google.com/iap/docs/using-tcp-forwarding) for more information.
+> Additional user permissions may be required to connect to nodes via IAP. Refer to the [GCP documentation](https://cloud.google.com/iap/docs/using-tcp-forwarding#grant-permission) for more information.
 
 ## Configure network setup (AWS)
 
