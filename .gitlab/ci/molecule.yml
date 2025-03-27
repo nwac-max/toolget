@@ -72,7 +72,7 @@ ubuntu2404:multi-node:
 ## OS Jobs
 
 ubuntu2004:single-node:
-  extends: .molecule-os-schedule
+  extends: .molecule-os
   tags:
     - saas-linux-medium-amd64
   variables:
@@ -80,7 +80,7 @@ ubuntu2004:single-node:
     MOLECULE_DISTRO: ubuntu2004
 
 ubuntu2204:single-node:
-  extends: .molecule-os-schedule
+  extends: .molecule-os
   tags:
     - saas-linux-medium-amd64
   variables:
@@ -88,7 +88,7 @@ ubuntu2204:single-node:
     MOLECULE_DISTRO: ubuntu2204
 
 debian11:single-node:
-  extends: .molecule-os-schedule
+  extends: .molecule-os
   tags:
     - saas-linux-medium-amd64
   variables:
@@ -96,7 +96,7 @@ debian11:single-node:
     MOLECULE_DISTRO: debian11
 
 debian12:single-node:
-  extends: .molecule-os-schedule
+  extends: .molecule-os
   tags:
     - saas-linux-medium-amd64
   variables:
@@ -104,7 +104,7 @@ debian12:single-node:
     MOLECULE_DISTRO: debian12
 
 amazonlinux2023:single-node:
-  extends: .molecule-os-schedule
+  extends: .molecule-os
   tags:
     - saas-linux-medium-amd64
   variables:
@@ -112,7 +112,7 @@ amazonlinux2023:single-node:
     MOLECULE_DISTRO: amazonlinux2023
 
 rockylinux9:single-node:
-  extends: .molecule-os-schedule
+  extends: .molecule-os
   tags:
     - saas-linux-medium-amd64
   variables:
@@ -122,31 +122,31 @@ rockylinux9:single-node:
 ## Complex Jobs
 
 ubuntu2404:multi-node-gitaly:
-  extends: .molecule-schedule
+  extends: .molecule-complex
   variables:
     SCENARIO: multi-node-gitaly
 
 ubuntu2404:multi-node-gitaly-cluster:
-  extends: .molecule-schedule
+  extends: .molecule-complex
   tags:
     - saas-linux-xlarge-amd64
   variables:
     SCENARIO: multi-node-gitaly-cluster
 
 ubuntu2404:multi-node-patroni:
-  extends: .molecule-schedule
+  extends: .molecule-complex
   tags:
     - saas-linux-2xlarge-amd64
   variables:
     SCENARIO: multi-node-patroni
 
 ubuntu2404:multi-node-redis:
-  extends: .molecule-schedule
+  extends: .molecule-complex
   variables:
     SCENARIO: multi-node-redis
 
 ubuntu2404:multi-node-redis-cache-persistent:
-  extends: .molecule-schedule
+  extends: .molecule-complex
   variables:
     SCENARIO: multi-node-redis-cache-persistent
 
