@@ -75,6 +75,7 @@ After the failover or recovery process has completed, maintenance mode will be d
 
 ### Failover
 
+> [!note]
 > The Toolkit automated Geo failover process is available for Geo deployments running GitLab versions 14.2 or above.
 
 The Toolkit provides the ability to failover from a Geo primary site to a secondary site. This process will disable the current primary site and promotes the secondary site to be a standalone GitLab instance.
