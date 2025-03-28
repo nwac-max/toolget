@@ -331,7 +331,7 @@ The Toolkit allows you to configure the External and Internal ports used for ser
 >>> [!note]
 When using the Toolkit's optional HAProxy External load balancer, GitLab SSH traffic runs on port `2222` by default to avoid conflicts with the system SSH service (port `22`) that Ansible requires.
 
-The port can be changed via the gitlab_shell_ssh_port variable in your Terraform config. If port 22 is required for GitLab SSH, using a separate external load balancer is recommended.
+The port can be changed via the `gitlab_shell_ssh_port` variable in your Terraform config. If port `22` is required for GitLab SSH, using a separate external load balancer is recommended.
 >>>
 
 ## Gitlab Rails SSH Host Keys handling
