@@ -82,7 +82,7 @@ With the above set create the Service Account as follows:
 
 1. Access GCP's [Service Accounts](https://console.cloud.google.com/iam-admin/serviceaccounts) page.
 1. Ensure that the correct project is selected in the dropdown at the top of the page.
-1. Create an account with a descriptive name like `gitlab-qa` and take note of its email address for the next step.
+1. Create an account with a descriptive name like `gitlab-get` and take note of its email address for the next step.
 1. Assign the following [IAM roles](https://cloud.google.com/iam/docs/granting-changing-revoking-access#granting-console):
    - `Compute Admin`
    - `Kubernetes Engine Admin`
