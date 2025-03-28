@@ -434,16 +434,17 @@ Once provisioned you'll see a new output added at the end of the Terraform proce
 
 ##### GCP Cloud SQL - Geo
 
-It's possible to set up Cloud SQL Read Replicas in different regions for use with Geo but be aware of the following considerations and limitations on the Cloud Provider:
+The Toolkit can configure Cloud SQL Read Replicas for use with Geo but there are limitations on the Cloud Provider that are worth consideration as detailed below.
 
-- **Replicas can only be configured within the same VPC and the same Project**.
-  - > [!note]
-    > Replicas can still be configured in different regions by configuring the replica to use a [subnet](https://cloud.google.com/vpc/docs/subnets) in the corresponding region.
-  - > [!note]
-    > It's recommended to either use the [Default](environment_advanced_network.md#default-gcp) or [Existing](environment_advanced_network.md#existing-gcp) network options for this setup to separate the VPC out from any specific Geo site state as you may in the future need to remove a site and this will be complicated if the VPC is specifically associated with it in a single Terraform state. The specific Subnet and Region will be determined either by what Region the Terraform provider has been configured with or by the specific Existing Subnet if it's been configured.
-  - > [!note]
-    > If a Cloud SQL replica is desired elsewhere, the Toolkit can be used to set up the instances, but setting up a custom replication solution using PostgreSQL logical replication will be required. Refer to the [Cloud SQL External Replica](https://cloud.google.com/sql/docs/postgres/replication/configure-external-replica) and [GitLab Geo External PostgreSQL](https://docs.gitlab.com/ee/administration/geo/setup/external_database.html) documentation for more information.
-- When using Customer-managed encryption keys (CMEK) you are required to use [a _different_ key for the replica when in another region](https://cloud.google.com/sql/docs/postgres/cmek#restrictions)
+>>> [!important]
+**Replicas can only be configured within the same VPC and the same Project**
+
+Replicas in different regions can be configured within the same VPC by using a [subnet](https://cloud.google.com/vpc/docs/subnets) in the corresponding region. For this setup, it's recommended to use either the [Default](environment_advanced_network.md#default-gcp) or [Existing](environment_advanced_network.md#existing-gcp) network options to separate the VPC from specific Geo site Terraform states to prevent complications when removing sites later. The Subnet and Region will be determined by either the Terraform provider's configured Region or the specified existing subnet.
+
+For replicas outside the VPC/Project, the Toolkit can create the instances, but you'll need to configure PostgreSQL logical replication manually. See the [Cloud SQL External Replica](https://cloud.google.com/sql/docs/postgres/replication/configure-external-replica) and [GitLab Geo External PostgreSQL](https://docs.gitlab.com/ee/administration/geo/setup/external_database.html) documentation for guidance.
+
+When using Customer-managed encryption keys (CMEK), you must use a [different key for replicas in different regions](https://cloud.google.com/sql/docs/postgres/cmek#restrictions).
+>>>
 
 To configure a read replica, set the following on the Secondary site's [Environment config file](environment_provision.md#configure-module-settings-environmenttf) (`environment.tf`) as required:
 
