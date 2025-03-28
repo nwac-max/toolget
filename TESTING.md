@@ -21,6 +21,8 @@ pip install molecule molecule-plugins 'molecule-plugins[docker]'
 
 Once installation is complete, you'll be ready to execute Molecule testing scenarios for the Toolkit.
 
+Please ensure that you've **Ansible** installed and **Python virtual environment** enabled: [See Here](https://gitlab.com/gitlab-org/gitlab-environment-toolkit/-/blob/main/docs/environment_configure.md#1-install-ansible)
+
 ### Running tests
 
 The Toolkit's test scenarios are designed to use Docker. Before running any scenario, ensure Docker is running on your machine and the docker command is accessible from your terminal.
