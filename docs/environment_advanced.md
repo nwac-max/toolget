@@ -54,7 +54,7 @@ Providing custom config for components deployed via the Linux package (Omnibus) 
     - Available component options: `common`, `consul`, `postgres`, `pgbouncer`, `redis`, `redis_cache`, `redis_persistent`, `praefect_postgres`, `praefect`, `gitaly`, `gitlab_rails`, `sidekiq` and `monitor`.
 
 > [!note]
-When adding custom configuration for Gitaly or Praefect from GitLab `16.0`, you need to follow the [changed configuration structure]((https://docs.gitlab.com/ee/update/#gitaly-omnibus-gitlab-configuration-structure-change)) and use the `['configuration']` key, for example:
+When adding custom configuration for Gitaly or Praefect from GitLab `16.0`, you need to follow the [changed configuration structure](https://docs.gitlab.com/ee/update/#gitaly-omnibus-gitlab-configuration-structure-change) and use the `['configuration']` key, for example:
 
 ```
 gitaly['configuration']['logging']['level'] = 'warn'
