@@ -196,18 +196,15 @@ To create an access key for your user follow [the official docs](https://docs.aw
 
 SSH authentication for the created machines on AWS will require an SSH key. A key is required to be created and to be accessible for the Toolkit to handle the rest:
 
-1. [Generate an SSH key pair](https://docs.gitlab.com/ee/user/ssh/#generate-an-ssh-key-pair) (ED25519 recommended) and store it in the [`keys`](../keys) directory by specifying the path, for example: `-f ./keys/id_ed25519`.
+1. [Generate an SSH key pair](https://docs.gitlab.com/ee/user/ssh/#generate-an-ssh-key-pair) and store it in the [`keys`](../keys) directory by specifying the path, for example: `-f ./keys/id_ed25519`. 
 
    > [!note]
-   > If you specify a passphrase when creating the key pair, Ansible will prompt for the passphrase many times.
-   [Set up SSH agent to avoid this](https://docs.ansible.com/ansible/latest/inventory_guide/connection_details.html#setting-up-ssh-keys).
+   > Ansible will require this key later to access nodes. If the key has further configuration applied, such as a passphrase, [additional set up in Ansible may be required](https://docs.ansible.com/ansible/latest/inventory_guide/connection_details.html).
 
-It is also possible to use an existing SSH key pair, but it is recommended to use a new key to avoid any potential security implications.
+   > [!note]
+   > An existing SSH key pair can also be used, but it is recommended to use a new key to avoid any potential security implications.
 
-SSH usernames are provided by AWS depending on the [AMI Image](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/connection-prereqs.html#connection-prereqs-get-info-about-instance) used. With the Toolkit's defaults this will typically be `ubuntu`.
-
-> [!note]
-> **Take a note of this username as later, as it will be used later in the Ansible [Environment config - vars.yml](environment_configure.md#environment-config-varsyml) section.**
+1. Find out the SSH username and take note of it as it will be used later by Ansible for accessing nodes. The username will be determined by the [AMI image](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/connection-prereqs.html#connection-prereqs-get-info-about-instance) used. With the Toolkit's defaults this will typically be `ubuntu`.
 
 That's all that's required for now. Later on in this guide we'll configure the Toolkit to use this key for adding into the AWS machines as well as accessing them.
 
