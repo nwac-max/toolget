@@ -6,6 +6,7 @@
 secrets.auto.tfvars
 .terraform/
 .terraform.lock.hcl
+.ansible
 logs/
 ansible/playbooks/test*.yml
 error-search.yml
@@ -24,3 +25,5 @@ config/*
 get-python-env
 /.bundle
 .idea
+.ansible
+ansible/.ansible

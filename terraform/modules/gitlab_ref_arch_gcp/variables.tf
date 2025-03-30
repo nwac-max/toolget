@@ -540,6 +540,10 @@ variable "gke_default_disk_kms_key" {
   type    = string
   default = null
 }
+variable "gke_binary_authorization_evaluation_mode" {
+  type    = string
+  default = null
+}
 
 ### Private Cluster
 variable "gke_enable_private_nodes" {
@@ -1150,6 +1154,13 @@ variable "icmp_allowed_ingress_cidr_blocks" {
 variable "gitlab_shell_ssh_port" {
   type    = number
   default = null
+}
+
+variable "setup_iap_ssh_access" {
+  description = "Setup Cloud IAP SSH firewall access rule for nodes."
+
+  type    = bool
+  default = false
 }
 
 ## Labels
