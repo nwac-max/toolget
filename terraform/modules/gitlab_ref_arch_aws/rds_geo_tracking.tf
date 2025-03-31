@@ -53,13 +53,13 @@ resource "aws_db_instance" "gitlab_geo_tracking" {
   identifier     = "${var.prefix}-rds-geo-tracking"
   instance_class = "db.${var.rds_geo_tracking_postgres_instance_type}"
 
-  engine                   = local.rds_geo_tracking_postgres_is_snapshot ? "postgres" : null
-  engine_version           = local.rds_geo_tracking_postgres_is_snapshot ? var.rds_geo_tracking_postgres_version : null
+  engine                   = "postgres"
+  engine_version           = var.rds_geo_tracking_postgres_version
   engine_lifecycle_support = var.rds_geo_tracking_postgres_lifecycle_support
 
   db_name  = var.rds_geo_tracking_postgres_database_name
-  username = local.rds_geo_tracking_postgres_is_snapshot ? var.rds_geo_tracking_postgres_username : null
-  password = local.rds_geo_tracking_postgres_is_snapshot ? var.rds_geo_tracking_postgres_password : null
+  username = var.rds_geo_tracking_postgres_username
+  password = var.rds_geo_tracking_postgres_password
 
   port     = var.rds_geo_tracking_postgres_port
   multi_az = var.rds_geo_tracking_postgres_multi_az

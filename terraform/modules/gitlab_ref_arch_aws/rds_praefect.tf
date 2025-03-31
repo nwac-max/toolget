@@ -53,14 +53,13 @@ resource "aws_db_instance" "gitlab_praefect" {
   identifier     = "${var.prefix}-rds-praefect"
   instance_class = "db.${var.rds_praefect_postgres_instance_type}"
 
-  engine                   = local.rds_praefect_postgres_is_snapshot ? "postgres" : null
-  engine_version           = local.rds_praefect_postgres_is_snapshot ? var.rds_praefect_postgres_version : null
+  engine                   = "postgres"
+  engine_version           = var.rds_praefect_postgres_version
   engine_lifecycle_support = var.rds_praefect_postgres_lifecycle_support
 
   db_name  = var.rds_praefect_postgres_database_name
-  username = local.rds_praefect_postgres_is_snapshot ? var.rds_praefect_postgres_username : null
-  password = local.rds_praefect_postgres_is_snapshot ? var.rds_praefect_postgres_password : null
-
+  username = var.rds_praefect_postgres_username
+  password = var.rds_praefect_postgres_password
   port     = var.rds_praefect_postgres_port
   multi_az = var.rds_praefect_postgres_multi_az
 
