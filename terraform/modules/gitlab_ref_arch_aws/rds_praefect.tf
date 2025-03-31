@@ -60,6 +60,7 @@ resource "aws_db_instance" "gitlab_praefect" {
   db_name  = var.rds_praefect_postgres_database_name
   username = var.rds_praefect_postgres_username
   password = var.rds_praefect_postgres_password
+
   port     = var.rds_praefect_postgres_port
   multi_az = var.rds_praefect_postgres_multi_az
 
