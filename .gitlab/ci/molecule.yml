@@ -30,6 +30,7 @@
       - ansible/playbooks
       - ansible/roles
       - ansible/molecule
+      - ansible/requirements
 
 .molecule-os:
   extends: .molecule
