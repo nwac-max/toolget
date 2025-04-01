@@ -6,7 +6,7 @@
   stage: molecule
   image: registry.gitlab.com/gitlab-org/gitlab-environment-toolkit:dev
   tags:
-    - saas-linux-large-amd64
+    - saas-linux-medium-amd64
   services:
     - docker:dind
   variables:
@@ -43,20 +43,18 @@
 
 ubuntu2404:single-node-with-haproxy:
   extends: .molecule-merge-requests
-  tags:
-    - saas-linux-medium-amd64
   variables:
     SCENARIO: single-node-with-haproxy
 
 ubuntu2404:single-node:
   extends: .molecule-merge-requests
-  tags:
-    - saas-linux-medium-amd64
   variables:
     SCENARIO: single-node
 
 ubuntu2404:single-node-geo:
   extends: .molecule-merge-requests
+  tags:
+    - saas-linux-large-amd64
   variables:
     SCENARIO: single-node-geo
 
@@ -64,56 +62,42 @@ ubuntu2404:single-node-geo:
 
 ubuntu2004:os-verification:
   extends: .molecule-os
-  tags:
-    - saas-linux-medium-amd64
   variables:
     SCENARIO: os-verification
     MOLECULE_DISTRO: ubuntu2004
 
 ubuntu2204:os-verification:
   extends: .molecule-os
-  tags:
-    - saas-linux-medium-amd64
   variables:
     SCENARIO: os-verification
     MOLECULE_DISTRO: ubuntu2204
 
 ubuntu2404:os-verification:
   extends: .molecule-os
-  tags:
-    - saas-linux-medium-amd64
   variables:
     SCENARIO: os-verification
     MOLECULE_DISTRO: ubuntu2404
 
 debian11:os-verification:
   extends: .molecule-os
-  tags:
-    - saas-linux-medium-amd64
   variables:
     SCENARIO: os-verification
     MOLECULE_DISTRO: debian11
 
 debian12:os-verification:
   extends: .molecule-os
-  tags:
-    - saas-linux-medium-amd64
   variables:
     SCENARIO: os-verification
     MOLECULE_DISTRO: debian12
 
 amazonlinux2023:os-verification:
   extends: .molecule-os
-  tags:
-    - saas-linux-medium-amd64
   variables:
     SCENARIO: os-verification
     MOLECULE_DISTRO: amazonlinux2023
 
 rockylinux9:os-verification:
   extends: .molecule-os
-  tags:
-    - saas-linux-medium-amd64
   variables:
     SCENARIO: os-verification
     MOLECULE_DISTRO: rockylinux9
