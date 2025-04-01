@@ -53,12 +53,13 @@ Providing custom config for components deployed via the Linux package (Omnibus) 
     - If you wish to store your file in a different location or use a different name the full path that Ansible should use can be set via a variable for each different component e.g. `<component>_custom_config_file`.
     - Available component options: `common`, `consul`, `postgres`, `pgbouncer`, `redis`, `redis_cache`, `redis_persistent`, `praefect_postgres`, `praefect`, `gitaly`, `gitlab_rails`, `sidekiq` and `monitor`.
 
-> [!note]
+>>> [!note]
 When adding custom configuration for Gitaly or Praefect from GitLab `16.0`, you need to follow the [changed configuration structure](https://docs.gitlab.com/ee/update/#gitaly-omnibus-gitlab-configuration-structure-change) and use the `['configuration']` key, for example:
 
-```
+```rb
 gitaly['configuration']['logging']['level'] = 'warn'
 ```
+>>>
 
 With the above done the file will be picked up by the Toolkit and used when configuring the Linux package (Omnibus).
 
