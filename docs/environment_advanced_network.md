@@ -216,21 +216,25 @@ In addition to the above the following _optional_ settings change how the networ
 
 #### Created Subnet Types (Public and Private)
 
-When creating a network the Toolkit supports creating both Public and Private subnets.
+The Toolkit supports creating both Public and Private subnets with three possible configurations based on the `subnet_pub_count` and `subnet_priv_count` settings:
 
-There are several possible combinations supported. The Toolkit will dynamically configure each based on what's been configured via the  `subnet_pub_count` and `subnet_priv_count` settings as follows:
-
-- Public Subnets - The default. All resources are placed in public subnets and have public IPs.
-  - When `subnet_pub_count` is higher than `0` and `subnet_priv_count` is `0`.
-- Public + Private Subnets - All resources are placed in Private subnets by default except for those externally facing (HAProxy External, EKS Cluster).
-  - When `subnet_pub_count` is higher than `0` and `subnet_priv_count` is higher than `0`.
-  - > [!note]
-    > **In this setup the number of Public and Private subnets must be the same**. This is to ensure [NAT Gateways](https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html) can be configured for each private subnet on the corresponding public subnet to allow Internet access.
-- Private Subnets - A fully offline environment. All resources are placed in private subnets, additional setup will be required for GitLab to install, such as private OS package repos for example, along with resources such as private links to access.
-  - When `subnet_pub_count` is `0` and `subnet_priv_count` is higher than `0`.
+- **Public Subnets Only (Default)**
+   - All resources are placed in public subnets and have public IPs
+   - Configuration: `subnet_pub_count` > 0 and `subnet_priv_count` = 0
+- **Public + Private Subnets**
+   - Most resources are placed in Private subnets except externally-facing ones (HAProxy External, EKS Cluster)
+   - Configuration: `subnet_pub_count` > 0 and `subnet_priv_count` > 0
+     > [!note]
+     > Public and Private subnet counts must match to ensure proper [NAT Gateway](https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html) configuration for Internet access
+- **Private Subnets Only**
+   - Fully offline environment with all resources in private subnets
+   - Configuration: `subnet_pub_count` = 0 and `subnet_priv_count` > 0
+   - Requires additional setup such as:
+     - Private OS package repositories
+     - Private network links for access
 
 > [!note]
-> When Private subnets are being used most VMs won't have a public IP address. As such, when running Ansible it should be run from within the network [with its Dynamic Inventory configured to connect via private IPs](environment_configure.md#amazon-web-services-aws) (`compose.ansible_host` set to `private_ip_address`).
+> When using Private subnets, most VMs won't have public IP addresses. Ansible must be run from within the network with its [Dynamic Inventory configured to use private IPs](environment_configure.md#amazon-web-services-aws) (`compose.ansible_host` set to `private_ip_address`).
 
 ### Existing (AWS)
 
@@ -263,21 +267,26 @@ module "gitlab_ref_arch_aws" {
 
 #### Existing Subnet Types (Public and Private)
 
-When providing an existing network to the Toolkit it also supports the passthrough of public / private subnets.
+When providing an existing network to the Toolkit it also supports the passthrough of public / private subnets. Like created metworks the Toolkit supports the same three possible configurations based on the `subnet_pub_count` and `subnet_priv_count` settings:
 
-There are several possible combinations supported. The Toolkit will dynamically configure each based on what's been configured via the `subnet_pub_ids` and `subnet_priv_ids` settings as follows:
 
-- Public Subnets - The default. All resources are placed in public subnets and have public IPs.
-  - When `subnet_pub_ids` is higher than `0` and `subnet_priv_ids` is `0`.
-- Public + Private Subnets - All resources are placed in Private subnets by default except for those externally facing (HAProxy External and EKS Cluster).
-  - When `subnet_pub_ids` is higher than `0` and `subnet_priv_ids` is higher than `0`.
-  - > [!note]
-    > In this setup resources running on Private Subnets require Internet access via a [NAT Gateway](https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html) to be configured.
-- Private Subnets - A fully offline environment. All resources are placed in private subnets, additional setup will be required for GitLab to install, such as private OS package repos for example, along with resources such as private links to access.
-  - When `subnet_pub_ids` is `0` and `subnet_priv_ids` is higher than `0`.
+- **Public Subnets Only (Default)**
+   - All resources are placed in public subnets and have public IPs
+   - Configuration: `subnet_pub_count` > 0 and `subnet_priv_count` = 0
+- **Public + Private Subnets**
+   - Most resources are placed in Private subnets except externally-facing ones (HAProxy External, EKS Cluster)
+   - Configuration: `subnet_pub_count` > 0 and `subnet_priv_count` > 0
+     > [!note]
+     > Public and Private subnet counts must match to ensure proper [NAT Gateway](https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html) configuration for Internet access
+- **Private Subnets Only**
+   - Fully offline environment with all resources in private subnets
+   - Configuration: `subnet_pub_count` = 0 and `subnet_priv_count` > 0
+   - Requires additional setup such as:
+     - Private OS package repositories
+     - Private network links for access
 
-> [!important]
-> When Private subnets are being used most VMs won't have a public IP address. As such, when running Ansible it should be run from within the network [with its Dynamic Inventory configured to connect via private IPs](environment_configure.md#amazon-web-services-aws) (`compose.ansible_host` set to `private_ip_address`).
+> [!note]
+> When using Private subnets, most VMs won't have public IP addresses. Ansible must be run from within the network with its [Dynamic Inventory configured to use private IPs](environment_configure.md#amazon-web-services-aws) (`compose.ansible_host` set to `private_ip_address`).
 
 ### Custom Security Groups
 

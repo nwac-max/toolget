@@ -204,9 +204,7 @@ Configuring how RDS version is selected in the Toolkit is done via the following
 
 ##### AWS RDS - Parameters
 
-It's possible to configure [RDS Postgres parameters](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Appendix.PostgreSQL.CommonDBATasks.Parameters.html) via the Toolkit if desired.
-
-By default, the Toolkit sets the [following parameters](https://gitlab.com/gitlab-org/gitlab-environment-toolkit/-/blob/main/terraform/modules/gitlab_ref_arch_aws/rds.tf#L9) to follow [GitLab recommendations](https://docs.gitlab.com/ee/administration/troubleshooting/postgresql.html#database-deadlocks):
+The Toolkit allows configuration of [RDS Postgres parameters](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Appendix.PostgreSQL.CommonDBATasks.Parameters.html). By default, it sets the following [GitLab recommended](https://docs.gitlab.com/ee/administration/troubleshooting/postgresql.html#database-deadlocks) [parameters](https://gitlab.com/gitlab-org/gitlab-environment-toolkit/-/blob/main/terraform/modules/gitlab_ref_arch_aws/rds.tf#L9):
 
 ```yaml
 {
@@ -218,19 +216,15 @@ By default, the Toolkit sets the [following parameters](https://gitlab.com/gitla
 }
 ```
 
-With the following variable you can configure any [available parameter](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Appendix.PostgreSQL.CommonDBATasks.Parameters.html#Appendix.PostgreSQL.CommonDBATasks.Parameters.parameters-list), including the above in overriding fashion:
+You can configure any [available parameter](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Appendix.PostgreSQL.CommonDBATasks.Parameters.html#Appendix.PostgreSQL.CommonDBATasks.Parameters.parameters-list) with:
 
-- `rds_postgres_params` - A map of [Postgres parameters](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Appendix.PostgreSQL.CommonDBATasks.Parameters.html#Appendix.PostgreSQL.CommonDBATasks.Parameters.parameters-list) to configure in RDS. Any param set here will take precedence. Optional, default is `{}`.
+- `rds_postgres_params` - A map of parameters to configure in RDS. Takes precedence over defaults. Optional, default is `{}`.
 
-> [!note]
-> [RDS Parameters can be applied in one of two ways](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/db_parameter_group#problematic-plan-changes) - Immediate or Pending Reboot. In the Terraform AWS provider this is configured under each parameter via the [`apply_method` variable](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/db_parameter_group#apply_method-1), with the default being `immediate`. However some parameters only support the other method, `pending-reboot`. For this specific case, `rds_postgres_params` also allows for nested map values to configure both the `value` and `apply_method`, for example:
+Parameters can be applied either [immediately or on reboot](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/db_parameter_group#problematic-plan-changes). For parameters requiring reboot, you can use nested `apply_method` map values:
 
 ```tf
 rds_postgres_params = { shared_preload_libraries = { value = "pg_stat_statements,pgaudit", apply_method = "pending-reboot" }, deadlock_timeout = 4000 }
 ```
-
-> [!note]
-> Parameters for Praefect or Geo Tracking RDS databases can also be done with the same setting above but with the `rds_praefect_postgres_*` or `rds_geo_tracking_postgres_*` prefixes respectively.
 
 ##### AWS RDS - Read Replicas
 
