@@ -589,7 +589,6 @@ After the config has been set up you're now ready to configure the environment. 
 
 The same commands are used when you wish to update an existing environment.
 
-
 ### Running with Ansible Collection (optional)
 
 The Toolkit's Ansible Playbooks and Roles can be installed and run as a [Collection](https://docs.ansible.com/ansible/latest/user_guide/collections_using.html). Through this method you don't need the source code available locally to run, only your own Inventory and Variables.

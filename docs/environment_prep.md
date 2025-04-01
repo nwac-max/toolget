@@ -251,7 +251,6 @@ SSH authentication for the created machines on Azure will require an admin usern
 
 First think of an admin username that will be used for SSH connection to the Azure's virtual machines.
 
-
 All that's required for an SSH key is to be created and then for this to be accessible for the Toolkit to handle the rest:
 
 1. [Generate an SSH key pair](https://docs.gitlab.com/ee/user/ssh/#generate-an-ssh-key-pair) using [supported encryption](https://learn.microsoft.com/en-us/azure/virtual-machines/linux/mac-create-ssh-keys#supported-ssh-key-formats) and store it in the [`keys`](../keys) directory by specifying the path, for example: `-f ./keys/id_rsa`.

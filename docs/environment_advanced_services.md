@@ -201,7 +201,6 @@ Configuring how RDS version is selected in the Toolkit is done via the following
   > If performing a major upgrade, [it's strongly recommended in the AWS documentation](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_UpgradeDBInstance.PostgreSQL.html#USER_UpgradeDBInstance.PostgreSQL.MajorVersion.Process) to run the `ANALYZE` operation after to avoid performance issues.
 - [`rds_postgres_auto_minor_version_upgrade`](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/db_instance#auto_minor_version_upgrade) - Whether automated upgrades to AWS selected minor versions should occur during the maintenance window. This is disabled by default and is not recommended being enabled as it can lead to clashes with Terraform's state. Optional, default is `false`.
 
-
 ##### AWS RDS - Parameters
 
 The Toolkit allows configuration of [RDS Postgres parameters](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Appendix.PostgreSQL.CommonDBATasks.Parameters.html). By default, it sets the following [GitLab recommended](https://docs.gitlab.com/ee/administration/troubleshooting/postgresql.html#database-deadlocks) [parameters](https://gitlab.com/gitlab-org/gitlab-environment-toolkit/-/blob/main/terraform/modules/gitlab_ref_arch_aws/rds.tf#L9):
@@ -325,7 +324,6 @@ By default, the Toolkit sets the [following parameters](https://gitlab.com/gitla
 With the following variable you can configure any [available parameter](https://cloud.google.com/sql/docs/postgres/flags#list-flags-postgres), including the above in overriding fashion:
 
 - `cloud_sql_postgres_params` - A map of [Postgres parameters](https://cloud.google.com/sql/docs/postgres/flags#list-flags-postgres) to configure in Cloud SQL. Any param set here will take precedence. Optional, default is `{}`.
-
 
 ##### GCP Cloud SQL - SSL config
 
