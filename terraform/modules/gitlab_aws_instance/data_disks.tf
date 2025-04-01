@@ -14,6 +14,7 @@ locals {
         iops                           = lookup(data_disk, "iops", null)
         device_name                    = data_disk.device_name
         availability_zone              = aws_instance.gitlab[i].availability_zone
+        final_snapshot                 = lookup(data_disk, "final_snapshot", null)
         instance_id                    = aws_instance.gitlab[i].id
         instance_name                  = local.instance_names[i]
         instance_num                   = i
