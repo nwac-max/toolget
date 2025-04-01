@@ -41,15 +41,15 @@ When using Molecule to build infrastructure, if you need to log in to the instan
 
 Depending on the scenario being run you may need to define some secrets to be used for each componenet. The following list of available environment variables can be set to be used accross any scenario:
 
- - `MOLECULE_CONSUL_PASSWORD`
- - `MOLECULE_GITLAB_ROOT_PASSWORD`
- - `MOLECULE_GITALY_TOKEN`
- - `MOLECULE_PGBOUNCER_PASSWORD`
- - `MOLECULE_POSTGRES_PASSWORD`
- - `MOLECULE_PRAEFECT_EXTERNAL_TOKEN`
- - `MOLECULE_PRAEFECT_INTERNAL_TOKEN`
- - `MOLECULE_PRAEFECT_POSTGRES_PASSWORD`
- - `MOLECULE_REDIS_PASSWORD`
+- `MOLECULE_CONSUL_PASSWORD`
+- `MOLECULE_GITLAB_ROOT_PASSWORD`
+- `MOLECULE_GITALY_TOKEN`
+- `MOLECULE_PGBOUNCER_PASSWORD`
+- `MOLECULE_POSTGRES_PASSWORD`
+- `MOLECULE_PRAEFECT_EXTERNAL_TOKEN`
+- `MOLECULE_PRAEFECT_INTERNAL_TOKEN`
+- `MOLECULE_PRAEFECT_POSTGRES_PASSWORD`
+- `MOLECULE_REDIS_PASSWORD`
 
 ### Molecule commands
 
