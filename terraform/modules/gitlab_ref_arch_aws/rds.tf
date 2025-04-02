@@ -120,7 +120,8 @@ resource "aws_db_instance" "gitlab" {
   lifecycle {
     ignore_changes = [
       storage_encrypted,
-      kms_key_id
+      kms_key_id,
+      snapshot_identifier
     ]
   }
 }
