@@ -13,6 +13,9 @@ Developers should prioritize Molecule testing during regular development cycles,
 
 ### Installation
 
+> [!note]
+> Please ensure you've followed the [GET Docs on Ansible](https://gitlab.com/gitlab-org/gitlab-environment-toolkit/-/blob/main/docs/environment_configure.md#1-install-ansible) before you proceed.
+
 Molecule is exclusively available through pip, Python's package installer. To install Molecule along with its required dependencies, run the following command:
 
 ```sh
@@ -21,7 +24,6 @@ pip install molecule molecule-plugins 'molecule-plugins[docker]'
 
 Once installation is complete, you'll be ready to execute Molecule testing scenarios for the Toolkit.
 
-Please ensure that you've **Ansible** installed and **Python virtual environment** enabled: [See Here](https://gitlab.com/gitlab-org/gitlab-environment-toolkit/-/blob/main/docs/environment_configure.md#1-install-ansible)
 
 ### Running tests
 
