@@ -19,8 +19,8 @@
     - pip install molecule docker molecule-plugins[docker]
   script:
     - cd ansible
-    - echo "Running molecule test --scenario-name $SCENARIO"
-    - molecule test --scenario-name $SCENARIO
+    - echo "Running molecule test --scenario-name $MOLECULE_SCENARIO"
+    - molecule test --scenario-name $MOLECULE_SCENARIO
 
 .molecule-merge-requests:
   extends: .molecule
@@ -50,58 +50,58 @@ ubuntu2404:single-node-with-haproxy:
 ubuntu2404:single-node:
   extends: .molecule-merge-requests
   variables:
-    SCENARIO: single-node
+    MOLECULE_SCENARIO: single-node
 
 ubuntu2404:single-node-geo:
   extends: .molecule-merge-requests
   tags:
     - saas-linux-large-amd64
   variables:
-    SCENARIO: single-node-geo
+    MOLECULE_SCENARIO: single-node-geo
 
 ## OS Jobs
 
 ubuntu2004:os-verification:
   extends: .molecule-os
   variables:
-    SCENARIO: os-verification
+    MOLECULE_SCENARIO: os-verification
     MOLECULE_DISTRO: ubuntu2004
 
 ubuntu2204:os-verification:
   extends: .molecule-os
   variables:
-    SCENARIO: os-verification
+    MOLECULE_SCENARIO: os-verification
     MOLECULE_DISTRO: ubuntu2204
 
 ubuntu2404:os-verification:
   extends: .molecule-os
   variables:
-    SCENARIO: os-verification
+    MOLECULE_SCENARIO: os-verification
     MOLECULE_DISTRO: ubuntu2404
 
 debian11:os-verification:
   extends: .molecule-os
   variables:
-    SCENARIO: os-verification
+    MOLECULE_SCENARIO: os-verification
     MOLECULE_DISTRO: debian11
 
 debian12:os-verification:
   extends: .molecule-os
   variables:
-    SCENARIO: os-verification
+    MOLECULE_SCENARIO: os-verification
     MOLECULE_DISTRO: debian12
 
 amazonlinux2023:os-verification:
   extends: .molecule-os
   variables:
-    SCENARIO: os-verification
+    MOLECULE_SCENARIO: os-verification
     MOLECULE_DISTRO: amazonlinux2023
 
 # Substitute for RHEL 9
 rockylinux9:os-verification:
   extends: .molecule-os
   variables:
-    SCENARIO: os-verification
+    MOLECULE_SCENARIO: os-verification
     MOLECULE_DISTRO: rockylinux9
 
 ## Runner tag sizes
