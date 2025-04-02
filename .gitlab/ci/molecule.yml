@@ -192,6 +192,7 @@ amazonlinux2023:os-verification:
     SCENARIO: os-verification
     MOLECULE_DISTRO: amazonlinux2023
 
+# Substitute for RHEL 9
 rockylinux9:os-verification:
   extends: .molecule-os
   variables:
