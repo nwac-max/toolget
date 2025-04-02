@@ -152,51 +152,51 @@ ubuntu2204:single-node-geo-2xl:
   tags:
     - saas-linux-2xlarge-amd64
   variables:
-    SCENARIO: single-node-geo
+    MOLECULE_SCENARIO: single-node-geo
 
 ## OS Jobs
 
 ubuntu2004:os-verification:
   extends: .molecule-os
   variables:
-    SCENARIO: os-verification
+    MOLECULE_SCENARIO: os-verification
     MOLECULE_DISTRO: ubuntu2004
 
 ubuntu2204:os-verification:
   extends: .molecule-os
   variables:
-    SCENARIO: os-verification
+    MOLECULE_SCENARIO: os-verification
     MOLECULE_DISTRO: ubuntu2204
 
 ubuntu2404:os-verification:
   extends: .molecule-os
   variables:
-    SCENARIO: os-verification
+    MOLECULE_SCENARIO: os-verification
     MOLECULE_DISTRO: ubuntu2404
 
 debian11:os-verification:
   extends: .molecule-os
   variables:
-    SCENARIO: os-verification
+    MOLECULE_SCENARIO: os-verification
     MOLECULE_DISTRO: debian11
 
 debian12:os-verification:
   extends: .molecule-os
   variables:
-    SCENARIO: os-verification
+    MOLECULE_SCENARIO: os-verification
     MOLECULE_DISTRO: debian12
 
 amazonlinux2023:os-verification:
   extends: .molecule-os
   variables:
-    SCENARIO: os-verification
+    MOLECULE_SCENARIO: os-verification
     MOLECULE_DISTRO: amazonlinux2023
 
 # Substitute for RHEL 9
 rockylinux9:os-verification:
   extends: .molecule-os
   variables:
-    SCENARIO: os-verification
+    MOLECULE_SCENARIO: os-verification
     MOLECULE_DISTRO: rockylinux9
 
 ## Runner tag sizes
