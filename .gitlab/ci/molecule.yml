@@ -154,6 +154,10 @@ ubuntu2204:single-node-geo-2xl:
   variables:
     MOLECULE_SCENARIO: single-node-geo
 
+ubuntu2404:single-node-geo-recovery:
+  extends: .molecule-merge-requests
+  variables:
+    MOLECULE_SCENARIO: single-node-with-haproxy
 ## OS Jobs
 
 ubuntu2004:os-verification:
@@ -198,7 +202,6 @@ rockylinux9:os-verification:
   variables:
     MOLECULE_SCENARIO: os-verification
     MOLECULE_DISTRO: rockylinux9
-
 ## Runner tag sizes
 
 # - saas-linux-small-amd64
