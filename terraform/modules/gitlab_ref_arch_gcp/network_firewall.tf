@@ -128,7 +128,7 @@ resource "google_compute_firewall" "internal_peer" {
 resource "google_compute_firewall" "gitlab_iap_ssh_access" {
   count   = var.setup_iap_ssh_access ? 1 : 0
   name    = "${var.prefix}-iap-ssh-access"
-  network = local.create_network ? google_compute_network.gitlab_vpc[0].self_link : data.google_compute_network.gitlab_network[0].self_link
+  network = local.vpc_name
 
   description = "Allow IAP tunnel SSH access ${local.vpc_name} network"
 
