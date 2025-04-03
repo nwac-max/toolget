@@ -3,7 +3,7 @@ include:
   - template: Jobs/Secret-Detection.latest.gitlab-ci.yml
   - template: Jobs/Container-Scanning.latest.gitlab-ci.yml
   - template: Jobs/SAST-IaC.latest.gitlab-ci.yml
-  - component: ${CI_SERVER_FQDN}/gitlab-org/components/danger-review/danger-review@2.0.0
+  - component: ${CI_SERVER_FQDN}/gitlab-org/components/danger-review/danger-review@2.1.0
   - local: .gitlab/ci/molecule.yml
 
 stages:
@@ -112,7 +112,7 @@ check:markdownlint:
     entrypoint: [ "" ]
   script:
     - npm add -g markdownlint markdownlint-cli
-    - markdownlint *.md docs/*.md --disable MD024
+    - markdownlint *.md docs/*.md
   rules:
     - !reference [.on_merge_request_and_merged_events_except_schedule_and_tag, rules]
 
