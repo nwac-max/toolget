@@ -30,4 +30,16 @@
       fail: "ERROR: {{ site2_playbook_run.stderr_lines }}"
       when: site2_playbook_run is failure
 
-- ansible.builtin.import_playbook: ../../playbooks/gitlab_geo.yml
+    - name: Run Geo setup
+      command: ansible-playbook -i ./inventories/site2 ../../playbooks/all.yml -i ./inventories/site1 ../../playbooks/gitlab_geo.yml
+      ignore_errors: true
+      no_log: true
+      register: geo_playbook_run
+
+    - name: Show playbook output for geo
+      debug:
+        msg: "{{ geo_playbook_run.stdout_lines }}"
+
+    - name: Geo setup failure
+      fail: "ERROR: {{ geo_playbook_run.stderr_lines }}"
+      when: geo_playbook_run is failure
