@@ -82,3 +82,4 @@ Complete the following tests to ensure there's no unexpected data loss when upgr
   - `#support_self-managed`
 
 /label ~"type::maintenance" ~"maintenance::release"
+/cc @gitlab-org/software-delivery/get-maintainers
