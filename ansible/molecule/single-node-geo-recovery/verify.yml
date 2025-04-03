@@ -11,55 +11,16 @@
       retries: 30
       delay: 10
       delegate_to: localhost
-
-    - name: Check if Geo is Enabled
-      command: |
-        gitlab-rails runner "puts Gitlab::Geo.current_node_enabled?"
-      register: geo_enabled
-      when: ('gitlab_rails_primary' in group_names)
-      failed_when: geo_enabled.stdout != "true"
-
-    - name: Simulate Primary Site Failure
-      block:
-        - name: Disable Primary Site
-          command: |
-            sudo gitlab-ctl stop
-          register: geo_primary_disabled
-          failed_when: geo_primary_disabled.rc != 0
-          become: true
-
-        - name: Check Primary Site Disabled
-          uri:
-            url: "{{ external_url }}"
-            validate_certs: false
-            timeout: 60
-          register: primary_site_disabled
-          failed_when:
-            - primary_site_disabled.status != 503 && primary_site_disabled.status != 502
-          delegate_to: localhost
       when:
         - ('gitlab-rails' in inventory_hostname)
-        - ('site1' in inventory_hostname)
+        - ('site2' in inventory_hostname)
 
-    - name: Execute Disaster Recovery Failover to Secondary
-      block:
-        - name: Promote Secondary Site to Primary
-          command: |
-            sudo gitlab-ctl geo promote --force
-          register: geo_secondary_promoted
-          failed_when: geo_secondary_promoted.rc != 0
-          become: true
-
-        - name: Wait for GitLab to be available
-          uri:
-            url: "{{ external_url }}/-/readiness"
-            validate_certs: false
-            timeout: 60
-          register: gitlab_status
-          until: gitlab_status.status == 200
-          retries: 30
-          delay: 10
-          delegate_to: localhost
+    - name: Check if secondary node was promoted to primary
+      command: |
+        gitlab-rails runner "puts Gitlab::Geo.primary?"
+      become: true
+      register: geo_primary
+      failed_when: geo_primary.stdout != "true"
       when:
         - ('gitlab-rails' in inventory_hostname)
         - ('site2' in inventory_hostname)
