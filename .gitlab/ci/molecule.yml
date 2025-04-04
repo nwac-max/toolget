@@ -25,12 +25,12 @@
 .molecule-merge-requests:
   extends: .molecule
   rules:
-    - !reference [.on_merge_request_and_merged_events_except_schedule_and_tag, rules]
-    - changes:
-      - ansible/playbooks
-      - ansible/roles
-      - ansible/molecule
-      - ansible/requirements
+  - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH || $CI_PIPELINE_SOURCE == "merge_request_event"'
+    changes:
+      - ansible/playbooks/**/*
+      - ansible/roles/**/*
+      - ansible/molecule/**/*
+      - ansible/requirements/**/*
 
 .molecule-os:
   extends: .molecule
