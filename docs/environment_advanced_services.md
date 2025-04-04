@@ -575,7 +575,7 @@ The configuration can differ depending on your target GitLab Reference Architect
 - Combined setup: `elasticache_redis_*`
 - Separated setup: `elasticache_redis_cache_*` and `elasticache_redis_persistent_*`
 
-These also replace any existing redis_*, redis_cache_* or redis_persistent_* variables respectively.
+These also replace any existing `redis_*`, `redis_cache_*` or `redis_persistent_*` variables respectively.
 >>>
 
 For each Redis service, you must configure:
@@ -642,10 +642,10 @@ The Toolkit supports provisioning GCP Memorystore Redis service instance(s) with
 >>> [!note]
 The configuration can differ depending on your target GitLab Reference Architecture. Smaller deployments (5k users and below) typically use a combined Redis setup, while larger deployments separate Redis into dedicated instances for different queues. The variable prefixes will differ based on your approach:
 
-- Combined setup: `elasticache_redis_*`
+- Combined setup: `memorystore_redis_*`
 - Separated setup: `memorystore_redis_cache_*` and `memorystore_redis_persistent_*`
 
-These also replace any existing redis_*, redis_cache_* or redis_persistent_* variables respectively.
+These also replace any existing `redis_*`, `redis_cache_*` or `redis_persistent_*` variables respectively.
 >>>
 
 > [!tip]
