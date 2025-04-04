@@ -153,6 +153,7 @@ The variables for this service start with the prefix `rds_postgres_*` and should
 - [`rds_postgres_backup_window`](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/db_instance#backup_window) - The daily time range where backups will be taken, e.g. `09:46-10:16`. Optional, default is `null`.
 - [`rds_postgres_delete_automated_backups`](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/db_instance#delete_automated_backups) - Whether automated backups (if taken) will be deleted when the RDS instance is deleted. Optional, default is `true`.
 - [`rds_postgres_maintenance_window`](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/db_instance#maintenance_window) - The window to perform maintenance in, e.g. `Mon:00:00-Mon:03:00`. Optional, default is `null`. Must not overlap with `rds_postgres_backup_window`.
+- [`rds_snapshot_identifier`](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/db_instance#snapshot_identifier-1) - Name of a snapshot identifier from which to restore data for the initial creation of the database. Optional, default is `null`.
 - [`rds_postgres_deletion_protection`](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/db_instance#deletion_protection-1) - The database can't be deleted when this value is set to true. Default is `false`.
 - [`rds_postgres_lifecycle_support`](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/db_instance#engine_lifecycle_support-1) - The [support lifecycle](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/extended-support-overview.html) type to set for new databases - Extended or Standard. By default, databases are created with Extended support unless disabled. Accepted values are `open-source-rds-extended-support` or `open-source-rds-extended-support-disabled`. Optional, default is `null`.
 - [`rds_postgres_tags`](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/db_instance#tags) - A map of tags to assign to RDS instance. Optional, default is `{}`.
@@ -566,51 +567,40 @@ Like the main provisioning docs there are sections for each supported provider o
 
 #### AWS ElastiCache
 
-The Toolkit supports provisioning an AWS ElastiCache Redis service instance with everything GitLab requires or recommends such as built in HA support over AZs and encryption.
+The Toolkit supports provisioning AWS ElastiCache Redis service instance(s) with everything GitLab requires or recommends such as built in HA support over AZs and encryption.
 
-There are different variables to be set depending on the target architecture size and if it requires separate Redis instances (10k and up). First we'll detail the general settings that apply to all Redis setups:
+>>> [!note]
+The configuration can differ depending on your target GitLab Reference Architecture. Smaller deployments (5k users and below) typically use a combined Redis setup, while larger deployments separate Redis into dedicated instances for different queues. The variable prefixes will differ based on your approach:
 
-The variables to set are dependent on if the setup is to have combined or separated Redis queues depending on the target Reference Architecture. For the latter, some variables will have a different prefix depending on what Redis instances you're provisioning - `elasticache_redis_*`, `elasticache_redis_cache_*` and `elasticache_redis_persistent_*`, each replacing any applicable existing `redis_*`, `redis_cache_*` or `redis_persistent_*` variables respectively. These will be called out below.
+- Combined setup: `elasticache_redis_*`
+- Separated setup: `elasticache_redis_cache_*` and `elasticache_redis_persistent_*`
 
-For required variables they need to be set for each Redis service you are provisioning:
+These also replace any existing redis_*, redis_cache_* or redis_persistent_* variables respectively.
+>>>
+
+For each Redis service, you must configure:
 
 - `elasticache_redis_instance_type` - The [AWS Instance Type](https://docs.aws.amazon.com/AmazonElastiCache/latest/red-ug/CacheNodes.SupportedTypes.html) of the Redis instance to use without the `cache.` prefix. For example, to use a `cache.m5.2xlarge` ElastiCache instance type, the value of this variable should be `m5.2xlarge`. **Required**.
-  - `elasticache_redis_cache_instance_type` or `elasticache_redis_persistent_instance_type` when setting up separate services.
 - `elasticache_redis_node_count` - The number of replicas of the Redis instance to have for failover purposes. This should be set to at least `2` or higher for HA and `1` if this isn't a requirement. **Required**.
-  - `elasticache_redis_cache_node_count` or `elasticache_redis_persistent_node_count` when setting up separate services.
-- `elasticache_redis_kms_key_arn` - The AWS KMS key ARN for [CMEK storage encryption](environment_provision.md#customer-managed-encryption-keys-cmek-aws) on initial creation. If not set AWS provided keys will be used instead. Optional, default is `null`.
-  - `elasticache_redis_cache_kms_key_arn` or `elasticache_redis_persistent_kms_key_arn` when setting up separate services.
-
-Next are optional variables. The following variables can be set once with the `elasticache_redis_*` prefix, which will apply to every provisioned service, but you can also additionally override this behaviour with specific variables as follows:
-
 - `elasticache_redis_password` - The password of the Redis instance. Must follow the [requirements as mandated by AWS](https://docs.aws.amazon.com/AmazonElastiCache/latest/red-ug/auth.html#auth-overview). **Required**.
-  - Optionally `elasticache_redis_cache_password` or `elasticache_redis_persistent_password` can be used to override for separate services.
+
+The following optional variables can be set globally or for specific Redis services:
+
 - `elasticache_redis_engine_version` - The version of the Redis instance. Should only be changed to versions that are supported by GitLab. Optional, default is `7.0`.
-  - Optionally `elasticache_redis_cache_engine_version` or `elasticache_redis_persistent_engine_version` can be used to override for separate services.
 - `elasticache_redis_port` - The port of the Redis instance. Should only be changed if required. Optional, default is `6379`.
-  - Optionally `elasticache_redis_cache_port` or `elasticache_redis_persistent_port` can be used to override for separate services.
 - `elasticache_redis_multi_az` - Specifies if the Redis instance is multi-AZ. Should only be disabled when HA isn't required. Optional, default is `true`.
-  - Optionally `elasticache_redis_cache_multi_az` or `elasticache_redis_persistent_multi_az` can be used to override for separate services.
 - `elasticache_redis_allowed_ingress_cidr_blocks` - A list of CIDR blocks that configures the IP ranges that will be able to access ElastiCache over HTTP/HTTPs internally. Note this only applies for access from internal resources, the instance will not be accessible publicly. Optional, defaults to selected VPC internal CIDR block.
-  - Optionally `elasticache_redis_cache_allowed_ingress_cidr_blocks` or `elasticache_redis_persistent_allowed_ingress_cidr_blocks` can be used to override for separate services.
 - [`elasticache_redis_maintenance_window`](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/elasticache_replication_group#maintenance_window) - The weekly time range for when maintenance on the instance is performed, e.g. `sun:05:00-sun:09:00`. Optional, default is `null`. Must not overlap with `elasticache_redis_snapshot_window`.
-  - Optionally `elasticache_redis_cache_maintenance_window` or `elasticache_redis_persistent_maintenance_window` can be used to override for separate services.
 - [`elasticache_redis_snapshot_retention_limit`](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/elasticache_replication_group#snapshot_retention_limit) - The number of days to retain backups for. Optional, default is `null`.
-  - Optionally `elasticache_redis_cache_snapshot_retention_limit` or `elasticache_redis_persistent_snapshot_retention_limit` can be used to override for separate services.
 - [`elasticache_redis_snapshot_window`](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/elasticache_replication_group#snapshot_window) - The daily time range where backups will be taken, e.g. `09:46-10:16`. Optional, default is `null`.
-  - Optionally `elasticache_redis_cache_snapshot_window` or `elasticache_redis_persistent_snapshot_window` can be used to override for separate services.
 - `elasticache_redis_default_subnet_count` - Specifies the number of default subnets to use when running on the default network. Optional, default is `2`.
+- `elasticache_redis_kms_key_arn` - The AWS KMS key ARN for [CMEK storage encryption](environment_provision.md#customer-managed-encryption-keys-cmek-aws) on initial creation. If not set AWS provided keys will be used instead. Optional, default is `null`.
 
-The following optional variables do not default to the `elasticache_redis_*` prefix if set and must be set for each specific service if desired:
+The following optional variables must be set individually for each service:
 
+- [`elasticache_redis_snapshot_name`](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/elasticache_replication_group#snapshot_name) - Name of a snapshot from which to restore data for initial instance creation. Optional, default is `null`.
 - [`elasticache_redis_final_snapshot_identifier`](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/elasticache_replication_group#final_snapshot_identifier) - Name of final snapshot to create if cluster is destroyed. If `null` no snapshot is created. Note that this can cause name clashes if a cluster has been destroyed multiple times and the snapshot persists. Optional, default is `null`.
-  - `elasticache_redis_cache_snapshot_name` or `elasticache_redis_persistent_final_snapshot_identifier` when setting up separate services.
-- [`elasticache_redis_snapshot_name`](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/elasticache_replication_group#snapshot_name) - Name of a snapshot from which to restore data for the initial creation into the new node group. Optional, default is `null`.
-  - `elasticache_redis_cache_snapshot_name` or `elasticache_redis_persistent_snapshot_name` when setting up separate services.
 - [`elasticache_redis_tags` / `elasticache_redis_cache_tags` / `elasticache_redis_persistent_tags`](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/elasticache_replication_group#tags) - A map of [tags](https://docs.aws.amazon.com/general/latest/gr/aws_tagging.html) to assign to ElastiCache instance. Optional, default is `{}`.
-  - `elasticache_redis_cache_tags` or `elasticache_redis_persistent_tags` when setting up separate services.
-
-If deploying a combined Redis setup that contains all queues (5k and lower) the following settings should be set (replacing any previous `redis_*` settings):
 
 As an example, to set up a standard AWS ElastiCache Redis service for a [5k](https://docs.gitlab.com/ee/administration/reference_architectures/5k_users.html) environment with the required variables should look like the following in your [Environment config file](environment_provision.md#configure-module-settings-environmenttf) (`environment.tf`):
 
@@ -647,39 +637,36 @@ Once provisioned you'll see several new outputs at the end of the process. Key f
 
 #### GCP Memorystore
 
-The Toolkit supports provisioning a GCP Memorystore Redis service instance with everything GitLab requires or recommends such as built in HA support and encryption.
+The Toolkit supports provisioning GCP Memorystore Redis service instance(s) with everything GitLab requires or recommends such as built in HA support and encryption.
 
-> [!note]
+>>> [!note]
+The configuration can differ depending on your target GitLab Reference Architecture. Smaller deployments (5k users and below) typically use a combined Redis setup, while larger deployments separate Redis into dedicated instances for different queues. The variable prefixes will differ based on your approach:
+
+- Combined setup: `elasticache_redis_*`
+- Separated setup: `memorystore_redis_cache_*` and `memorystore_redis_persistent_*`
+
+These also replace any existing redis_*, redis_cache_* or redis_persistent_* variables respectively.
+>>>
+
+> [!tip]
 > Ensure that [Memorystore for Redis API](https://console.cloud.google.com/apis/library/redis.googleapis.com) is enabled on your target GCP project. Refer to the [GCP instructions](https://cloud.google.com/memorystore/docs/redis/create-instance-terraform) for more information.
 
-There are different variables to be set depending on the target architecture size and if it requires separate Redis instances (10k and up). First we'll detail the general settings that apply to all Redis setups:
-
-The variables to set are dependent on if the setup is to have combined or separated Redis queues depending on the target Reference Architecture. For the latter, some variables will have a different prefix depending on what Redis instances you're provisioning - `memorystore_redis_*`, `memorystore_redis_cache_*` and `memorystore_redis_persistent_*`, each replacing any applicable existing `redis_*`, `redis_cache_*` or `redis_persistent_*` variables respectively. These will be called out below.
-
-For required variables they need to be set for each Redis service you are provisioning:
+For each Redis service, you must configure:
 
 - `memorystore_redis_memory_size_gb` - The memory size in GiB of the Redis instance to use. Note that this is [how the service's machine specs are decided](https://cloud.google.com/memorystore/docs/redis/scaling-instances). Should be an integer. **Required**.
-  - `memorystore_redis_cache_memory_size_gb` or `memorystore_redis_persistent_memory_size_gb` when setting up separate services.
 - `memorystore_redis_node_count` - The number of replicas of the Redis instance to have for failover purposes. This should be set to at least `2` or higher for HA and `1` if this isn't a requirement. **Required**.
-  - `memorystore_redis_cache_node_count` or `memorystore_redis_persistent_node_count` when setting up separate services.
 
-For optional variables they work in a default like manner. When configuring for any Redis types the main `memorystore_redis_*` variable can be set once and this will apply to all but you can also additionally override this behaviour with specific variables as follows:
+The following optional variables can be set globally or for specific Redis services:
 
 - `memorystore_redis_version` - The version of the Redis instance. Should only be changed to versions [that are supported by GitLab](https://docs.gitlab.com/ee/install/requirements.html#redis-versions). Optional, default is `7.0`.
-  - Optionally `memorystore_redis_cache_version` or `memorystore_redis_persistent_version` can be used to override for separate services.
 - `memorystore_redis_transit_encryption_mode` - The [TLS mode of the Redis](https://cloud.google.com/memorystore/docs/redis/reference/rest/v1/projects.locations.instances#tlscertificate) instance for the [In-transit encryption](https://cloud.google.com/memorystore/docs/redis/in-transit-encryption). Optional, default is `DISABLED`. To enable set to `SERVER_AUTHENTICATION`.
-  - Optionally `memorystore_redis_cache_transit_encryption_mode` or `memorystore_redis_persistent_transit_encryption_mode` can be used to override for separate services.
   - If you would like to enable TLS, you need to follow guidance on [how to configure internal SSL](environment_advanced_ssl.md#configuring-internal-ssl-via-custom-files-and-custom-config) after environment is provisioned.
   > [!note]
   > The service will generate its own CA certificate, and [you will need to download it from GCP directly](https://cloud.google.com/memorystore/docs/redis/enabling-in-transit-encryption#downloading_the_certificate_authority).
 - `memorystore_redis_customer_managed_key` - The GCP Key resource name for [CMEK storage encryption](environment_provision.md#customer-managed-encryption-keys-cmek-gcp). If not set Google provided keys will be used instead. Optional, default is `null`.
-  - Optionally `memorystore_redis_cache_customer_managed_key` or `memorystore_redis_persistent_customer_managed_key` can be used to override for separate services.
 - `memorystore_redis_update_timeout` - The amount of [time to wait](https://developer.hashicorp.com/terraform/plugin/framework/resources/timeouts) for a Memorystore Redis instance to be updated. Optional, default is `1h`.
-  - Optionally `memorystore_redis_cache_update_timeout` or `memorystore_redis_persistent_update_timeout` can be used to override for separate services.
 - [`memorystore_redis_weekly_maintenance_window_day`](https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/redis_instance#day) - The day of week that maintenance updates occur, e.g. `MONDAY`. Optional, default is `null`.
-  - Optionally `memorystore_redis_cache_weekly_maintenance_window_day` or `memorystore_redis_persistent_weekly_maintenance_window_day` can be used to override for separate services.
 - [`memorystore_redis_weekly_maintenance_window_start_time`](https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/redis_instance#start_time) - Start time when maintenance updates occur. Optional, default is `null`.
-  - Optionally `memorystore_redis_cache_weekly_maintenance_window_start_time` or `memorystore_redis_persistent_weekly_maintenance_window_start_time` can be used to override for separate services.
   - <details><summary>Example value</summary>
 
       ```tf
@@ -696,8 +683,6 @@ For optional variables they work in a default like manner. When configuring for 
 
 > [!note]
 > Due to the service's design, you can't set the AUTH string (or password) directly. It's set on GCP's side during creation, and you have to then [retrieve it accordingly](https://cloud.google.com/memorystore/docs/redis/managing-auth#getting_the_auth_string).
-
-If deploying a combined Redis setup that contains all queues (5k and lower) the following settings should be set (replacing any previous `redis_*` settings):
 
 As an example, to set up a standard GCP Memorystore Redis service for a [5k](https://docs.gitlab.com/ee/administration/reference_architectures/5k_users.html) environment with the required variables should look like the following in your [Environment config file](environment_provision.md#configure-module-settings-environmenttf) (`environment.tf`):
 
@@ -739,28 +724,29 @@ To configure GitLab to use alternative Redis store(s) with Ansible, point the To
 > [!note]
 > This config is the same for custom Redis instance(s) that have been provisioned outside of Omnibus or Cloud Services. For this setup, it is required that HA is in place and the URL to connect to the Redis instance(s) never changes.
 
-The variables to set are dependent on if the setup is to have combined or separated Redis queues depending on the target Reference Architecture. The only difference is that the prefix of the variables change depending on what Redis instances you're provisioning - `redis_*`, `redis_cache_*` and `redis_persistent_*` respectively. All the variables are the same for each instance type and are described once below:
+>>> [!note]
+The configuration can differ depending on your environment and whether you have a combined or separated Redis setup. The variable prefixes will differ based on your approach:
 
-- `redis_password` - The password for the instance. **Required**.
-  - Becomes `redis_cache_password` and `redis_persistent_password` when setting up separate stores.
-  - **GCP only** - Password for the Redis instances should be copied from the Google Cloud console following [Getting the AUTH string](https://cloud.google.com/memorystore/docs/redis/managing-auth#getting_the_auth_string) guidance.
+- Combined setup: `redis_*`
+- Separated setup: `redis_cache_*` and `redis_persistent_*`
+>>>
+
+> [!tip] GCP Memorystore
+> For GCP Memorystore, the following configuration should be retrieved before setting here: `redis_host` and `redis_password`. `redis_port` can also differ automatically. Additionally if SSL has been enabled [certificates will also need to be retrieved](https://cloud.google.com/memorystore/docs/redis/enabling-in-transit-encryption#downloading_the_certificate_authority).
+
+For each Redis service, you must configure:
+
 - `redis_host` - The hostname of the Redis instance. Provided in Terraform outputs if provisioned earlier. **Required**.
-  - Becomes `redis_cache_host` or `redis_persistent_host` when setting up separate stores.
-  - **GCP only** - With this service this will typically be an internal IP. This can be retrieved directly via the GCP console.
+- `redis_password` - The password for the instance. **Required**.
+
+The following optional variables can be set globally or for specific Redis services:
+
 - `redis_port` - The port of the Redis instance. Default is `6379`
-  - Becomes `redis_cache_port` or `redis_persistent_port` when setting up separate stores. Will default to `redis_port` if not specified.
-  - **GCP only** - Note that while typically the port on this service is `6379`, it may differ at times. This can be checked directly via the GCP console.
-  - **AWS only** - No changes are needed. Optional parameter. Should only be changed when custom port was specified during provisioning.
-  - **GCP only** - Provided in Terraform outputs if provisioned earlier.
-- `redis_external_ssl` - Sets GitLab to use SSL connections to the Redis store.
-  - **AWS only** - Default is `true`. Should only be changed when Redis store doesn't have SSL configured. ElastiCache stores provisioned by the Toolkit will always use SSL.
-  - **GCP only** - Default is `false`. Should only be changed when Memorystore have SSL configured.
-    - If TLS encryption was enabled via `memorystore_redis*_transit_encryption_mode`, follow guidance on [how to configure internal SSL](environment_advanced_ssl.md#configuring-internal-ssl-via-custom-files-and-custom-config) for Redis.
-      > [!note]
-      > The service will generate its own CA certificate, and [you will need to download it from GCP directly](https://cloud.google.com/memorystore/docs/redis/enabling-in-transit-encryption#downloading_the_certificate_authority).
-- `redis_external_enable_client` - Configures the use of the Redis `client` command, as this is restricted on certain Cloud Providers such as [GCP](https://docs.gitlab.com/omnibus/settings/redis.html#using-google-cloud-memorystore). This command is only used for debugging purposes in Omnibus.
-  - **AWS only** - Default is `true`.
-  - **GCP only** - Default is `false`.
+- `redis_external_ssl` - Sets GitLab to use SSL connections to the Redis store. Default is `false` except when `cloud_provider` is `aws`, which enables SSL by default.
+
+The following additional variables are available for handling specific service considerations:
+
+- `redis_external_enable_client` - Configures the use of the Redis `client` command, as this is restricted on certain Cloud Providers such as [GCP](https://docs.gitlab.com/omnibus/settings/redis.html#using-google-cloud-memorystore). This command is only used for debugging purposes in Omnibus. Default is `true` except when `cloud_provider` is `gcp`.
 
 Once set, Ansible can then be run as normal. During the run it will configure the various GitLab components to use the database as well as any additional tasks such as setting up a separate database in the same instance for Praefect.
 
