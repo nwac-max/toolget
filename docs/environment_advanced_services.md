@@ -651,6 +651,12 @@ These also replace any existing `redis_*`, `redis_cache_*` or `redis_persistent_
 > [!tip]
 > Ensure that [Memorystore for Redis API](https://console.cloud.google.com/apis/library/redis.googleapis.com) is enabled on your target GCP project. Refer to the [GCP instructions](https://cloud.google.com/memorystore/docs/redis/create-instance-terraform) for more information.
 
+Before configuring a Memorystore instance you should be aware of the following caveats:
+
+- AUTH Password can not be configured directly, it's generated automatically on the service's end and [subsequently needs to be retrieved](https://cloud.google.com/memorystore/docs/redis/managing-auth#getting_the_auth_string).
+- The assigned port is typically `6379` but this can differ at the service's discretion on creation.
+- If SSH is enabled, the service will use automatically generated self signed certificates. These will need to be downloaded for clients to be [configured with to connect](environment_advanced_ssl.md#configuring-internal-ssl-via-custom-files-and-custom-config).
+
 For each Redis service, you must configure:
 
 - `memorystore_redis_memory_size_gb` / `memorystore_redis_cache_memory_size_gb` / `memorystore_redis_persistent_memory_size_gb` - The memory size in GiB of the Redis instance to use. Note that this is [how the service's machine specs are decided](https://cloud.google.com/memorystore/docs/redis/scaling-instances). Should be an integer. **Required**.
@@ -660,9 +666,6 @@ The following optional variables work in a fallback like manner. Even when using
 
 - `memorystore_redis_version` / `memorystore_redis_cache_version` / `memorystore_redis_persistent_version` - The version of the Redis instance. Should only be changed to versions [that are supported by GitLab](https://docs.gitlab.com/ee/install/requirements.html#redis-versions). Optional, default is `7.0`.
 - `memorystore_redis_transit_encryption_mode` / `memorystore_redis_cache_transit_encryption_mode` / `memorystore_redis_persistent_transit_encryption_mode` - The [TLS mode of the Redis](https://cloud.google.com/memorystore/docs/redis/reference/rest/v1/projects.locations.instances#tlscertificate) instance for the [In-transit encryption](https://cloud.google.com/memorystore/docs/redis/in-transit-encryption). Optional, default is `DISABLED`. To enable set to `SERVER_AUTHENTICATION`.
-  - If you would like to enable TLS, you need to follow guidance on [how to configure internal SSL](environment_advanced_ssl.md#configuring-internal-ssl-via-custom-files-and-custom-config) after environment is provisioned.
-  > [!note]
-  > The service will generate its own CA certificate, and [you will need to download it from GCP directly](https://cloud.google.com/memorystore/docs/redis/enabling-in-transit-encryption#downloading_the_certificate_authority).
 - `memorystore_redis_customer_managed_key` / `memorystore_redis_cache_customer_managed_key` / `memorystore_redis_persistent_customer_managed_key` - The GCP Key resource name for [CMEK storage encryption](environment_provision.md#customer-managed-encryption-keys-cmek-gcp). If not set Google provided keys will be used instead. Optional, default is `null`.
 - `memorystore_redis_update_timeout` / `memorystore_redis_cache_update_timeout` / `memorystore_redis_persistent_update_timeout` - The amount of [time to wait](https://developer.hashicorp.com/terraform/plugin/framework/resources/timeouts) for a Memorystore Redis instance to be updated. Optional, default is `1h`.
 - [`memorystore_redis_weekly_maintenance_window_day` / `memorystore_redis_cache_weekly_maintenance_window_day` / `memorystore_redis_persistent_weekly_maintenance_window_day`](https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/redis_instance#day) - The day of week that maintenance updates occur, e.g. `MONDAY`. Optional, default is `null`.
@@ -680,9 +683,6 @@ The following optional variables work in a fallback like manner. Even when using
      ```
 
     </details>
-
-> [!note]
-> Due to the service's design, you can't set the AUTH string (or password) directly. It's set on GCP's side during creation, and you have to then [retrieve it accordingly](https://cloud.google.com/memorystore/docs/redis/managing-auth#getting_the_auth_string).
 
 As an example, to set up a standard GCP Memorystore Redis service for a [5k](https://docs.gitlab.com/ee/administration/reference_architectures/5k_users.html) environment with the required variables should look like the following in your [Environment config file](environment_provision.md#configure-module-settings-environmenttf) (`environment.tf`):
 
@@ -721,11 +721,10 @@ Once provisioned you'll see several new outputs at the end of the process. Keys 
 
 To configure GitLab to use alternative Redis store(s) with Ansible, point the Toolkit at the Redis instance(s) in your [Environment config file](environment_configure.md#environment-config-varsyml) (`vars.yml`)
 
-> [!note]
-> This config is the same for custom Redis instance(s) that have been provisioned outside of Omnibus or Cloud Services. For this setup, it is required that HA is in place and the URL to connect to the Redis instance(s) never changes.
-
 >>> [!note]
-The configuration can differ depending on your environment and whether you have a combined or separated Redis setup. The variable prefixes will differ based on your approach:
+This config is the same for custom Redis instance(s) that have been provisioned outside of Omnibus or Cloud Services. For this setup, it is required that HA is in place and the URL to connect to the Redis instance(s) never changes.
+
+The config can also differ depending on your environment and whether you have a combined or separated Redis setup. The variable prefixes will differ based on your approach:
 
 - Combined setup: `redis_*`
 - Separated setup: `redis_cache_*` and `redis_persistent_*`
