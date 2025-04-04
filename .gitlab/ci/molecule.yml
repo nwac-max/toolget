@@ -13,6 +13,7 @@
     DOCKER_DRIVER: overlay2
     DOCKER_HOST: tcp://docker:2375
     FF_NETWORK_PER_BUILD: true
+  interruptible: true
   before_script:
     - curl -fsSL https://get.docker.com -o get-docker.sh && chmod +x ./get-docker.sh
     - ./get-docker.sh
