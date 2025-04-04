@@ -32,7 +32,6 @@
         - ansible/roles/**/*
         - ansible/molecule/**/*
         - ansible/requirements/**/*
-        - .gitlab/ci/molecule.yml
 
 .molecule-os:
   extends: .molecule
@@ -44,7 +43,6 @@
         - ansible/roles/**/*
         - ansible/molecule/**/*
         - ansible/requirements/**/*
-        - .gitlab/ci/molecule.yml
       when: manual
     - if: $CI_PIPELINE_SOURCE == "schedule" && $MOLECULE_SCHEDULE == "os"
 
