@@ -567,7 +567,7 @@ Like the main provisioning docs there are sections for each supported provider o
 
 #### AWS ElastiCache
 
-The Toolkit supports provisioning AWS ElastiCache Redis service instance(s) with everything GitLab requires or recommends such as built in HA support over AZs and encryption.
+The Toolkit supports provisioning AWS ElastiCache Redis service instances with everything GitLab requires or recommends such as built in HA support over AZs and encryption.
 
 >>> [!note]
 The configuration can differ depending on your target GitLab Reference Architecture. Smaller deployments (5k users and below) typically use a combined Redis setup, while larger deployments separate Redis into dedicated instances for different queues. The variable prefixes will differ based on your approach:
@@ -584,7 +584,7 @@ For each Redis service, you must configure:
 - `elasticache_redis_node_count` / `elasticache_redis_cache_node_count` / `elasticache_redis_persistent_node_count` - The number of replicas of the Redis instance to have for failover purposes. This should be set to at least `2` or higher for HA and `1` if this isn't a requirement. **Required**.
 - `elasticache_redis_password` / `elasticache_redis_cache_password` / `elasticache_redis_persistent_password` - The password of the Redis instance. Must follow the [requirements as mandated by AWS](https://docs.aws.amazon.com/AmazonElastiCache/latest/red-ug/auth.html#auth-overview). **Required**.
 
-The following optional variables can be set globally or for specific Redis services:
+The following optional variables work in a fallback like manner. Even when using separate instances if the combined `elasticache_redis_*` variable is configured only it will apply to all unless the separated config is also specified:
 
 - `elasticache_redis_engine_version` / `elasticache_redis_cache_engine_version` / `elasticache_redis_persistent_engine_version` - The version of the Redis instance. Should only be changed to versions that are supported by GitLab. Optional, default is `7.0`.
 - `elasticache_redis_port` / `elasticache_redis_cache_port` / `elasticache_redis_persistent_port` - The port of the Redis instance. Should only be changed if required. Optional, default is `6379`.
@@ -596,7 +596,7 @@ The following optional variables can be set globally or for specific Redis servi
 - `elasticache_redis_default_subnet_count` / `elasticache_redis_cache_default_subnet_count` / `elasticache_redis_persistent_default_subnet_count` - Specifies the number of default subnets to use when running on the default network. Optional, default is `2`.
 - `elasticache_redis_kms_key_arn` / `elasticache_redis_cache_kms_key_arn` / `elasticache_redis_persistent_kms_key_arn` - The AWS KMS key ARN for [CMEK storage encryption](environment_provision.md#customer-managed-encryption-keys-cmek-aws) on initial creation. If not set AWS provided keys will be used instead. Optional, default is `null`.
 
-The following optional variables must be set individually for each service:
+The following optional variables do not default to the `elasticache_redis_*` prefix if set and must be set for each specific service if desired:
 
 - [`elasticache_redis_snapshot_name` / `elasticache_redis_cache_snapshot_name` / `elasticache_redis_persistent_snapshot_name`](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/elasticache_replication_group#snapshot_name) - Name of a snapshot from which to restore data for initial instance creation. Optional, default is `null`.
 - [`elasticache_redis_final_snapshot_identifier` / `elasticache_redis_cache_final_snapshot_identifier` / `elasticache_redis_persistent_final_snapshot_identifier`](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/elasticache_replication_group#final_snapshot_identifier) - Name of final snapshot to create if cluster is destroyed. If `null` no snapshot is created. Note that this can cause name clashes if a cluster has been destroyed multiple times and the snapshot persists. Optional, default is `null`.
@@ -637,7 +637,7 @@ Once provisioned you'll see several new outputs at the end of the process. Key f
 
 #### GCP Memorystore
 
-The Toolkit supports provisioning GCP Memorystore Redis service instance(s) with everything GitLab requires or recommends such as built in HA support and encryption.
+The Toolkit supports provisioning GCP Memorystore Redis service instances with everything GitLab requires or recommends such as built in HA support and encryption.
 
 >>> [!note]
 The configuration can differ depending on your target GitLab Reference Architecture. Smaller deployments (5k users and below) typically use a combined Redis setup, while larger deployments separate Redis into dedicated instances for different queues. The variable prefixes will differ based on your approach:
@@ -656,7 +656,7 @@ For each Redis service, you must configure:
 - `memorystore_redis_memory_size_gb` / `memorystore_redis_cache_memory_size_gb` / `memorystore_redis_persistent_memory_size_gb` - The memory size in GiB of the Redis instance to use. Note that this is [how the service's machine specs are decided](https://cloud.google.com/memorystore/docs/redis/scaling-instances). Should be an integer. **Required**.
 - `memorystore_redis_node_count` / `memorystore_redis_cache_node_count` / `memorystore_redis_persistent_node_count` - The number of replicas of the Redis instance to have for failover purposes. This should be set to at least `2` or higher for HA and `1` if this isn't a requirement. **Required**.
 
-The following optional variables can be set globally or for specific Redis services:
+The following optional variables work in a fallback like manner. Even when using separate instances if the combined `memorystore_redis_*` variable is configured only it will apply to all unless the separated config is also specified:
 
 - `memorystore_redis_version` / `memorystore_redis_cache_version` / `memorystore_redis_persistent_version` - The version of the Redis instance. Should only be changed to versions [that are supported by GitLab](https://docs.gitlab.com/ee/install/requirements.html#redis-versions). Optional, default is `7.0`.
 - `memorystore_redis_transit_encryption_mode` / `memorystore_redis_cache_transit_encryption_mode` / `memorystore_redis_persistent_transit_encryption_mode` - The [TLS mode of the Redis](https://cloud.google.com/memorystore/docs/redis/reference/rest/v1/projects.locations.instances#tlscertificate) instance for the [In-transit encryption](https://cloud.google.com/memorystore/docs/redis/in-transit-encryption). Optional, default is `DISABLED`. To enable set to `SERVER_AUTHENTICATION`.
@@ -731,15 +731,20 @@ The configuration can differ depending on your environment and whether you have 
 - Separated setup: `redis_cache_*` and `redis_persistent_*`
 >>>
 
-> [!tip] GCP Memorystore
-> For GCP Memorystore, the following configuration should be retrieved before setting here: `redis_host` and `redis_password`. `redis_port` can also differ automatically. Additionally if SSL has been enabled [certificates will also need to be retrieved](https://cloud.google.com/memorystore/docs/redis/enabling-in-transit-encryption#downloading_the_certificate_authority).
+>>> [!tip] GCP Memorystore
+For GCP Memorystore, the following configuration should be retrieved before setting here:
+
+- [`redis_host` and `redis_password`](https://cloud.google.com/memorystore/docs/redis/managing-auth#getting_the_auth_string)
+- `redis_port` can also differ automatically and should be double checked.
+- If SSL has been enabled, the service's generated self signed [certificates will also need to be retrieved](https://cloud.google.com/memorystore/docs/redis/enabling-in-transit-encryption#downloading_the_certificate_authority) and [configured accordingly for clients in Ansible](environment_advanced_ssl.md#configuring-internal-ssl-via-custom-files-and-custom-config).
+>>>
 
 For each Redis service, you must configure:
 
 - `redis_host` / `redis_cache_host` / `redis_persistent_host` - The hostname of the Redis instance. Provided in Terraform outputs if provisioned earlier. **Required**.
 - `redis_password` / `redis_cache_password` / `redis_persistent_password` - The password for the instance. **Required**.
 
-The following optional variables can be set globally or for specific Redis services:
+The following optional variables work in a fallback like manner. Even when using separate instances if the combined `redis_*` variable is configured only it will apply to all unless the separated config is also specified:
 
 - `redis_port` / `redis_cache_port` / `redis_persistent_port` - The port of the Redis instance. Default is `6379`
 - `redis_external_ssl` / `redis_cache_external_ssl` / `redis_persistent_external_ssl` - Sets GitLab to use SSL connections to the Redis store. Default is `false` except when `cloud_provider` is `aws`, which enables SSL by default.
