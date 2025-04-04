@@ -46,6 +46,8 @@ Complete the following tests to ensure there's no unexpected data loss when upgr
 - [ ] AWS Cloud Native Hybrid Upgrade
 - [ ] Azure Omnibus Upgrade (Only if Azure Terraform changes have been made)
 
+If there has been any specific changes in Terraform relating to optional features they should be tested as well - For example Data Disks or Networking. This can be done as part of the above testing or done separately.
+
 ### Backport Process (if applicable)
 
 - [ ] [Create](https://gitlab.com/gitlab-org/gitlab-environment-toolkit/-/branches/new) `support/<GET_major_minor_x>` branch from GET tag
