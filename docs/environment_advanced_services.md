@@ -735,7 +735,7 @@ The configuration can differ depending on your environment and whether you have 
 For GCP Memorystore, the following configuration should be retrieved before setting here:
 
 - [`redis_host` and `redis_password`](https://cloud.google.com/memorystore/docs/redis/managing-auth#getting_the_auth_string)
-- `redis_port` can also differ automatically and should be double checked.
+- `redis_port` - While typically the port on this service is `6379`, it may differ at times. This can be checked directly via the GCP console.
 - If SSL has been enabled, the service's generated self signed [certificates will also need to be retrieved](https://cloud.google.com/memorystore/docs/redis/enabling-in-transit-encryption#downloading_the_certificate_authority) and [configured accordingly for clients in Ansible](environment_advanced_ssl.md#configuring-internal-ssl-via-custom-files-and-custom-config).
 >>>
 
