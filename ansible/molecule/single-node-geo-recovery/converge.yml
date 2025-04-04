@@ -31,7 +31,7 @@
       when: site2_playbook_run is failure
 
     - name: Run Geo setup
-      command: ansible-playbook -i ./inventories/site2 ../../playbooks/all.yml -i ./inventories/site1 ../../playbooks/gitlab_geo.yml
+      command: ansible-playbook -i ./inventories/site2 -i ./inventories/site1 ../../playbooks/gitlab_geo.yml
       ignore_errors: true
       no_log: true
       register: geo_playbook_run
