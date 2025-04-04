@@ -182,24 +182,23 @@ Once provisioned you'll see several new outputs at the end of the process. Key f
 
 ##### AWS RDS - Version
 
-When it comes to the version of PostgreSQL being deployed in AWS RDS, it's first worth noting that [AWS has several rules in place that can impact this on the server side](https://aws.amazon.com/rds/faqs/#Database_Engine_Versions), such as removing minor versions after a year or enabling minor upgrades by default. These rules can in turn can cause issues with Terraform, and its state as they happen automatically.
+>>> [!important]
+It's strongly recommended to explicitly set the version of Postgres as detailed in this section when deploying via the Toolkit to ensure you have full control when the database is upgraded.
 
-Due to the above as well as ensuring that major upgrades don't happen unexpectedly, the Toolkit handles RDS version as follows:
+Additionally when the database has been upgraded it's recommended to run the [`ANALYZE` operation](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_UpgradeDBInstance.PostgreSQL.html#USER_UpgradeDBInstance.PostgreSQL.MajorVersion.Process) on the database after to ensure optimum performance.
+>>>
 
-- The Toolkit will ask AWS RDS to deploy the current GitLab recommended version of PostgreSQL as chosen by AWS.
-  - Conversely, if AWS decide to change the recommended version at a later date, Terraform will instruct AWS to upgrade the database to that version on the next run.
-- The Toolkit disables any auto upgrade behaviour (`auto_minor_version_upgrade`) for the RDS instance to avoid any Terraform clashes.
+AWS RDS has specific [version management policies](https://aws.amazon.com/rds/faqs/#Database_Engine_Versions) that can affect PostgreSQL deployments, including automatic removal of minor versions after one year and default enabling of minor upgrades. These automated behaviors can conflict with Terraform state management.
 
-While the above is the default behaviour it's recommended that you manage the version yourself in almost all cases by configuring the [recommended PostgreSQL version specifically for the version of GitLab you are deploying](https://docs.gitlab.com/ee/administration/package_information/postgresql_versions.html) and then changing that as required to do an upgrade.
+To prevent unexpected upgrades and Terraform state conflicts, the Toolkit manages PostgreSQL versions as follows:
 
-> [!note]
-> If the specific recommended version for GitLab isn't available on AWS RDS, then the latest minor version is expected to work instead.
+- Deploys the current GitLab-recommended PostgreSQL version available on AWS RDS
+- Disables automatic version upgrades
+- Updates to AWS's recommended version on subsequent Terraform runs if AWS changes their recommendation
 
 Configuring how RDS version is selected in the Toolkit is done via the following variables:
 
 - `rds_postgres_version` - The version of the PostgreSQL instance to set up. This should be set to the [recommended version for the version of GitLab being deployed](https://docs.gitlab.com/ee/administration/package_information/postgresql_versions.html) or latest minor version if not available. Changing this value to a newer version will trigger an upgrade during the next run. Optional, default is `16`.
-  > [!important]
-  > If performing a major upgrade, [it's strongly recommended in the AWS documentation](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_UpgradeDBInstance.PostgreSQL.html#USER_UpgradeDBInstance.PostgreSQL.MajorVersion.Process) to run the `ANALYZE` operation after to avoid performance issues.
 - [`rds_postgres_auto_minor_version_upgrade`](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/db_instance#auto_minor_version_upgrade) - Whether automated upgrades to AWS selected minor versions should occur during the maintenance window. This is disabled by default and is not recommended being enabled as it can lead to clashes with Terraform's state. Optional, default is `false`.
 
 ##### AWS RDS - Parameters
@@ -275,9 +274,6 @@ The variables for this service start with the prefix `cloud_sql_*` and should re
 
 - `cloud_sql_postgres_machine_tier`- The [GCP Cloud SQL Machine Tier](https://cloud.google.com/sql/docs/postgres/create-instance#machine-types) for the service to use without the `db-` prefix. Note that for this service the standard GCP machine sizes don't apply, instead utilizing custom sizes in most cases. For example, to deploy an instance that matches a `n1-standard-4` machine type this can be configured as `custom-4-15360`. **Required**.
 - `cloud_sql_postgres_edition` - The [Cloud SQL edition](https://cloud.google.com/sql/docs/postgres/editions-intro) to be used. Optional, defaults to `ENTERPRISE`.
-- `cloud_sql_postgres_version` - The [Postgres version](https://cloud.google.com/sql/docs/postgres/db-versions) to be used. Changing this value will trigger an upgrade and may lead to some downtime. Optional, defaults to `POSTGRES_16`.
-  > [!important]
-  > If performing a major upgrade, [it's strongly recommended in the GCP documentation](https://cloud.google.com/sql/docs/postgres/upgrade-major-db-version-inplace#complete_the_major_version_upgrade) to run the `ANALYZE` operation after to avoid performance issues.
 - `cloud_sql_postgres_root_password` - The root password for the instance to be used for the default `postgres` user. If not set the user will not be given a password and access won't be available until a password is given manually. Optional, default is `null`.
 - `cloud_sql_postgres_disk_type` - The initial disk type for the instance. Options are `PD-SSD` (GCP default) or `PD-HDD`. Optional, default is `null`.
 - `cloud_sql_postgres_disk_size` - The disk size for the instance. Note that the disk will autoresize as required. Optional, default is `100`.
@@ -306,6 +302,18 @@ module "gitlab_ref_arch_gcp" {
 Once the variables are set in your file you can proceed to provision the service as normal. Note that this can take several minutes on GCP's side.
 
 Once provisioned the database will be configured, and you'll see several new outputs at the end of the process. Key from this is the `cloud_sql_host` output, which contains the [Private IP](https://cloud.google.com/sql/docs/postgres/configure-private-ip#connect_to_an_instance_using_its_private_ip) address for the database instance that then needs to be passed to Ansible to configure. Take a note of this address for the next step.
+
+##### GCP Cloud SQL - Version
+
+>>> [!important]
+It's strongly recommended to explicitly set the version of Postgres as detailed in this section when deploying via the Toolkit to ensure you have full control when the database is upgraded.
+
+Additionally when the database has been upgraded it's recommended to run the [`ANALYZE` operation](https://cloud.google.com/sql/docs/postgres/upgrade-major-db-version-inplace) after to ensure optimum performance.
+>>>
+
+GCP Cloud SQL Postgres version can be configured via the following variable:
+
+- [`cloud_sql_postgres_version`](https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/sql_database_instance#database_version-1) - The version of the PostgreSQL instance to set up. This should be set to the [recommended version for the version of GitLab being deployed](https://docs.gitlab.com/ee/administration/package_information/postgresql_versions.html) or latest minor version if not available. Changing this value to a newer version will trigger an upgrade during the next run. Optional, default is `POSTGRES_16`.
 
 ##### GCP Cloud SQL - Parameters
 
