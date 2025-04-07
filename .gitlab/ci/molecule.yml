@@ -39,10 +39,8 @@
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
       changes:
-        - ansible/playbooks/**/*
-        - ansible/roles/**/*
-        - ansible/molecule/**/*
-        - ansible/requirements/**/*
+        - ansible/roles/common/**/*
+        - ansible/roles/haproxy/**/*
       when: manual
     - if: $CI_PIPELINE_SOURCE == "schedule" && $MOLECULE_SCHEDULE == "os"
 
