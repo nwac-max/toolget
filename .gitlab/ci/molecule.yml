@@ -58,14 +58,7 @@ ubuntu2404:single-node:
   variables:
     MOLECULE_SCENARIO: single-node
 
-ubuntu2404:single-node-geo-2xl:
-  extends: .molecule-merge-requests
-  tags:
-    - saas-linux-2xlarge-amd64
-  variables:
-    MOLECULE_SCENARIO: single-node-geo
-
-ubuntu2404:single-node-geo-xl:
+ubuntu2404:single-node-geo:
   extends: .molecule-merge-requests
   tags:
     - saas-linux-xlarge-amd64
