@@ -55,4 +55,9 @@
       debug:
         msg: "{{ site2_parsed.stdout_lines }}"
 
+    - name: Fail if all.yml failed
+      fail:
+        msg: "Error: all.yml failed on one or more sites."
+      when: site1_playbook_run is failed || site2_playbook_run is failed
+
 - ansible.builtin.import_playbook: ../../playbooks/gitlab_geo.yml
