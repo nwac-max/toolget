@@ -2,7 +2,7 @@
 - name: Configure GitLab
   hosts: localhost
   vars:
-    playbook_path: ../../playbooks/post_configure.yml
+    playbook_path: ../../playbooks/all.yml
   tasks:
     - name: Run all.yml for site1
       command: ansible-playbook -i ./inventories/site1 {{ playbook_path }}
@@ -23,6 +23,8 @@
     - name: Wait for playbooks
       async_status:
         jid: "{{ item.ansible_job_id }}"
+      ignore_errors: true
+      no_log: true
       loop:
         - "{{ site1_playbook_run }}"
         - "{{ site2_playbook_run }}"
