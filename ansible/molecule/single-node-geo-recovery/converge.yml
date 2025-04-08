@@ -4,6 +4,11 @@
   vars:
     playbook_path: ../../playbooks/all.yml
   tasks:
+    - name: Check if Valid Gitlab License Present
+      assert:
+        that:
+          - lookup('env', 'EE_LICENSE') | length > 0
+        fail_msg: "EE_LICENSE environment variable is required but missing"
     - name: Run all.yml for site1
       command: ansible-playbook -i ./inventories/site1 {{ playbook_path }}
       ignore_errors: true
