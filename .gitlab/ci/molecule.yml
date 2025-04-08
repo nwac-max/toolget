@@ -25,7 +25,7 @@
 
 .on_web_pipelines:
   rules:
-    - if: $CI_PIPELINE_SOURCE == "web" && RUN_MOLECULE_SCENARIOS == "true"
+    - if: $CI_PIPELINE_SOURCE == "web" && $RUN_MOLECULE_SCENARIOS == "true"
       when: manual
       allow_failure: true
 
