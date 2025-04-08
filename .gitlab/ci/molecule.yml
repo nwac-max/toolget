@@ -22,6 +22,10 @@
     - cd ansible
     - echo "Running molecule test --scenario-name $MOLECULE_SCENARIO"
     - molecule test --scenario-name $MOLECULE_SCENARIO
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "web"
+      when: manual
+
 
 .molecule-os:
   extends: .molecule
