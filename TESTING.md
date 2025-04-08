@@ -24,7 +24,6 @@ pip install molecule molecule-plugins 'molecule-plugins[docker]'
 
 Once installation is complete, you'll be ready to execute Molecule testing scenarios for the Toolkit.
 
-
 ### Running tests
 
 The Toolkit's test scenarios are designed to use Docker. Before running any scenario, ensure Docker is running on your machine and the docker command is accessible from your terminal.
