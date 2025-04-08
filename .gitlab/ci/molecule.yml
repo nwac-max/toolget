@@ -22,10 +22,11 @@
     - cd ansible
     - echo "Running molecule test --scenario-name $MOLECULE_SCENARIO"
     - molecule test --scenario-name $MOLECULE_SCENARIO
+
+.on_web_pipelines:
   rules:
     - if: $CI_PIPELINE_SOURCE == "web"
       when: manual
-
 
 .molecule-os:
   extends: .molecule
@@ -37,6 +38,7 @@
         - ansible/roles/haproxy/**/*
       when: manual
     - if: $CI_PIPELINE_SOURCE == "schedule" && $MOLECULE_SCHEDULE == "os"
+    - !reference [.on_web_pipelines, rules]
 
 ## Merge Request Jobs
 
@@ -53,6 +55,7 @@ ubuntu2404:single-node-with-haproxy:
         - ansible/roles/common/**/*
         - ansible/roles/gitlab_rails/**/*
         - ansible/roles/haproxy/**/*
+    - !reference [.on_web_pipelines, rules]
 
 ubuntu2404:single-node:
   extends: .molecule
@@ -65,6 +68,7 @@ ubuntu2404:single-node:
         - ansible/playbooks/gitlab_rails.yml
         - ansible/roles/common/**/*
         - ansible/roles/gitlab_rails/**/*
+    - !reference [.on_web_pipelines, rules]
 
 ubuntu2404:single-node-geo:
   extends: .molecule
@@ -81,6 +85,7 @@ ubuntu2404:single-node-geo:
         - ansible/roles/common/**/*
         - ansible/roles/gitlab_rails/**/*
         - ansible/roles/gitlab_geo/**/*
+    - !reference [.on_web_pipelines, rules]
 
 ## OS Jobs
 
