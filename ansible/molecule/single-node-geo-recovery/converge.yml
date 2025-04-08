@@ -63,3 +63,4 @@
       when: site1_playbook_run.failed or site2_playbook_run.failed
 
 - ansible.builtin.import_playbook: ../../playbooks/gitlab_geo.yml
+- ansible.builtin.import_playbook: ../../playbooks/gitlab_geo_failover.yml
