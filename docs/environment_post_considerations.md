@@ -34,14 +34,6 @@ For setting up backups, implement a strategy as per your requirements. Refer to 
   - The Toolkit _does_ support configuration for [Gitaly server-side backups](https://docs.gitlab.com/administration/gitaly/configure_gitaly/#configure-server-side-backups) to assist to [Back up and restore large reference architectures](https://docs.gitlab.com/administration/backup_restore/backup_large_reference_architectures). To implement the configurations:
     - **AWS & GCP Only** - Add `gitaly_server_side_backup_enable = true` to the `environments.tf` terraform configuration file. This will create the required IAM configurations for the Gitaly to be able to access the `backups` bucket.
     - Add `gitaly_server_side_backup_enable: true` to the `vars.yaml` ansible configuration file in the `inventory` directory. This will add the configuration to the Gitaly nodes to direct them to the bucket.
-    - **Azure Only** - In the custom configuration for Gitaly, `./ansible/file/gitlab_configs/gitaly.rb.j2`, set the environment variables for `AZURE_STORAGE_ACCOUNT` and `AZURE_STORAGE_KEY_ACCOUNT`:
-    
-      ```ruby
-      gitaly['env'] = {
-        'AZURE_STORAGE_ACCOUNT' => 'azure_storage_account',
-        'AZURE_STORAGE_KEY' => 'azure_storage_key' # or 'AZURE_STORAGE_SAS_TOKEN'
-      }
-      ```
 
 - Object Storage buckets such as `uploads` are **not** backed up with the GitLab provided Rake tasks. It's recommended to enable backups for these buckets as per the object storage provider used.
 
