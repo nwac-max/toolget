@@ -19,6 +19,8 @@
       loop:
         - { content: "{{ external_ssl_files_host_certificate }}", dest_path: "/etc/gitlab/ssl/{{ external_host }}.crt" }
         - { content: "{{ external_ssl_files_host_key }}", dest_path: "/etc/gitlab/ssl/{{ external_host }}.key" }
+      no_log: true
+      diff: false
   when: gitlab_rails_nginx_external_ssl_user
 
 - name: Copy GitLab Rails NGINX Internal SSL certificates (Multi Node)

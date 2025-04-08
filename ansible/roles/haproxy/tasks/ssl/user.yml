@@ -18,6 +18,8 @@
   loop:
     - { content: "{{ external_ssl_files_host_certificate }}", dest_path: "/opt/haproxy/ssl/{{ external_host }}.pem" }
     - { content: "{{ external_ssl_files_host_key }}", dest_path: "/opt/haproxy/ssl/{{ external_host }}.pem.key" }
+  no_log: true
+  diff: false
 
 - name: Remove any old User provided SSL Certificates
   file:
