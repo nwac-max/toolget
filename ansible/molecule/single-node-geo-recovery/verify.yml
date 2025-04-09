@@ -21,6 +21,7 @@
       become: true
       register: geo_primary
       failed_when: geo_primary.stdout != "true"
+      changed_when: false
       when:
         - ('gitlab-rails' in inventory_hostname)
         - ('site2' in inventory_hostname)

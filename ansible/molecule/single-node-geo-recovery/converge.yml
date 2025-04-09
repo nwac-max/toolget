@@ -9,6 +9,8 @@
         that:
           - lookup('env', 'EE_LICENSE') | length > 0
         fail_msg: "EE_LICENSE environment variable is required but missing"
+        success_msg: "EE_LICENSE environment variable found"
+
     - name: Run all.yml for site1
       command: ansible-playbook -i ./inventories/site1 {{ playbook_path }}
       ignore_errors: true
@@ -69,3 +71,25 @@
 
 - ansible.builtin.import_playbook: ../../playbooks/gitlab_geo.yml
 - ansible.builtin.import_playbook: ../../playbooks/gitlab_geo_failover.yml
+
+- name: Execute Geo recovery
+  hosts: localhost
+  tasks:
+    - name: Run Geo recovery
+      command: ansible-playbook -i ./recovery_inventories/site2 -i ./recovery_inventories/site1 ../../playbooks/gitlab_geo_recovery.yml
+      ignore_errors: true
+      no_log: true
+      register: geo_recovery_run
+
+    - name: Parse Geo recovery log
+      shell: echo "{{ geo_recovery_run.stdout }}"
+      register: geo_recovery_run_parsed
+
+    - name: Show playbook output for Geo recovery
+      debug:
+        msg: "{{ geo_recovery_run_parsed.stdout_lines }}"
+
+    - name: Fail if gitlab_geo_recovery.yml failed
+      fail:
+        msg: "Error: gitlab_geo_recovery.yml failed on one or more sites."
+      when: geo_recovery_run.failed
