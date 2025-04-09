@@ -456,7 +456,7 @@ When `offline_setup` is configured, the Toolkit will not attempt to run these ro
 - [`geerlingguy.docker`](https://github.com/geerlingguy/ansible-role-docker) - Installs Docker on HAProxy and OpenSearch nodes.
   - If `docker_add_repo` has been configured to `false` the Toolkit will assume a local repo is already present on the node and run the role.
   - If `docker_repo_url` has been configured to a URL, the Toolkit will assume this is available locally and run the role.
-  - Download [haproxy](https://hub.docker.com/_/haproxy/) and [opensearch](https://hub.docker.com/r/opensearchproject/opensearch) docker images before GitLab installation. Image versions are determined by `HAPROXY_VERSION` and `OPENSEARCH_VERSION`  environment variables in the Toolkit. Check Toolkit defaults for [haproxy](https://gitlab.com/gitlab-org/gitlab-environment-toolkit/-/blob/main/ansible/roles/haproxy/defaults/main.yml) and [opensearch](https://gitlab.com/gitlab-org/gitlab-environment-toolkit/-/blob/main/ansible/roles/opensearch/defaults/main.yml) tags.
+  - Before running the Toolkit download the specific versions of [HAProxy](https://hub.docker.com/_/haproxy/) and [OpenSearch](https://hub.docker.com/r/opensearchproject/opensearch) docker images. To determine the exact tag needed for your installation, check the Toolkit default variables: [`haproxy_docker_image`](../ansible/roles/haproxy/defaults/main.yml) and [`opensearch_docker_image`](../ansible/roles/opensearch/defaults/main.yml).
 
 ### GitLab Omnibus Package
 
