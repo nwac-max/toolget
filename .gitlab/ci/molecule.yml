@@ -41,20 +41,10 @@
     - if: $CI_PIPELINE_SOURCE == "schedule" && $MOLECULE_SCHEDULE == "os"
     - !reference [.on_web_pipelines, rules]
 
-.molecule-os:
-  extends: .molecule
-  allow_failure: true
-  rules:
-    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH || $CI_PIPELINE_SOURCE == "merge_request_event"'
-      when: manual
-    - if: $CI_PIPELINE_SOURCE == "schedule" && $MOLECULE_SCHEDULE == "os"
-
 ## Merge Request Jobs
 
 ubuntu2404:single-node-with-haproxy:
   extends: .molecule
-  tags:
-    - saas-linux-medium-amd64
   variables:
     MOLECULE_SCENARIO: single-node-with-haproxy
   rules:
@@ -70,8 +60,6 @@ ubuntu2404:single-node-with-haproxy:
 
 ubuntu2404:single-node:
   extends: .molecule
-  tags:
-    - saas-linux-medium-amd64
   variables:
     MOLECULE_SCENARIO: single-node
   rules:
@@ -145,63 +133,6 @@ rockylinux9:os-verification:
     MOLECULE_SCENARIO: os-verification
     MOLECULE_DISTRO: rockylinux9
 
-## Runner tag sizes
-
-ubuntu2204:single-node-geo-2xl:
-  extends: .molecule
-  tags:
-    - saas-linux-2xlarge-amd64
-  variables:
-    MOLECULE_SCENARIO: single-node-geo
-
-ubuntu2404:single-node-geo-recovery:
-  extends: .molecule-merge-requests
-  variables:
-    MOLECULE_SCENARIO: single-node-with-haproxy
-## OS Jobs
-
-ubuntu2004:os-verification:
-  extends: .molecule-os
-  variables:
-    MOLECULE_SCENARIO: os-verification
-    MOLECULE_DISTRO: ubuntu2004
-
-ubuntu2204:os-verification:
-  extends: .molecule-os
-  variables:
-    MOLECULE_SCENARIO: os-verification
-    MOLECULE_DISTRO: ubuntu2204
-
-ubuntu2404:os-verification:
-  extends: .molecule-os
-  variables:
-    MOLECULE_SCENARIO: os-verification
-    MOLECULE_DISTRO: ubuntu2404
-
-debian11:os-verification:
-  extends: .molecule-os
-  variables:
-    MOLECULE_SCENARIO: os-verification
-    MOLECULE_DISTRO: debian11
-
-debian12:os-verification:
-  extends: .molecule-os
-  variables:
-    MOLECULE_SCENARIO: os-verification
-    MOLECULE_DISTRO: debian12
-
-amazonlinux2023:os-verification:
-  extends: .molecule-os
-  variables:
-    MOLECULE_SCENARIO: os-verification
-    MOLECULE_DISTRO: amazonlinux2023
-
-# Substitute for RHEL 9
-rockylinux9:os-verification:
-  extends: .molecule-os
-  variables:
-    MOLECULE_SCENARIO: os-verification
-    MOLECULE_DISTRO: rockylinux9
 ## Runner tag sizes
 
 # - saas-linux-small-amd64

@@ -51,8 +51,6 @@ Depending on the scenario being run you may need to define some secrets to be us
 - `MOLECULE_PRAEFECT_POSTGRES_PASSWORD`
 - `MOLECULE_REDIS_PASSWORD`
 
-Some Molecule scenarios will require more resource than the default that is made available to Docker. If you see some scenarios hang for long periods of time without progressing to the next task, you may need to increase the CPU cores and memory available to Docker.
-
 ### Molecule commands
 
 In the command above, the `test` keyword triggers the complete Molecule sequence: creating Docker images, running the scenario, verifying results, and destroying the infrastructure.
