@@ -54,3 +54,11 @@ By default, the Toolkit doesn't configure any additional logging monitoring outs
 This is due to there being various logging strategies that are available for you to consider based on requirements and cost that's best handled directly.
 
 However, the Toolkit does aim to provide reasonable hooks for you to set up whatever log monitoring as desired such as [Custom Tasks](environment_advanced.md#custom-tasks) or [Custom Files](environment_advanced.md#custom-files).
+
+## Uninstalling
+
+### Routine Uninstall
+
+### Cloud Native Uninstall
+
+### Uninstall Custom Tasks
