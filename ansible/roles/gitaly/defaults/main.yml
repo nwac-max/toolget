@@ -9,8 +9,4 @@ gitaly_sharded_storage_path: "{{ '/mnt/gitlab' if cloud_provider != 'azure' else
 
 gitaly_callback_internal_api_url: "{{ (('https://' if gitlab_rails_nginx_ssl else 'http://') + internal_lb_host) if 'haproxy_internal' in groups and 'gitlab_rails' in groups else external_url_sanitised }}"
 
-gitaly_cloud_storage_provider: "{{ 's3' if cloud_provider == 'aws' else 'azblob' if cloud_provider == 'azure' else 'gs' if cloud_provider == 'gcp' else '' }}"
-gitaly_backup_bucket: "{{
-    gitlab_object_storage_prefix + '-backups?region=' + aws_region if cloud_provider == 'aws'
-    else gitlab_object_storage_prefix + '-backups'
-}}"
+gitaly_server_side_backups_url: "{{ ('s3://' + gitlab_object_storage_bucket_names['backups'] + '?region=' + aws_region) if cloud_provider == 'aws' else ('gs://' + gitlab_object_storage_bucket_names['backups']) if cloud_provider == 'gcp' else '' }}"
