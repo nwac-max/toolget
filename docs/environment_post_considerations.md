@@ -59,6 +59,14 @@ However, the Toolkit does aim to provide reasonable hooks for you to set up what
 
 ### Routine Uninstall
 
+To uninstall gitlab with GET, run `ansible-playbook -i environments/<your_environment>/inventory playbooks/uninstall.yml` from the `ansible/` directory.
+
+Alternatively, run `terraform destroy` from `terraform/environments/<your_environment>/` to uninstall gitlab as well as destroy all defined infrastructure.
+
 ### Cloud Native Uninstall
 
+To uninstall Cloud Native Hybrid gitlab, run `helm uninstall gitlab` on the cluster before `terraform destroy`. This ensures all resources are correctly removed. Failure to do so can put the cluster into an error state.
+
 ### Uninstall Custom Tasks
+
+[Custom tasks](environment_advanced.md#custom-tasks) can be run as part of the uninstallation process.
