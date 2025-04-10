@@ -509,7 +509,7 @@ For EKS a [Cluster is required to be spread across at least 2 Availability Zones
 
 #### Deprovisioning
 
-Refer to [uninstalling](/docs/environment_post_considerations.md#uninstalling) for correct steps to deprovision an AWS install of Cloud Native Hybrid.
+Refer to [uninstalling](environment_post_considerations.md#uninstalling) for correct steps to deprovision an AWS install of Cloud Native Hybrid.
 
 ## 3. Setting up authentication for the provisioned Kubernetes Cluster
 
