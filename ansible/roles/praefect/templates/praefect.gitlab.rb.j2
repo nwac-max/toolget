@@ -65,6 +65,12 @@ praefect['configuration'] = {
     },
   ],
   prometheus_listen_addr: '0.0.0.0:9652',
+
+  {% if praefect_custom_log_path | default('') != '' %}
+  logging: {
+    dir: '{{ praefect_custom_log_path }}'
+  },
+  {% endif %}
 }
 {% else %}
 {% if praefect_ssl %}
