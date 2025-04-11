@@ -53,7 +53,14 @@ gitaly['configuration'] = {
     num_workers: {{ gitaly_ruby_num_workers }}
   },
   prometheus_listen_addr: '0.0.0.0:9236',
+  
+  {% if gitaly_custom_log_path | default('') != '' %}
+  logging: {
+    dir: '{{ gitaly_custom_log_path }}'
+  },
+  {% endif %}
 
+  
 {% if gitlab_version == '' or gitlab_version is version('16.3', '>=') %}
 {% if gitaly_server_side_backups_enable %}
   backup: {
