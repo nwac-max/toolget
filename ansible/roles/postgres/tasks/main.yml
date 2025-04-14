@@ -51,33 +51,131 @@
     - secrets
     - gitlab-secrets
 
-- name: Reconfigure PostgreSQL
-  command: gitlab-ctl reconfigure
-  register: result
-  retries: 3
-  until: result is success
-  tags: reconfigure
+# - name: Reconfigure PostgreSQL
+#   command: gitlab-ctl reconfigure
+#   register: result
+#   retries: 3
+#   until: result is success
+#   tags: reconfigure
 
-- name: Propagate Secrets if new
-  include_role:
-    name: common
-    tasks_from: secrets
-  vars:
-    gitlab_secrets_reconfigure: true
-  when: gitlab_secrets_setup
-  tags:
-    - reconfigure
-    - secrets
-    - gitlab-secrets
+# https://docs.gitlab.com/update/with_downtime/#upgrade-the-patroni-node
 
-- name: Restart PostgreSQL
-  command: gitlab-ctl restart
-  register: result
-  retries: 2
-  until: result is success
-  tags:
-    - reconfigure
-    - restart
+- name: Gather facts for Omnibus Postgres cluster
+  block:
+    - name: Get latest Postgres Leader
+      command: gitlab-ctl get-postgresql-primary
+      register: postgres_leader_int_address
+      delegate_to: "{{ groups['postgres'][0] }}"
+      delegate_facts: true
+      become: true
+
+    - name: Print the IP of Postgres Leader node
+      debug:
+        var: postgres_leader_int_address.stdout
+      run_once: true
+
+    - name: Check initial cluster state
+      command: gitlab-ctl patroni members
+      register: initial_cluster_state
+      when: ('postgres_primary' in group_names)
+
+    - name: Print the cluster state
+      debug:
+        var: initial_cluster_state.stdout_lines
+      when: ('postgres_primary' in group_names)
+
+- name: Iterate over Replica Postgres nodes
+  block:
+    - name: Print the Replica Postgres node name
+      ansible.builtin.debug:
+        msg: "Processing Replica node: {{ inventory_hostname }}"
+
+    - name: Reconfigure PostgreSQL (Replica)
+      command: gitlab-ctl reconfigure
+
+    - name: Propagate Secrets if new (Replica)
+      include_role:
+        name: common
+        tasks_from: secrets
+      vars:
+        gitlab_secrets_reconfigure: true
+      when: gitlab_secrets_setup
+
+    - name: Restart PostgreSQL (Replica)
+      command: gitlab-ctl restart
+      register: result
+      retries: 2
+      until: result is success
+
+    - name: Pause for 1 minute to ensure Patroni started (Replica)
+      ansible.builtin.pause:
+        minutes: 1
+
+    - name: Check cluster state (Replica)
+      command: gitlab-ctl patroni members
+      register: cluster_state
+
+    - name: Print the cluster state (Replica)
+      debug:
+        var: cluster_state.stdout_lines
+  when: ansible_default_ipv4.address is not search(postgres_leader_int_address.stdout.split(':')[0])
+
+- name: Upgrade Leader Postgres
+  block:
+    - name: Print the Leader Postgres node name
+      ansible.builtin.debug:
+        msg: "Processing Leader node: {{ inventory_hostname }}"
+
+    - name: Reconfigure PostgreSQL
+      command: gitlab-ctl reconfigure
+
+    - name: Propagate Secrets if new
+      include_role:
+        name: common
+        tasks_from: secrets
+      vars:
+        gitlab_secrets_reconfigure: true
+      when: gitlab_secrets_setup
+
+    - name: Restart PostgreSQL
+      command: gitlab-ctl restart
+      register: result
+      retries: 2
+      until: result is success
+
+    - name: Pause for 1 minute to ensure Patroni started
+      ansible.builtin.pause:
+        minutes: 1
+
+    - name: Check cluster state
+      command: gitlab-ctl patroni members
+      register: cluster_state
+
+    - name: Print the cluster state
+      debug:
+        var: cluster_state.stdout_lines
+  when: ansible_default_ipv4.address is search(postgres_leader_int_address.stdout.split(':')[0])
+
+# - name: Propagate Secrets if new
+#   include_role:
+#     name: common
+#     tasks_from: secrets
+#   vars:
+#     gitlab_secrets_reconfigure: true
+#   when: gitlab_secrets_setup
+#   tags:
+#     - reconfigure
+#     - secrets
+#     - gitlab-secrets
+
+# - name: Restart PostgreSQL
+#   command: gitlab-ctl restart
+#   register: result
+#   retries: 2
+#   until: result is success
+#   tags:
+#     - reconfigure
+#     - restart
 
 - name: Show debug output of postgres cluster status
   block:
