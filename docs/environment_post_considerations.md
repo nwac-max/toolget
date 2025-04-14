@@ -59,7 +59,7 @@ However, the Toolkit does aim to provide reasonable hooks for you to set up what
 
 ### Routine Uninstall
 
-To uninstall gitlab with GET, run `ansible-playbook -i environments/<your_environment>/inventory playbooks/uninstall.yml` from the `ansible/` directory. This leaves the resources provisioned by terraform intact.
+To uninstall Gitlab using the Toolkit, run `ansible-playbook -i environments/<your_environment>/inventory playbooks/uninstall.yml` from the `ansible/` directory. This leaves the resources provisioned by terraform intact.
 
 Run `terraform destroy` from `terraform/environments/<your_environment>/` to destroy all defined infrastructure.
 
