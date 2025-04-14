@@ -65,7 +65,7 @@ Run `terraform destroy` from `terraform/environments/<your_environment>/` to des
 
 ### Cloud Native Uninstall
 
-To uninstall Cloud Native Hybrid gitlab, run `helm uninstall gitlab` on the cluster before `terraform destroy`. This ensures all resources are correctly removed. Failure to do so can put the cluster into an error state.
+To uninstall Cloud Native Hybrid GitLab, run `helm uninstall gitlab` on the cluster before `terraform destroy`. This ensures all resources are correctly removed. Failure to do so can put the cluster into an error state.
 
 ### Uninstall Custom Tasks
 
