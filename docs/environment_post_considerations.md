@@ -63,6 +63,9 @@ To uninstall Gitlab using the Toolkit, use the uninstall playbook. Run `ansible-
 
 With Gitlab Omnibus, terraform is sufficient to completely destroy all defined infrastructure and uninstall Gitlab. Run `terraform destroy` from `terraform/environments/<your_environment>/`.
 
+> [!note]
+> `terraform destroy` completely destroys all infrastructure defined in the environment. To keep the infrastructure and remove Gitlab, only run the ansible uninstall playbook.
+
 ### Cloud Native Uninstall
 
 With Cloud Native installs, it is a requirement to run the uninstall playbook before using terraform to deprovision any resources. This ensures all resources are correctly removed. Failure to do so can put the cluster into an error state.
