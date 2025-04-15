@@ -106,3 +106,6 @@ To perform upgrades of each environment of a Geo setup you would follow the same
 
 - Run the main Ansible `all.yml` playbook on each site
 - Run the `gitlab-geo.yml` playbook again after each site has been upgraded
+
+> [!note]
+> When upgrading Geo, it is advised to set `geo_run_patroni_workaround` to `false`. This will ensure that the secondary site does not restart replication.
