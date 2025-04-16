@@ -103,6 +103,11 @@ variable "object_storage_replication_delete_marker_status" {
   type        = string
   default     = "Enabled"
 }
+variable "object_storage_sse_algorithm" {
+  type    = string
+  default = "aws:kms"
+  description = "The used SSE algorithm. Set to AES256 to use SSE-S3 instead of SSE-KMS."
+}
 variable "object_storage_kms_key_arn" {
   type    = string
   default = null
