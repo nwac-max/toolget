@@ -131,6 +131,23 @@ resource "google_compute_firewall" "internal_peer" {
   target_tags   = [var.prefix]
 }
 
+# IAP access firewall rule
+resource "google_compute_firewall" "gitlab_iap_ssh_access" {
+  count   = var.setup_iap_ssh_access ? 1 : 0
+  name    = "${var.prefix}-iap-ssh-access"
+  network = local.vpc_name
+
+  description = "Allow IAP tunnel SSH access ${local.vpc_name} network"
+
+  allow {
+    protocol = "tcp"
+    ports    = ["22"]
+  }
+
+  source_ranges = ["35.235.240.0/20"] # IAP's IP range
+  target_tags   = ["${var.prefix}-iap"]
+}
+
 # Moved
 moved {
   from = google_compute_firewall.ssh[0]
