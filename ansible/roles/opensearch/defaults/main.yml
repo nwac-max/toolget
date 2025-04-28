@@ -1,5 +1,5 @@
 ---
-# Breaking change in Opensearch 2.18. Fixed in GitLab version 17.6.2 or greater.
+# For OpenSearch and GitLab version compatibility, refer to: https://docs.gitlab.com/integration/advanced_search/elasticsearch/#opensearch.
 opensearch_version: >-
   {{ lookup('env', 'OPENSEARCH_VERSION') | default(
        ((gitlab_version == '') or
