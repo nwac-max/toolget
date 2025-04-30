@@ -83,6 +83,11 @@ variable "object_storage_versioning" {
   type        = bool
   default     = false
 }
+variable "object_storage_mfa_delete" {
+  description = "Enable S3 bucket MFA delete"
+  type        = bool
+  default     = false
+}
 variable "object_storage_destination_buckets" {
   description = "A map of buckets to replicate to, format: name = arn"
   type        = map(string)
