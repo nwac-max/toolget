@@ -142,7 +142,9 @@ variable "consul_disk_kms_key_arn" {
   default = null
 }
 variable "consul_data_disks" {
-  type    = any
+  type = list(
+    object({ name = string, device_name = string, type = optional(string), size = optional(number), iops = optional(number), skip_destroy = optional(bool), source_snapshots = optional(map(string)), snapshots = optional(map(string)) })
+  )
   default = []
 }
 variable "consul_iam_instance_policy_arns" {
@@ -188,7 +190,9 @@ variable "gitaly_disk_kms_key_arn" {
   default = null
 }
 variable "gitaly_data_disks" {
-  type    = any
+  type = list(
+    object({ name = string, device_name = string, type = optional(string), size = optional(number), iops = optional(number), skip_destroy = optional(bool), source_snapshots = optional(map(string)), snapshots = optional(map(string)) })
+  )
   default = []
 }
 variable "gitaly_iam_instance_policy_arns" {
@@ -199,6 +203,10 @@ variable "gitaly_user_data_base64" {
   type        = string
   default     = null
   description = "Custom EC2 user data. See https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/user-data.html for more information"
+}
+variable "gitaly_server_side_backups_enable" {
+  type    = bool
+  default = false
 }
 
 variable "gitlab_nfs_node_count" {
@@ -230,7 +238,9 @@ variable "gitlab_nfs_disk_kms_key_arn" {
   default = null
 }
 variable "gitlab_nfs_data_disks" {
-  type    = any
+  type = list(
+    object({ name = string, device_name = string, type = optional(string), size = optional(number), iops = optional(number), skip_destroy = optional(bool), source_snapshots = optional(map(string)), snapshots = optional(map(string)) })
+  )
   default = []
 }
 variable "gitlab_nfs_iam_instance_policy_arns" {
@@ -272,7 +282,9 @@ variable "gitlab_rails_disk_kms_key_arn" {
   default = null
 }
 variable "gitlab_rails_data_disks" {
-  type    = any
+  type = list(
+    object({ name = string, device_name = string, type = optional(string), size = optional(number), iops = optional(number), skip_destroy = optional(bool), source_snapshots = optional(map(string)), snapshots = optional(map(string)) })
+  )
   default = []
 }
 variable "gitlab_rails_iam_instance_policy_arns" {
@@ -324,7 +336,9 @@ variable "haproxy_external_disk_kms_key_arn" {
   default = null
 }
 variable "haproxy_external_data_disks" {
-  type    = any
+  type = list(
+    object({ name = string, device_name = string, type = optional(string), size = optional(number), iops = optional(number), skip_destroy = optional(bool), source_snapshots = optional(map(string)), snapshots = optional(map(string)) })
+  )
   default = []
 }
 variable "haproxy_external_elastic_ip_allocation_ids" {
@@ -370,7 +384,9 @@ variable "haproxy_internal_disk_kms_key_arn" {
   default = null
 }
 variable "haproxy_internal_data_disks" {
-  type    = any
+  type = list(
+    object({ name = string, device_name = string, type = optional(string), size = optional(number), iops = optional(number), skip_destroy = optional(bool), source_snapshots = optional(map(string)), snapshots = optional(map(string)) })
+  )
   default = []
 }
 variable "haproxy_internal_iam_instance_policy_arns" {
@@ -412,7 +428,9 @@ variable "monitor_disk_kms_key_arn" {
   default = null
 }
 variable "monitor_data_disks" {
-  type    = any
+  type = list(
+    object({ name = string, device_name = string, type = optional(string), size = optional(number), iops = optional(number), skip_destroy = optional(bool), source_snapshots = optional(map(string)), snapshots = optional(map(string)) })
+  )
   default = []
 }
 variable "monitor_iam_instance_policy_arns" {
@@ -460,7 +478,9 @@ variable "opensearch_vm_disk_kms_key_arn" {
   default = null
 }
 variable "opensearch_vm_data_disks" {
-  type    = any
+  type = list(
+    object({ name = string, device_name = string, type = optional(string), size = optional(number), iops = optional(number), skip_destroy = optional(bool), source_snapshots = optional(map(string)), snapshots = optional(map(string)) })
+  )
   default = []
 }
 variable "opensearch_vm_iam_instance_policy_arns" {
@@ -502,7 +522,9 @@ variable "pgbouncer_disk_kms_key_arn" {
   default = null
 }
 variable "pgbouncer_data_disks" {
-  type    = any
+  type = list(
+    object({ name = string, device_name = string, type = optional(string), size = optional(number), iops = optional(number), skip_destroy = optional(bool), source_snapshots = optional(map(string)), snapshots = optional(map(string)) })
+  )
   default = []
 }
 variable "pgbouncer_iam_instance_policy_arns" {
@@ -544,7 +566,9 @@ variable "postgres_disk_kms_key_arn" {
   default = null
 }
 variable "postgres_data_disks" {
-  type    = any
+  type = list(
+    object({ name = string, device_name = string, type = optional(string), size = optional(number), iops = optional(number), skip_destroy = optional(bool), source_snapshots = optional(map(string)), snapshots = optional(map(string)) })
+  )
   default = []
 }
 variable "postgres_iam_instance_policy_arns" {
@@ -586,7 +610,9 @@ variable "praefect_disk_kms_key_arn" {
   default = null
 }
 variable "praefect_data_disks" {
-  type    = any
+  type = list(
+    object({ name = string, device_name = string, type = optional(string), size = optional(number), iops = optional(number), skip_destroy = optional(bool), source_snapshots = optional(map(string)), snapshots = optional(map(string)) })
+  )
   default = []
 }
 variable "praefect_iam_instance_policy_arns" {
@@ -628,7 +654,9 @@ variable "praefect_postgres_disk_kms_key_arn" {
   default = null
 }
 variable "praefect_postgres_data_disks" {
-  type    = any
+  type = list(
+    object({ name = string, device_name = string, type = optional(string), size = optional(number), iops = optional(number), skip_destroy = optional(bool), source_snapshots = optional(map(string)), snapshots = optional(map(string)) })
+  )
   default = []
 }
 variable "praefect_postgres_iam_instance_policy_arns" {
@@ -670,7 +698,9 @@ variable "redis_disk_kms_key_arn" {
   default = null
 }
 variable "redis_data_disks" {
-  type    = any
+  type = list(
+    object({ name = string, device_name = string, type = optional(string), size = optional(number), iops = optional(number), skip_destroy = optional(bool), source_snapshots = optional(map(string)), snapshots = optional(map(string)) })
+  )
   default = []
 }
 variable "redis_iam_instance_policy_arns" {
@@ -712,7 +742,9 @@ variable "redis_cache_disk_kms_key_arn" {
   default = null
 }
 variable "redis_cache_data_disks" {
-  type    = any
+  type = list(
+    object({ name = string, device_name = string, type = optional(string), size = optional(number), iops = optional(number), skip_destroy = optional(bool), source_snapshots = optional(map(string)), snapshots = optional(map(string)) })
+  )
   default = []
 }
 variable "redis_cache_iam_instance_policy_arns" {
@@ -754,7 +786,9 @@ variable "redis_persistent_disk_kms_key_arn" {
   default = null
 }
 variable "redis_persistent_data_disks" {
-  type    = any
+  type = list(
+    object({ name = string, device_name = string, type = optional(string), size = optional(number), iops = optional(number), skip_destroy = optional(bool), source_snapshots = optional(map(string)), snapshots = optional(map(string)) })
+  )
   default = []
 }
 variable "redis_persistent_iam_instance_policy_arns" {
@@ -796,7 +830,9 @@ variable "sidekiq_disk_kms_key_arn" {
   default = null
 }
 variable "sidekiq_data_disks" {
-  type    = any
+  type = list(
+    object({ name = string, device_name = string, type = optional(string), size = optional(number), iops = optional(number), skip_destroy = optional(bool), source_snapshots = optional(map(string)), snapshots = optional(map(string)) })
+  )
   default = []
 }
 variable "sidekiq_iam_instance_policy_arns" {
@@ -1069,7 +1105,7 @@ variable "rds_postgres_database_name" {
 }
 variable "rds_postgres_version" {
   type    = string
-  default = "14"
+  default = "16"
 }
 variable "rds_postgres_auto_minor_version_upgrade" {
   type    = bool
@@ -1222,7 +1258,7 @@ variable "rds_praefect_postgres_database_name" {
 }
 variable "rds_praefect_postgres_version" {
   type    = string
-  default = "14"
+  default = "16"
 }
 variable "rds_praefect_postgres_auto_minor_version_upgrade" {
   type    = bool
@@ -1366,7 +1402,7 @@ variable "rds_geo_tracking_postgres_database_name" {
 }
 variable "rds_geo_tracking_postgres_version" {
   type    = string
-  default = "14"
+  default = "16"
 }
 variable "rds_geo_tracking_postgres_auto_minor_version_upgrade" {
   type    = bool

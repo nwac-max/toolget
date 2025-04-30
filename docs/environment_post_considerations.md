@@ -31,6 +31,10 @@ The Toolkit doesn't configure any automated backups for the various pieces of da
 For setting up backups, implement a strategy as per your requirements. Refer to the [main GitLab documentation](https://docs.gitlab.com/ee/administration/backup_restore/backup_gitlab.html) on this subject and how to implement. The following however should also be noted:
 
 - The Toolkit _does_ create a `backups` Object Storage bucket and configures GitLab to use it by default as a convenience with its Rake task. Automated backups aren't configured however so if using this Object Storage as the backup source the actual backup Rake process [should be configured as desired](https://docs.gitlab.com/ee/administration/backup_restore/backup_gitlab.html#configuring-cron-to-make-daily-backups).
+  - The Toolkit _does_ support configuration for [Gitaly server-side backups](https://docs.gitlab.com/administration/gitaly/configure_gitaly/#configure-server-side-backups) to assist to [Back up and restore large reference architectures](https://docs.gitlab.com/administration/backup_restore/backup_large_reference_architectures). To implement the configurations:
+    - **AWS & GCP Only** - Add `gitaly_server_side_backups_enable = true` to the `environments.tf` terraform configuration file. This will create the required IAM configurations for the Gitaly nodes to be able to access the `backups` bucket.
+    - Add `gitaly_server_side_backups_enable: true` to the `vars.yaml` ansible configuration file in the `inventory` directory. This will add the configuration to the Gitaly nodes to direct them to the bucket.
+
 - Object Storage buckets such as `uploads` are **not** backed up with the GitLab provided Rake tasks. It's recommended to enable backups for these buckets as per the object storage provider used.
 
 :information_source:&nbsp; If using Terraform from the Toolkit it must be noted that a `terraform destroy` command will **destroy all data and lead to data loss**. Issuing this command in any situation must be considered fully.
@@ -56,3 +60,22 @@ By default, the Toolkit doesn't configure any additional logging monitoring outs
 This is due to there being various logging strategies that are available for you to consider based on requirements and cost that's best handled directly.
 
 However, the Toolkit does aim to provide reasonable hooks for you to set up whatever log monitoring as desired such as [Custom Tasks](environment_advanced.md#custom-tasks) or [Custom Files](environment_advanced.md#custom-files).
+
+## Uninstalling
+
+### Routine Uninstall
+
+To uninstall GitLab using the Toolkit, use the uninstall playbook. Run `ansible-playbook -i environments/<your_environment>/inventory playbooks/uninstall.yml` from the `ansible/` directory. This leaves the resources provisioned by Terraform intact.
+
+With GitLab Omnibus, Terraform is sufficient to completely destroy all defined infrastructure and uninstall GitLab. Run `terraform destroy` from `terraform/environments/<your_environment>/`.
+
+> [!warning]
+> `terraform destroy` completely destroys all infrastructure defined in the environment. To keep the infrastructure and remove GitLab, only run the Ansible uninstall playbook.
+
+### Cloud Native Uninstall
+
+With Cloud Native installs, it is a requirement to run the uninstall playbook before using Terraform to deprovision any resources. This ensures all resources are correctly removed. Failure to do so can put the cluster into an error state.
+
+### Uninstall Custom Tasks
+
+[Custom tasks](environment_advanced.md#custom-tasks) can be run as part of the uninstallation process.

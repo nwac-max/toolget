@@ -111,7 +111,9 @@ variable "consul_disk_kms_key" {
   default = null
 }
 variable "consul_disks" {
-  type    = list(any)
+  type = list(
+    object({ device_name = string, size = optional(number), type = optional(string), source_snapshots = optional(map(string)), source_snapshot_kms_key = optional(string) })
+  )
   default = []
 }
 
@@ -136,8 +138,14 @@ variable "gitaly_disk_kms_key" {
   default = null
 }
 variable "gitaly_disks" {
-  type    = list(any)
+  type = list(
+    object({ device_name = string, size = optional(number), type = optional(string), source_snapshots = optional(map(string)), source_snapshot_kms_key = optional(string) })
+  )
   default = []
+}
+variable "gitaly_server_side_backups_enable" {
+  type    = bool
+  default = false
 }
 
 variable "gitlab_nfs_node_count" {
@@ -161,7 +169,9 @@ variable "gitlab_nfs_disk_kms_key" {
   default = null
 }
 variable "gitlab_nfs_disks" {
-  type    = list(any)
+  type = list(
+    object({ device_name = string, size = optional(number), type = optional(string), source_snapshots = optional(map(string)), source_snapshot_kms_key = optional(string) })
+  )
   default = []
 }
 
@@ -186,7 +196,9 @@ variable "gitlab_rails_disk_kms_key" {
   default = null
 }
 variable "gitlab_rails_disks" {
-  type    = list(any)
+  type = list(
+    object({ device_name = string, size = optional(number), type = optional(string), source_snapshots = optional(map(string)), source_snapshot_kms_key = optional(string) })
+  )
   default = []
 }
 variable "gitlab_rails_external_ips" {
@@ -220,7 +232,9 @@ variable "haproxy_external_external_ips" {
   default = []
 }
 variable "haproxy_external_disks" {
-  type    = list(any)
+  type = list(
+    object({ device_name = string, size = optional(number), type = optional(string), source_snapshots = optional(map(string)), source_snapshot_kms_key = optional(string) })
+  )
   default = []
 }
 
@@ -245,7 +259,9 @@ variable "haproxy_internal_disk_kms_key" {
   default = null
 }
 variable "haproxy_internal_disks" {
-  type    = list(any)
+  type = list(
+    object({ device_name = string, size = optional(number), type = optional(string), source_snapshots = optional(map(string)), source_snapshot_kms_key = optional(string) })
+  )
   default = []
 }
 
@@ -270,7 +286,9 @@ variable "monitor_disk_kms_key" {
   default = null
 }
 variable "monitor_disks" {
-  type    = list(any)
+  type = list(
+    object({ device_name = string, size = optional(number), type = optional(string), source_snapshots = optional(map(string)), source_snapshot_kms_key = optional(string) })
+  )
   default = []
 }
 
@@ -295,7 +313,9 @@ variable "opensearch_vm_disk_kms_key" {
   default = null
 }
 variable "opensearch_vm_disks" {
-  type    = list(any)
+  type = list(
+    object({ device_name = string, size = optional(number), type = optional(string), source_snapshots = optional(map(string)), source_snapshot_kms_key = optional(string) })
+  )
   default = []
 }
 
@@ -320,7 +340,9 @@ variable "pgbouncer_disk_kms_key" {
   default = null
 }
 variable "pgbouncer_disks" {
-  type    = list(any)
+  type = list(
+    object({ device_name = string, size = optional(number), type = optional(string), source_snapshots = optional(map(string)), source_snapshot_kms_key = optional(string) })
+  )
   default = []
 }
 
@@ -345,7 +367,9 @@ variable "postgres_disk_kms_key" {
   default = null
 }
 variable "postgres_disks" {
-  type    = list(any)
+  type = list(
+    object({ device_name = string, size = optional(number), type = optional(string), source_snapshots = optional(map(string)), source_snapshot_kms_key = optional(string) })
+  )
   default = []
 }
 
@@ -370,7 +394,9 @@ variable "praefect_disk_kms_key" {
   default = null
 }
 variable "praefect_disks" {
-  type    = list(any)
+  type = list(
+    object({ device_name = string, size = optional(number), type = optional(string), source_snapshots = optional(map(string)), source_snapshot_kms_key = optional(string) })
+  )
   default = []
 }
 
@@ -395,7 +421,9 @@ variable "praefect_postgres_disk_kms_key" {
   default = null
 }
 variable "praefect_postgres_disks" {
-  type    = list(any)
+  type = list(
+    object({ device_name = string, size = optional(number), type = optional(string), source_snapshots = optional(map(string)), source_snapshot_kms_key = optional(string) })
+  )
   default = []
 }
 
@@ -420,7 +448,9 @@ variable "redis_disk_kms_key" {
   default = null
 }
 variable "redis_disks" {
-  type    = list(any)
+  type = list(
+    object({ device_name = string, size = optional(number), type = optional(string), source_snapshots = optional(map(string)), source_snapshot_kms_key = optional(string) })
+  )
   default = []
 }
 
@@ -445,7 +475,9 @@ variable "redis_cache_disk_kms_key" {
   default = null
 }
 variable "redis_cache_disks" {
-  type    = list(any)
+  type = list(
+    object({ device_name = string, size = optional(number), type = optional(string), source_snapshots = optional(map(string)), source_snapshot_kms_key = optional(string) })
+  )
   default = []
 }
 
@@ -470,7 +502,9 @@ variable "redis_persistent_disk_kms_key" {
   default = null
 }
 variable "redis_persistent_disks" {
-  type    = list(any)
+  type = list(
+    object({ device_name = string, size = optional(number), type = optional(string), source_snapshots = optional(map(string)), source_snapshot_kms_key = optional(string) })
+  )
   default = []
 }
 
@@ -495,7 +529,9 @@ variable "sidekiq_disk_kms_key" {
   default = null
 }
 variable "sidekiq_disks" {
-  type    = list(any)
+  type = list(
+    object({ device_name = string, size = optional(number), type = optional(string), source_snapshots = optional(map(string)), source_snapshot_kms_key = optional(string) })
+  )
   default = []
 }
 
@@ -699,7 +735,7 @@ variable "cloud_sql_postgres_edition" {
 }
 variable "cloud_sql_postgres_version" {
   type    = string
-  default = "POSTGRES_14"
+  default = "POSTGRES_16"
 }
 variable "cloud_sql_postgres_root_password" {
   type      = string
@@ -809,7 +845,7 @@ variable "cloud_sql_praefect_postgres_edition" {
 }
 variable "cloud_sql_praefect_postgres_version" {
   type    = string
-  default = "POSTGRES_14"
+  default = "POSTGRES_16"
 }
 variable "cloud_sql_praefect_postgres_root_password" {
   type      = string
@@ -895,7 +931,7 @@ variable "cloud_sql_geo_tracking_postgres_edition" {
 }
 variable "cloud_sql_geo_tracking_postgres_version" {
   type    = string
-  default = "POSTGRES_14"
+  default = "POSTGRES_16"
 }
 variable "cloud_sql_geo_tracking_postgres_root_password" {
   type      = string

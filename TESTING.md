@@ -13,6 +13,9 @@ Developers should prioritize Molecule testing during regular development cycles,
 
 ### Installation
 
+> [!note]
+> Ensure you've followed [the Toolkits installation documentation for Ansible](https://gitlab.com/gitlab-org/gitlab-environment-toolkit/-/blob/main/docs/environment_configure.md#1-install-ansible) before you proceed.
+
 Molecule is exclusively available through pip, Python's package installer. To install Molecule along with its required dependencies, run the following command:
 
 ```sh
@@ -39,11 +42,17 @@ To enable compatibility with being run inside of a pipeline, the `external_url` 
 
 When using Molecule to build infrastructure, if you need to log in to the instance you can define the environment variable `GITLAB_ROOT_PASSWORD` which will be used as the initial root password when building the instance. If you have not defined the environment variable then you will need to [reset the root password](https://docs.gitlab.com/security/reset_user_password/) before you can log in.
 
-By default, Molecule will assume that the Docker socket is in the default location of `/var/run/docker.sock` if this is not the case on your machine you will need to set the `DOCKER_HOST` environment variable before running Molecule commands. If there is an issue with the Docker socket location this will typically show as the following error:
+Depending on the scenario being run you may need to define some secrets to be used for each componenet. The following list of available environment variables can be set to be used accross any scenario:
 
-```sh
-CRITICAL Unable to contact the Docker daemon. Please refer to https://docs.docker.com/config/daemon/ for managing the daemon
-```
+- `MOLECULE_CONSUL_PASSWORD`
+- `MOLECULE_GITLAB_ROOT_PASSWORD`
+- `MOLECULE_GITALY_TOKEN`
+- `MOLECULE_PGBOUNCER_PASSWORD`
+- `MOLECULE_POSTGRES_PASSWORD`
+- `MOLECULE_PRAEFECT_EXTERNAL_TOKEN`
+- `MOLECULE_PRAEFECT_INTERNAL_TOKEN`
+- `MOLECULE_PRAEFECT_POSTGRES_PASSWORD`
+- `MOLECULE_REDIS_PASSWORD`
 
 ### Molecule commands
 
@@ -52,6 +61,20 @@ In the command above, the `test` keyword triggers the complete Molecule sequence
 When debugging, it's often helpful to keep the infrastructure running after tests complete. To do this, replace `test` with `converge` in the command. This creates and runs the scenario but doesn't destroy it afterward. You can later remove the infrastructure separately using the `destroy` keyword.
 
 For more information on available commands, refer to the [Getting started with Molecule](https://ansible.readthedocs.io/projects/molecule/getting-started/#run-a-full-test-sequence) documentation.
+
+### Troubleshooting
+
+#### Unable to contact the Docker daemon
+
+By default, Molecule will assume that the Docker socket is in the default location of `/var/run/docker.sock` if this is not the case on your machine you will need to set the `DOCKER_HOST` environment variable before running Molecule commands. If there is an issue with the Docker socket location this will typically show as the following error:
+
+```sh
+CRITICAL Unable to contact the Docker daemon. Please refer to https://docs.docker.com/config/daemon/ for managing the daemon
+```
+
+#### Molecule scenarios getting stuck
+
+Some Molecule scenarios will require more resource than the default that is made available to Docker. If you see some scenarios hang for long periods of time without progressing to the next task, you may need to increase the CPU cores and memory available to Docker.
 
 ## Testing on cloud infrastructure
 
@@ -65,7 +88,8 @@ This approach ensures we maintain comprehensive cloud verification while optimiz
 
 The Toolkit has been designed to have reasonable defaults for production deployments. If it is deemed necessary to use the Toolkit for testing these defaults can be adjusted to reduce the cost accordingly depending on the context. Refer to each section below for more options:
 
-:information_source:&nbsp; Adjusting options as given in this guide must only be done for testing purposes. These adjustments should not be done for production environments unless it's understood to not be impactful.
+> [!note]
+> Adjusting options as given in this guide must only be done for testing purposes. These adjustments should not be done for production environments unless it's understood to not be impactful.
 
 #### General
 
