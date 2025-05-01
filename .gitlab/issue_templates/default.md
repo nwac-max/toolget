@@ -1,4 +1,5 @@
-<!-- For new feature requests, please check if the feature follows our Technical Design guidelines - https://gitlab.com/gitlab-org/gitlab-environment-toolkit/-/blob/main/TECHNICAL_DESIGN.md#integrations-list. -->
+<!-- For new feature requests, please check if the feature follows our Technical Design guidelines - https://gitlab.com/gitlab-org/gitlab-environment-toolkit/-/blob/main/TECHNICAL_DESIGN.md#integrations-list.
+For new components, please raise issue using template https://gitlab.com/gitlab-org/gitlab-environment-toolkit/-/blob/main/readiness_checklist_component_addition.md. -->
 
 <!-- For bugs, please fill in details about your GET configuration:
 

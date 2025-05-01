@@ -227,16 +227,16 @@ As a general rule we only aim to add support for new GitLab components once the 
 
 Adding a component to GET is similar to adding one to the Reference Architectures and should happen once the feature is effectively development complete. The component requires a level of maturity as to answer the questions of how this is expected to run in production, which in turn drives the design in GET. We also require robust documentation on how to set up the component.
 
-Examples of maturity questions can be the following: 
+Examples of maturity questions can be the following:
 
-- Can the component work with both the Linux package (Omnibus) and Charts? 
-- What are the requirements to run in production with good performance? 
+- Can the component work with both the Linux package (Omnibus) and Charts?
+- What are the requirements to run in production with good performance?
 - How does the component work in HA?
 - How does the component work in Geo setup?
 - What is the process for upgrading the component? Does it support Zero Downtime upgrades?
 - What is the [operational readiness](https://gitlab.com/gitlab-org/gitlab/-/blob/master/.gitlab/issue_templates/Operational%20Readiness.md?ref_type=heads) status of the component?
 
-Each new component addition request will be reviewed using this guidance along with any additional context.
+Each new component addition request will be reviewed using this guidance along with any additional context. Check [Readiness checklist template for component addition](https://gitlab.com/gitlab-org/gitlab-environment-toolkit/-/blob/main/feature_addition_readiness_checklist.md) for the full list of requirements.
 
 ##### Beta or Experimental support
 
