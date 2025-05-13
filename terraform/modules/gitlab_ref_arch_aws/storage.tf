@@ -30,7 +30,7 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "gitlab_object_sto
 
   rule {
     apply_server_side_encryption_by_default {
-      sse_algorithm     = "aws:kms"
+      sse_algorithm     = var.object_storage_sse_algorithm
       kms_master_key_id = var.object_storage_kms_key_arn != null ? var.object_storage_kms_key_arn : var.default_kms_key_arn
     }
     bucket_key_enabled = true
