@@ -19,7 +19,8 @@ resource "aws_s3_bucket_versioning" "gitlab_object_storage_buckets" {
   bucket = each.value.id
 
   versioning_configuration {
-    status = var.object_storage_versioning ? "Enabled" : "Disabled"
+    status     = var.object_storage_versioning ? "Enabled" : "Disabled"
+    mfa_delete = var.object_storage_versioning && var.object_storage_mfa_delete ? "Enabled" : "Disabled"
   }
 }
 
