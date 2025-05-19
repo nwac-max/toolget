@@ -120,7 +120,7 @@ How this works differs depending on the environment setup used as detailed in th
 
 ### Omnibus
 
-As Prometheus is packaged within Omnibus [the standard approach detailed here](environment_advanced.md#omnibus) for the `monitor` node can be followed for any [valid config](https://docs.gitlab.com/ee/administration/monitoring/prometheus/).
+As Prometheus is packaged within Omnibus [the standard approach detailed here](environment_advanced.md#linux-package-omnibus) for the `monitor` node can be followed for any [valid config](https://docs.gitlab.com/ee/administration/monitoring/prometheus/).
 
 ### Cloud Native Hybrid (`kube-prometheus-stack`)
 
