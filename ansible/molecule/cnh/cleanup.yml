@@ -1,0 +1,6 @@
+---
+- name: HAProxy Verify
+  hosts: localhost
+  tasks:
+    - name: Create K3D Cluster
+      command: k3d cluster delete {{ molecule_cluster_name }}
