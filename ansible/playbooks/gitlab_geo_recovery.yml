@@ -1,6 +1,6 @@
 ---
 # Omnibus or Cloud Native Hybrid
-- hosts: all:!gitlab_*_node_pool:!ungrouped
+- hosts: all:!gitlab_*_node_pool:!ungrouped:!non_get_managed
   become: true
   roles:
     - common_vars
