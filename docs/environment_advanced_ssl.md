@@ -32,7 +32,7 @@ On this page we'll detail how you can configure each type of encryption with the
 > [!important]
 > Recommendations about what specific encryption strategy to use is not within the scope of this guide. You should review GitLab independently to determine the strategy as per your security requirements.
 
-[[_TOC_]]
+[TOC]
 
 ## External SSL
 

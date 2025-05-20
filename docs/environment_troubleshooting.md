@@ -20,7 +20,7 @@
 
 On this page you'll find troubleshooting guidance for various areas when using the GitLab Environment Toolkit.
 
-[[_TOC_]]
+[TOC]
 
 ## Troubleshooting
 

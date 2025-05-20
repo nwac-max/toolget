@@ -22,7 +22,7 @@ Preparation is required prior to building out an environment depending on where 
 
 This page starts off with general guidance around fundamentals but then will split off into the steps for each supported specific provider. As such, you should only follow the section for your provider after the general sections.
 
-[[_TOC_]]
+[TOC]
 
 ## Overview
 

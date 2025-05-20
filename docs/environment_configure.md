@@ -25,7 +25,7 @@ The Toolkit provides multiple curated [Ansible Playbooks and Roles](../ansible) 
 > [!important]
 > A good working knowledge of Ansible and GitLab administration before proceeding is recommended. This documentation assumes this throughout.
 
-[[_TOC_]]
+[TOC]
 
 ## Overview
 

@@ -22,7 +22,7 @@ When discussing upgrades there's not only the Environment to consider but also t
 
 On this page we'll detail how both work. **It's worth noting this guide is supplementary to the rest of the docs, and it will assume this throughout.**
 
-[[_TOC_]]
+[TOC]
 
 ## Toolkit Upgrades
 

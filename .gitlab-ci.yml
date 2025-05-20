@@ -132,11 +132,11 @@ check:markdown-external-link-check:
 check:markdown-internal-link-check:
   stage: test
   image:
-    name: lycheeverse/lychee:sha-a8c0f45-alpine
+    name: lycheeverse/lychee:latest-alpine
     entrypoint: [""]
   needs: []
   script:
-    - find . -type f -name "*.md" | xargs lychee --offline --no-progress --include-fragments
+    - find . -type f -name "*.md" | xargs lychee --offline --no-progress --quiet --include-fragments
   rules:
     - !reference [.on_merge_request_and_merged_events_except_schedule_and_tag, rules]
   retry: 2

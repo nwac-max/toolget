@@ -32,7 +32,7 @@ The Toolkit will configure these in each case, including scrape config, dashboar
 
 On this page we'll detail how to deploy the monitoring setup for each environment type with the Toolkit. Head to the relevant section below depending on the type of environment you have. **It's also worth noting this guide assumes a working knowledge of Prometheus and Consul as well as being supplementary to the rest of the docs.**
 
-[[_TOC_]]
+[TOC]
 
 ## Omnibus
 
