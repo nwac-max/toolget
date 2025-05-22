@@ -23,9 +23,11 @@
     - echo "Running molecule test --scenario-name $MOLECULE_SCENARIO"
     - molecule test --scenario-name $MOLECULE_SCENARIO
 
-.molecule-skip-check:
+.molecule-skip-jobs:
   rules:
-    - if: $SKIP_MOLECULE_JOBS =~ /(^|,)$CI_JOB_NAME(,|$)/
+    - if: $SKIP_MOLECULE_JOB == $CI_JOB_NAME
+      when: never
+    - if: $SKIP_ALL_MOLECULE_JOBS == "true"
       when: never
 
 .on_web_pipelines:
@@ -38,7 +40,7 @@
   extends: .molecule
   allow_failure: true
   rules:
-    - !reference [.molecule-skip-check, rules]
+    - !reference [.molecule-skip-jobs, rules]
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
       changes:
         - ansible/roles/common/**/*
@@ -54,7 +56,7 @@ ubuntu2404:single-node-with-haproxy:
   variables:
     MOLECULE_SCENARIO: single-node-with-haproxy
   rules:
-    - !reference [.molecule-skip-check, rules]
+    - !reference [.molecule-skip-jobs, rules]
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
       changes:
         - ansible/playbooks/common.yml
@@ -70,7 +72,7 @@ ubuntu2404:single-node:
   variables:
     MOLECULE_SCENARIO: single-node
   rules:
-    - !reference [.molecule-skip-check, rules]
+    - !reference [.molecule-skip-jobs, rules]
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
       changes:
         - ansible/playbooks/common.yml
@@ -86,7 +88,7 @@ ubuntu2404:single-node-geo:
   variables:
     MOLECULE_SCENARIO: single-node-geo
   rules:
-    - !reference [.molecule-skip-check, rules]
+    - !reference [.molecule-skip-jobs, rules]
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
       changes:
         - ansible/playbooks/common.yml
