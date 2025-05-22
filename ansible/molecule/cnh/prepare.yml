@@ -4,3 +4,24 @@
   tasks:
     - name: Create K3D Cluster
       command: k3d cluster create {{ molecule_cluster_name }}
+      when: molecule_cluster_type == "k3d"
+
+    - name: Create Minikube Cluster
+      command: minikube start --nodes 3 -p {{ molecule_cluster_name }}
+      when: molecule_cluster_type == "minikube"
+
+    - name: Create default namespace
+      kubernetes.core.k8s:
+        name: default
+        api_version: v1
+        kind: Namespace
+        state: present
+
+    - name: Label webservice node
+      command: kubectl label nodes {{ molecule_cluster_name }} workload=webservice
+
+    - name: Label sidekiq node
+      command: kubectl label nodes {{ molecule_cluster_name }}-m02 workload=sidekiq
+
+    - name: Label support node
+      command: kubectl label nodes {{ molecule_cluster_name }}-m03 workload=support

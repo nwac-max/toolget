@@ -1,20 +1,23 @@
 all:
   vars:
     external_url: "http://docker"
+    external_ip: 127.0.0.1
     cloud_provider: none
 
     kubeconfig_setup: true
     cloud_native_hybrid_environment: true
     gitlab_charts_webservice_min_replicas_scaler: 1.0
     gitlab_charts_sidekiq_min_replicas_scaler: 1.0
+    gitlab_charts_show_values: true
 
+    molecule_cluster_type: minikube
     molecule_cluster_name: molecule-cnh
-    gitlab_charts_custom_context: "k3d-{{ molecule_cluster_name }}"
+    gitlab_charts_custom_context: "{{'k3d-' + molecule_cluster_name if molecule_cluster_type == 'k3d' else molecule_cluster_name}}"
 
     gitlab_license_text: "{{ lookup('env', 'EE_LICENSE') }}"
 
-    common_custom_tasks_file: "{{ lookup('env', 'PWD') }}/molecule/gitlab_tasks/common.yml"
-    gitlab_rails_custom_config_file: "{{ lookup('env', 'PWD') }}/molecule/gitlab_configs/gitlab_rails.rb.j2"
+    custom_config_folder: "{{ lookup('env', 'PWD') }}/molecule/gitlab_configs"
+    custom_tasks_folder: "{{ lookup('env', 'PWD') }}/molecule/gitlab_tasks"
 
     gitlab_root_password: "{{ lookup('env','MOLECULE_GITLAB_ROOT_PASSWORD') }}"
     gitaly_token: "{{ lookup('env','MOLECULE_GITALY_TOKEN') }}"

@@ -2,5 +2,10 @@
 - name: HAProxy Verify
   hosts: localhost
   tasks:
-    - name: Create K3D Cluster
+    - name: Delete K3D Cluster
       command: k3d cluster delete {{ molecule_cluster_name }}
+      when: molecule_cluster_type == "k3d"
+
+    - name: Delete Minikube Cluster
+      command: minikube delete -p {{ molecule_cluster_name }}
+      when: molecule_cluster_type == "minikube"
