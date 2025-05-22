@@ -302,6 +302,14 @@ If you're unable to upgrade or for some reason the certs still have not renewed,
 /opt/acme.sh/acme.sh --renew --domain <external_host>
 ```
 
+### OS Deprecation Failures
+
+The following errors presented on systems where upstream deprecations has occurred:
+
+- Python error `module 'tarfile' has no attribute 'data_filter'` - This occurred on RHEL 8 systems due to a specific security update relating to the `python-libs` package that needed to be updated.
+- Ansible error `SyntaxError: future feature annotations is not defined` - This occurred on RHEL 8 systems when using Ansible versions `10.0` (Ansible Core `2.17`) or higher due to this [Ansible version removing support for this OS target's Python version](https://github.com/ansible-collections/news-for-maintainers/issues/54).
+- Ansible errors related to package manager such as `Module not found: rpm` - This occurred on Amazon Linux 2 systems when using Ansible versions `10.0` (Ansible Core `2.17`) or higher due to this [Ansible version removing support for the `yum` package manager](https://github.com/ansible/ansible/issues/83428#issuecomment-2161516707).
+
 ## Cloud Native Hybrid
 
 In this section are troubleshooting steps for some common Cloud Native Hybrid environment issues.
