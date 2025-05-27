@@ -941,14 +941,14 @@ all:
 
 </details>
 
-For any hosts you explicitly wish for the Toolkit to ignore you can place them in the `non_get_managed` group, which the Toolkit will then proceed to ignore:
+For any hosts you explicitly wish for the Toolkit to ignore you can place them in the `get_ignored` group, which the Toolkit will then proceed to ignore:
 
-<details><summary>Inventory with explicitly ignored <code>non_get_managed</code> group</summary>
+<details><summary>Inventory with explicitly ignored <code>get_ignored</code> group</summary>
 
 ```yml
 all:
   children:
-    non_get_managed:
+    get_ignored:
       hosts:
         host-1:
           ansible_host: <HOST-1-ADDRESS>
