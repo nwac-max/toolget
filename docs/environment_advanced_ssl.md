@@ -58,7 +58,7 @@ The first step is to prepare the certificates themselves for the Toolkit to use.
 - SAN entries should cover any additional hostnames that are expected to be used with the environment. This includes additional features such as the [Container Registry](environment_advanced.md#container-registry-gcp-aws) (`registry.<external_host>`).
 - Certificate file contains the [full chain](https://www.digicert.com/kb/ssl-support/pem-ssl-creation.htm).
 
-The certificates can be provided to the Toolkit via two methods:
+The certificates can be provided to the Toolkit with two methods:
 
 - Direct contents - Passing the certificate and key contents directly
 - Files - In the Toolkit default location or a custom one. For this method be aware of the following:
@@ -67,14 +67,14 @@ The certificates can be provided to the Toolkit via two methods:
 
 #### Configure Variables for user provided certificates
 
-After the SSL certificate and key are ready you then need to configure the Toolkit to use them. This is done as normal in Ansible via the Inventory Variables.
+After the SSL certificate and key are ready you then need to configure the Toolkit to use them. This is done as normal in Ansible using the Inventory Variables.
 
 There are two main variables to set in the Inventory Variables [`vars.yml`](environment_configure.md#environment-config-varsyml) file that configures the Toolkit to use External SSL termination with user provided certificates:
 
 - `external_url` - Set [previously](environment_configure.md) this is the main URL the environment is expected to be reached on. For External SSL termination this should be changed to a URL that starts with `https://`.
 - `external_ssl_source` - Sets what source is being used for the External SSL certificates. In this setup it should be set to `user`.
 
-With the above configured the Toolkit will expect the certificate and key to be in the default location as detailed in the previous section. However you can further configure the Toolkit as follows to get the certificate and key via different sources as follows:
+With the above configured the Toolkit will expect the certificate and key to be in the default location as detailed in the previous section. However you can further configure the Toolkit as follows to get the certificate and key using different sources as follows:
 
 **Direct Contents**
 
@@ -97,7 +97,7 @@ all:
 
 **Custom Files Location**
 
-You can pass in the certificate and key files from a custom location if it's available to the Ansible host via the following:
+You can pass in the certificate and key files from a custom location if it's available to the Ansible host with the following:
 
 - `external_ssl_files_host_certificate_file` - Set to the full file path of the certificate on the host machine running Ansible. Note that with this setting you can also pass in a path to a `.crt` file if desired as the contents are the same as a `.pem` file.
 - `external_ssl_files_host_key_file` - Set to the full file path of the key on the host machine running Ansible.
