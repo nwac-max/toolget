@@ -47,7 +47,7 @@ Target machine(s):
   - OS support is dependent on [Linux Package (Omnibus) availability](https://docs.gitlab.com/administration/package_information/supported_os/).
   - The Toolkit supports clean OS installations.
   - Admin access to the OS is also required by GET to install various dependencies.
-  - ARM based hardware is supported for Linux package (Omnibus) environments.
+  - ARM based hardware is supported for Linux package (Omnibus) environments where packages are available.
 - Kubernetes (Cloud Native): [Supported versions as denoted by Kubernetes](https://endoflife.date/kubernetes) or the hosting service.
 
 ## Documentation
