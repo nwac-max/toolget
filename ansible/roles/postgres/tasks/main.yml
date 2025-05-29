@@ -70,11 +70,30 @@
     - secrets
     - gitlab-secrets
 
-- name: Restart PostgreSQL
+- name: Restart PostgreSQL (Single Node)
   command: gitlab-ctl restart
   register: result
   retries: 2
   until: result is success
+  when: groups['postgres'] | length == 1
+  tags:
+    - reconfigure
+    - restart
+
+- name: Restart PostgreSQL (Multi Node) # Ensures failover occurs
+  block:
+    - name: Restart Patroni
+      command: gitlab-ctl restart patroni node-exporter logrotate postgres-exporter pgbouncer pgbouncer-exporter
+      register: result
+      retries: 2
+      until: result is success
+
+    - name: Restart Consul
+      command: gitlab-ctl restart consul
+      register: result
+      retries: 2
+      until: result is success
+  when: groups['postgres'] | length > 1
   tags:
     - reconfigure
     - restart
