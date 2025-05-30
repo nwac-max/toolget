@@ -22,7 +22,7 @@ When discussing upgrades there's not only the Environment to consider but also t
 
 On this page we'll detail how both work. **It's worth noting this guide is supplementary to the rest of the docs, and it will assume this throughout.**
 
-[[_TOC_]]
+[TOC]
 
 ## Toolkit Upgrades
 
@@ -41,6 +41,15 @@ The following upgrade paths are supported for the Toolkit.
 - Upgrades within a major version will generally be supported unless specified otherwise in the [Toolkit's release notes](https://gitlab.com/gitlab-org/gitlab-environment-toolkit/-/releases), for example `2.5.0` to `2.8.6`.
 - Upgrades to a new major version **require an upgrade stop of the latest release of the previous major version**. For example to upgrade to GitLab Environment Toolkit `3.0.x` requires an upgrade first to the last `2.x` version (`2.8.6`).
   - Upgrades to the latest patch release of a new major version are also supported, for example `2.8.6` to `3.0.2`.
+
+The Toolkit follows GitLab's [Version Support Policy](https://about.gitlab.com/support/statement-of-support/#version-support), which supports the current major version and previous two major versions.
+The following table shows the maximum GitLab versions supported by GET version:
+
+| GET Version | Max GitLab Version |
+|-------------|-------------------|
+| 2.8.x - 3.2.x | 16.11 |
+| 3.3.x - 3.5.x | 17.11 |
+| 3.6.x and up | Current |
 
 ### Review Toolkit release notes
 
@@ -94,7 +103,7 @@ However, the [standard GitLab Upgrade rules still apply](https://docs.gitlab.com
 
 Upgrades to Postgres version differ depending on the source as follows:
 
-- Cloud Providers ([RDS](environment_advanced_services.md#aws-rds-version), [Cloud SQL](environment_advanced_services.md#gcp-cloud-sql)) - Version handling and upgrades can differ notably depending on the provider. The Toolkit exposes the relevant variable to change what version should be used by the provider, but it's recommended to refer to the provider's documentation for what values are available and how upgrades are processed.
+- Cloud Providers ([RDS](environment_advanced_services.md#aws-rds---version), [Cloud SQL](environment_advanced_services.md#gcp-cloud-sql)) - Version handling and upgrades can differ notably depending on the provider. The Toolkit exposes the relevant variable to change what version should be used by the provider, but it's recommended to refer to the provider's documentation for what values are available and how upgrades are processed.
 - Linux package (Omnibus) - Upgrades to the database can be done by following the [documentation](https://docs.gitlab.com/omnibus/settings/database.html#upgrade-packaged-postgresql-server).
 
 ### Upgrades with Downtime
