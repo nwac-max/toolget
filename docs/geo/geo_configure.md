@@ -107,6 +107,6 @@ To perform upgrades of each environment of a Geo setup you would follow the same
 1. Add or update `gitlab_version` in your [`vars.yml`](../environment_configure.md#environment-config-varsyml) to the GitLab version you are updating to. The Toolkit will target the latest version otherwise.
 1. `cd` to the `ansible/` directory if not already there.
 1. Run the Ansible `all.yml` playbook against the primary site.
-1. Run the Ansible `all.yml` playbook against the secondary site.
+1. Run the Ansible `all.yml` playbook against all secondary sites.
 1. Add or update `geo_secondary_remove_patroni_cluster` in you your [`vars.yml`](../environment_configure.md#environment-config-varsyml) to `false`. This will prevent the secondary site from restarting replication.
 1. Run the `gitlab-geo.yml` playbook.
