@@ -1,7 +1,7 @@
 all:
   vars:
-    external_url: "http://docker"
-    external_ip: 127.0.0.1
+    external_url: "http://docker.local"
+    external_ip: "127.0.0.1"
     cloud_provider: none
 
     kubeconfig_setup: true

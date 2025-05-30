@@ -2,12 +2,34 @@
 - name: HAProxy Verify
   hosts: localhost
   tasks:
-    - name: Create K3D Cluster
-      command: k3d cluster create {{ molecule_cluster_name }}
+    - name: K3D Cluster
+      block:
+        - name: Create K3D Cluster
+          command: k3d cluster create --servers 3 {{ molecule_cluster_name }} --network molecule_network
+
+        - name: Label webservice node
+          command: kubectl label nodes k3d-{{ molecule_cluster_name }}-server-0 workload=webservice
+
+        - name: Label sidekiq node
+          command: kubectl label nodes k3d-{{ molecule_cluster_name }}-server-1 workload=sidekiq
+
+        - name: Label support node
+          command: kubectl label nodes k3d-{{ molecule_cluster_name }}-server-2 workload=support
       when: molecule_cluster_type == "k3d"
 
-    - name: Create Minikube Cluster
-      command: minikube start --nodes 3 -p {{ molecule_cluster_name }}
+    - name: Minikube Cluster
+      block:
+        - name: Create Minikube Cluster
+          command: minikube start --nodes 3 -p {{ molecule_cluster_name }} --network molecule_network --cpus no-limit --memory no-limit --service-cluster-ip-range 192.168.49.0/24
+
+        - name: Label webservice node
+          command: kubectl label nodes {{ molecule_cluster_name }} workload=webservice
+
+        - name: Label sidekiq node
+          command: kubectl label nodes {{ molecule_cluster_name }}-m02 workload=sidekiq
+
+        - name: Label support node
+          command: kubectl label nodes {{ molecule_cluster_name }}-m03 workload=support
       when: molecule_cluster_type == "minikube"
 
     - name: Create default namespace
@@ -16,12 +38,3 @@
         api_version: v1
         kind: Namespace
         state: present
-
-    - name: Label webservice node
-      command: kubectl label nodes {{ molecule_cluster_name }} workload=webservice
-
-    - name: Label sidekiq node
-      command: kubectl label nodes {{ molecule_cluster_name }}-m02 workload=sidekiq
-
-    - name: Label support node
-      command: kubectl label nodes {{ molecule_cluster_name }}-m03 workload=support
