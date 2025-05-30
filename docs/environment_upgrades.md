@@ -110,7 +110,7 @@ Upgrades to Postgres version differ depending on the source as follows:
 
 For Upgrades with Downtime, the process is straightforward and follows the same steps as the initial environment setup. The Toolkit will perform upgrades much in the same way as the first build - any _provisioning_ changes are handled by Terraform and _configuration_ changes handled by Ansible.
 
-Typically, this should be seamless and running the same commands just as you did in the main runs is sufficient to perform GitLab upgrades. If you're upgrading a Geo environment you can follow the guidance in the [Geo Upgrades](./geo/geo_configure.md#upgrades) section.
+Typically, this should be seamless and running the same commands just as you did in the main runs is sufficient to perform GitLab upgrades. If you're upgrading a Geo environment, follow the guidance in the [Geo Upgrades](./geo/geo_configure.md#upgrades) section.
 
 To perform an upgrade with downtime:
 
