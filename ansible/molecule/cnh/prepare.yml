@@ -2,21 +2,6 @@
 - name: HAProxy Verify
   hosts: localhost
   tasks:
-    - name: K3D Cluster
-      block:
-        - name: Create K3D Cluster
-          command: k3d cluster create --servers 3 {{ molecule_cluster_name }} --network molecule_network
-
-        - name: Label webservice node
-          command: kubectl label nodes k3d-{{ molecule_cluster_name }}-server-0 workload=webservice
-
-        - name: Label sidekiq node
-          command: kubectl label nodes k3d-{{ molecule_cluster_name }}-server-1 workload=sidekiq
-
-        - name: Label support node
-          command: kubectl label nodes k3d-{{ molecule_cluster_name }}-server-2 workload=support
-      when: molecule_cluster_type == "k3d"
-
     - name: Minikube Cluster
       block:
         - name: Create Minikube Cluster
@@ -30,6 +15,9 @@
 
         - name: Label support node
           command: kubectl label nodes {{ molecule_cluster_name }}-m03 workload=support
+
+        - name: Enable Minikube ingress addon
+          command: minikube addons enable ingress -p {{ molecule_cluster_name }}
       when: molecule_cluster_type == "minikube"
 
     - name: Create default namespace
