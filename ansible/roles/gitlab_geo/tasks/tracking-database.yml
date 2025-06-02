@@ -8,11 +8,14 @@
 
     - name: Tracking Database - Run gitlab-ctl reconfigure
       command: gitlab-ctl reconfigure
+      retries: 3
+      delay: 5
 
     - name: Tracking Database - Run gitlab-ctl restart for updates to take effect
       command: gitlab-ctl restart
       register: result
       retries: 3
+      delay: 5
       until: result is success
   when:
     - ('postgres_primary' in group_names) or

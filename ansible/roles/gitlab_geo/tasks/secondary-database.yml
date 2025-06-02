@@ -35,9 +35,13 @@
 
 - name: Secondary Database - Run gitlab-ctl reconfigure
   command: gitlab-ctl reconfigure
+  retries: 3
+  delay: 5
 
 - name: Secondary Database - Restart {{ 'patroni' if geo_secondary_postgres_is_ha else 'postgresql' }}
   command: "gitlab-ctl restart {{ 'patroni' if geo_secondary_postgres_is_ha else 'postgresql' }}"
+  retries: 3
+  delay: 5
 
 # Required when non-HA database without Patroni is being used on secondary environment
 - name: Secondary Database - Replicate geo database

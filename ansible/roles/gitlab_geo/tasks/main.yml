@@ -119,6 +119,8 @@
 
 - name: Restart GitLab rails on secondary site
   command: gitlab-ctl restart
+  retries: 3
+  delay: 5
   tags:
     - secondary
     - workhorse
@@ -128,6 +130,8 @@
 
 - name: Restart backend app servers on primary site
   command: gitlab-ctl restart
+  retries: 3
+  delay: 5
   tags:
     - primary-backend-app-servers
     - primary

@@ -16,11 +16,14 @@
 
     - name: Primary Database - Run gitlab-ctl reconfigure
       command: gitlab-ctl reconfigure
+      retries: 3
+      delay: 5
 
     - name: Primary Database - Restart Postgres
       command: gitlab-ctl restart
       register: result
       retries: 3
+      delay: 5
       until: result is success
 
     - name: Primary Database - Enable auto_migrate
@@ -35,14 +38,15 @@
 - name: Primary Database - Run gitlab-ctl reconfigure
   command: gitlab-ctl reconfigure
   register: result
-  retries: 2
-  delay: 10
+  retries: 3
+  delay: 5
   until: result is success
 
 - name: Primary Database - Restart Postgres
   command: gitlab-ctl restart
   register: result
   retries: 3
+  delay: 5
   until: result is success
 
 - name: Primary Database - Fetch psql certificate

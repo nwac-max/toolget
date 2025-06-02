@@ -6,6 +6,8 @@
 
 - name: Secondary Frontend App Servers - Run gitlab-ctl reconfigure
   command: gitlab-ctl reconfigure
+  retries: 3
+  delay: 5
 
 - name: Secondary Frontend App Servers - Run gitlab-ctl restart
   command: gitlab-ctl restart
