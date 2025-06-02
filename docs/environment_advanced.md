@@ -384,8 +384,8 @@ advanced_search_custom_config:
  elasticsearch_max_bulk_concurrency: 10
 ```
 
-> [!important]
-Custom configuration is only applied during the initial Advanced Search setup or when `advanced_search_retry_setup` is `true`. This prevents overriding settings that have subsequently been manually configured through the GitLab UI.
+> [!warning]
+Custom configuration is only applied during the initial Advanced Search setup or when `advanced_search_retry_setup` is `true`. This prevents overriding settings that have subsequently been manually configured through the GitLab UI, but also means your custom configuration may not be applied if you add it after initial setup without enabling `advanced_search_retry_setup`.
 
 #### Advanced Search Retry Setup
 
