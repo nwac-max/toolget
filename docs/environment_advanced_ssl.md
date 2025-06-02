@@ -61,9 +61,9 @@ The first step is to prepare the certificates themselves for the Toolkit to use.
 The certificates can be provided to the Toolkit with two methods:
 
 - Direct contents - Passing the certificate and key contents directly
-- Files - In the Toolkit default location or a custom one. For this method be aware of the following:
-  - Certificate and key files are named in the formats `<hostname>.pem` and `<hostname>.key` respectively
-  - Certificate and key files are located in the `ansible/environments/<env_name>/files/certificates` folder if the default location is desired.
+- Files - In the Toolkit default location or a custom one.
+
+Refer to the below sections on how to configure each.
 
 #### Configure Variables for user provided certificates
 
