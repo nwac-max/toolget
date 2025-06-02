@@ -1,14 +1,15 @@
 all:
   vars:
-    external_url: "http://docker.local"
-    external_ip: "127.0.0.1"
+    external_url: "http://docker"
+    external_ip: 127.0.0.1
     cloud_provider: none
 
     kubeconfig_setup: true
     cloud_native_hybrid_environment: true
-    gitlab_charts_webservice_min_replicas_scaler: 1.0
-    gitlab_charts_sidekiq_min_replicas_scaler: 1.0
     gitlab_charts_show_values: true
+
+    gitlab_charts_webservice_max_replicas: 1
+    gitlab_charts_sidekiq_max_replicas: 1
 
     molecule_cluster_type: minikube
     molecule_cluster_name: molecule-cnh
