@@ -80,7 +80,14 @@
   tags: reconfigure
 
 - name: Restart Non Gitaly components
-  command: "gitlab-ctl restart node-exporter logrotate {{ 'consul' if 'consul' in groups else '' }}"
+  command: "gitlab-ctl restart {{ item.name }}"
+  loop:
+    - { name: "node-exporter" }
+    - { name: "logrotate" }
+    - { name: "consul", condition: "{{ 'consul' in groups }}"}
+  loop_control:
+    label: "{{ item.name }}"
+  when: (item.condition is not defined or item.condition)
   tags:
     - reconfigure
     - restart

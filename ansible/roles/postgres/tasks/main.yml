@@ -82,8 +82,17 @@
 
 - name: Restart PostgreSQL (Multi Node) # Ensures failover occurs
   block:
-    - name: Restart Patroni
-      command: gitlab-ctl restart patroni node-exporter logrotate postgres-exporter pgbouncer pgbouncer-exporter
+    - name: Restart PostgreSQL
+      command: "gitlab-ctl restart {{ item }}"
+      loop:
+        - patroni
+        - node-exporter
+        - logrotate
+        - postgres-exporter
+        - pgbouncer
+        - pgbouncer-exporter
+      loop_control:
+        label: "{{ item }}"
       register: result
       retries: 2
       until: result is success
