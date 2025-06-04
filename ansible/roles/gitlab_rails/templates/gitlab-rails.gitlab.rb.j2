@@ -165,26 +165,23 @@ gitlab_rails['shared_path'] = '{{ gitlab_nfs_path }}/shared'
 gitlab_ci['builds_directory'] = '{{ gitlab_nfs_path }}/builds'
 {% endif %}
 
+# Pages
 {% if pages_enable %}
-pages_external_url '{{ pages_external_url }}'
+gitlab_pages['enable'] = true
+pages_external_url "{{ pages_external_url }}"
 
-pages_nginx['enable'] = {{ pages_nginx_enable | default(true) | lower }}
-pages_nginx['listen_port'] = {{ pages_nginx_listen_port | default(80) }}
-pages_nginx['listen_https'] = {{ pages_nginx_listen_https | default(false) | lower }}
-pages_nginx['redirect_http_to_https'] = {{ pages_nginx_redirect_http_to_https | default(true) | lower }}
+# Pages NGINX SSL Config
+{% if gitlab_rails_nginx_external_ssl_user %}
+## External NGINX SSL - Single Node (User Provided)
+pages_nginx['ssl_certificate'] = "/etc/gitlab/ssl/{{ pages_host }}.crt"
+pages_nginx['ssl_certificate_key'] = "/etc/gitlab/ssl/{{ pages_host }}.key"
 
+{% else %}
+## External Load Balancer SSL Termination
+pages_nginx['listen_port'] = 80
+pages_nginx['listen_https'] = false
+{% endif %}
 
-pages:
-  enabled: true
-  host: "{{ pages_host }}"
-  {% if pages_ssl_enable %}
-  https: true
-  {% else %}
-  https: false
-  {% endif %}
-  objectStore:
-    enabled: true
-    bucket: "{{ gitlab_object_storage_bucket_names['pages'] }}"
 {% endif %}
 
 {% if 'consul' in groups %}
