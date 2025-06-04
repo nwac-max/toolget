@@ -57,12 +57,6 @@ ubuntu2404:single-node:
   rules:
     - !reference [.molecule-skip-jobs, rules]
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-      changes:
-        - ansible/playbooks/common.yml
-        - ansible/playbooks/gitlab_rails.yml
-        - ansible/roles/common/**/*
-        - ansible/roles/gitlab_rails/**/*
-    - !reference [.on_web_pipelines, rules]
 # ubuntu2404:multi-node:
 #   extends: .molecule
 #   tags:
