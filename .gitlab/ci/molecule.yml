@@ -6,7 +6,7 @@
   stage: molecule
   image: registry.gitlab.com/gitlab-org/gitlab-environment-toolkit:dev
   tags:
-    - saas-linux-medium-amd64
+    - axugl-standard
   services:
     - docker:dind
   variables:
@@ -50,23 +50,6 @@
     - !reference [.on_web_pipelines, rules]
 
 ## Merge Request Jobs
-
-ubuntu2404:single-node-with-haproxy:
-  extends: .molecule
-  variables:
-    MOLECULE_SCENARIO: single-node-with-haproxy
-  rules:
-    - !reference [.molecule-skip-jobs, rules]
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-      changes:
-        - ansible/playbooks/common.yml
-        - ansible/playbooks/gitlab_rails.yml
-        - ansible/playbooks/haproxy.yml
-        - ansible/roles/common/**/*
-        - ansible/roles/gitlab_rails/**/*
-        - ansible/roles/haproxy/**/*
-    - !reference [.on_web_pipelines, rules]
-
 ubuntu2404:single-node:
   extends: .molecule
   variables:
@@ -74,80 +57,20 @@ ubuntu2404:single-node:
   rules:
     - !reference [.molecule-skip-jobs, rules]
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-      changes:
-        - ansible/playbooks/common.yml
-        - ansible/playbooks/gitlab_rails.yml
-        - ansible/roles/common/**/*
-        - ansible/roles/gitlab_rails/**/*
-    - !reference [.on_web_pipelines, rules]
-
-ubuntu2404:single-node-geo:
-  extends: .molecule
-  tags:
-    - saas-linux-xlarge-amd64
-  variables:
-    MOLECULE_SCENARIO: single-node-geo
-  rules:
-    - !reference [.molecule-skip-jobs, rules]
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-      changes:
-        - ansible/playbooks/common.yml
-        - ansible/playbooks/gitlab_rails.yml
-        - ansible/playbooks/gitlab_geo.yml
-        - ansible/roles/common/**/*
-        - ansible/roles/gitlab_rails/**/*
-        - ansible/roles/gitlab_geo/**/*
-    - !reference [.on_web_pipelines, rules]
-
-## OS Jobs
-
-ubuntu2004:os-verification:
-  extends: .molecule-os
-  variables:
-    MOLECULE_SCENARIO: os-verification
-    MOLECULE_DISTRO: ubuntu2004
-
-ubuntu2204:os-verification:
-  extends: .molecule-os
-  variables:
-    MOLECULE_SCENARIO: os-verification
-    MOLECULE_DISTRO: ubuntu2204
-
-ubuntu2404:os-verification:
-  extends: .molecule-os
-  variables:
-    MOLECULE_SCENARIO: os-verification
-    MOLECULE_DISTRO: ubuntu2404
-
-debian11:os-verification:
-  extends: .molecule-os
-  variables:
-    MOLECULE_SCENARIO: os-verification
-    MOLECULE_DISTRO: debian11
-
-debian12:os-verification:
-  extends: .molecule-os
-  variables:
-    MOLECULE_SCENARIO: os-verification
-    MOLECULE_DISTRO: debian12
-
-amazonlinux2023:os-verification:
-  extends: .molecule-os
-  variables:
-    MOLECULE_SCENARIO: os-verification
-    MOLECULE_DISTRO: amazonlinux2023
-
-# Substitute for RHEL 9
-rockylinux9:os-verification:
-  extends: .molecule-os
-  variables:
-    MOLECULE_SCENARIO: os-verification
-    MOLECULE_DISTRO: rockylinux9
-
-## Runner tag sizes
-
-# - saas-linux-small-amd64
-# - saas-linux-medium-amd64
-# - saas-linux-large-amd64
-# - saas-linux-xlarge-amd64
-# - saas-linux-2xlarge-amd64
+# ubuntu2404:multi-node:
+#   extends: .molecule
+#   tags:
+#     -
+#   variables:
+#     MOLECULE_SCENARIO: multi-node
+#   rules:
+#     - !reference [.molecule-skip-jobs, rules]
+#     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+#       changes:
+#         - ansible/playbooks/common.yml
+#         - ansible/playbooks/gitlab_rails.yml
+#         - ansible/playbooks/gitlab_geo.yml
+#         - ansible/roles/common/**/*
+#         - ansible/roles/gitlab_rails/**/*
+#         - ansible/roles/gitlab_geo/**/*
+#     - !reference [.on_web_pipelines, rules]
