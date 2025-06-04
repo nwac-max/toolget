@@ -165,6 +165,28 @@ gitlab_rails['shared_path'] = '{{ gitlab_nfs_path }}/shared'
 gitlab_ci['builds_directory'] = '{{ gitlab_nfs_path }}/builds'
 {% endif %}
 
+{% if pages_enable %}
+pages_external_url '{{ pages_external_url }}'
+
+pages_nginx['enable'] = {{ pages_nginx_enable | default(true) | lower }}
+pages_nginx['listen_port'] = {{ pages_nginx_listen_port | default(80) }}
+pages_nginx['listen_https'] = {{ pages_nginx_listen_https | default(false) | lower }}
+pages_nginx['redirect_http_to_https'] = {{ pages_nginx_redirect_http_to_https | default(true) | lower }}
+
+
+pages:
+  enabled: true
+  host: "{{ pages_host }}"
+  {% if pages_ssl_enable %}
+  https: true
+  {% else %}
+  https: false
+  {% endif %}
+  objectStore:
+    enabled: true
+    bucket: "{{ gitlab_object_storage_bucket_names['pages'] }}"
+{% endif %}
+
 {% if 'consul' in groups %}
 # Consul Agent (Monitoring Auto Discovery)
 consul['enable'] = true
