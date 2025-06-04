@@ -3,3 +3,24 @@ global:
     enabled: false
   minio:
     enabled: true
+  ingress:
+    configureCertmanager: false
+    class: "nginx"
+  shell:
+    port: 32022
+installCertmanager: false
+nginx-ingress:
+  enabled: false
+gitlab:
+  gitlab-shell:
+    service:
+      type: NodePort
+      nodePort: 32022
+prometheus:
+  install: false
+gitlab-runner:
+  install: false
+registry:
+  hpa:
+    minReplicas: 1
+    maxReplicas: 1
