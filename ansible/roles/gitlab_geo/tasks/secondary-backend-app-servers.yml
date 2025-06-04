@@ -2,13 +2,14 @@
   template:
     src: templates/secondary-app-servers.rb.j2
     dest: /etc/gitlab/gitlab.geo.secondary-app-servers.rb
+    mode: '0600'
 
 - name: Secondary Backend App Servers - Run gitlab-ctl reconfigure
   command: gitlab-ctl reconfigure
   register: result
-  retries: 2
-  delay: 5
+  retries: 3
   until: result is success
 
 - name: Secondary Backend App Servers - Run gitlab-ctl restart
   command: gitlab-ctl restart
+  retries: 3

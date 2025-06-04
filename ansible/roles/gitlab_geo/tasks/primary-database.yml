@@ -2,6 +2,7 @@
   template:
     src: templates/primary-database.rb.j2
     dest: /etc/gitlab/gitlab.geo.primary-database.rb
+    mode: '0600'
 
 - name: Disable auto_migrate and re-enable for single node
   block:
@@ -15,6 +16,7 @@
 
     - name: Primary Database - Run gitlab-ctl reconfigure
       command: gitlab-ctl reconfigure
+      retries: 3
 
     - name: Primary Database - Restart Postgres
       command: gitlab-ctl restart
@@ -34,8 +36,7 @@
 - name: Primary Database - Run gitlab-ctl reconfigure
   command: gitlab-ctl reconfigure
   register: result
-  retries: 2
-  delay: 10
+  retries: 3
   until: result is success
 
 - name: Primary Database - Restart Postgres

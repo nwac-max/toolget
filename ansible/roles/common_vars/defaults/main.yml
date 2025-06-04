@@ -49,8 +49,12 @@ external_ssl_letsencrypt_issuer_email: ""
 
 ### User Provided Certificates
 external_ssl_files_host_path: "{{ inventory_path }}/../files/certificates"
+
 external_ssl_files_host_certificate_file: "{{ external_ssl_files_host_path }}/{{ external_host }}.pem"
+external_ssl_files_host_certificate: "{{ lookup('file', external_ssl_files_host_certificate_file) if external_url_ssl and external_ssl_source == 'user' else '' }}"
+
 external_ssl_files_host_key_file: "{{ external_ssl_files_host_path }}/{{ external_host }}.key"
+external_ssl_files_host_key: "{{ lookup('file', external_ssl_files_host_key_file) if external_url_ssl and external_ssl_source == 'user' else '' }}"
 
 ## Load Balancers
 
@@ -109,6 +113,10 @@ gitlab_object_storage_bucket_names:
   pages: "{{ gitlab_object_storage_prefix }}-pages"
 
 gitlab_object_storage_registry_chunksize_mb: "{{ '10' if cloud_provider == 'aws' else '5' }}"
+
+# AWS S3 storage driver to use for GitLab container registry https://gitlab.com/gitlab-org/gitlab/-/issues/523095
+# https://docs.gitlab.com/update/deprecations/#s3-storage-driver-aws-sdk-v1-for-the-container-registry
+container_registry_aws_storage_driver: 's3'
 
 # Container Registry Settings
 container_registry_enable: "{{ (cloud_provider == 'aws' or cloud_provider == 'gcp') and external_url_ssl and external_ssl_source != '' and 'registry' in gitlab_object_storage_list }}"

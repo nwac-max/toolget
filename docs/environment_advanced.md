@@ -22,7 +22,7 @@ The Toolkit by default will deploy the latest version of the selected [Reference
 
 On this page we'll detail all the supported advanced setups you can do with the Toolkit. We recommend you only do these setups if you have a good working knowledge of both the Toolkit and what the specific setups involve.
 
-[[_TOC_]]
+[TOC]
 
 ## Custom Config
 
@@ -379,6 +379,7 @@ For all setups, the below settings configure how the service and dependents are 
 - `container_registry_enable` - Controls whether the container registry and dependents are enabled. Optional, default is `true` when using [External SSL](environment_advanced_ssl.md#external-ssl) on AWS or GCP and if a `registry` Object Storage bucket has been configured.
 - `container_registry_external_url` - The URL registry will be available on. Optional, default is `https://registry.<external_host>`.
 - `gitlab_object_storage_registry_chunksize_mb` - The registry chunksize for multi-part uploads. Note this only applies when using Registry with Object Storage on either AWS or GCP. Consider increasing it somewhere between 25 and 50 if experiencing failures with large images, see [GitLab documentation](https://docs.gitlab.com/ee/administration/packages/container_registry.html#aws-s3-with-the-gitlab-registry-error-when-pushing-large-images) for more information. Optional, default is `10` on AWS and `5` on GCP.
+- `container_registry_aws_storage_driver` - **_AWS only_** Specifies which AWS S3 storage driver to use for the Container Registry. Default is `s3`. Values can be either `s3` (uses AWS SDK v1) or `s3_v2` (uses AWS SDK v2). Note that the `s3` driver is [planned for removal in GitLab 19.0](https://docs.gitlab.com/update/deprecations/#s3-storage-driver-aws-sdk-v1-for-the-container-registry), and AWS SDK v1 will reach end-of-life on July 31, 2025. For more information about the storage driver configuration, see [Use object storage](https://docs.gitlab.com/administration/packages/container_registry/#use-object-storage) documentation.
 
 > [!note]
 > When configuring [External SSL with user provided certificates](environment_advanced_ssl.md#user-provided-certificates), the URL configured via `container_registry_external_url` must be included as a Subject Alternative Name (SAN) name.
@@ -936,6 +937,23 @@ all:
             gitlab-redis-persistent-3:
               ansible_host: <REDIS-PERSISTENT-3-ADDRESS>
     ungrouped:
+```
+
+</details>
+
+For any hosts you explicitly wish for the Toolkit to ignore you can place them in the `get_ignored` group, which the Toolkit will then proceed to ignore:
+
+<details><summary>Inventory with explicitly ignored <code>get_ignored</code> group</summary>
+
+```yml
+all:
+  children:
+    get_ignored:
+      hosts:
+        host-1:
+          ansible_host: <HOST-1-ADDRESS>
+        host-2:
+          ansible_host: <HOST-2-ADDRESS>
 ```
 
 </details>

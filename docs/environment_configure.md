@@ -25,7 +25,7 @@ The Toolkit provides multiple curated [Ansible Playbooks and Roles](../ansible) 
 > [!important]
 > A good working knowledge of Ansible and GitLab administration before proceeding is recommended. This documentation assumes this throughout.
 
-[[_TOC_]]
+[TOC]
 
 ## Overview
 
@@ -75,9 +75,6 @@ The Toolkit requires Ansible to be installed. We follow the [Ansible lifecycle](
 
 > [!important]
 > Ansible 11.x (ansible-core 2.18) requires Python 3.11+ on the node it runs from. Target nodes can use the latest Python version available from their OS.
-
-> [!important]
-> For RHEL 8 / Amazon Linux 2 targets an older version of Ansible is required due to Ansible support removal. See [this section for more information](environment_troubleshooting.md#deprecation-ansible-support-for-rhel-8--amazon-linux-2-targets-from-release-100-ansible-core-217).
 
 When choosing an [Ansible control node](https://docs.ansible.com/ansible/latest/installation_guide/intro_installation.html#control-node-requirements), we recommend that it's in the same or near location as the environment being built to avoid network slowdown. Additionally, if you plan to use a cloud machine as a control node it is _not_ recommended to use [burstable instances](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/burstable-performance-instances.html) as they can lead to inconsistent behaviour.
 
@@ -392,7 +389,7 @@ Passwords and Secrets settings are what they suggest - all the various passwords
 - `praefect_external_token` **_Gitaly Cluster only_** - Sets the [external access token for Gitaly Cluster and Praefect](https://docs.gitlab.com/ee/administration/gitaly/praefect.html#secrets).
 - `praefect_internal_token` **_Gitaly Cluster only_** - Sets the [internal access token for Gitaly Cluster and Praefect](https://docs.gitlab.com/ee/administration/gitaly/praefect.html#secrets).
 - `praefect_postgres_password` **_Gitaly Cluster only_** - Sets the [password for Praefect's database user](https://docs.gitlab.com/ee/administration/gitaly/praefect.html#secrets).
-- `gitaly_token` **_Gitaly Sharded only_** - Sets the [shared authentication token for Gitaly](https://docs.gitlab.com/ee/administration/gitaly/#configure-gitaly). Only used in [Gitaly Sharded](environment_advanced.md#gitaly-setups-cluster-or-sharded) setups.
+- `gitaly_token` **_Gitaly Sharded only_** - Sets the [shared authentication token for Gitaly](https://docs.gitlab.com/ee/administration/gitaly/#configure-gitaly). Only used in [Gitaly Sharded](environment_advanced.md#gitaly-deployment-types---cluster-or-sharded) setups.
 
 #### Notable Optional Config
 
