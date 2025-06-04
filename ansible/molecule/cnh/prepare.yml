@@ -5,7 +5,14 @@
     - name: Minikube Cluster
       block:
         - name: Create Minikube Cluster
-          command: minikube start --nodes 3 -p {{ molecule_cluster_name }} --network molecule_network --cpus no-limit --memory no-limit --service-cluster-ip-range 192.168.49.0/24
+          command: |
+            minikube start -p {{ molecule_cluster_name }} \
+              --nodes 3 \
+              --network molecule_network \
+              --cpus no-limit \
+              --memory no-limit \
+              --service-cluster-ip-range 192.168.49.0/24 \
+              --driver docker
 
         - name: Label webservice node
           command: kubectl label nodes {{ molecule_cluster_name }} workload=webservice
@@ -15,10 +22,6 @@
 
         - name: Label support node
           command: kubectl label nodes {{ molecule_cluster_name }}-m03 workload=support
-
-        - name: Enable Minikube ingress addon
-          command: minikube addons enable ingress -p {{ molecule_cluster_name }}
-      when: molecule_cluster_type == "minikube"
 
     - name: Create default namespace
       kubernetes.core.k8s:

@@ -1,7 +1,8 @@
 all:
   vars:
     external_url: "http://docker"
-    external_ip: 127.0.0.1
+    external_ip: 192.168.49.2
+    health_check_url: "http://docker:8080/-/readiness"
     cloud_provider: none
 
     kubeconfig_setup: true
@@ -11,9 +12,8 @@ all:
     gitlab_charts_webservice_max_replicas: 1
     gitlab_charts_sidekiq_max_replicas: 1
 
-    molecule_cluster_type: minikube
     molecule_cluster_name: molecule-cnh
-    gitlab_charts_custom_context: "{{'k3d-' + molecule_cluster_name if molecule_cluster_type == 'k3d' else molecule_cluster_name}}"
+    gitlab_charts_custom_context: "{{ molecule_cluster_name }}"
 
     gitlab_license_text: "{{ lookup('env', 'EE_LICENSE') }}"
 
