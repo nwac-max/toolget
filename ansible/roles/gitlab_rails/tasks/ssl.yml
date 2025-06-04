@@ -23,6 +23,30 @@
       diff: false
   when: gitlab_rails_nginx_external_ssl_user
 
+- name: Copy External SSL certificates  for GitLab pages (Single Node)
+  block:
+    - name: Fail if External SSL certificate for Pages is not provided (Single Node)
+      fail:
+        msg: "External SSL certificate not provided. Ensure 'pages_host_certificate' has been configured or there is a valid file available at location defined by 'pages_host_certificate' and run again. Exiting..."
+      when: pages_host_certificate | length == 0
+
+    - name: Fail if External SSL key is not provided (Single Node)
+      fail:
+        msg: "External SSL key not provided. Ensure 'pages_host_key' has been configured or there is a valid file available at location defined by 'pages_host_key' and run again. Exiting..."
+      when: pages_host_key | length == 0
+
+    - name: Copy over User provided SSL files (Single Node)
+      copy:
+        content: "{{ item.content }}"
+        dest: "{{ item.dest_path }}"
+        mode: '0600'
+      loop:
+        - { content: "{{ pages_host_certificate }}", dest_path: "/etc/gitlab/ssl/{{ pages_host }}.crt" }
+        - { content: "{{ pages_host_key }}", dest_path: "/etc/gitlab/ssl/{{ pages_host }}.key" }
+      no_log: true
+      diff: false
+  when: gitlab_rails_nginx_external_ssl_user and pages_enabled
+
 - name: Copy GitLab Rails NGINX Internal SSL certificates (Multi Node)
   block:
     - name: Copy over any GitLab Rails NGINX SSL files
