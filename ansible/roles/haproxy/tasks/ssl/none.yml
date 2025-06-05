@@ -24,4 +24,3 @@
     - "/opt/haproxy/ssl/{{ pages_host }}.pem"
     - "/opt/haproxy/ssl/{{ pages_host }}.pem.key"
   when: pages_enabled
-  
