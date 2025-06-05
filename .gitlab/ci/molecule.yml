@@ -99,6 +99,17 @@ ubuntu2404:single-node-geo:
         - ansible/roles/gitlab_geo/**/*
     - !reference [.on_web_pipelines, rules]
 
+ubuntu2404:cloud-native-hybrid:
+  extends: .molecule
+  variables:
+    MOLECULE_SCENARIO: molecule-cnh
+  rules:
+    - !reference [.molecule-skip-jobs, rules]
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes:
+        - ansible/playbooks/gitlab_charts.yml
+        - ansible/roles/gitlab_geo/**/*
+
 ## OS Jobs
 
 ubuntu2004:os-verification:
