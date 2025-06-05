@@ -1,5 +1,5 @@
 ---
-- name: HAProxy Verify
+- name: Minikube Cleanup
   hosts: localhost
   tasks:
     - name: Delete Minikube Cluster
