@@ -104,7 +104,7 @@ ubuntu2404:single-node-geo:
 ubuntu2404:cloud-native-hybrid:
   extends: .molecule
   variables:
-    MOLECULE_SCENARIO: molecule-cnh
+    MOLECULE_SCENARIO: cnh
 
 ## OS Jobs
 
