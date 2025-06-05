@@ -1,10 +1,13 @@
 ---
 - name: Wait for svc/gitlab-webservice-default to be available
-  shell: "kubectl port-forward svc/gitlab-webservice-default 8080:8181 -n default"
-  retry: 36
+  shell: |
+    kubectl get pods $(kubectl get pods --no-headers -o custom-columns=":metadata.name" | grep gitlab-webservice) -o jsonpath="{.status.phase}"
+  retries: 36
   delay: 10
+  register: pod_status
+  until: pod_status.stdout == "Running"
 
 - name: Expose GitLab on port 8080
-  shell: "timeout 10m kubectl port-forward svc/gitlab-webservice-default 8080:8181 -n default >/dev/null 2>&1 &"
+  shell: "timeout 5m kubectl port-forward svc/gitlab-webservice-default 8080:8181 -n default >/dev/null 2>&1 &"
   async: 600
   poll: 0

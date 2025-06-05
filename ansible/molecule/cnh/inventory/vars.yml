@@ -11,6 +11,11 @@ all:
 
     gitlab_charts_webservice_max_replicas: 1
     gitlab_charts_sidekiq_max_replicas: 1
+    gitlab_charts_webservice_requests_cpu: 1
+
+    gitlab_charts_node_selector_webservice: gitlab
+    gitlab_charts_node_selector_sidekiq: gitlab
+    gitlab_charts_node_selector_support: gitlab
 
     molecule_cluster_name: molecule-cnh
     gitlab_charts_custom_context: "{{ molecule_cluster_name }}"

@@ -7,7 +7,6 @@
         - name: Create Minikube Cluster
           command: |
             minikube start -p {{ molecule_cluster_name }} \
-              --nodes 3 \
               --network molecule_network \
               --cpus no-limit \
               --memory no-limit \
@@ -15,17 +14,4 @@
               --driver docker
 
         - name: Label webservice node
-          command: kubectl label nodes {{ molecule_cluster_name }} workload=webservice
-
-        - name: Label sidekiq node
-          command: kubectl label nodes {{ molecule_cluster_name }}-m02 workload=sidekiq
-
-        - name: Label support node
-          command: kubectl label nodes {{ molecule_cluster_name }}-m03 workload=support
-
-    - name: Create default namespace
-      kubernetes.core.k8s:
-        name: default
-        api_version: v1
-        kind: Namespace
-        state: present
+          command: kubectl label nodes {{ molecule_cluster_name }} workload=gitlab
