@@ -1,5 +1,10 @@
 ---
+- name: Wait for svc/gitlab-webservice-default to be available
+  shell: "kubectl port-forward svc/gitlab-webservice-default 8080:8181 -n default"
+  retry: 36
+  delay: 10
+
 - name: Expose GitLab on port 8080
-  shell: "timeout 5m kubectl port-forward svc/gitlab-webservice-default 8080:8181 -n default >/dev/null 2>&1 &"
+  shell: "timeout 10m kubectl port-forward svc/gitlab-webservice-default 8080:8181 -n default >/dev/null 2>&1 &"
   async: 600
   poll: 0
