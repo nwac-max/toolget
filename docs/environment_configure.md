@@ -524,11 +524,11 @@ If the requirements have been met Ansible can be configured as follows to use th
 
 Once in place you can use the same commands but Ansible will now connect over AWS SSM accordingly.
 
-### Ansible remote environment options
+### Ansible remote environment variables
 
-The Toolkit supports setting additional [remote environment options](https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_environment.html) on target hosts as required. This may be needed in situations such as when the target hosts are running behind a proxy or require custom environment variables for package repositories.
+The Toolkit supports setting additional [remote environment variables](https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_environment.html) on target hosts as required. This may be needed in situations such as when the target hosts are running behind a proxy or require custom environment variables for package repositories.
 
-Configuring remote environment options is done through the `remote_env` variable in the [Environment `vars.yml` file](environment_configure.md#environment-config-varsyml), which can be set to a map of any environment variables to be set on target hosts.
+Configuring remote environment variables is done through the `remote_env` variable in the [Environment `vars.yml` file](environment_configure.md#environment-config-varsyml), which can be set to a map of any environment variables to be set on target hosts.
 
 Below is an example of configuring the `http_proxy` and `https_proxy` environment variables to point to a proxy running on `http://proxy.example.com:8080`:
 
@@ -538,8 +538,11 @@ remote_env:
   https_proxy: http://proxy.example.com:8080
 ```
 
-> [!tip]
-> Remote environment options only affect the target hosts during task execution. They do not apply to the host where Ansible is running from.
+>>> [!note]
+Remote environment variables only affect Ansible tasks executed on target hosts, not the host running Ansible itself. 
+
+To configure GitLab to have it's own [custom environment variables](https://docs.gitlab.com/omnibus/settings/environment-variables/), this can be done via [Custom Config](environment_advanced.md#custom-config)
+>>>
 
 > [!tip]
 > A breakdown of what tasks in Ansible will use internet access can be found in the [Ansible Offline Setup](environment_advanced_network.md#ansible-offline-setup) section.

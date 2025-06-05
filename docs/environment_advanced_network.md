@@ -405,7 +405,7 @@ The Toolkit supports setting up an [offline environment without internet access]
 In this section we'll detail each of these areas below.
 
 > [!tip]
-> If the target hosts are running behind a proxy, Ansible can be configured to use this via [remote environment options](environment_configure.md#ansible-remote-environment-options).
+> If the target hosts are running behind a proxy, Ansible can be configured to use this via [remote environment variables](environment_configure.md#ansible-remote-environment-variables).
 
 ### Ansible Offline Setup
 
