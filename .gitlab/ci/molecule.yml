@@ -109,6 +109,7 @@ ubuntu2404:cloud-native-hybrid:
       changes:
         - ansible/playbooks/gitlab_charts.yml
         - ansible/roles/gitlab_geo/**/*
+    - !reference [.on_web_pipelines, rules]
 
 ## OS Jobs
 
