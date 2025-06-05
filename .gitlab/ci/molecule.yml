@@ -18,6 +18,8 @@
     - curl -fsSL https://get.docker.com -o get-docker.sh && chmod +x ./get-docker.sh
     - ./get-docker.sh
     - pip install molecule docker molecule-plugins[docker]
+    - curl -LO https://storage.googleapis.com/minikube/releases/latest/minikube_latest_amd64.deb
+    - dpkg -i minikube_latest_amd64.deb
   script:
     - cd ansible
     - echo "Running molecule test --scenario-name $MOLECULE_SCENARIO"
