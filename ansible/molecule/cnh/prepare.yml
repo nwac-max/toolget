@@ -11,7 +11,8 @@
               --cpus no-limit \
               --memory no-limit \
               --service-cluster-ip-range 192.168.49.0/24 \
-              --driver docker
+              --driver docker \
+              --force
 
         - name: Label webservice node
           command: kubectl label nodes {{ molecule_cluster_name }} workload=gitlab
