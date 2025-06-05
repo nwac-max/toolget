@@ -42,7 +42,7 @@
     - { content: "{{ pages_ssl_files_host_key }}", dest_path: "/opt/haproxy/ssl/{{ pages_host }}.pem.key" }
   no_log: true
   diff: false
-  when: pages_enabled
+  when: pages_enabled  | default(false)
 
 - name: Remove any old User provided SSL Certificates
   file:
@@ -59,7 +59,7 @@
   loop:
     - "/opt/haproxy/{{ pages_host }}.pem"
     - "/opt/haproxy/{{ pages_host }}.pem.key"
-  when: pages_enabled
+  when: pages_enabled  | default(false)
 
 - name: Reload HAProxy External Docker
   command: docker kill -s HUP haproxy

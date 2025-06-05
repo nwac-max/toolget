@@ -78,7 +78,7 @@
   loop:
     - "/opt/haproxy/ssl/{{ pages_host }}.pem"
     - "/opt/haproxy/ssl/{{ pages_host }}.pem.key"
-  when: pages_enabled
+  when: pages_enabled  | default(false)
 
 - name: Reload HAProxy
   command: docker kill -s HUP haproxy
