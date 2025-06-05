@@ -31,6 +31,10 @@ gitlab_charts_direct_install: "{{ offline_setup or gitlab_charts_ref.startswith(
 
 gitlab_charts_show_values: false
 
+gitlab_charts_node_selector_webservice: webservice
+gitlab_charts_node_selector_sidekiq: sidekiq
+gitlab_charts_node_selector_support: support
+
 ## Webservice
 gitlab_charts_webservice_requests_memory_gb: 5
 gitlab_charts_webservice_limits_memory_gb: 7

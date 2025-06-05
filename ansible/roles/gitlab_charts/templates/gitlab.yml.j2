@@ -29,7 +29,7 @@ gitlab:
         secretName: gitlab-webservice-ssl
 {% endif %}
     nodeSelector:
-      workload: webservice
+      workload: "{{ gitlab_charts_node_selector_webservice }}"
 {% if cloud_provider == 'aws' %}
     serviceAccount:
       annotations:
@@ -85,7 +85,7 @@ gitlab:
         cpu: "{{ gitlab_charts_sidekiq_requests_cpu }}"
         memory: "{{ gitlab_charts_sidekiq_requests_memory_gb }}G"
     nodeSelector:
-      workload: sidekiq
+      workload: "{{ gitlab_charts_node_selector_sidekiq }}"
 {% if cloud_provider == 'aws' %}
     serviceAccount:
       annotations:
@@ -216,7 +216,7 @@ gitlab:
 global:
   # Deploy pods to Supporting node pool by default unless otherwise configured
   nodeSelector:
-    workload: "support"
+    workload: "{{ gitlab_charts_node_selector_support }}"
   serviceAccount:
     enabled: true
 {% if cloud_provider != 'none' %}
@@ -532,7 +532,7 @@ nginx-ingress:
   controller:
     kind: DaemonSet
     nodeSelector:
-      workload: webservice
+      workload: "{{ gitlab_charts_node_selector_webservice }}"
     scope:
       enabled: false
     metrics:
