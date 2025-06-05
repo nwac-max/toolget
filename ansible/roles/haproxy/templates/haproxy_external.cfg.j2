@@ -11,6 +11,12 @@ frontend http-in
     use_backend letsencrypt if letsencrypt
 {% endif %}
 {% endif %}
+{% if pages_enable %}
+    acl gitlab-pages hdr(host) -i {{ gitlab_pages_external_host }}
+    {# Not sure about this part of code #}
+    acl gitlab-pages-wildcard hdr(host) -m reg -i .*\.{{ gitlab_pages_external_host }}
+    use_backend gitlab-pages if gitlab-pages OR gitlab-pages-wildcard
+{% endif %}
 
 {% if container_registry_enable %}
     acl gitlab-registry hdr(host) -i {{ container_registry_external_host }}
@@ -32,6 +38,18 @@ backend gitlab-rails
     option forwardfor
 {% if external_url_ssl and external_ssl_source != '' %}
     redirect scheme https if !{ ssl_fc }
+{% endif %}
+
+{% if pages_enable %}
+backend gitlab-pages
+    option forwardfor
+{% if pages_ssl_enable %}
+    redirect scheme https if !{ ssl_fc }
+{% endif %}
+
+{% for ip in gitlab_rails_int_addrs %}
+    server gitlab-rails{{loop.index}} {{ ip }}:80 check inter 3s fall 1
+{% endfor %}
 {% endif %}
 
 {% for ip in gitlab_rails_int_addrs %}
