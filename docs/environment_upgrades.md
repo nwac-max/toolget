@@ -30,7 +30,7 @@ In this section is guidance on upgrading the Toolkit that should be followed thr
 
 ### Upgrade the Toolkit first
 
-It's strongly recommended upgrading the Toolkit first before [upgrading the environment](#environment-upgrades). 
+It's strongly recommended upgrading the Toolkit first before [upgrading the environment](#environment-upgrades).
 
 This is to ensure the latest config, fixes and GitLab configuration are used. An example of this is an unexpected upstream component change that needs to be handled.
 
@@ -41,6 +41,15 @@ The following upgrade paths are supported for the Toolkit.
 - Upgrades within a major version will generally be supported unless specified otherwise in the [Toolkit's release notes](https://gitlab.com/gitlab-org/gitlab-environment-toolkit/-/releases), for example `2.5.0` to `2.8.6`.
 - Upgrades to a new major version **require an upgrade stop of the latest release of the previous major version**. For example to upgrade to GitLab Environment Toolkit `3.0.x` requires an upgrade first to the last `2.x` version (`2.8.6`).
   - Upgrades to the latest patch release of a new major version are also supported, for example `2.8.6` to `3.0.2`.
+
+The Toolkit follows GitLab's [Version Support Policy](https://about.gitlab.com/support/statement-of-support/#version-support), which supports the current major version and previous two major versions.
+The following table shows the maximum GitLab versions supported by GET version:
+
+| GET Version | Max GitLab Version |
+|-------------|-------------------|
+| 2.8.x - 3.2.x | 16.11 |
+| 3.3.x - 3.5.x | 17.11 |
+| 3.6.x and up | Current |
 
 ### Review Toolkit release notes
 
@@ -101,7 +110,7 @@ Upgrades to Postgres version differ depending on the source as follows:
 
 For Upgrades with Downtime, the process is straightforward and follows the same steps as the initial environment setup. The Toolkit will perform upgrades much in the same way as the first build - any _provisioning_ changes are handled by Terraform and _configuration_ changes handled by Ansible.
 
-Typically, this should be seamless and running the same commands just as you did in the main runs is sufficient to perform GitLab upgrades.
+Typically, this should be seamless and running the same commands just as you did in the main runs is sufficient to perform GitLab upgrades. If you're upgrading a Geo environment, follow the guidance in the [Geo Upgrades](./geo/geo_configure.md#upgrades) section.
 
 To perform an upgrade with downtime:
 
