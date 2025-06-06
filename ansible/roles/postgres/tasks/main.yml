@@ -80,7 +80,7 @@
     - reconfigure
     - restart
 
-- name: Restart PostgreSQL (Multi Node) # Ensures failover occurs
+- name: Restart PostgreSQL (Multi Node) # Ensures failover occurs - Requires Consul to be active to trigger first
   block:
     - name: Restart PostgreSQL
       command: gitlab-ctl restart-except consul
