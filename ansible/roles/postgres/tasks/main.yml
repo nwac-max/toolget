@@ -83,6 +83,10 @@
 - name: Restart PostgreSQL (Multi Node) # Ensures failover occurs
   block:
     - name: Restart PostgreSQL
+      command: gitlab-ctl restart-except consul
+      when: gitlab_version == '' or gitlab_version is version('17.2', '>=')
+
+    - name: Restart PostgreSQL (<17.2)
       command: "gitlab-ctl restart {{ item }}"
       loop:
         - patroni
@@ -96,6 +100,7 @@
       register: result
       retries: 2
       until: result is success
+      when: gitlab_version != '' and gitlab_version is version('17.2', '<')
 
     - name: Restart Consul
       command: gitlab-ctl restart consul
