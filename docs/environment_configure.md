@@ -542,7 +542,7 @@ remote_env:
 >>> [!note]
 Remote environment variables only affect Ansible tasks executed on target hosts, not the host running Ansible itself. 
 
-To configure GitLab to have it's own [custom environment variables](https://docs.gitlab.com/omnibus/settings/environment-variables/), this can be done via [Custom Config](environment_advanced.md#custom-config)
+To configure GitLab to have its own [custom environment variables](https://docs.gitlab.com/omnibus/settings/environment-variables/), this can be done via [Custom Config](environment_advanced.md#custom-config)
 >>>
 
 > [!tip]
