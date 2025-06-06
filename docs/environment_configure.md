@@ -530,12 +530,13 @@ The Toolkit supports setting additional [remote environment variables](https://d
 
 Configuring remote environment variables is done through the `remote_env` variable in the [Environment `vars.yml` file](environment_configure.md#environment-config-varsyml), which can be set to a map of any environment variables to be set on target hosts.
 
-Below is an example of configuring the `http_proxy` and `https_proxy` environment variables to point to a proxy running on `http://proxy.example.com:8080`:
+Below is an example of configuring the standard `http_proxy`, `https_proxy` and `no_proxy` environment variables when there is a proxy running on `http://proxy.example.com:8080`:
 
 ```yaml
 remote_env:
   http_proxy: http://proxy.example.com:8080
   https_proxy: http://proxy.example.com:8080
+  no_proxy: localhost,127.0.0.1
 ```
 
 >>> [!note]
