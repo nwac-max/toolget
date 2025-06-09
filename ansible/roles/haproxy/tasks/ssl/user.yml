@@ -48,7 +48,7 @@
     - { content: "{{ pages_ssl_key }}", dest_path: "/opt/haproxy/ssl/{{ pages_host }}.pem.key" }
   no_log: true
   diff: false
-  when: pages_enabled  | default(false)
+  when: pages_enabled and pages_ssl_enable
 
 - name: Remove any old User provided SSL Certificates
   file:
