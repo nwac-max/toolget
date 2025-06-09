@@ -9,15 +9,16 @@
     msg: "External SSL key not provided. Ensure 'external_ssl_files_host_key' has been configured or there is a valid file available at location defined by 'external_ssl_files_host_key_file' and run again. Exiting..."
   when: external_ssl_files_host_key | length == 0
 
-- name: Fail if External SSL certificate for GitLab Pages is not provided
+- name: Fail if External SSL certificate or key for GitLab Pages is not provided
   fail:
-    msg: "External Pages SSL certificate not provided. Ensure 'pages_host_certificate' has been configured or there is a valid file available at location defined by 'pages_host_certificate' and run again. Exiting..."
-  when: pages_enabled and pages_host_certificate | length == 0
+    msg: "{{ item.msg }}"
+  when: pages_enabled and item.condition
+  loop:
+    - condition: "{{ pages_host_certificate | length == 0 }}"
+      msg: "External Pages SSL certificate not provided. Ensure 'pages_host_certificate' has been configured or there is a valid file available at location defined by 'pages_host_certificate' and run again. Exiting..."
+    - condition: "{{ pages_host_key | length == 0 }}"
+      msg: "External Pages SSL key not provided. Ensure 'pages_host_key' has been configured or there is a valid file available at location defined by 'pages_host_key' and run again. Exiting..."
 
-- name: Fail if External SSL key for GitLab Pages is not provided
-  fail:
-    msg: "External Pages SSL key not provided. Ensure 'pages_host_key' has been configured or there is a valid file available at location defined by 'pages_host_key' and run again. Exiting..."
-  when: pages_enabled and pages_host_key | length == 0
 
 - name: Copy over User provided SSL files (HAProxy)
   copy:
