@@ -44,8 +44,8 @@
     owner: '99' # HAProxy Docker User ID
     mode: '0600'
   loop:
-    - { content: "{{ pages_ssl_files_host_certificate }}", dest_path: "/opt/haproxy/ssl/{{ pages_host }}.pem" }
-    - { content: "{{ pages_ssl_files_host_key }}", dest_path: "/opt/haproxy/ssl/{{ pages_host }}.pem.key" }
+    - { content: "{{ pages_ssl_cert }}", dest_path: "/opt/haproxy/ssl/{{ pages_host }}.pem" }
+    - { content: "{{ pages_ssl_key }}", dest_path: "/opt/haproxy/ssl/{{ pages_host }}.pem.key" }
   no_log: true
   diff: false
   when: pages_enabled  | default(false)
