@@ -1,5 +1,5 @@
 ---
-- name: HAProxy Verify
+- name: Configure Minikube
   hosts: localhost
   tasks:
     - name: Minikube Cluster
