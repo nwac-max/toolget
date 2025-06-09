@@ -11,18 +11,8 @@
 
 - name: Fail if External SSL certificate or key for GitLab Pages is not provided
   fail:
-<<<<<<< HEAD
-    msg: "{{ item.msg }}"
-  when: pages_enabled and item.condition
-  loop:
-    - condition: "{{ pages_host_certificate | length == 0 }}"
-      msg: "External Pages SSL certificate not provided. Ensure 'pages_host_certificate' has been configured or there is a valid file available at location defined by 'pages_host_certificate' and run again. Exiting..."
-    - condition: "{{ pages_host_key | length == 0 }}"
-      msg: "External Pages SSL key not provided. Ensure 'pages_host_key' has been configured or there is a valid file available at location defined by 'pages_host_key' and run again. Exiting..."
-=======
-    msg: "External Pages SSL certificate not provided. Ensure 'pages_host_certificate' has been configured or there is a valid file available at location defined by 'pages_host_certificate' and run again. Exiting..."
+    msg: "External Pages SSL certificate not provided. Ensure 'pages_ssl_cert' has been configured or there is a valid file available at location defined by 'pages_ssl_cert' and run again. Exiting..."
   when: pages_enabled and pages_ssl_enable and pages_ssl_cert | length == 0
->>>>>>> 1513d47211c30c7d7a6851c6c771c089eb9a3513
 
 
 - name: Copy over User provided SSL files (HAProxy)
