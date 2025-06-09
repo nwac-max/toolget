@@ -12,7 +12,7 @@
 - name: Fail if External SSL certificate for GitLab Pages is not provided
   fail:
     msg: "External Pages SSL certificate not provided. Ensure 'pages_host_certificate' has been configured or there is a valid file available at location defined by 'pages_host_certificate' and run again. Exiting..."
-  when: pages_enabled and pages_host_certificate | length == 0
+  when: pages_enabled and pages_ssl_enable and pages_ssl_cert | length == 0
 
 - name: Fail if External SSL key for GitLab Pages is not provided
   fail:
