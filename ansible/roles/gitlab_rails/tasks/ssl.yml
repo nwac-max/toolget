@@ -45,7 +45,7 @@
         - { content: "{{ pages_host_key }}", dest_path: "/etc/gitlab/ssl/{{ pages_host }}.key" }
       no_log: true
       diff: false
-  when: gitlab_rails_nginx_external_ssl_user and pages_enabled
+  when: pages_enable and pages_ssl_enable and groups['gitlab_rails'] | length == 1 and 'haproxy_external' not in groups
 
 - name: Copy GitLab Rails NGINX Internal SSL certificates (Multi Node)
   block:
