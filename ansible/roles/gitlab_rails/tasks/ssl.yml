@@ -23,7 +23,7 @@
       diff: false
   when: gitlab_rails_nginx_external_ssl_user
 
-- name: Copy External SSL certificates  for GitLab pages (Single Node)
+- name: Copy External SSL certificates for GitLab pages (Single Node)
   block:
     - name: Fail if External SSL certificate for Pages is not provided (Single Node)
       fail:
