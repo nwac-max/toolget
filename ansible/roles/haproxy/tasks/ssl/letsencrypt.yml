@@ -70,15 +70,6 @@
     - "/opt/haproxy/ssl/{{ external_host }}.pem"
     - "/opt/haproxy/ssl/{{ external_host }}.pem.key"
 
-- name: Update cert files ownership for GitLab Pages
-  file:
-    path: "{{ item }}"
-    owner: '99' # HAProxy Docker User ID
-    mode: '0600'
-  loop:
-    - "/opt/haproxy/ssl/{{ pages_host }}.pem"
-    - "/opt/haproxy/ssl/{{ pages_host }}.pem.key"
-  when: pages_enabled  | default(false)
 
 - name: Reload HAProxy
   command: docker kill -s HUP haproxy
