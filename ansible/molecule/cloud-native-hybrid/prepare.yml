@@ -10,10 +10,7 @@
               --network molecule_network \
               --cpus no-limit \
               --memory no-limit \
-              --service-cluster-ip-range 192.168.49.0/24 \
-              --force-systemd=true \
-              --driver docker \
-              --force
+              --force-systemd=true
 
         - name: Label webservice node
           command: kubectl label nodes {{ molecule_cluster_name }} workload=gitlab
