@@ -38,7 +38,7 @@ platforms:
     name: redis-1
     networks:
       - name: molecule_network
-        ipv4_address: 192.168.49.52
+        ipv4_address: 192.168.49.51
 scenario:
   test_sequence:
     - dependency
