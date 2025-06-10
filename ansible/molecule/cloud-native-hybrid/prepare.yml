@@ -11,6 +11,7 @@
               --cpus no-limit \
               --memory no-limit \
               --service-cluster-ip-range 192.168.49.0/24 \
+              --force-systemd=true \
               --driver docker \
               --force
 
