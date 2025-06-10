@@ -13,7 +13,7 @@ provisioner:
     ANSIBLE_GALAXY_DISPLAY_SKIPPED: false
 platforms:
   - &default_platform
-    name: gitaly-1
+    name: postgres-1
     image: "geerlingguy/docker-${MOLECULE_DISTRO:-ubuntu2404}-ansible:latest"
     pre_build_image: true
     privileged: true
@@ -34,11 +34,6 @@ platforms:
     networks:
       - name: molecule_network
         ipv4_address: 192.168.49.50
-  - <<: *default_platform
-    name: postgres-1
-    networks:
-      - name: molecule_network
-        ipv4_address: 192.168.49.51
   - <<: *default_platform
     name: redis-1
     networks:

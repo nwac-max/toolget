@@ -9,13 +9,23 @@ all:
     cloud_native_hybrid_environment: true
     gitlab_charts_show_values: true
 
+    gitlab_charts_node_selector_gitaly: gitlab
+    gitlab_charts_node_selector_sidekiq: gitlab
+    gitlab_charts_node_selector_support: gitlab
+    gitlab_charts_node_selector_webservice: gitlab
+
     gitlab_charts_webservice_max_replicas: 1
     gitlab_charts_sidekiq_max_replicas: 1
     gitlab_charts_webservice_requests_cpu: 1
 
-    gitlab_charts_node_selector_webservice: gitlab
-    gitlab_charts_node_selector_sidekiq: gitlab
-    gitlab_charts_node_selector_support: gitlab
+    gitlab_charts_gitaly_setup: true
+    gitlab_charts_gitaly_requests_memory_gb: 1
+    gitlab_charts_gitaly_limits_memory_gb: 1
+    gitlab_charts_gitaly_requests_cpu: 1
+    gitlab_charts_gitaly_limits_cpu: 1
+    gitlab_charts_gitaly_storage_size: '1Gi'
+    gitlab_charts_gitaly_cgroups_memory_bytes: 8589934592
+    gitlab_charts_gitaly_storage_names: ['default']
 
     molecule_cluster_name: molecule-cnh
     gitlab_charts_custom_context: "{{ molecule_cluster_name }}"
