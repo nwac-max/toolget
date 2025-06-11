@@ -45,6 +45,9 @@ gitlab:
       backend: s3
       config:
         secret: gitlab-minio-backup-secret
+  gitaly:
+    cgroups:
+      enabled: false
 prometheus:
   install: false
 gitlab-runner:
