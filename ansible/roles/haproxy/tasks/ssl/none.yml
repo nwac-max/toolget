@@ -14,13 +14,3 @@
     - "/opt/haproxy/ssl/{{ external_host }}.pem"
     - "/opt/haproxy/ssl/{{ external_host }}.pem.key"
 
-- name: Delete any existing SSL files or config for Gitlab Pages
-  file:
-    path: "{{ item }}"
-    state: absent
-  loop:
-    - "/opt/haproxy/{{ pages_host }}.pem"
-    - "/opt/haproxy/{{ pages_host }}.pem.key"
-    - "/opt/haproxy/ssl/{{ pages_host }}.pem"
-    - "/opt/haproxy/ssl/{{ pages_host }}.pem.key"
-  when: pages_enabled  | default(false)
