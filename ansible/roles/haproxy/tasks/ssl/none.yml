@@ -13,4 +13,3 @@
     - "/opt/haproxy/{{ external_host }}.pem.key"
     - "/opt/haproxy/ssl/{{ external_host }}.pem"
     - "/opt/haproxy/ssl/{{ external_host }}.pem.key"
-
