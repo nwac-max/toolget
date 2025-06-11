@@ -15,6 +15,7 @@ frontend http-in
     acl gitlab-pages hdr(host) -i {{ gitlab_pages_external_host }}
     acl gitlab-pages hdr(host) -i {{ pages_host }}
     acl gitlab-pages-wildcard hdr(host) -m reg -i .*\.{{ pages_host }}
+{% endif %}
 
 {% if container_registry_enable %}
     acl gitlab-registry hdr(host) -i {{ container_registry_external_host }}
