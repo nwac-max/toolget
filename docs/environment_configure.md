@@ -524,6 +524,24 @@ If the requirements have been met Ansible can be configured as follows to use th
 
 Once in place you can use the same commands but Ansible will now connect over AWS SSM accordingly.
 
+#### Ansible Mitogen
+
+[Mitogen for Ansible](https://mitogen.networkgenomics.com/ansible_detailed.html) replaces the connection layer and module runtime for Ansible that, in most cases, reduces playbook execution time. Mitogen replaces the default, shell-centric, runtime with more efficient pure-Python equivalents, invoked via RPCs tunneled over SSH. Mitogen doesn't require any extra changes on target hosts and is considered stable and production-ready.
+
+In GitLab Environment Toolkit, Mitogen has been tested to work with the following environments:
+- [Cloud Native Hybrid](environment_advanced_hybrid.md): ~47% playbook run-time speedup
+
+Mitogen is installed in the `get-python-env` virtual environment but isn't enabled, by default. To enable it set the `ANSIBLE_STRATEGY` and `ANSIBLE_STRATEGY_PLUGINS` before running Ansible:
+
+```sh
+ANSIBLE_STRATEGY=mitogen_linear ANSIBLE_STRATEGY_PLUGINS=../get-python-env/lib/python<Python Version>/site-packages/ansible_mitogen/plugins/strategy ansible-playbook -i environments/50k/inventory playbooks/all.yml
+```
+
+>>> [!note]
+Remember to replace `<Python Version>` with your Python version.
+
+You can also add these configurations in your [ansible/ansible.cfg](../ansible/ansible.cfg) as documented [here](https://mitogen.networkgenomics.com/ansible_detailed.html#installation).
+
 ### Ansible remote environment variables
 
 The Toolkit supports setting additional [remote environment variables](https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_environment.html) on target hosts as required. This may be needed in situations such as when the target hosts are running behind a proxy or require custom environment variables for package repositories.

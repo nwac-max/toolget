@@ -5,6 +5,7 @@ netaddr
 boto3
 botocore
 openshift
+mitogen
 
 # Azure collection Python requirements - https://github.com/ansible-collections/azure/blob/dev/requirements.txt
 packaging
