@@ -45,6 +45,7 @@
       changes:
         - ansible/roles/common/**/*
         - ansible/roles/haproxy/**/*
+        - ansible/molecule/os-verification/*
       when: manual
     - if: $CI_PIPELINE_SOURCE == "schedule" && $MOLECULE_SCHEDULE == "os"
     - !reference [.on_web_pipelines, rules]
