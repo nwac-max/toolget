@@ -10,7 +10,7 @@
           --memory no-limit \
           --force-systemd=true
 
-    - name: Label webservice node
+    - name: Add workload label
       command: kubectl label nodes {{ molecule_cluster_name }} workload=gitlab
 
     - name: Add MinIO Helm repository
