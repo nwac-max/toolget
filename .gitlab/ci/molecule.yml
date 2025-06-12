@@ -68,6 +68,9 @@ ubuntu2404:single-node-with-haproxy:
         - ansible/roles/common/**/*
         - ansible/roles/gitlab_rails/**/*
         - ansible/roles/haproxy/**/*
+      except:
+        changes:
+          - ansible/roles/common/uninstall.yml
     - !reference [.on_web_pipelines, rules]
 
 ubuntu2404:single-node:
@@ -82,6 +85,9 @@ ubuntu2404:single-node:
         - ansible/playbooks/gitlab_rails.yml
         - ansible/roles/common/**/*
         - ansible/roles/gitlab_rails/**/*
+      except:
+        changes:
+          - ansible/roles/common/uninstall.yml
     - !reference [.on_web_pipelines, rules]
 
 ubuntu2404:single-node-geo:
@@ -100,6 +106,9 @@ ubuntu2404:single-node-geo:
         - ansible/roles/common/**/*
         - ansible/roles/gitlab_rails/**/*
         - ansible/roles/gitlab_geo/**/*
+      except:
+        changes:
+          - ansible/roles/common/uninstall.yml
     - !reference [.on_web_pipelines, rules]
 
 ## OS Jobs
