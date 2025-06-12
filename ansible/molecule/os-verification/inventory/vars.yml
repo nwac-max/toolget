@@ -2,3 +2,5 @@ all:
   vars:
     external_url: "http://docker"
     cloud_provider: none
+
+    common_custom_tasks_file: "{{ lookup('env', 'PWD') }}/molecule/gitlab_tasks/common.yml"
