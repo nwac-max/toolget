@@ -8,7 +8,8 @@
   tags:
     - saas-linux-medium-amd64
   services:
-    - docker:dind
+    - name: docker:dind
+      command: ["--mtu=1000"]
   variables:
     DOCKER_DRIVER: overlay2
     DOCKER_HOST: tcp://docker:2375
