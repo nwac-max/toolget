@@ -7,7 +7,7 @@
   image: registry.gitlab.com/gitlab-org/gitlab-environment-toolkit:dev
   tags:
     - saas-linux-medium-amd64
-  sservices:
+  services:
     - name: ${GITLAB_DEPENDENCY_PROXY}docker:dind
       alias: docker
       entrypoint: ["sh", "-c", "dockerd-entrypoint.sh --registry-mirror=https://mirror.gcr.io"]
