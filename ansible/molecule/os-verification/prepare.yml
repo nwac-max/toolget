@@ -1,5 +1,5 @@
 ---
-- name: Prepare Rocky Linux hosts
+- name: Prepare OS hosts
   hosts: all
   gather_facts: true
   tasks:
@@ -10,3 +10,9 @@
       when:
         - ansible_distribution == "Rocky"
         - ansible_distribution_major_version | int >= 9
+
+    - name: Install needed packages for Amazon Linux 2023
+      ansible.builtin.package:
+        name: tar
+        state: present
+      when: ansible_facts['distribution'] == "Amazon"
