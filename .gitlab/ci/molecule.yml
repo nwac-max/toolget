@@ -7,7 +7,7 @@
   image: registry.gitlab.com/gitlab-org/gitlab-environment-toolkit:dev
   tags:
     - saas-linux-medium-amd64
-  services:
+  sservices:
     - name: ${GITLAB_DEPENDENCY_PROXY}docker:dind
       alias: docker
       entrypoint: ["sh", "-c", "dockerd-entrypoint.sh --registry-mirror=https://mirror.gcr.io"]
@@ -68,6 +68,7 @@ ubuntu2404:single-node-with-haproxy:
         - ansible/roles/common/**/*
         - ansible/roles/gitlab_rails/**/*
         - ansible/roles/haproxy/**/*
+        - ansible/molecule/os-verification/*
     - !reference [.on_web_pipelines, rules]
 
 ubuntu2404:single-node:
