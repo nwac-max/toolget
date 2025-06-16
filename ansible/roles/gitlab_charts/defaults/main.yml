@@ -104,3 +104,28 @@ kube_prometheus_stack_charts_custom_scrape_config: []
 
 consul_charts_namespace: consul
 consul_charts_app_version: "{{ lookup('env','CONSUL_CHARTS_APP_VERSION') | default('1.18.2', true) }}"
+
+# OmniAuth
+gitlab_charts_omniauth_enabled: false
+gitlab_charts_omniauth_auto_sign_in_with_provider:
+gitlab_charts_omniauth_sync_profile_from_provider: []
+gitlab_charts_omniauth_sync_profile_attributes: ['email']
+gitlab_charts_omniauth_allow_single_sign_on: ['saml']
+gitlab_charts_omniauth_block_auto_created_users: true
+gitlab_charts_omniauth_auto_link_ldap_user: false
+gitlab_charts_omniauth_auto_link_saml_user: false
+gitlab_charts_omniauth_auto_link_user: []
+gitlab_charts_omniauth_external_providers: []
+gitlab_charts_omniauth_allow_bypass_two_factor: []
+## Contains OmniAuth provider configuration to be put in Kubernetes Secrets as described in https://docs.gitlab.com/charts/charts/globals/#providers
+## Example:
+##   gitlab_charts_omniauth_secreted_providers:
+##     - secret_name: gitlab-google-oauth2
+##       provider:
+##         name: "google_oauth2"
+##         app_id: "my-app-id"
+##         app_secret: "my-app-secret"
+##         args:
+##           access_type: "offline"
+##           approval_prompt": ""
+gitlab_charts_omniauth_secreted_providers: []
