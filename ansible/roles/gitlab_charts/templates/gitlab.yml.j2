@@ -277,6 +277,25 @@ global:
     backups:
       bucket: "{{ gitlab_object_storage_bucket_names['backups'] }}"
 {% endif %}
+{% if gitlab_charts_omniauth_enabled %}
+    omniauth:
+      enabled: true
+      autoSignInWithProvider: "{{ gitlab_charts_omniauth_auto_sign_in_with_provider }}"
+      syncProfileFromProvider: "{{ gitlab_charts_omniauth_sync_profile_from_provider }}"
+      syncProfileAttributes: "{{ gitlab_charts_omniauth_sync_profile_attributes }}"
+      allowSingleSignOn: "{{ gitlab_charts_omniauth_allow_single_sign_on }}"
+      blockAutoCreatedUsers: "{{ gitlab_charts_omniauth_block_auto_created_users }}"
+      autoLinkLdapUser: "{{ gitlab_charts_omniauth_auto_link_ldap_user }}"
+      autoLinkSamlUser: "{{ gitlab_charts_omniauth_auto_link_saml_user }}"
+      autoLinkUser: "{{ gitlab_charts_omniauth_auto_link_user }}"
+      externalProviders: "{{ gitlab_charts_omniauth_external_providers }}"
+      allowBypassTwoFactor: "{{ gitlab_charts_omniauth_allow_bypass_two_factor }}"
+      providers:
+{% for provider in gitlab_charts_omniauth_secreted_providers %}
+        - secret: "{{ provider.secret_name }}"
+          key: "provider"
+{% endfor %}
+{% endif %}
 {% endif %}
   initialRootPassword:
     secret: gitlab-initial-root-password
