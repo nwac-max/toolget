@@ -171,7 +171,7 @@ gitlab_pages['enable'] = true
 pages_external_url "{{ pages_external_url }}"
 
 # Pages NGINX SSL Config
-{% if gitlab_rails_nginx_external_ssl_user %}
+{% if gitlab_rails_pages_nginx_external_ssl %}
 ## External NGINX SSL - Single Node (User Provided)
 pages_nginx['ssl_certificate'] = "/etc/gitlab/ssl/{{ pages_host }}.crt"
 pages_nginx['ssl_certificate_key'] = "/etc/gitlab/ssl/{{ pages_host }}.key"
