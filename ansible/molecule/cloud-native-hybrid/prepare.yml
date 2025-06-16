@@ -1,17 +1,17 @@
 ---
-- name: Configure Minikube
+- name: Configure K3D
   hosts: localhost
   tasks:
-    - name: Create Minikube Cluster
+    - name: Create K3D Cluster
+      environment:
+        K3D_FIX_DNS: "0"
       command: |
-        minikube start -p {{ molecule_cluster_name }} \
+        k3d cluster create {{ molecule_cluster_name }} \
           --network molecule_network \
-          --cpus no-limit \
-          --memory no-limit \
-          --force-systemd=true
+          --port "80:80@loadbalancer"
 
     - name: Add workload label
-      command: kubectl label nodes {{ molecule_cluster_name }} workload=gitlab
+      command: kubectl label nodes k3d-{{ molecule_cluster_name }}-server-0 workload=gitlab
 
     - name: Add MinIO Helm repository
       kubernetes.core.helm_repository:

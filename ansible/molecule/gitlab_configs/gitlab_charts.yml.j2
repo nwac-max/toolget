@@ -27,15 +27,13 @@ global:
       bucket: gitlab
   ingress:
     configureCertmanager: false
-    class: "nginx"
+    class: traefik
   shell:
     port: 32022
 installCertmanager: false
 nginx-ingress:
   enabled: false
 gitlab:
-  webservice:
-      externalUrl: http://docker:8080
   gitlab-shell:
     service:
       type: NodePort

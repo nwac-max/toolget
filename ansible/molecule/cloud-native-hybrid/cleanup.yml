@@ -1,6 +1,6 @@
 ---
-- name: Minikube Cleanup
+- name: K3D Cleanup
   hosts: localhost
   tasks:
-    - name: Delete Minikube Cluster
-      command: minikube delete -p {{ molecule_cluster_name }}
+    - name: Delete K3D Cluster
+      command: k3d cluster delete {{ molecule_cluster_name }}
