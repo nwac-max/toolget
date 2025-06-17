@@ -2,8 +2,6 @@
 # Cloud Provider specific
 kubeconfig_setup: false
 
-gitlab_charts_custom_context: ""
-
 gcp_backups_service_account_key_file: ""
 gcp_backups_service_account_key_json: "{{ (lookup('file', gcp_backups_service_account_key_file) | string) if gcp_backups_service_account_key_file != '' }}"
 gcp_zone: ""
