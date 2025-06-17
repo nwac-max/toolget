@@ -41,8 +41,8 @@
         dest: "{{ item.dest_path }}"
         mode: '0600'
       loop:
-        - { content: "{{ pages_ssl_cert }}", dest_path: "/etc/gitlab/ssl/{{ pages_host }}.crt" }
-        - { content: "{{ pages_ssl_key }}", dest_path: "/etc/gitlab/ssl/{{ pages_host }}.key" }
+        - { content: "{{ lookup('file', pages_ssl_cert) }}", dest_path: "/etc/gitlab/ssl/{{ pages_host }}.crt" }
+        - { content: "{{ lookup('file', pages_ssl_key) }}", dest_path: "/etc/gitlab/ssl/{{ pages_host }}.key" }
       no_log: true
       diff: false
   when: pages_enable and pages_ssl_enable and groups['gitlab_rails'] | length == 1 and 'haproxy_external' not in groups
