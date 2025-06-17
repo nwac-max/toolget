@@ -2,7 +2,6 @@ all:
   vars:
     external_url: "http://docker"
     external_ip: 127.0.0.1
-    #health_check_url: "http://docker:8080/-/readiness"
     cloud_provider: none
 
     kubeconfig_setup: true
