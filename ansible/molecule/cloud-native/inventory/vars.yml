@@ -26,7 +26,7 @@ all:
     gitlab_charts_gitaly_cgroups_memory_bytes: 8589934592
     gitlab_charts_gitaly_storage_names: ['default']
 
-    molecule_cluster_name: molecule-cnh
+    molecule_cluster_name: molecule-cloud-native
     gitlab_charts_custom_context: k3d-"{{ molecule_cluster_name }}"
     molecule_gitlab_charts_install_postgres: false
     molecule_gitlab_charts_install_redis: false
