@@ -1,6 +1,6 @@
 frontend http-in
     bind *:80
-{% if external_url_ssl and external_ssl_source != '' %}
+{% if (external_url_ssl and external_ssl_source != '') or (pages_enable and pages_ssl_enable) %}
     bind *:443 ssl crt /usr/local/etc/haproxy/ssl/ strict-sni
 
     http-request set-header X-Forwarded-Proto https if { ssl_fc }
@@ -11,10 +11,13 @@ frontend http-in
     use_backend letsencrypt if letsencrypt
 {% endif %}
 {% endif %}
+
 {% if pages_enable %}
     acl gitlab-pages hdr(host) -i {{ gitlab_pages_external_host }}
     acl gitlab-pages hdr(host) -i {{ pages_host }}
     acl gitlab-pages-wildcard hdr(host) -m reg -i .*\.{{ pages_host }}
+    use_backend gitlab-pages if gitlab-pages
+    use_backend gitlab-pages if gitlab-pages-wildcard
 {% endif %}
 
 {% if container_registry_enable %}
