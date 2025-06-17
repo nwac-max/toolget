@@ -1,8 +1,0 @@
----
-- name: Wait for svc/gitlab-webservice-default to be available
-  shell: |
-    kubectl get pods $(kubectl get pods --no-headers -o custom-columns=":metadata.name" | grep gitlab-webservice) -o jsonpath="{.status.phase}"
-  retries: 36
-  delay: 10
-  register: pod_status
-  until: pod_status.stdout == "Running"
