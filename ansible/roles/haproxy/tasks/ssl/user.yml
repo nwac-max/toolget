@@ -17,7 +17,6 @@
     - pages_ssl_enable
     - (pages_ssl_cert is undefined or pages_ssl_cert | length == 0 or pages_ssl_key is undefined or pages_ssl_key | length == 0)
 
-
 - name: Copy over User provided SSL files (HAProxy)
   copy:
     content: "{{ item.content }}"
