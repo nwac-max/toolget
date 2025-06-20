@@ -211,6 +211,14 @@ gitlab:
       enabled: true
       serviceMonitor:
         enabled: true
+{% if cloud_provider == 'aws' %}
+    bundleUri:
+      goCloudUrl: "s3://{{ prefix }}-bundles"
+{% endif %}
+{% if cloud_provider == 'gcp' %}
+    bundleUri:
+      goCloudUrl: "gcp://{{ prefix }}-bundles"
+{% endif %}
 {% endif %}
 
 global:
