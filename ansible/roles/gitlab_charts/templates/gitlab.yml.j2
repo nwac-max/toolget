@@ -185,7 +185,7 @@ gitlab:
 # EXPERIMENTAL. Deploying Gitaly on Kubernetes is not supported in Production - https://gitlab.com/groups/gitlab-org/-/epics/6127
   gitaly:
     nodeSelector:
-      workload: "{{ gitlab_charts_webservice_node_selector }}"
+      workload: "{{ gitlab_charts_gitaly_node_selector }}"
     resources:
       limits:
         memory: "{{ gitlab_charts_gitaly_limits_memory_gb }}G"
