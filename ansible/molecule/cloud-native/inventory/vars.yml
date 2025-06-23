@@ -28,11 +28,7 @@ all:
 
     molecule_cluster_name: molecule-cloud-native
     gitlab_charts_custom_context: k3d-"{{ molecule_cluster_name }}"
-    molecule_gitlab_charts_install_postgres: false
-    molecule_gitlab_charts_install_redis: false
     gitlab_charts_molecule_scenario: true
-
-    gitlab_license_text: "{{ lookup('env', 'EE_LICENSE') }}"
 
     custom_config_folder: "{{ lookup('env', 'PWD') }}/molecule/gitlab_configs"
     custom_tasks_folder: "{{ lookup('env', 'PWD') }}/molecule/gitlab_tasks"
