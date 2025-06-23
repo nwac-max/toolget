@@ -22,7 +22,7 @@ all:
     gitlab_charts_gitaly_limits_memory_gb: 1
     gitlab_charts_gitaly_requests_cpu: 1
     gitlab_charts_gitaly_limits_cpu: 1
-    gitlab_charts_gitaly_storage_size: '1Gi'
+    gitlab_charts_gitaly_storage_size: '100M'
     gitlab_charts_gitaly_cgroups_memory_bytes: 8589934592
     gitlab_charts_gitaly_storage_names: ['default']
 
