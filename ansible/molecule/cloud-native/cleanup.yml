@@ -1,6 +1,2 @@
 ---
-- name: K3D Cleanup
-  hosts: localhost
-  tasks:
-    - name: Delete K3D Cluster
-      command: k3d cluster delete {{ molecule_cluster_name }}
+- import_playbook: ../molecule_tasks/k3d/cleanup.yml
