@@ -5,6 +5,7 @@
 
     - name: Secondary Database - Run gitlab-ctl stop sidekiq
       command: gitlab-ctl stop sidekiq
+      retries: 3
   when: not geo_secondary_is_multi_node
 
 - name: Secondary Database - Copy psql certificate
@@ -31,7 +32,7 @@
   import_tasks: secondary-database-remove-patroni-cluster.yml
   when:
     - geo_secondary_postgres_is_ha
-    - geo_secondary_remove_patroni_cluster
+    - geo_secondary_initialize_patroni_cluster
 
 - name: Secondary Database - Run gitlab-ctl reconfigure
   command: gitlab-ctl reconfigure

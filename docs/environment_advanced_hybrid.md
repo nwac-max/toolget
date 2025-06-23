@@ -25,6 +25,9 @@ you have strong working knowledge and experience in Kubernetes. For most users a
 
 On this page we'll detail how to deploy a Cloud Native Hybrid Reference Architecture with the Toolkit. **It's worth noting this guide is supplementary to the rest of the docs, and it will assume this throughout.**
 
+> [!note]
+> With Terraform, GET supports deploying Kubernetes clusters on AWS and GCP. With Ansible, it is possible to build Cloud Native Hybrid from other providers following [Custom Servers (On Prem)](environment_advanced.md#custom-servers-on-prem) documentation.
+
 [TOC]
 
 ## Overview
@@ -537,6 +540,7 @@ First let's detail the general settings that apply to any Cloud Provider:
 
 - `cloud_native_hybrid_environment` - Tells Ansible it's configuring a Cloud Native Hybrid Reference Architecture environment. **Required.**
 - `kubeconfig_setup` - When true, will attempt to automatically configure the `.kubeconfig` file entry for the provisioned Kubernetes cluster. **Recommended unless kubeconfig is to be setup separately.**
+- `kubectl_custom_context` - Specifies the kubectl context name to use when configuring kubeconfig credentials. This allows you to target a specific Kubernetes cluster context. **Optional**
 - `external_url` - A URL for the environment (Note - Not just an IP). You will need to use a `A` type DNS entry (for example `http://gitlab.somecompany.com`). **Required.**
   > [!note]
   > On AWS this address should be resolving to _one_ of the Elastic IPs created in the [Create Static External IP - AWS Elastic IP Allocation](environment_prep.md#4-create-static-external-ip-aws-elastic-ip-allocation) step.
