@@ -105,8 +105,6 @@ ubuntu2404:single-node-geo:
 
 cloud-native-gitlab:
   extends: .molecule
-  tags:
-    - saas-linux-2xlarge-amd64
   variables:
     MOLECULE_SCENARIO: cloud-native
   rules:
