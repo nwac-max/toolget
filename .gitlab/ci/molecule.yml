@@ -20,6 +20,7 @@
     - curl -fsSL https://get.docker.com -o get-docker.sh && chmod +x ./get-docker.sh
     - ./get-docker.sh
     - pip install molecule docker molecule-plugins[docker]
+    - curl -s https://raw.githubusercontent.com/k3d-io/k3d/main/install.sh | bash
   script:
     - cd ansible
     - echo "Running molecule test --scenario-name $MOLECULE_SCENARIO"
@@ -102,7 +103,7 @@ ubuntu2404:single-node-geo:
         - ansible/roles/gitlab_geo/**/*
     - !reference [.on_web_pipelines, rules]
 
-ubuntu2404:cloud-native-gitlab:
+cloud-native-gitlab:
   extends: .molecule
   variables:
     MOLECULE_SCENARIO: cloud-native
