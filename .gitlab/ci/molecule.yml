@@ -8,7 +8,9 @@
   tags:
     - saas-linux-medium-amd64
   services:
-    - docker:dind
+    - name: ${GITLAB_DEPENDENCY_PROXY}docker:dind
+      alias: docker
+      entrypoint: ["sh", "-c", "dockerd-entrypoint.sh --registry-mirror=https://mirror.gcr.io"]
   variables:
     DOCKER_DRIVER: overlay2
     DOCKER_HOST: tcp://docker:2375
@@ -45,6 +47,7 @@
       changes:
         - ansible/roles/common/**/*
         - ansible/roles/haproxy/**/*
+        - ansible/molecule/os-verification/*
       when: manual
     - if: $CI_PIPELINE_SOURCE == "schedule" && $MOLECULE_SCHEDULE == "os"
     - !reference [.on_web_pipelines, rules]
@@ -62,7 +65,7 @@ ubuntu2404:single-node-with-haproxy:
         - ansible/playbooks/common.yml
         - ansible/playbooks/gitlab_rails.yml
         - ansible/playbooks/haproxy.yml
-        - ansible/roles/common/**/*
+        - ansible/roles/common/**/!(uninstall.yml)
         - ansible/roles/gitlab_rails/**/*
         - ansible/roles/haproxy/**/*
     - !reference [.on_web_pipelines, rules]
@@ -77,7 +80,7 @@ ubuntu2404:single-node:
       changes:
         - ansible/playbooks/common.yml
         - ansible/playbooks/gitlab_rails.yml
-        - ansible/roles/common/**/*
+        - ansible/roles/common/**/!(uninstall.yml)
         - ansible/roles/gitlab_rails/**/*
     - !reference [.on_web_pipelines, rules]
 
@@ -94,7 +97,7 @@ ubuntu2404:single-node-geo:
         - ansible/playbooks/common.yml
         - ansible/playbooks/gitlab_rails.yml
         - ansible/playbooks/gitlab_geo.yml
-        - ansible/roles/common/**/*
+        - ansible/roles/common/**/!(uninstall.yml)
         - ansible/roles/gitlab_rails/**/*
         - ansible/roles/gitlab_geo/**/*
     - !reference [.on_web_pipelines, rules]
