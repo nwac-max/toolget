@@ -13,7 +13,7 @@ provisioner:
     ANSIBLE_GALAXY_DISPLAY_SKIPPED: false
 platforms:
   - name: IGNORE-ME
-    image: "geerlingguy/docker-${MOLECULE_DISTRO:-ubuntu2404}-ansible:latest"
+    image: "alpine:latest"
     pre_build_image: true
     command: ""
     docker_networks:
