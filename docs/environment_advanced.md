@@ -387,7 +387,7 @@ For all setups, the below settings configure how the service and dependents are 
 ## Pages
 
 > [!note]
-> Pages is currently only supported on Cloud Native Hybrid installations.
+> Pages can be used on both VM based and Cloud Native Hybrid installations. Both uses the same variables as described below.
 
 Ansible variables are available to configure the [GitLab Charts' Pages sub-chart](https://docs.gitlab.com/charts/charts/gitlab/gitlab-pages/) as part of a GET-managed cloud-native hybrid installation:
 
