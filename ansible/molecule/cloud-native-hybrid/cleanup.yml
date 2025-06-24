@@ -1,6 +1,6 @@
 ---
-- name: K3D Cleanup
+- name: k3d Cleanup
   hosts: localhost
   tasks:
-    - name: Delete K3D Cluster
+    - name: Delete k3d Cluster
       command: k3d cluster delete {{ molecule_cluster_name }}
