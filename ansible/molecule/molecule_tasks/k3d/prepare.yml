@@ -1,8 +1,8 @@
 ---
-- name: Configure K3D
+- name: Configure k3d
   hosts: localhost
   tasks:
-    - name: Create K3D Cluster
+    - name: Create k3d Cluster
       environment:
         K3D_FIX_DNS: "0"
       command: |
