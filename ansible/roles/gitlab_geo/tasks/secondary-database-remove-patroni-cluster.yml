@@ -1,28 +1,49 @@
-- name: Remove Patroni Cluster - Stop Patroni on secondary site
-  command: |
-    gitlab-ctl stop patroni
-
-- name: Remove Patroni Cluster - Delete PostgreSQL data dirs on the secondary site
+- name: Remove Patroni Cluster - Remove skip-cluster-removal file when geo_secondary_initialize_patroni_cluster is enabled
   file:
+    path: /etc/gitlab/skip-cluster-removal
     state: absent
-    path: ~gitlab-psql/data
+  when: geo_secondary_initialize_patroni_cluster
 
-- name: Remove Patroni Cluster - Remove Patroni from existing cluster
-  expect:
-    command: |
-      /opt/gitlab/embedded/bin/patronictl -c /var/opt/gitlab/patroni/patroni.yaml remove postgresql-ha
-    responses:
-      (.*)Please confirm the cluster name to remove: "postgresql-ha"
-      (.*)You are about to remove all information in DCS for postgresql-ha, please type(.*): "Yes I am aware"
-      (.*)This cluster currently is healthy. Please specify the master name to continue: "{{ geo_secondary_site_postgres_primary_nodename }}"
-    timeout: 60
+- name: Remove Patroni Cluster - Check for cluster removal file
+  stat:
+    path: /etc/gitlab/skip-cluster-removal
+  register: removal_completed_file
 
-- name: Remove Patroni Cluster - gitlab-ctl reconfigure
-  command: |
-    gitlab-ctl reconfigure
-  retries: "{{ geo_remove_patroni_cluster_reconfigure_retries | int }}"
-  delay: "{{ geo_remove_patroni_cluster_reconfigure_delay | int }}"
+- name: Remove Patroni cluster information
+  block:
+    - name: Remove Patroni Cluster - Stop Patroni on secondary site
+      command: |
+        gitlab-ctl stop patroni
 
-- name: Remove Patroni Cluster - Start Patroni on secondary site
-  command: |
-    gitlab-ctl start patroni
+    - name: Remove Patroni Cluster - Delete PostgreSQL data dirs on the secondary site
+      file:
+        state: absent
+        path: ~gitlab-psql/data
+
+    - name: Remove Patroni Cluster - Remove Patroni from existing cluster
+      expect:
+        command: |
+          /opt/gitlab/embedded/bin/patronictl -c /var/opt/gitlab/patroni/patroni.yaml remove postgresql-ha
+        responses:
+          (.*)Please confirm the cluster name to remove: "postgresql-ha"
+          (.*)You are about to remove all information in DCS for postgresql-ha, please type(.*): "Yes I am aware"
+          (.*)This cluster currently is healthy. Please specify the master name to continue: "{{ geo_secondary_site_postgres_primary_nodename }}"
+        timeout: 60
+
+    - name: Remove Patroni Cluster - gitlab-ctl reconfigure
+      command: |
+        gitlab-ctl reconfigure
+      retries: "{{ geo_remove_patroni_cluster_reconfigure_retries | int }}"
+      delay: "{{ geo_remove_patroni_cluster_reconfigure_delay | int }}"
+
+    - name: Remove Patroni Cluster - Start Patroni on secondary site
+      command: |
+        gitlab-ctl start patroni
+  when: not removal_completed_file.exists
+
+- name: Create skip cluster removal file
+  file:
+    path: /etc/gitlab/skip-cluster-removal
+    state: touch
+    mode: '0600'
+  when: not removal_completed_file.exists or not geo_secondary_initialize_patroni_cluster
