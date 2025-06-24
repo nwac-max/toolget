@@ -109,5 +109,3 @@ kube_prometheus_stack_charts_custom_scrape_config: []
 
 consul_charts_namespace: consul
 consul_charts_app_version: "{{ lookup('env','CONSUL_CHARTS_APP_VERSION') | default('1.18.2', true) }}"
-
-gitlab_charts_molecule_scenario: false

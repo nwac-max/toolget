@@ -138,7 +138,6 @@ gitlab:
     registry:
       enabled: false
 {% endif %}
-{% if not gitlab_charts_molecule_scenario %}
   migrations:
     psql:
       password:
@@ -149,7 +148,6 @@ gitlab:
 {% if 'postgres' not in groups %}
       username: "{{ postgres_username }}"
       database: "{{ postgres_database_name }}"
-{% endif %}
 {% endif %}
 {% if pages_enable %}
   gitlab-pages:
@@ -396,7 +394,6 @@ global:
       enabled: true
       bucket: "{{ gitlab_object_storage_bucket_names['pages'] }}"
 {% endif %}
-{% if not gitlab_charts_molecule_scenario %}
   psql:
     password:
       secret: gitlab-postgres-password
@@ -424,8 +421,6 @@ global:
 {% endfor %}
 {% endif %}
 {% endif %}
-{% endif %}
-{% if not gitlab_charts_molecule_scenario %}
 # Redis
   redis:
 {% if redis_external %}
@@ -496,7 +491,6 @@ global:
 {% for ip in redis_cache_int_addrs %}
       - host: '{{ ip }}'
 {% endfor %}
-{% endif %}
 {% endif %}
   registry:
 {% if container_registry_enable %}
