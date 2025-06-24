@@ -1,5 +1,5 @@
 ---
-- name: k3d Cleanup
+- name: Cleanup k3d cluster
   hosts: localhost
   tasks:
     - name: Delete k3d Cluster
