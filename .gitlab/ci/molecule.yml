@@ -125,7 +125,6 @@ cloud-native:
     - !reference [.molecule-skip-jobs, rules]
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
       changes:
-        - ansible/roles/common/**/!(uninstall.yml)
         - ansible/roles/gitlab_charts/**/*
     - !reference [.on_web_pipelines, rules]
 
