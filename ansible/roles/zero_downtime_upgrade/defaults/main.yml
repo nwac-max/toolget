@@ -1,5 +1,6 @@
-zdu_start_point: 'consul'
+zdu_start_point: "{{ lookup('env', 'PAUSE_SECONDARY') | bool | ternary('pause_geo', 'consul')"
 zdu_update_order:
+  - pause_geo
   - consul
   - postgres
   - pgbouncer
