@@ -42,11 +42,11 @@
     - name: Remove Patroni Cluster - Start Patroni on secondary site
       command: |
         gitlab-ctl start patroni
-  when: not removal_completed_file.exists or geo_secondary_force_reinitialize_patroni_cluster
+  when: not removal_completed_file.stat.exists or geo_secondary_force_reinitialize_patroni_cluster
 
 - name: Remove Patroni Cluster - Create skip cluster removal file
   file:
     path: /etc/gitlab/skip-cluster-removal
     state: touch
     mode: '0600'
-  when: not removal_completed_file.exists
+  when: not removal_completed_file.stat.exists
