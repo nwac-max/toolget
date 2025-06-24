@@ -103,38 +103,10 @@ ubuntu2404:single-node-geo:
         - ansible/roles/gitlab_geo/**/*
     - !reference [.on_web_pipelines, rules]
 
-cloud-native-hybrid-l:
+cloud-native-hybrid:
   extends: .molecule
   tags:
     - saas-linux-large-amd64
-  variables:
-    MOLECULE_SCENARIO: cloud-native-hybrid
-  rules:
-    - !reference [.molecule-skip-jobs, rules]
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-      changes:
-        - ansible/roles/common/**/!(uninstall.yml)
-        - ansible/roles/gitlab_charts/**/*
-    - !reference [.on_web_pipelines, rules]
-
-cloud-native-hybrid-xl:
-  extends: .molecule
-  tags:
-    - saas-linux-xlarge-amd64
-  variables:
-    MOLECULE_SCENARIO: cloud-native-hybrid
-  rules:
-    - !reference [.molecule-skip-jobs, rules]
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-      changes:
-        - ansible/roles/common/**/!(uninstall.yml)
-        - ansible/roles/gitlab_charts/**/*
-    - !reference [.on_web_pipelines, rules]
-
-cloud-native-hybrid-2xl:
-  extends: .molecule
-  tags:
-    - saas-linux-2xlarge-amd64
   variables:
     MOLECULE_SCENARIO: cloud-native-hybrid
   rules:
