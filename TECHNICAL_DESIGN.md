@@ -282,7 +282,7 @@ In other words we should only be handling variables in GET that are needed stric
 
 #### No Direct Handling of Feature Flags
 
-[Feature flags](https://handbook.gitlab.com/handbook/product-development/product-development-flow/feature-flag-lifecycle/#when-to-use-feature-flags) support the development and rollout of experimental features in GitLab. Feature flags are not tools for managing configuration and are primarily designed for internal GitLab development and SaaS operations.
+[Feature flags](https://docs.gitlab.com/ee/development/feature_flags/) support the development and rollout of experimental features in GitLab. Feature flags are not tools for managing configuration and are primarily designed for internal GitLab development and SaaS operations.
 
 Due to the complexity of managing feature flags across diverse self-managed environments, and the potential risks associated with enabling experimental features in production deployments, the Toolkit does not provide direct support for feature flag management.
 
