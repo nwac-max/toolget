@@ -4,7 +4,8 @@
     state: absent
   when: geo_secondary_force_reinitialize_patroni_cluster
 
-### Provides backwards compatability with geo_secondary_initialize_patroni_cluster var that was previously used to skip
+### Backwards compatibility: Honor the old geo_secondary_initialize_patroni_cluster=false setting
+### by creating the skip file to prevent cluster removal
 - name: Remove Patroni Cluster - Create skip cluster removal file
   file:
     path: /etc/gitlab/skip-cluster-removal
