@@ -115,6 +115,8 @@ cloud-native-hybrid:
       changes:
         - ansible/roles/common/**/!(uninstall.yml)
         - ansible/roles/gitlab_charts/**/*
+        - ansible/roles/postgres/**/*
+        - ansible/roles/redis/**/*
     - !reference [.on_web_pipelines, rules]
 
 cloud-native:
