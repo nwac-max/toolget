@@ -105,6 +105,8 @@ ubuntu2404:single-node-geo:
 
 cloud-native-hybrid:
   extends: .molecule
+  tags:
+    - saas-linux-2xlarge-amd64
   variables:
     MOLECULE_SCENARIO: cloud-native-hybrid
   rules:
