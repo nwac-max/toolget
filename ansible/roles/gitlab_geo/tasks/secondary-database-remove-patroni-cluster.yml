@@ -2,7 +2,7 @@
   file:
     path: /etc/gitlab/skip-cluster-removal
     state: absent
-  when: geo_secondary_initialize_patroni_cluster
+  when: geo_secondary_force_reinitialize_patroni_cluster
 
 - name: Remove Patroni Cluster - Check for cluster removal file
   stat:
@@ -41,9 +41,9 @@
         gitlab-ctl start patroni
   when: not removal_completed_file.exists
 
-- name: Create skip cluster removal file
+- name: Remove Patroni Cluster - Create skip cluster removal file
   file:
     path: /etc/gitlab/skip-cluster-removal
     state: touch
     mode: '0600'
-  when: not removal_completed_file.exists or not geo_secondary_initialize_patroni_cluster
+  when: not removal_completed_file.exists
