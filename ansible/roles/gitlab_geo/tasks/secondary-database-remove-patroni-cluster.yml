@@ -1,9 +1,3 @@
-- name: Remove Patroni Cluster - Remove skip-cluster-removal file to allow re-initialization
-  file:
-    path: /etc/gitlab/skip-cluster-removal
-    state: absent
-  when: geo_secondary_force_reinitialize_patroni_cluster
-
 ### Backwards compatibility: Honor the old geo_secondary_initialize_patroni_cluster=false setting
 ### by creating the skip file to prevent cluster removal
 - name: Remove Patroni Cluster - Create skip cluster removal file
@@ -48,7 +42,7 @@
     - name: Remove Patroni Cluster - Start Patroni on secondary site
       command: |
         gitlab-ctl start patroni
-  when: not removal_completed_file.exists
+  when: not removal_completed_file.exists or geo_secondary_force_reinitialize_patroni_cluster
 
 - name: Remove Patroni Cluster - Create skip cluster removal file
   file:
