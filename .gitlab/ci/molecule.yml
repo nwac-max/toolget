@@ -113,6 +113,7 @@ cloud-native-hybrid:
     - !reference [.molecule-skip-jobs, rules]
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
       changes:
+        - ansible/molecule/cloud-native-hybrid/*
         - ansible/roles/common/**/!(uninstall.yml)
         - ansible/roles/gitlab_charts/**/*
         - ansible/roles/postgres/**/*
@@ -127,6 +128,7 @@ cloud-native:
     - !reference [.molecule-skip-jobs, rules]
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
       changes:
+        - ansible/molecule/cloud-native/*
         - ansible/roles/gitlab_charts/**/*
     - !reference [.on_web_pipelines, rules]
 
