@@ -2,14 +2,14 @@
 ### by creating the skip file to prevent cluster removal
 - name: Remove Patroni Cluster - Create skip cluster removal file
   file:
-    path: /etc/gitlab/skip-cluster-removal
+    path: /etc/gitlab/get-skip-cluster-removal
     state: touch
     mode: '0600'
   when: not geo_secondary_initialize_patroni_cluster
 
 - name: Remove Patroni Cluster - Check for cluster removal file
   stat:
-    path: /etc/gitlab/skip-cluster-removal
+    path: /etc/gitlab/get-skip-cluster-removal
   register: removal_completed_file
 
 - name: Remove Patroni cluster information
@@ -46,7 +46,7 @@
 
 - name: Remove Patroni Cluster - Create skip cluster removal file
   file:
-    path: /etc/gitlab/skip-cluster-removal
+    path: /etc/gitlab/get-skip-cluster-removal
     state: touch
     mode: '0600'
   when: not removal_completed_file.stat.exists
