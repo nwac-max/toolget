@@ -11,6 +11,7 @@ provisioner:
     ANSIBLE_COLLECTIONS_DUPLICATE_WARNINGS: false
     MOLECULE_DISPLAY_MISSING_SCHEMA: false
     ANSIBLE_GALAXY_DISPLAY_SKIPPED: false
+    ANSIBLE_DISPLAY_SKIPPED_HOSTS: false
 platforms:
   - &default_platform
     name: gitlab-rails-1
@@ -25,6 +26,9 @@ platforms:
       - /run
       - /tmp
       - /run/lock
+    network_mode: "molecule_network"
+    networks:
+      - name: molecule_network
   - <<: *default_platform
     name: haproxy-external-1
 scenario:

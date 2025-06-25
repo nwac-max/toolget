@@ -29,7 +29,7 @@ gitlab:
         secretName: gitlab-webservice-ssl
 {% endif %}
     nodeSelector:
-      workload: webservice
+      workload: "{{ gitlab_charts_webservice_node_selector }}"
 {% if cloud_provider == 'aws' %}
     serviceAccount:
       annotations:
@@ -85,7 +85,7 @@ gitlab:
         cpu: "{{ gitlab_charts_sidekiq_requests_cpu }}"
         memory: "{{ gitlab_charts_sidekiq_requests_memory_gb }}G"
     nodeSelector:
-      workload: sidekiq
+      workload: "{{ gitlab_charts_sidekiq_node_selector }}"
 {% if cloud_provider == 'aws' %}
     serviceAccount:
       annotations:
@@ -111,12 +111,11 @@ gitlab:
     registry:
       enabled: false
 {% endif %}
-  toolbox:
 {% if cloud_provider != 'none' %}
+  toolbox:
     backups:
       objectStorage:
         {{ lookup('template', 'object_storage/toolbox_backups_object_storage.' + cloud_provider + '.yml.j2') | indent(width=8) }}
-{% endif %}
 {% if cloud_provider == 'aws' %}
     serviceAccount:
       annotations:
@@ -131,6 +130,7 @@ gitlab:
         iam.gke.io/gcp-service-account: "{{ gcp_service_account_prefix }}-gke-toolbox@{{ gcp_project }}.iam.gserviceaccount.com"
 {% if gitlab_operator %}
       name: "gitlab-toolbox"
+{% endif %}
 {% endif %}
 {% endif %}
 # Workaround for project deletion bug https://gitlab.com/gitlab-org/gitlab/-/issues/24110#note_729703160
@@ -185,7 +185,7 @@ gitlab:
 # EXPERIMENTAL. Deploying Gitaly on Kubernetes is not supported in Production - https://gitlab.com/groups/gitlab-org/-/epics/6127
   gitaly:
     nodeSelector:
-      workload: gitaly
+      workload: "{{ gitlab_charts_gitaly_node_selector }}"
     resources:
       limits:
         memory: "{{ gitlab_charts_gitaly_limits_memory_gb }}G"
@@ -216,11 +216,11 @@ gitlab:
 global:
   # Deploy pods to Supporting node pool by default unless otherwise configured
   nodeSelector:
-    workload: "support"
+    workload: "{{ gitlab_charts_supporting_node_selector }}"
   serviceAccount:
     enabled: true
-  appConfig:
 {% if cloud_provider != 'none' %}
+  appConfig:
     object_store:
       enabled: true
       connection:
@@ -370,12 +370,14 @@ global:
     tls:
       enabled: false
 {% endif %}
+{% if ('praefect' in groups and praefect_ssl) or ('gitaly' in groups and gitaly_ssl) %}
   certificates:
     customCAs:
 {% if 'praefect' in groups and praefect_ssl %}
       - secret: praefect-ca
 {% elif 'gitaly' in groups and gitaly_ssl %}
       - secret: gitaly-ca
+{% endif %}
 {% endif %}
   minio:
     enabled: false
@@ -530,7 +532,7 @@ nginx-ingress:
   controller:
     kind: DaemonSet
     nodeSelector:
-      workload: webservice
+      workload: "{{ gitlab_charts_webservice_node_selector }}"
     scope:
       enabled: false
     metrics:
