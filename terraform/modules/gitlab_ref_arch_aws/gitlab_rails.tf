@@ -24,6 +24,7 @@ module "gitlab_rails" {
     local.gitlab_s3_policy_create ? [aws_iam_policy.gitlab_s3_policy[0].arn] : [],
     local.gitlab_s3_backups_policy_create ? [aws_iam_policy.gitlab_s3_backups_policy[0].arn] : [],
     local.gitlab_s3_registry_policy_create ? [aws_iam_policy.gitlab_s3_registry_policy[0].arn] : [],
+    local.gitlab_s3_pages_policy_create ? [aws_iam_policy.gitlab_s3_pages_policy[0].arn] : [],
     local.gitlab_s3_kms_policy_create ? [aws_iam_policy.gitlab_s3_kms_policy[0].arn] : [],
     var.default_iam_instance_policy_arns,
     var.gitlab_rails_iam_instance_policy_arns
