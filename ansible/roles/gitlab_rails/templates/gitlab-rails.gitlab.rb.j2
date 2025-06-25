@@ -182,6 +182,9 @@ pages_nginx['listen_port'] = 80
 pages_nginx['listen_https'] = false
 {% endif %}
 
+{% if gitlab_object_storage_type == 'object_storage' %}
+gitlab_rails['pages_local_store_enabled'] = false
+{% endif %}
 {% endif %}
 
 {% if 'consul' in groups %}
