@@ -290,6 +290,9 @@ Instead, all environment-specific configurations should be managed through appli
 
 This approach ensures that configuration changes are transparent, auditable, and align with the Toolkit's [Shared Responsibility](#shared-responsibility) model, where users maintain control over their environment's configuration while the Toolkit focuses on deployment automation.
 
+> [!note]
+> This policy only pertains to direct handling of Feature Flags by the Toolkit. Users retain full control of their GitLab environment and can continue to enable or disable feature flags as required.
+
 #### Secrets and Keys
 
 Any Secrets and/or Keys for use with the Toolkit are expressly forbidden to be committed in the repo.
