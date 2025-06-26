@@ -1158,9 +1158,9 @@ memorystore_redis_persistent_custom_labels = { <key-name> : <value> }
 
 ```tf
 eks_custom_tags                  = { <key-name> : <value> }
-webservice_node_pool_custom_tags = { <key-name> : <value> }
-sidekiq_node_pool_custom_tags    = { <key-name> : <value> }
-supporting_node_pool_custom_tags = { <key-name> : <value> }
+webservice_node_groups_custom_tags = { <key-name> : <value> }
+sidekiq_node_groups_custom_tags    = { <key-name> : <value> }
+supporting_node_groups_custom_tags = { <key-name> : <value> }
 
 rds_postgres_custom_tags              = { <key-name> : <value> }
 rds_praefect_postgres_custom_tags     = { <key-name> : <value> }
