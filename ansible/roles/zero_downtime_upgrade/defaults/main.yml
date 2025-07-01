@@ -1,4 +1,5 @@
 zdu_start_point: 'pause_geo'
+pause_geo_replication: "{{ lookup('env','PAUSE_GEO_REPLICATION') | default(false, true) | bool }}"
 zdu_update_order:
   - pause_geo
   - consul
@@ -11,6 +12,7 @@ zdu_update_order:
   - sidekiq
   - geo
   - post_migrations
+  - resume_geo
 
 # Rails Local Health Check URL
 ## TODO - Deprecate previous gitlab_rails_readiness_url setting in 4.x
