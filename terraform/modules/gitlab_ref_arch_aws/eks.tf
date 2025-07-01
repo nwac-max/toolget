@@ -188,7 +188,7 @@ resource "aws_launch_template" "gitlab_webservice" {
       Name               = "${var.prefix}-webservice-node-group"
       gitlab_node_prefix = var.prefix
       gitlab_node_type   = "gitlab-webservice-node-pool"
-    }, var.webservice_node_groups_custom_tags, var.webservice_node_pool_custom_tags, var.custom_tags, var.additional_tags)
+    }, var.additional_tags, var.custom_tags, var.webservice_node_pool_custom_tags, var.webservice_node_groups_custom_tags)
   }
 
   tag_specifications {
@@ -197,7 +197,7 @@ resource "aws_launch_template" "gitlab_webservice" {
     ## TODO: additional_tags is deprecated and will be removed in 4.x
     tags = merge({
       Name = "${var.prefix}-webservice-node-group-root"
-    }, var.webservice_node_groups_custom_tags, var.webservice_node_pool_custom_tags, var.custom_tags, var.additional_tags)
+    }, var.additional_tags, var.custom_tags, var.webservice_node_pool_custom_tags, var.webservice_node_groups_custom_tags)
   }
 
   update_default_version = true
@@ -242,7 +242,7 @@ resource "aws_eks_node_group" "gitlab_webservice" {
 
     "k8s.io/cluster-autoscaler/${aws_eks_cluster.gitlab_cluster[0].name}" = "owned"
     "k8s.io/cluster-autoscaler/enabled"                                   = "true"
-  }, var.webservice_node_groups_custom_tags, var.webservice_node_pool_custom_tags, var.custom_tags, var.additional_tags)
+  }, var.additional_tags, var.custom_tags, var.webservice_node_pool_custom_tags, var.webservice_node_groups_custom_tags)
 
   # Ensure that IAM Role policies, Addons and NAT Gateways are created beforehand as required by Node Group
   depends_on = [
@@ -302,7 +302,7 @@ resource "aws_launch_template" "gitlab_sidekiq" {
       Name               = "${var.prefix}-sidekiq-node-group"
       gitlab_node_prefix = var.prefix
       gitlab_node_type   = "gitlab-sidekiq-node-pool"
-    }, var.sidekiq_node_groups_custom_tags, var.sidekiq_node_pool_custom_tags, var.custom_tags, var.additional_tags)
+    }, var.additional_tags, var.custom_tags, var.sidekiq_node_pool_custom_tags, var.sidekiq_node_groups_custom_tags)
   }
 
   tag_specifications {
@@ -311,7 +311,7 @@ resource "aws_launch_template" "gitlab_sidekiq" {
     ## TODO: additional_tags is deprecated and will be removed in 4.x
     tags = merge({
       Name = "${var.prefix}-sidekiq-node-group-root"
-    }, var.sidekiq_node_groups_custom_tags, var.sidekiq_node_pool_custom_tags, var.custom_tags, var.additional_tags)
+    }, var.additional_tags, var.custom_tags, var.sidekiq_node_pool_custom_tags, var.sidekiq_node_groups_custom_tags)
   }
 
   update_default_version = true
@@ -356,7 +356,7 @@ resource "aws_eks_node_group" "gitlab_sidekiq" {
 
     "k8s.io/cluster-autoscaler/${aws_eks_cluster.gitlab_cluster[0].name}" = "owned"
     "k8s.io/cluster-autoscaler/enabled"                                   = "true"
-  }, var.sidekiq_node_groups_custom_tags, var.sidekiq_node_pool_custom_tags, var.custom_tags, var.additional_tags)
+  }, var.additional_tags, var.custom_tags, var.sidekiq_node_pool_custom_tags, var.sidekiq_node_groups_custom_tags)
 
   # Ensure that IAM Role policies, Addons and NAT Gateways are created beforehand as required by Node Group
   depends_on = [
@@ -416,7 +416,7 @@ resource "aws_launch_template" "gitlab_supporting" {
       Name               = "${var.prefix}-supporting-node-group"
       gitlab_node_prefix = var.prefix
       gitlab_node_type   = "gitlab-supporting-node-pool"
-    }, var.supporting_node_groups_custom_tags, var.supporting_node_pool_custom_tags, var.custom_tags, var.additional_tags)
+    }, var.additional_tags, var.custom_tags, var.supporting_node_pool_custom_tags, var.supporting_node_groups_custom_tags)
   }
 
   tag_specifications {
@@ -425,7 +425,7 @@ resource "aws_launch_template" "gitlab_supporting" {
     ## TODO: additional_tags is deprecated and will be removed in 4.x
     tags = merge({
       Name = "${var.prefix}-supporting-node-group-root"
-    }, var.supporting_node_groups_custom_tags, var.supporting_node_pool_custom_tags, var.custom_tags, var.additional_tags)
+    }, var.additional_tags, var.custom_tags, var.supporting_node_pool_custom_tags, var.supporting_node_groups_custom_tags)
   }
 
   update_default_version = true
@@ -471,7 +471,7 @@ resource "aws_eks_node_group" "gitlab_supporting" {
 
     "k8s.io/cluster-autoscaler/${aws_eks_cluster.gitlab_cluster[0].name}" = "owned"
     "k8s.io/cluster-autoscaler/enabled"                                   = "true"
-  }, var.supporting_node_groups_custom_tags, var.supporting_node_pool_custom_tags, var.custom_tags, var.additional_tags)
+  }, var.additional_tags, var.custom_tags, var.supporting_node_pool_custom_tags, var.supporting_node_groups_custom_tags)
 
   # Ensure that IAM Role policies, Addons and NAT Gateways are created beforehand as required by Node Group
   depends_on = [
@@ -532,7 +532,7 @@ resource "aws_launch_template" "gitlab_gitaly" {
       Name               = "${var.prefix}-gitaly-node-group"
       gitlab_node_prefix = var.prefix
       gitlab_node_type   = "gitlab-gitaly-node-pool"
-    }, var.gitaly_node_groups_custom_tags, var.gitaly_node_pool_custom_tags, var.custom_tags, var.additional_tags)
+    }, var.additional_tags, var.custom_tags, var.gitaly_node_pool_custom_tags, var.gitaly_node_groups_custom_tags)
   }
 
   tag_specifications {
@@ -541,7 +541,7 @@ resource "aws_launch_template" "gitlab_gitaly" {
     ## TODO: additional_tags is deprecated and will be removed in 4.x
     tags = merge({
       Name = "${var.prefix}-gitaly-node-group-root"
-    }, var.gitaly_node_groups_custom_tags, var.gitaly_node_pool_custom_tags, var.custom_tags, var.additional_tags)
+    }, var.additional_tags, var.custom_tags, var.gitaly_node_pool_custom_tags, var.gitaly_node_groups_custom_tags)
   }
 
   update_default_version = true
@@ -586,7 +586,7 @@ resource "aws_eks_node_group" "gitlab_gitaly" {
 
     "k8s.io/cluster-autoscaler/${aws_eks_cluster.gitlab_cluster[0].name}" = "owned"
     "k8s.io/cluster-autoscaler/enabled"                                   = "true"
-  }, var.gitaly_node_groups_custom_tags, var.gitaly_node_pool_custom_tags, var.custom_tags, var.additional_tags)
+  }, var.additional_tags, var.custom_tags, var.gitaly_node_pool_custom_tags, var.gitaly_node_groups_custom_tags)
 
   # Ensure that IAM Role policies, Addons and NAT Gateways are created beforehand as required by Node Group
   depends_on = [
