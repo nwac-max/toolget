@@ -1,0 +1,9 @@
+- name: Pause Geo replication
+  include_tasks: resume-geo-sync.yml
+  when:
+    - (geo_secondary_site_group_name in groups)
+    - pause-geo-replication
+  # Include all potential database nodes: postgres, patroni, and gitlab_rails (for single node)
+  loop: "{{ (query('inventory_hostnames', 'postgres') + query('inventory_hostnames', 'patroni') + query('inventory_hostnames', 'gitlab_rails')) | sort }}"
+  loop_control:
+    loop_var: hostname_result
