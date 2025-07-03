@@ -16,6 +16,7 @@
       block:
         - name: Gather package facts (common)
           package_facts:
+          no_log: true
           when: ansible_facts.packages is not defined
       tags: always
 
