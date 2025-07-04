@@ -4,10 +4,10 @@
   environment: "{{ remote_env }}"
   become: true
   roles:
-    - { role: gitlab_geo_resume_sync, when: "groups | select('match', 'gitaly|gitlab_rails') | length > 0" }
+    - { role: gitlab_geo_pause_replication, when: "groups | select('match', 'gitaly|gitlab_rails') | length > 0" }
 
 # Cloud Native with no Omnibus backends
 - hosts: localhost
   gather_facts: false
   roles:
-    - { role: gitlab_geo_resume_sync, when: "groups | select('match', 'gitaly|gitlab_rails') | length == 0" }
+    - { role: gitlab_geo_pause_replication, when: "groups | select('match', 'gitaly|gitlab_rails') | length == 0" }

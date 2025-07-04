@@ -1,0 +1,8 @@
+- name: Resume Geo replication
+  include_tasks: resume-geo-replication.yml
+  vars:
+    # Include all potential database nodes: postgres, patroni, and gitlab_rails (for single node)
+    database_hosts: "{{ (query('inventory_hostnames', 'postgres') + query('inventory_hostnames', 'patroni') + query('inventory_hostnames', 'gitlab_rails')) | sort }}"
+  when:
+    - (geo_secondary_site_group_name in groups)
+    - inventory_hostname in database_hosts
