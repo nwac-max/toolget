@@ -1,3 +1,4 @@
+---
 - name: Detect Geo Secondary Architecture
   block:
     - name: Initialize architecture detection variables
@@ -58,3 +59,4 @@
           Postgres external: {{ postgres_external }}
           Available groups: {{ groups.keys() | list }}
       when: not arch_detection_complete
+

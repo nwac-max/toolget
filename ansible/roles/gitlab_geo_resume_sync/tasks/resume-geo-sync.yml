@@ -3,7 +3,8 @@
 
 # Detect the database architecture to determine the correct target node and service
 - name: Detect Geo Secondary Architecture
-  include_tasks: detect-geo-architecture.yml
+  include_role:
+    name: common_geo
 
 # Resume geo replication on the appropriate node based on architecture
 - name: Resume Geo Replication
