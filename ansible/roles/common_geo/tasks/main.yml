@@ -59,4 +59,3 @@
           Postgres external: {{ postgres_external }}
           Available groups: {{ groups.keys() | list }}
       when: not arch_detection_complete
-
