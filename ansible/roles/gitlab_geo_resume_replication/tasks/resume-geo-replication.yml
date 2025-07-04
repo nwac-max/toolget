@@ -22,9 +22,6 @@
           command: gitlab-ctl patroni members
           register: patroni_status
           failed_when: patroni_status.rc != 0
-        - name: Debug Patroni cluster status
-          debug:
-            msg: "Patroni cluster status: {{ patroni_status.stdout }}"
         - name: Check if current node is Patroni standby leader
           set_fact:
             is_patroni_standby_leader: "{{ (ansible_hostname in patroni_status.stdout) and ('Standby Leader' in patroni_status.stdout) and ('running' in patroni_status.stdout) }}"
@@ -46,6 +43,3 @@
               Cluster status: {{ patroni_status.stdout }}
           when: "'Standby Leader' not in patroni_status.stdout"
       when: geo_architecture_type == 'patroni_cluster'
-  when:
-    - inventory_hostname == hostname_result
-    - arch_detection_complete
