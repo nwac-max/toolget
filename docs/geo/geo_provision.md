@@ -73,7 +73,9 @@ module "gitlab_ref_arch_*" {
   [...]
 ```
 
-Once the configuration has been updated, you may need to add some additional configuration settings depending on your setup. If you are using cloud provided [object storage replication](./geo_provision.md#object-storage-replication) or [VPC Peering](./geo_provision.md#vpc-peering) then you should read the corresponding sections below. 
+Once the configuration has been updated, you may need to add some additional configuration settings depending on your setup. If you are using cloud provided [object storage replication](./geo_provision.md#object-storage-replication) or [VPC Peering](./geo_provision.md#vpc-peering) then you should read the corresponding sections below.
+
+For GCP Geo deployments, [ unique service account prefixes ](https://gitlab.com/gitlab-org/gitlab-environment-toolkit/-/blob/main/docs/environment_provision.md?ref_type=heads#service-account-prefix-gcp) are required.
 
 Once all settings are in place we can run the `terraform apply` command against the primary site followed by any secondary sites.
 
