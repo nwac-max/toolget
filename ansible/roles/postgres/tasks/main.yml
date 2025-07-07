@@ -53,6 +53,7 @@
 
 - name: Reconfigure PostgreSQL
   command: gitlab-ctl reconfigure
+  throttle: 1 # Run one host at a time
   register: result
   retries: 3
   until: result is success
