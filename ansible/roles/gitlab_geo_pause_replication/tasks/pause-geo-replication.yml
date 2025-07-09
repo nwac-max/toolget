@@ -9,12 +9,19 @@
 # Pause geo replication on the appropriate node based on architecture
 - name: Stop Geo Replication
   block:
-    - name: Stop Geo Replication - Single Node or Standalone PostgreSQL
+    - name: Stop Geo Replication - Single Node
       command: gitlab-ctl geo-replication-pause
       register: result
       retries: 2
       until: result is success
-      when: geo_architecture_type == 'single_node' or geo_architecture_type == 'standalone_postgres'
+      when: geo_architecture_type == 'single_node'
+
+    - name: Stop Geo Replication - Standalone PostgreSQL
+      command: gitlab-ctl geo-replication-pause
+      register: result
+      retries: 2
+      until: result is success
+      when: geo_architecture_type == 'standalone_postgres'
 
     - name: Stop Geo Replication - Patroni Cluster (Standby Leader)
       block:
@@ -22,19 +29,12 @@
           command: gitlab-ctl patroni members
           register: patroni_status
           failed_when: patroni_status.rc != 0
-        - name: Check if current node is Patroni standby leader
-          set_fact:
-            is_patroni_standby_leader: "{{ (ansible_hostname in patroni_status.stdout) and ('Standby Leader' in patroni_status.stdout) and ('running' in patroni_status.stdout) }}"
         - name: Pause geo replication on Patroni standby leader
           command: gitlab-ctl geo-replication-pause
           register: result
           retries: 2
           until: result is success
-          when: is_patroni_standby_leader
-        - name: Skip geo replication pause on non-standby-leader Patroni nodes
-          debug:
-            msg: "Skipping geo replication pause - this node ({{ ansible_hostname }}) is not the Patroni standby leader"
-          when: not is_patroni_standby_leader
+          when: ('postgres_primary' in group_names)
         - name: Warn if no Patroni standby leader found
           debug:
             msg: |
@@ -42,4 +42,8 @@
               Manual intervention may be required.
               Cluster status: {{ patroni_status.stdout }}
           when: "'Standby Leader' not in patroni_status.stdout"
-      when: geo_architecture_type == 'patroni_cluster'
+      when:
+        - geo_architecture_type == 'patroni_cluster'
+        - ('postgres_primary' in group_names)
+
+#    - name: Stop Geo Replication - Unsupported Format

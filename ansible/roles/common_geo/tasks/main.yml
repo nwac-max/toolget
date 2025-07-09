@@ -11,7 +11,6 @@
         geo_architecture_type: "single_node"
         arch_detection_complete: true
       when:
-        - "'gitlab_rails' in group_names"
         - geo_secondary_site_group_name + '_postgres_primary' not in groups
         - geo_secondary_site_group_name + '_postgres_secondary' not in groups
         - not postgres_external
@@ -22,7 +21,7 @@
         arch_detection_complete: true
       when:
         - not arch_detection_complete
-        - "'postgres_primary' in group_names"
+        - geo_secondary_site_group_name + '_postgres_primary' in groups
         - geo_secondary_site_group_name + '_postgres_secondary' not in groups
         - not postgres_external
 
@@ -32,18 +31,17 @@
         arch_detection_complete: true
       when:
         - not arch_detection_complete
-        - "'postgres_primary' in group_names"
+        - geo_secondary_site_group_name + '_postgres_primary' in groups
         - geo_secondary_site_group_name + '_postgres_secondary' in groups
         - not postgres_external
 
     - name: Check if external PostgreSQL is being used
       set_fact:
-        geo_architecture_type: "standalone_postgres"
+        geo_architecture_type: "external_postgres"
         arch_detection_complete: true
       when:
         - not arch_detection_complete
         - postgres_external
-        - "'gitlab_rails' in group_names"
 
     - name: Fail if architecture detection was unsuccessful
       fail:
