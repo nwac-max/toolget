@@ -14,14 +14,18 @@
       register: result
       retries: 2
       until: result is success
-      when: geo_architecture_type == 'single_node'
+      when:
+        - geo_architecture_type == 'single_node'
+        - ('gitlab_rails_primary' in group_names)
 
     - name: Stop Geo Replication - Standalone PostgreSQL
       command: gitlab-ctl geo-replication-pause
       register: result
       retries: 2
       until: result is success
-      when: geo_architecture_type == 'standalone_postgres'
+      when:
+        - geo_architecture_type == 'standalone_postgres'
+        - ('postgres_primary' in group_names)
 
     - name: Stop Geo Replication - Patroni Cluster (Standby Leader)
       block:
