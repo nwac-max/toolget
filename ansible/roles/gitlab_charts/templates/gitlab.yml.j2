@@ -6,7 +6,6 @@ gitlab:
     hpa:
       cpu:
         targetAverageValue: 1600m
-{% endif %}
     resources:
       limits:
         memory: "{{ gitlab_charts_webservice_limits_memory_gb }}G"
@@ -68,7 +67,6 @@ gitlab:
     hpa:
       cpu:
         targetAverageValue: 700m
-{% endif %}
     resources:
       limits:
         memory: "{{ gitlab_charts_sidekiq_limits_memory_gb }}G"
