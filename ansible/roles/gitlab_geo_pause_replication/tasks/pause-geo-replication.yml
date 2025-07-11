@@ -43,7 +43,6 @@
           debug:
             msg: |
               Warning: Unable to identify Patroni standby leader from cluster status.
-              Manual intervention may be required.
               Cluster status: {{ patroni_status.stdout }}
           when: "'Standby Leader' not in patroni_status.stdout"
       when:
