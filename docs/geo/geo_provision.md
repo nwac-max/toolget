@@ -73,7 +73,10 @@ module "gitlab_ref_arch_*" {
   [...]
 ```
 
-Once the configuration has been updated, you may need to add some additional configuration settings depending on your setup. If you are using cloud provided [object storage replication](./geo_provision.md#object-storage-replication) or [VPC Peering](./geo_provision.md#vpc-peering) then you should read the corresponding sections below. 
+Once the configuration has been updated, you may need to add some additional configuration settings depending on your setup. If you are using cloud provided [object storage replication](./geo_provision.md#object-storage-replication) or [VPC Peering](./geo_provision.md#vpc-peering) then you should read the corresponding sections below.
+
+> [!tip]
+> If you are deploying two Geo environments on GCP and into the same Project you'll need to configure unique [Service Account Prefixes](https://gitlab.com/gitlab-org/gitlab-environment-toolkit/-/blob/main/docs/environment_provision.md#service-account-prefix-gcp) for each.
 
 Once all settings are in place we can run the `terraform apply` command against the primary site followed by any secondary sites.
 
@@ -81,20 +84,6 @@ Once all settings are in place we can run the `terraform apply` command against 
 
 By default, object storage replication will be handled by GitLab, if required, object storage replication can be configured to be handled by the cloud provider instead. To do so you will first need to disable Ansible from enabling replication by adding `geo_enable_object_storage_replication: false` into your primary site's Ansible inventory.
 Next you will need to follow the below steps for your cloud provider.
-
-### GCP Bucket Replication
-
-For Cloud Native Hybrid environments using GCP, depending on your bucket setup, you will need to add at least one of the following labels to the secondary config to enable object storage replication with the primary in the `environment.tf` file:
-
-- `geo_primary_site_object_storage_prefix` - The prefix used for buckets on the primary site. If a custom prefix was used for the buckets on the primary with the `object_storage_prefix` setting, this should match that value, if no custom naming was used this should match the `prefix` setting for the primary site.
-- `geo_primary_site_object_storage_buckets` - The list of all bucket names used on the primary site to set up replication with. Should be set only if the list of buckets on the Primary site was changed via the [`object_storage_buckets`](../environment_provision.md#configure-module-settings-environmenttf) setting.
-
-An example of setting these variables would be:
-
-```tf
-  geo_primary_site_object_storage_buckets = ["artifacts", "backups", "dependency-proxy"]
-  geo_primary_site_object_storage_prefix = "geo-primary-bucket-prefix"
-```
 
 ### AWS S3 Bucket Replication
 
