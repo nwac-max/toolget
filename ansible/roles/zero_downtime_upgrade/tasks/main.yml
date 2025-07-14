@@ -1,5 +1,6 @@
 - name: Update Consul nodes
-  include_tasks: update-gitlab.yml
+  include_role:
+    name: consul
   when:
     - inventory_hostname == hostname_result
     - zdu_update_order.index('consul') >= zdu_update_order.index(zdu_start_point)
@@ -8,7 +9,8 @@
     loop_var: hostname_result
 
 - name: Update Postgres nodes
-  include_tasks: update-gitlab.yml
+  include_role:
+    name: postgres
   when:
     - inventory_hostname == hostname_result
     - zdu_update_order.index('postgres') >= zdu_update_order.index(zdu_start_point)
@@ -17,7 +19,8 @@
     loop_var: hostname_result
 
 - name: Update PgBouncer nodes
-  include_tasks: update-gitlab.yml
+  include_role:
+    name: pgbouncer
   when:
     - inventory_hostname == hostname_result
     - zdu_update_order.index('pgbouncer') >= zdu_update_order.index(zdu_start_point)
@@ -26,7 +29,8 @@
     loop_var: hostname_result
 
 - name: Update Redis nodes
-  include_tasks: update-gitlab.yml
+  include_role:
+    name: redis
   when:
     - inventory_hostname == hostname_result
     - zdu_update_order.index('redis') >= zdu_update_order.index(zdu_start_point)
@@ -35,7 +39,8 @@
     loop_var: hostname_result
 
 - name: Update Gitaly nodes
-  include_tasks: update-gitlab.yml
+  include_role:
+    name: gitaly
   when:
     - inventory_hostname == hostname_result
     - zdu_update_order.index('gitaly') >= zdu_update_order.index(zdu_start_point)
@@ -44,13 +49,15 @@
     loop_var: hostname_result
 
 - name: Update Praefect deploy node with all migrations
-  include_tasks: update-gitlab.yml
+  include_role:
+    name: praefect
   when:
     - "'praefect_primary' in group_names"
     - zdu_update_order.index('praefect') >= zdu_update_order.index(zdu_start_point)
 
 - name: Update other Praefect nodes
-  include_tasks: update-gitlab.yml
+  include_role:
+    name: praefect
   when:
     - inventory_hostname == hostname_result
     - zdu_update_order.index('praefect') >= zdu_update_order.index(zdu_start_point)
@@ -59,17 +66,53 @@
     loop_var: hostname_result
 
 - name: Update GitLab Rails deploy node with pre migrations
-  include_tasks:
-    file: update-gitlab.yml
-    apply:
+  block:
+    - name: Stop Rails node
+      command: gitlab-ctl stop
+      register: result
+      retries: 2
+      until: result is success
+
+    - name: Run gitlab_rails role with pre-migrations
+      include_role:
+        name: gitlab_rails
       environment:
         SKIP_POST_DEPLOYMENT_MIGRATIONS: "true"
+
+    - name: Wait for GitLab Rails to be ready
+      uri:
+        url: "{{ gitlab_rails_local_health_check_url }}"
+        timeout: 60
+        validate_certs: false
+      register: result
+      until: result.status == 200
+      retries: 20
+      delay: 5
   when:
     - "'gitlab_rails_primary' in group_names"
     - zdu_update_order.index('gitlab_rails') >= zdu_update_order.index(zdu_start_point)
 
 - name: Update other GitLab Rails nodes
-  include_tasks: update-gitlab.yml
+  block:
+    - name: Stop Rails node
+      command: gitlab-ctl stop
+      register: result
+      retries: 2
+      until: result is success
+
+    - name: Run gitlab_rails role
+      include_role:
+        name: gitlab_rails
+
+    - name: Wait for GitLab Rails to be ready
+      uri:
+        url: "{{ gitlab_rails_local_health_check_url }}"
+        timeout: 60
+        validate_certs: false
+      register: result
+      until: result.status == 200
+      retries: 20
+      delay: 5
   when:
     - inventory_hostname == hostname_result
     - zdu_update_order.index('gitlab_rails') >= zdu_update_order.index(zdu_start_point)
@@ -78,7 +121,8 @@
     loop_var: hostname_result
 
 - name: Update Sidekiq nodes
-  include_tasks: update-gitlab.yml
+  include_role:
+    name: sidekiq
   when:
     - inventory_hostname == hostname_result
     - zdu_update_order.index('sidekiq') >= zdu_update_order.index(zdu_start_point)
