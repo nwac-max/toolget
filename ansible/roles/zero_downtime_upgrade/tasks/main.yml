@@ -66,54 +66,19 @@
     loop_var: hostname_result
 
 - name: Update GitLab Rails deploy node with pre migrations
-  block:
-    - name: Stop Rails node
-      command: gitlab-ctl stop
-      register: result
-      retries: 2
-      until: result is success
-
-    - name: Run gitlab_rails role with pre-migrations
-      include_role:
-        name: gitlab_rails
-        apply:
-          environment:
-            SKIP_POST_DEPLOYMENT_MIGRATIONS: "true"
-
-    - name: Wait for GitLab Rails to be ready
-      uri:
-        url: "{{ gitlab_rails_local_health_check_url }}"
-        timeout: 60
-        validate_certs: false
-      register: result
-      until: result.status == 200
-      retries: 20
-      delay: 5
+  include_tasks:
+    file: update-rails.yml
+    apply:
+      environment:
+        SKIP_POST_DEPLOYMENT_MIGRATIONS: "true"
+  vars:
+    skip_post_migrations: "true"
   when:
     - "'gitlab_rails_primary' in group_names"
     - zdu_update_order.index('gitlab_rails') >= zdu_update_order.index(zdu_start_point)
 
 - name: Update other GitLab Rails nodes
-  block:
-    - name: Stop Rails node
-      command: gitlab-ctl stop
-      register: result
-      retries: 2
-      until: result is success
-
-    - name: Run gitlab_rails role
-      include_role:
-        name: gitlab_rails
-
-    - name: Wait for GitLab Rails to be ready
-      uri:
-        url: "{{ gitlab_rails_local_health_check_url }}"
-        timeout: 60
-        validate_certs: false
-      register: result
-      until: result.status == 200
-      retries: 20
-      delay: 5
+  include_tasks: update-rails.yml
   when:
     - inventory_hostname == hostname_result
     - zdu_update_order.index('gitlab_rails') >= zdu_update_order.index(zdu_start_point)
