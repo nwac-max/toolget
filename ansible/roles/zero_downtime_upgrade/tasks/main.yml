@@ -76,8 +76,9 @@
     - name: Run gitlab_rails role with pre-migrations
       include_role:
         name: gitlab_rails
-      environment:
-        SKIP_POST_DEPLOYMENT_MIGRATIONS: "true"
+        apply:
+          environment:
+            SKIP_POST_DEPLOYMENT_MIGRATIONS: "true"
 
     - name: Wait for GitLab Rails to be ready
       uri:
