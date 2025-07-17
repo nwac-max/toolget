@@ -326,6 +326,8 @@ The Toolkit supports multiple deployment patterns in EKS to accommodate differen
 - **Single Multi-AZ Node Group** (Default) - One node group spans multiple Availability Zones. Best for stateless workloads like Webservice and Sidekiq.
 - **Fixed-Size Node Groups** - Node groups with identical max and min sizes, disabling autoscaling. Best for static stateful workloads, avoiding [StatefulSet volume node affinity conflicts](https://github.com/kubernetes/autoscaler/issues/6000) when using Cluster Autoscaler.
 - **Multiple Node Groups per AZ** - Separate node groups created per Availability Zone. Alternative option for dynamic stateful workloads, avoiding [StatefulSet volume node affinity conflicts](https://github.com/kubernetes/autoscaler/issues/6000) when using Cluster Autoscaler.
+  > [!note]
+  > Node groups that can scale above 1 instance may result in uneven pod distribution across AZs due to scheduler behavior. To mitigate this, use pod anti-affinity rules or configure 1 node per group and create additional groups as needed.
 
 Single Multi-AZ Node Groups work well for most deployments, but stateful workloads require the other two options to avoid volume affinity conflicts, such as when deploying the [optional Monitoring stack](environment_advanced_monitoring.md#cloud-native-hybrid-kube-prometheus-stack) where Prometheus requests a PVC.
 
