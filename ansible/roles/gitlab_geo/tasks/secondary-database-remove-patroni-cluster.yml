@@ -5,9 +5,9 @@
     path: /etc/gitlab/get-skip-cluster-removal
     state: touch
     mode: '0600'
-  when:
-    - geo_secondary_initialize_patroni_cluster is defined or geo_run_patroni_workaround is defined
-    - not geo_secondary_initialize_patroni_cluster or not geo_run_patroni_workaround
+  when: |
+    (geo_secondary_initialize_patroni_cluster is defined and not geo_secondary_initialize_patroni_cluster) or
+    (geo_run_patroni_workaround is defined and not geo_run_patroni_workaround)
 
 - name: Remove Patroni Cluster - Check for cluster removal file
   stat:
