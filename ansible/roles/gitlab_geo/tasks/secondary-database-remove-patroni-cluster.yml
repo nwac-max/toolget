@@ -1,11 +1,13 @@
-### Backwards compatibility: Honor the old geo_secondary_initialize_patroni_cluster=false setting
+### Backwards compatibility: Honor the old geo_secondary_initialize_patroni_cluster=false and geo_run_patroni_workaround=false settings
 ### by creating the skip file to prevent cluster removal
 - name: Remove Patroni Cluster - Create skip cluster removal file
   file:
     path: /etc/gitlab/get-skip-cluster-removal
     state: touch
     mode: '0600'
-  when: not geo_secondary_initialize_patroni_cluster
+  when:
+    - geo_secondary_initialize_patroni_cluster is defined or geo_run_patroni_workaround is defined
+    - not geo_secondary_initialize_patroni_cluster or not geo_run_patroni_workaround
 
 - name: Remove Patroni Cluster - Check for cluster removal file
   stat:
@@ -42,7 +44,7 @@
     - name: Remove Patroni Cluster - Start Patroni on secondary site
       command: |
         gitlab-ctl start patroni
-  when: not removal_completed_file.stat.exists or geo_secondary_force_reinitialize_patroni_cluster
+  when: not removal_completed_file.stat.exists or geo_secondary_force_initialize_patroni_cluster
 
 - name: Remove Patroni Cluster - Create skip cluster removal file
   file:
