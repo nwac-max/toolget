@@ -28,7 +28,7 @@ geo_secondary_site_gcp_zone: ""
 geo_secondary_site_gcp_gke_location: "{{ geo_secondary_site_gcp_zone }}"
 geo_secondary_site_aws_region: ""
 
-geo_secondary_force_reinitialize_patroni_cluster: false
+geo_secondary_force_initialize_patroni_cluster: false
 
 # GitLab Issue: https://gitlab.com/gitlab-org/omnibus-gitlab/-/issues/9126
 geo_remove_patroni_cluster_reconfigure_retries: 5
@@ -69,8 +69,3 @@ gitlab_charts_sidekiq_max_replicas: ""
 # Deprecated - TODO Remove in 4.x
 geo_max_replication_slots: 1
 geo_replication_slot_modifier: 2
-geo_run_patroni_workaround: true # Deprecated, replaced by geo_secondary_initialize_patroni_cluster - TODO Remove in 4.x
-
-# Setting this to `true` will no longer have any impact, this functionality is now replaced by `geo_secondary_force_reinitialize_patroni_cluster`
-# Setting this to `false` will still ensure the cluster is not reinitialized.
-geo_secondary_initialize_patroni_cluster: "{{ geo_run_patroni_workaround }}"
