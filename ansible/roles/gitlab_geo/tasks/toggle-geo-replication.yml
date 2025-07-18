@@ -8,7 +8,7 @@
     msg: "geo_replication_toggle is not defined"
   when: geo_replication_toggle is not defined
 
-- name: "{{ geo_replication_toggle }} Geo Replication"
+- name: "{{ geo_replication_toggle | capitalize }} Geo Replication"
   block:
     - name: "{{ geo_replication_toggle }} Geo Replication - Single Node"
       command: gitlab-ctl geo-replication-pause
@@ -19,7 +19,7 @@
         - geo_secondary_site_group_name + '_postgres_primary' not in groups
         - geo_secondary_site_group_name + '_postgres_secondary' not in groups
         - ('gitlab_rails_primary' in group_names)
-    - name: "{{ geo_replication_toggle }} Geo Replication - Standalone PostgreSQL"
+    - name: "{{ geo_replication_toggle | capitalize }} Geo Replication - Standalone PostgreSQL"
       command: gitlab-ctl geo-replication-pause
       register: standalone_result
       retries: 2
@@ -28,7 +28,7 @@
         - geo_secondary_site_group_name + '_postgres_primary' in groups
         - geo_secondary_site_group_name + '_postgres_secondary' not in groups
         - ('postgres_primary' in group_names)
-    - name: "{{ geo_replication_toggle }} Geo Replication - Patroni Cluster (Standby Leader)"
+    - name: "{{ geo_replication_toggle | capitalize }} Geo Replication - Patroni Cluster (Standby Leader)"
       block:
         - name: Get Patroni cluster status
           command: gitlab-ctl patroni members
