@@ -3,11 +3,23 @@
 - hosts: all:!gitlab_*_node_pool:!ungrouped:!get_ignored
   environment: "{{ remote_env }}"
   become: true
-  roles:
-    - { role: gitlab_geo_pause_replication, when: "groups | select('match', 'gitaly|gitlab_rails') | length > 0" }
+  tasks:
+    - name: Pause Geo Replication
+      vars:
+        geo_replication_toggle: "pause"
+      import_role:
+        name: gitlab_geo_pause_replication
+        tasks_from: toggle-geo-replication
+      when: "groups | select('match', 'gitaly|gitlab_rails') | length > 0"
 
 # Cloud Native with no Omnibus backends
 - hosts: localhost
   gather_facts: false
-  roles:
-    - { role: gitlab_geo_pause_replication, when: "groups | select('match', 'gitaly|gitlab_rails') | length == 0" }
+  tasks:
+    - name: Pause Geo Replication
+      vars:
+        geo_replication_toggle: "pause"
+      import_role:
+        name: gitlab_geo_pause_replication
+        tasks_from: toggle-geo-replication
+      when: "groups | select('match', 'gitaly|gitlab_rails') | length == 0"

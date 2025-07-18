@@ -1,0 +1,59 @@
+- name: Fail if External PostgreSQL
+  fail:
+    msg: "External PostgreSQL is not supported"
+  when: postgres_external
+
+- name: Fail if Toggle State Not Defined
+  fail:
+    msg: "geo_replication_toggle is not defined"
+  when: geo_replication_toggle is not defined
+
+- name: "{{ geo_replication_toggle }} Geo Replication"
+  block:
+    - name: "{{ geo_replication_toggle }} Geo Replication - Single Node"
+      command: gitlab-ctl geo-replication-pause
+      register: single_node_result
+      retries: 2
+      until: single_node_result
+      when:
+        - geo_secondary_site_group_name + '_postgres_primary' not in groups
+        - geo_secondary_site_group_name + '_postgres_secondary' not in groups
+        - ('gitlab_rails_primary' in group_names)
+    - name: "{{ geo_replication_toggle }} Geo Replication - Standalone PostgreSQL"
+      command: gitlab-ctl geo-replication-pause
+      register: standalone_result
+      retries: 2
+      until: standalone_result is success
+      when:
+        - geo_secondary_site_group_name + '_postgres_primary' in groups
+        - geo_secondary_site_group_name + '_postgres_secondary' not in groups
+        - ('postgres_primary' in group_names)
+    - name: "{{ geo_replication_toggle }} Geo Replication - Patroni Cluster (Standby Leader)"
+      block:
+        - name: Get Patroni cluster status
+          command: gitlab-ctl patroni members
+          register: patroni_status
+          failed_when: patroni_status.rc != 0
+        - name: Fail if no Patroni standby leader found
+          fail:
+            msg: |
+              Warning: Unable to identify Patroni standby leader from cluster status.
+              Cluster status: {{ patroni_status.stdout }}
+          when: "'Standby Leader' not in patroni_status.stdout"
+        - name: Pause geo replication on Patroni standby leader
+          command: gitlab-ctl geo-replication-pause
+          register: patroni_result
+          retries: 2
+          until: patroni_result is success
+          when: ('postgres_primary' in group_names)
+      when:
+        - geo_secondary_site_group_name + '_postgres_primary' in groups
+        - geo_secondary_site_group_name + '_postgres_secondary' in groups
+        - ('postgres_primary' in group_names)
+    - name: Fail if no geo replication command was executed
+      fail:
+        msg: "Architecture not found. No geo replication command was executed. Geo replication not {{ geo_replication_toggle }}d."
+      when:
+        - single_node_result is skipped
+        - standalone_result is skipped
+        - patroni_result is skipped
