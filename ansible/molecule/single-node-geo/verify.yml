@@ -10,3 +10,9 @@
       until: result.status == 200
       retries: 30
       delay: 10
+- name: Import gitlab pause
+  ansible.builtin.import_playbook:
+    ../../playbooks/gitlab_geo_pause_replication.yml
+- name: Import gitlab resume
+  ansible.builtin.import_playbook:
+    ../../playbooks/gitlab_geo_resume_replication.yml
