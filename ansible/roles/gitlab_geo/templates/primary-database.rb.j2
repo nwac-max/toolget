@@ -24,6 +24,9 @@ geo_primary_role['enable'] = true
 gitlab_rails['db_password'] = "{{ postgres_password }}"
 
 postgresql['sql_user_password'] = "{{ (postgres_password + 'gitlab') | md5 }}"
-postgresql['listen_address'] = "{{ geo_primary_site_postgres_int_ip }}"
+
+postgresql['listen_address'] = '0.0.0.0'
+postgresql['md5_auth_cidr_addresses'] = {{ postgres_md5_auth_cidr_blocks }}
+
 postgresql['max_replication_slots'] = {{ geo_max_replication_slots }}
 {% endif %}
