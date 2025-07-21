@@ -10,8 +10,8 @@
 
 - name: "{{ geo_replication_toggle | capitalize }} Geo Replication"
   block:
-    - name: "{{ geo_replication_toggle }} Geo Replication - Single Node"
-      command: gitlab-ctl geo-replication-pause
+    - name: "{{ geo_replication_toggle | capitalize }} Geo Replication - Single Node"
+      command: gitlab-ctl geo-replication-{{ geo_replication_toggle }}
       register: single_node_result
       retries: 2
       until: single_node_result
@@ -20,7 +20,7 @@
         - geo_secondary_site_group_name + '_postgres_secondary' not in groups
         - ('gitlab_rails_primary' in group_names)
     - name: "{{ geo_replication_toggle | capitalize }} Geo Replication - Standalone PostgreSQL"
-      command: gitlab-ctl geo-replication-pause
+      command: gitlab-ctl geo-replication-{{ geo_replication_toggle }}
       register: standalone_result
       retries: 2
       until: standalone_result is success
@@ -40,8 +40,8 @@
               Warning: Unable to identify Patroni standby leader from cluster status.
               Cluster status: {{ patroni_status.stdout }}
           when: "'Standby Leader' not in patroni_status.stdout"
-        - name: Pause geo replication on Patroni standby leader
-          command: gitlab-ctl geo-replication-pause
+        - name: "{{ geo_replication_toggle | capitalize }} geo replication on Pstatroni standby leader"
+          command: gitlab-ctl geo-replication-{{ geo_replication_toggle }}
           register: patroni_result
           retries: 2
           until: patroni_result is success
@@ -50,10 +50,3 @@
         - geo_secondary_site_group_name + '_postgres_primary' in groups
         - geo_secondary_site_group_name + '_postgres_secondary' in groups
         - ('postgres_primary' in group_names)
-    - name: Fail if no geo replication command was executed
-      fail:
-        msg: "Architecture not found. No geo replication command was executed. Geo replication not {{ geo_replication_toggle }}d."
-      when:
-        - single_node_result is skipped
-        - standalone_result is skipped
-        - patroni_result is skipped
