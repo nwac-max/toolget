@@ -11,17 +11,12 @@ USER root
 WORKDIR /gitlab-environment-toolkit
 SHELL ["/bin/bash", "-c"]
 
-ENV PATH="/root/.local/share/mise/bin:/root/.local/share/mise/shims:/root/.local/bin:$PATH"
+ENV PATH="/root/.local/bin:$PATH"
 
 RUN apt-get update -y && apt-get install -y --no-install-recommends build-essential libssl-dev uuid-dev cmake libcurl4-openssl-dev pkg-config git curl jq unzip && rm -rf /var/lib/apt/lists/*
 
 # Install Mise
-RUN mkdir -p /root/.local/share/mise/bin && \
-    curl https://mise.jdx.dev/mise-latest-linux-$(dpkg --print-architecture) > /root/.local/share/mise/bin/mise && \
-    chmod +x /root/.local/share/mise/bin/mise 
-
-# Add Terraform plugin (via Mise)
-RUN mise plugins install terraform -y
+RUN curl https://mise.run/bash | sh
 
 # Install Ansible
 ## Install Python Packages (Including Ansible)
@@ -40,12 +35,15 @@ USER root
 WORKDIR /gitlab-environment-toolkit
 SHELL ["/bin/bash", "-c"]
 
-ENV PATH="/root/.local/share/mise/bin:/root/.local/share/mise/shims:/root/.local/bin:$PATH"
+ENV PATH="/root/.local/bin:$PATH"
 
 ENV GCP_AUTH_KIND="application"
 ENV USE_GKE_GCLOUD_AUTH_PLUGIN="True"
 
 RUN source ~/.bashrc && apt-get update -y && apt-get install --no-install-recommends -y curl unzip nano git-crypt gnupg openssh-client lsb-release && rm -rf /var/lib/apt/lists/*
+
+# Add Terraform plugin (via Mise)
+RUN mise plugins install terraform -y
 
 # Install cloud tools
 ## gcloud cli
@@ -62,8 +60,7 @@ RUN apt-get install -y --no-install-recommends kubectl && rm -rf /var/lib/apt/li
 RUN curl -s https://raw.githubusercontent.com/helm/helm/master/scripts/get-helm-3 | bash
 
 # Configure environment on login
-RUN echo -e '\n. /gitlab-environment-toolkit/bin/setup-get-symlinks.sh' >> ~/.bashrc && \
-    echo -e '\neval "$(mise activate bash)"' >> ~/.bashrc
+RUN echo -e '\n. /gitlab-environment-toolkit/bin/setup-get-symlinks.sh' >> ~/.bashrc
 
 RUN mkdir -p /gitlab-environment-toolkit/keys && mkdir /environments
 
