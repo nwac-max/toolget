@@ -367,7 +367,7 @@ The Health Check settings that are available in Ansible and can be changed via t
 - `health_check_url` - The main Health Check URL for the GitLab instance. Defaults to `<external_url>/-/readiness`.
 - `geo_primary_health_check_url` - (Geo only) The main Health Check URL for the primary GitLab instance. Defaults to `<geo_primary_external_url>/-/readiness`.
 - `geo_primary_health_check_url` - (Geo only) The main Health Check URL for the secondary GitLab instance. Defaults to `<geo_secondary_external_url>/-/readiness`.
-- `gitlab_rails_local_health_check_url` - (Zero Downtime Upgrade only) The Health Check URL for the local Rails instance on each node. It's not recommended to change this setting unless absolutely necessary. Defaults to `http[s]://localhost/-/readiness`. 
+- `gitlab_rails_local_health_check_url` - (Zero Downtime Upgrade only) The Health Check URL for the local Rails instance on each node. It's not recommended to change this setting unless absolutely necessary. Defaults to `http[s]://localhost/-/readiness`.
 
 ## Offline Setup Guidance
 
@@ -404,7 +404,7 @@ Additionally the following packages may be installed depending on the functional
 
 When `offline_setup` is configured the Toolkit will not attempt to set up any repos or install the required packages. As such, you are required to ensure the packages are present before running Ansible. Note this also disables any setup of [Automatic Security Upgrades](environment_advanced.md#automatic-security-upgrades).
 
-There are various ways this can be tackled. While this is outside the scope of this guide, all that's required here is that the packages are present beforehand. Some examples include installing the packages via an [offline repo](https://help.ubuntu.com/community/AptGet/Offline/Repository), directly via `deb` / `rpm` files.
+There are various ways this can be tackled. While this is outside the scope of this guide, all that's required here is that the packages are present beforehand. Some examples include installing the packages via an offline repo, directly via `deb` / `rpm` files.
 
 ### Python Packages
 
