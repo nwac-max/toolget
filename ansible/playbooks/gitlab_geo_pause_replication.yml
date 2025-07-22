@@ -6,10 +6,10 @@
   tasks:
     - name: Pause Geo Replication
       vars:
-        geo_replication_toggle: "pause"
+        geo_replication_action: "pause"
       import_role:
         name: gitlab_geo
-        tasks_from: toggle-geo-replication
+        tasks_from: geo-replication-action
       when: "groups | select('match', 'gitaly|gitlab_rails') | length > 0"
 
 # Cloud Native with no Omnibus backends
@@ -18,8 +18,8 @@
   tasks:
     - name: Pause Geo Replication
       vars:
-        geo_replication_toggle: "pause"
+        geo_replication_action: "pause"
       import_role:
         name: gitlab_geo
-        tasks_from: toggle-geo-replication
+        tasks_from: geo-replication-action
       when: "groups | select('match', 'gitaly|gitlab_rails') | length == 0"
