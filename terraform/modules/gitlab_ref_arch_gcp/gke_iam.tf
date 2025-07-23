@@ -115,7 +115,7 @@ module "gitlab_gke_toolbox_service_account" {
 }
 ### Registry (Workload Identity ADC)
 module "gitlab_gke_registry_service_account" {
-  count  = var.supporting_node_pool_count + var.supporting_node_pool_max_count > 0 && var.gke_enable_workload_identity ? 1 : 0
+  count  = var.gke_enable_workload_identity && length(var.object_storage_buckets) > 0 && contains(var.object_storage_buckets, "registry") && var.supporting_node_pool_count + var.supporting_node_pool_max_count > 0 ? 1 : 0
   source = "../gitlab_gcp_service_account"
 
   # Create
@@ -131,6 +131,25 @@ module "gitlab_gke_registry_service_account" {
 
   # Custom
   custom_service_account_email = lookup(var.custom_service_account_emails, "gke-registry", null)
+}
+### Pages (Workload Identity ADC)
+module "gitlab_gke_pages_service_account" {
+  count  = var.gke_enable_workload_identity && length(var.object_storage_buckets) > 0 && contains(var.object_storage_buckets, "pages") && var.supporting_node_pool_count + var.supporting_node_pool_max_count > 0 ? 1 : 0
+  source = "../gitlab_gcp_service_account"
+
+  # Create
+  account_id   = "${var.service_account_prefix}-gke-pages"
+  display_name = "${var.prefix}-gke-pages"
+
+  service_account_profiles                  = ["object_storage"]
+  setup_default_service_account_user_member = length(var.service_account_user_members) == 0 ? true : false
+  service_account_user_members              = var.service_account_user_members
+
+  # Set Workload Identity role
+  service_account_workload_identity_member = "serviceAccount:${var.project}.svc.id.goog[${local.gke_gitlab_cloud_native_namespace}/gitlab-pages]"
+
+  # Custom
+  custom_service_account_email = lookup(var.custom_service_account_emails, "gke-pages", null)
 }
 
 ## Refactors

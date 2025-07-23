@@ -148,45 +148,6 @@ resource "aws_iam_role_policy_attachment" "gitlab_eks_sidekiq_role_s3_kms_policy
   role       = aws_iam_role.gitlab_eks_sidekiq_role[0].name
 }
 
-### Registry
-resource "aws_iam_role" "gitlab_eks_registry_role" {
-  count = min(local.total_node_pool_count, 1)
-  name  = "${var.prefix}-eks-registry-role"
-
-  assume_role_policy = jsonencode({
-    Version = "2012-10-17"
-    Statement = [
-      {
-        Action    = "sts:AssumeRoleWithWebIdentity"
-        Effect    = "Allow"
-        Principal = { Federated = aws_iam_openid_connect_provider.gitlab_cluster_openid[count.index].arn }
-        Condition = {
-          "StringEquals" = {
-            "${replace(aws_iam_openid_connect_provider.gitlab_cluster_openid[count.index].url, "https://", "")}:aud" = "sts.amazonaws.com",
-            "${replace(aws_iam_openid_connect_provider.gitlab_cluster_openid[count.index].url, "https://", "")}:sub" = "system:serviceaccount:${local.eks_gitlab_cloud_native_namespace}:gitlab-registry"
-          }
-        }
-      },
-    ]
-  })
-
-  path                 = var.default_iam_identifier_path
-  permissions_boundary = var.default_iam_permissions_boundary_arn
-}
-
-resource "aws_iam_role_policy_attachment" "gitlab_eks_registry_role_s3_registry_policy" {
-  count = local.total_node_pool_count > 0 && local.gitlab_s3_registry_policy_create ? 1 : 0
-
-  policy_arn = aws_iam_policy.gitlab_s3_registry_policy[0].arn
-  role       = aws_iam_role.gitlab_eks_registry_role[0].name
-}
-resource "aws_iam_role_policy_attachment" "gitlab_eks_registry_role_s3_kms_policy" {
-  count = local.total_node_pool_count > 0 && local.gitlab_s3_registry_policy_create && local.gitlab_s3_kms_policy_create ? 1 : 0
-
-  policy_arn = aws_iam_policy.gitlab_s3_kms_policy[0].arn
-  role       = aws_iam_role.gitlab_eks_registry_role[0].name
-}
-
 ### Toolbox (Backups)
 resource "aws_iam_role" "gitlab_eks_toolbox_role" {
   count = min(local.total_node_pool_count, 1)
@@ -226,17 +187,101 @@ resource "aws_iam_role_policy_attachment" "gitlab_eks_toolbox_role_s3_backups_po
   policy_arn = aws_iam_policy.gitlab_s3_backups_policy[0].arn
   role       = aws_iam_role.gitlab_eks_toolbox_role[0].name
 }
+resource "aws_iam_role_policy_attachment" "gitlab_eks_toolbox_role_s3_kms_policy" {
+  count = local.total_node_pool_count > 0 && local.gitlab_s3_kms_policy_create ? 1 : 0
+
+  policy_arn = aws_iam_policy.gitlab_s3_kms_policy[0].arn
+  role       = aws_iam_role.gitlab_eks_toolbox_role[0].name
+}
 resource "aws_iam_role_policy_attachment" "gitlab_eks_toolbox_role_s3_registry_policy" {
   count = local.total_node_pool_count > 0 && local.gitlab_s3_registry_policy_create ? 1 : 0
 
   policy_arn = aws_iam_policy.gitlab_s3_registry_policy[0].arn
   role       = aws_iam_role.gitlab_eks_toolbox_role[0].name
 }
-resource "aws_iam_role_policy_attachment" "gitlab_eks_toolbox_role_s3_kms_policy" {
-  count = local.total_node_pool_count > 0 && local.gitlab_s3_kms_policy_create ? 1 : 0
+resource "aws_iam_role_policy_attachment" "gitlab_eks_toolbox_role_s3_pages_policy" {
+  count = local.total_node_pool_count > 0 && local.gitlab_s3_pages_policy_create ? 1 : 0
+
+  policy_arn = aws_iam_policy.gitlab_s3_pages_policy[0].arn
+  role       = aws_iam_role.gitlab_eks_toolbox_role[0].name
+}
+
+### Registry
+resource "aws_iam_role" "gitlab_eks_registry_role" {
+  count = local.total_node_pool_count > 0 && local.gitlab_s3_registry_policy_create ? 1 : 0
+  name  = "${var.prefix}-eks-registry-role"
+
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Action    = "sts:AssumeRoleWithWebIdentity"
+        Effect    = "Allow"
+        Principal = { Federated = aws_iam_openid_connect_provider.gitlab_cluster_openid[count.index].arn }
+        Condition = {
+          "StringEquals" = {
+            "${replace(aws_iam_openid_connect_provider.gitlab_cluster_openid[count.index].url, "https://", "")}:aud" = "sts.amazonaws.com",
+            "${replace(aws_iam_openid_connect_provider.gitlab_cluster_openid[count.index].url, "https://", "")}:sub" = "system:serviceaccount:${local.eks_gitlab_cloud_native_namespace}:gitlab-registry"
+          }
+        }
+      },
+    ]
+  })
+
+  path                 = var.default_iam_identifier_path
+  permissions_boundary = var.default_iam_permissions_boundary_arn
+}
+
+resource "aws_iam_role_policy_attachment" "gitlab_eks_registry_role_s3_registry_policy" {
+  count = local.total_node_pool_count > 0 && local.gitlab_s3_registry_policy_create ? 1 : 0
+
+  policy_arn = aws_iam_policy.gitlab_s3_registry_policy[0].arn
+  role       = aws_iam_role.gitlab_eks_registry_role[0].name
+}
+resource "aws_iam_role_policy_attachment" "gitlab_eks_registry_role_s3_kms_policy" {
+  count = local.total_node_pool_count > 0 && local.gitlab_s3_registry_policy_create && local.gitlab_s3_kms_policy_create ? 1 : 0
 
   policy_arn = aws_iam_policy.gitlab_s3_kms_policy[0].arn
-  role       = aws_iam_role.gitlab_eks_toolbox_role[0].name
+  role       = aws_iam_role.gitlab_eks_registry_role[0].name
+}
+
+### Pages
+resource "aws_iam_role" "gitlab_eks_pages_role" {
+  count = local.total_node_pool_count > 0 && local.gitlab_s3_pages_policy_create ? 1 : 0
+  name  = "${var.prefix}-eks-pages-role"
+
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Action    = "sts:AssumeRoleWithWebIdentity"
+        Effect    = "Allow"
+        Principal = { Federated = aws_iam_openid_connect_provider.gitlab_cluster_openid[count.index].arn }
+        Condition = {
+          "StringEquals" = {
+            "${replace(aws_iam_openid_connect_provider.gitlab_cluster_openid[count.index].url, "https://", "")}:aud" = "sts.amazonaws.com",
+            "${replace(aws_iam_openid_connect_provider.gitlab_cluster_openid[count.index].url, "https://", "")}:sub" = "system:serviceaccount:${local.eks_gitlab_cloud_native_namespace}:gitlab-pages"
+          }
+        }
+      },
+    ]
+  })
+
+  path                 = var.default_iam_identifier_path
+  permissions_boundary = var.default_iam_permissions_boundary_arn
+}
+
+resource "aws_iam_role_policy_attachment" "gitlab_eks_pages_role_s3_pages_policy" {
+  count = local.total_node_pool_count > 0 && local.gitlab_s3_pages_policy_create ? 1 : 0
+
+  policy_arn = aws_iam_policy.gitlab_s3_pages_policy[0].arn
+  role       = aws_iam_role.gitlab_eks_pages_role[0].name
+}
+resource "aws_iam_role_policy_attachment" "gitlab_eks_pages_role_s3_kms_policy" {
+  count = local.total_node_pool_count > 0 && local.gitlab_s3_pages_policy_create && local.gitlab_s3_kms_policy_create ? 1 : 0
+
+  policy_arn = aws_iam_policy.gitlab_s3_kms_policy[0].arn
+  role       = aws_iam_role.gitlab_eks_pages_role[0].name
 }
 
 ## Cluster Autoscaler (Optional)
