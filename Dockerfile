@@ -13,7 +13,7 @@ SHELL ["/bin/bash", "-c"]
 
 ENV PATH="/root/.local/bin:$PATH"
 
-RUN apt-get update -y && apt-get install -y --no-install-recommends build-essential libssl-dev uuid-dev cmake libcurl4-openssl-dev pkg-config git curl jq unzip gnupg && rm -rf /var/lib/apt/lists/*
+RUN apt-get update -y && apt-get install -y --no-install-recommends build-essential libssl-dev uuid-dev cmake libcurl4-openssl-dev pkg-config git curl unzip && rm -rf /var/lib/apt/lists/*
 
 # Install Ansible
 ## Install Python Packages (Including Ansible)
