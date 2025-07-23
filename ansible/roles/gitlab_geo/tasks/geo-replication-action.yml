@@ -11,33 +11,31 @@
       retries: 2
       until: single_node_result
       when:
-        - postgres not in groups
+        - "'postgres' not in groups"
+        - "'gitlab_rails' in group_names"
     - name: "{{ geo_replication_action | capitalize }} Geo Replication - Standalone PostgreSQL"
       command: gitlab-ctl geo-replication-{{ geo_replication_action }}
       register: standalone_result
       retries: 2
       until: standalone_result is success
       when:
-        - postgres_primary in groups
-        - postgres_secondary not in groups
+        - "'postgres_primary' in groups"
+        - "'postgres_secondary' not in groups"
+        - "'postgres' in group_names"
     - name: "{{ geo_replication_action | capitalize }} Geo Replication - Patroni Cluster (Standby Leader)"
       block:
+        # Non-standby leaders return 1, while the leader returns 0
         - name: Get Patroni cluster status
-          command: gitlab-ctl patroni members
+          command: gitlab-ctl patroni check-standby-leader
           register: patroni_status
-          failed_when: patroni_status.rc != 0
-        - name: Fail if no Patroni standby leader found
-          fail:
-            msg: |
-              Warning: Unable to identify Patroni standby leader from cluster status.
-              Cluster status: {{ patroni_status.stdout }}
-          when: "'Standby Leader' not in patroni_status.stdout"
+          failed_when: false
         - name: "{{ geo_replication_action | capitalize }} geo replication on Patroni standby leader"
           command: gitlab-ctl geo-replication-{{ geo_replication_action }}
           register: patroni_result
           retries: 2
           until: patroni_result is success
-          when: ('postgres_primary' in group_names)
+          when: patroni_status
       when:
-        - postgres_primary in groups
-        - postgres_secondary in groups
+        - "'postgres_primary' in groups"
+        - "'postgres_secondary' in groups"
+        - "'postgres' in group_names"
