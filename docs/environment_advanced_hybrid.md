@@ -244,7 +244,7 @@ This feature requires a [Cloud KMS key to be created separately](https://cloud.g
 
 For AWS Elastic Kubernetes Service (EKS), the following main settings are available to configure a Kubernetes cluster and its associated Node Groups:
 
-- `*_node_groups_count` - The number of separate node groups to create for the component. Defaults to `1` for a single node group spanning multiple AZs. Higher values create multiple node groups distributed across Availability Zones.
+- `*_node_groups_count` - The number of separate node groups to create for the component. Defaults to `1` for a single node group across multiple AZs. Set to a higher value to create multiple node groups distributed across Availability Zones.
 - `*_node_groups_max_size` / `*_node_groups_min_size` - The maximum and minimum nodes per node group that will be provisioned via Cluster Autoscaling.
 - `*_node_groups_instance_type` - The [AWS Instance Type](https://aws.amazon.com/ec2/instance-types/) (size) for each machine in the node groups.
 - `*_node_groups_max_unavailable` - The [AWS Update Config `maxUnavailable`](https://docs.aws.amazon.com/eks/latest/APIReference/API_NodegroupUpdateConfig.html) machines in the node groups during an update. Optional, defaults to `1` if not set, matching AWS' default behavior.
