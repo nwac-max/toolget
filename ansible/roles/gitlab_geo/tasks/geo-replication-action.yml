@@ -25,16 +25,19 @@
     - name: "{{ geo_replication_action | capitalize }} Geo Replication - Patroni Cluster (Standby Leader)"
       block:
         # Non-standby leaders return 1, while the leader returns 0
-        - name: Get Patroni cluster status
+        - name: Get Patroni Standby Leader
           command: gitlab-ctl patroni check-standby-leader
-          register: patroni_status
-          failed_when: false
+          register: patroni_leader_status
+          failed_when:
+            - patroni_leader_status.rc != 0
+            - ('I am not the leader' not in patroni_leader_status.stderr)
         - name: "{{ geo_replication_action | capitalize }} geo replication on Patroni standby leader"
           command: gitlab-ctl geo-replication-{{ geo_replication_action }}
           register: patroni_result
           retries: 2
           until: patroni_result is success
-          when: patroni_status
+          when:
+            - ('I am the leader' in patroni_leader_status.stderr)
       when:
         - "'postgres_primary' in groups"
         - "'postgres_secondary' in groups"
