@@ -127,7 +127,7 @@ The RDS recovery process involves deleting the old primary RDS instance, this is
 - Remove `rds_postgres_password`.
 - Remove `rds_postgres_backup_retention_period`.
 
-### GCP Cloud SQL
+## GCP Cloud SQL
 
 The failover and recovery process when using Cloud SQL is largely the same as the standard process. However it will also require the use of Terraform.
 
@@ -163,6 +163,10 @@ To enable [Container Registry replication](https://docs.gitlab.com/ee/administra
 
 - `geo_container_registry_notification_secret` (Primary and Secondary) - Secret value for the container registry authorization header and for the Geo event notification endpoint to use. Value should be set to the same value that is a case-sensitive alphanumeric string on both Primary and Secondary sites.
 - `geo_primary_registry_url` - The Primary site's Registry URL. When using the default on the primary this will be `https://registry.<geo_primary_external_host>`.
+
+## Pause and Resume Geo Database Replication
+
+The toolkit provides `gitlab_geo_pause_replication.yml` and `gitlab_geo_resume_replication.yml` playbooks to pause and resume duplication of the primary database to the databases at secondary Geo sites. Refer to the [handbook page](https://docs.gitlab.com/administration/geo/replication/pause_resume_replication/) on reasons to pause database replication.
 
 ## Migrating from an external Primary Site using Geo
 
