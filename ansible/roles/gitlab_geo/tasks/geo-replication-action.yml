@@ -33,7 +33,6 @@
           failed_when:
             - patroni_leader_status.rc != 0
             - ('I am not the leader' not in patroni_leader_status.stderr)
-            - ('I am not the leader' not in patroni_leader_status.stderr)
 
         - name: "{{ geo_replication_action | capitalize }} geo replication on Patroni standby leader"
           command: gitlab-ctl geo-replication-{{ geo_replication_action }}
@@ -41,7 +40,8 @@
           retries: 2
           until: patroni_result is success
           when:
-            - ('I am the leader' in patroni_leader_status.stdout)
-            - "'postgres_primary' in groups"
-            - "'postgres_secondary' in groups"
-            - "'postgres' in group_names"
+            - ('I am the leader' in patroni_leader_status.stderr)
+      when:
+        - "'postgres_primary' in groups"
+        - "'postgres_secondary' in groups"
+        - "'postgres' in group_names"
