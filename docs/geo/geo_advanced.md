@@ -127,7 +127,7 @@ The RDS recovery process involves deleting the old primary RDS instance, this is
 - Remove `rds_postgres_password`.
 - Remove `rds_postgres_backup_retention_period`.
 
-## GCP Cloud SQL
+### GCP Cloud SQL
 
 The failover and recovery process when using Cloud SQL is largely the same as the standard process. However it will also require the use of Terraform.
 
@@ -166,7 +166,9 @@ To enable [Container Registry replication](https://docs.gitlab.com/ee/administra
 
 ## Pause and Resume Geo Database Replication
 
-The toolkit provides `gitlab_geo_pause_replication.yml` and `gitlab_geo_resume_replication.yml` playbooks to pause and resume duplication of the primary database to the databases at secondary Geo sites. These playbooks only work on non-Cloud Native Hybrid environments. Refer to the [handbook page](https://docs.gitlab.com/administration/geo/replication/pause_resume_replication/) on reasons to pause database replication.
+The toolkit provides the ability to pause and resume Geo replication, to understand when this could be used, refer to the [Pausing and resuming replication documentation](https://docs.gitlab.com/administration/geo/replication/pause_resume_replication/).
+
+Once ready you can trigger either process by running the required Ansible command: `ansible-playbook -i <secondary sites inventory> playbooks/<gitlab_geo_pause_replication/gitlab_geo_resume_replication>.yml
 
 ## Migrating from an external Primary Site using Geo
 
@@ -189,7 +191,7 @@ During the setup of Geo some secrets are copied over from the primary site to th
   - [gitlab-secrets.json](https://docs.gitlab.com/ee/administration/geo/replication/configuration.html#step-1-manually-replicate-secret-gitlab-values)
   - [gitlab-registry.key](https://docs.gitlab.com/ee/administration/geo/replication/container_registry.html) - Only required if using the container registry
   - [SSH Host keys](https://docs.gitlab.com/ee/administration/geo/replication/configuration.html#step-2-manually-replicate-the-primary-sites-ssh-host-keys)
-- [Chttps://docs.gitlab.com/administration/geo/replication/pause_resume_replication/https://docs.gitlab.com/administration/geo/replication/pause_resume_replication/loud Native Hybrid](https://docs.gitlab.com/charts/advanced/geo/#copy-secrets-from-the-primary-site-to-the-secondary-site)
+- [Cloud Native Hybrid](https://docs.gitlab.com/charts/advanced/geo/#copy-secrets-from-the-primary-site-to-the-secondary-site)
   - `gitlab-gitlab-shell-host-keys`
   - `gitlab-rails-secret`
   - `gitlab-registry-secret`
