@@ -41,8 +41,7 @@
           retries: 2
           until: patroni_result is success
           when:
-          when:
             - ('I am the leader' in patroni_leader_status.stdout)
-        - "'postgres_primary' in groups"
-        - "'postgres_secondary' in groups"
-        - "'postgres' in group_names"
+            - "'postgres_primary' in groups"
+            - "'postgres_secondary' in groups"
+            - "'postgres' in group_names"
