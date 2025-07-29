@@ -9,7 +9,7 @@
       command: gitlab-ctl geo-replication-{{ geo_replication_action }}
       register: single_node_result
       retries: 2
-      until: single_node_result
+      until: single_node_result is success
       when:
         - "'postgres' not in groups"
         - "'gitlab_rails' in group_names"
@@ -41,8 +41,8 @@
           retries: 2
           until: patroni_result is success
           when:
-            - ('I am the leader' in patroni_leader_status.stderr)
-      when:
+          when:
+            - ('I am the leader' in patroni_leader_status.stdout)
         - "'postgres_primary' in groups"
         - "'postgres_secondary' in groups"
         - "'postgres' in group_names"
