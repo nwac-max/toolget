@@ -427,7 +427,7 @@ The Toolkit can configure [GitLab Pages](https://docs.gitlab.com/administration/
   - `pages_ssl_key` - An alternative to `pages_ssl_key_file` if the private key is not stored in a local file, to pass the private key contents directly to Ansible. Use `pages_ssl_key`, or `pages_ssl_key_file`, but not both. This approach can be used to retrieve the private key via a lookup.
 
 GitLab Pages has [numerous configuration options](https://docs.gitlab.com/administration/pages/#global-settings) beyond the core setup that the Toolkit provides.
-For additional Pages settings such as access control, single-domain setup, or other customizations, use the Toolkit's [Custom Config](environment_advanced.md#custom-config) and [Custom Tasks](environment_advanced.md#custom-tasks) features.
+For additional Pages settings such as access control, single-domain setup, or other customizations, use the Toolkit's [Custom Config](#custom-config) and [Custom Tasks](#custom-tasks) features.
 
 ## Custom Servers (On Prem)
 
