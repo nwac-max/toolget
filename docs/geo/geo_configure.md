@@ -57,7 +57,8 @@ For PostgreSQL replication between Geo sites, it is **strongly recommended** to 
 
 >>> [!important]
 **Secrets**
-When defining the [secrets](../environment_configure.md#environment-config-varsyml) for your Geo deployment, most passwords/secrets can be unique and do not need to be the same across both sites. The exceptions to this rule, if being used, are the `postgres_password`, `advanced_search_username`, and the `advanced_search_password`. These must be the same across both sites to prevent issues during a failover.
+
+When defining the [secrets](../environment_configure.md#environment-config-varsyml) for your Geo deployment, most secrets can be unique and do not need to be the same across both sites. The exceptions to this rule, if being used, are the `postgres_password`, `pgbouncer_password`, and `patroni_password`. These must be the same across both sites to prevent issues during a failover. More information is available in the [GitLab Geo documentation](https://docs.gitlab.com/administration/geo/setup/database/).
 >>>
 
 You can also remove the GitLab license from the sites that will not be set as the primary before running the `ansible-playbook` command. To remove the license from the secondary site you can just remove the `gitlab_license_file` or `gitlab_subscription_activation_code` setting from the secondary `vars.yml` file.
