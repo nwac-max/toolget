@@ -543,9 +543,9 @@ nginx-ingress:
 
 {% if gitlab_version != '' and gitlab_version is version('18.3', '<') %}
 certmanager:
-  install: {% external_url_ssl and external_ssl_source == 'letsencrypt' %}
+  install: "{{ external_url_ssl and external_ssl_source == 'letsencrypt' }}"
 {% else %}
-installCertmanager: {% external_url_ssl and external_ssl_source == 'letsencrypt' %}
+installCertmanager: "{{ external_url_ssl and external_ssl_source == 'letsencrypt' }}"
 {% endif %}
 
 {% if external_url_ssl and external_ssl_source == 'letsencrypt' %}
