@@ -459,3 +459,5 @@ geo_tracking_postgres_md5_auth_cidr_blocks: ['0.0.0.0/0']
 
 # Registry
 geo_primary_registry_url: "{{ ('https://registry.' + geo_primary_external_url | regex_replace('^https?:\/\/')) if geo_primary_external_url != '' else '' }}"
+geo_secondary_advanced_search_username: "{{ advanced_search_username }}"
+geo_secondary_advanced_search_password: "{{ advanced_search_password }}"

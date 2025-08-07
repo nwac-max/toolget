@@ -84,6 +84,8 @@
   vars:
     advanced_search_reconfigure: true
     opensearch_int_addrs: "{{ ((groups[geo_secondary_site_group_name + '_opensearch_primary'] | default([])) + (groups[geo_secondary_site_group_name + '_opensearch_secondary'] | default([]))) | sort | map('extract', hostvars, internal_addr_lookup) | list }}"
+    advanced_search_username: "{{ geo_secondary_advanced_search_username }}"
+    advanced_search_password: "{{ geo_secondary_advanced_search_password }}"
   include_role:
     name: post_configure
     tasks_from: advanced_search
