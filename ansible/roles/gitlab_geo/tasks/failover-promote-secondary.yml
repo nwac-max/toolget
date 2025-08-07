@@ -190,6 +190,16 @@
       when: gitlab_operator
   when: cloud_native_hybrid_geo
 
+- name: Restart Sidekiq
+  command: gitlab-ctl restart
+  register: result
+  retries: 2
+  until: result is success
+  when:
+    - ('sidekiq' in group_names)
+    - (geo_secondary_site_group_name in group_names)
+  tags: opensearch
+
 - name: Reconfigure Advanced Search
   become: false
   delegate_to: localhost
