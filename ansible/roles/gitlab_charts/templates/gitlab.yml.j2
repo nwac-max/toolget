@@ -546,7 +546,7 @@ certmanager:
   install: {% external_url_ssl and external_ssl_source == 'letsencrypt' %}
 {% else %}
 installCertmanager: {% external_url_ssl and external_ssl_source == 'letsencrypt' %}
-{% end %}
+{% endif %}
 
 {% if external_url_ssl and external_ssl_source == 'letsencrypt' %}
 certmanager-issuer:
