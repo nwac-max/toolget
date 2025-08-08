@@ -545,7 +545,7 @@ nginx-ingress:
 certmanager:
   install: {{ (external_url_ssl and external_ssl_source == 'letsencrypt') | lower }}
 {% else %}
-installCertmanager: {{ external_url_ssl and external_ssl_source == 'letsencrypt' | lower }}
+installCertmanager: {{ (external_url_ssl and external_ssl_source == 'letsencrypt') | lower }}
 {% endif %}
 
 {% if external_url_ssl and external_ssl_source == 'letsencrypt' %}
