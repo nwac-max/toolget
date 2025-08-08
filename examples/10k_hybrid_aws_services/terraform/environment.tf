@@ -29,6 +29,7 @@ module "gitlab_ref_arch_aws" {
 
   # 10k - AWS RDS
   rds_postgres_instance_type = "m5.2xlarge"
+  rds_postgres_read_replica_count = 2
   rds_postgres_password      = "<rds_password>"
 
   elasticache_redis_cache_node_count    = 2
