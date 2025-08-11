@@ -266,7 +266,7 @@ gitaly_data_disks = [
   - `create_option` - Specifies how the data disk should be created. **Optional**, default is `Empty`.
   - `write_accelerator_enabled` - Specifies if write accelerator should be enabled on the disk. **Optional**, default is `false`.
   - `tier` - The performance tier of the data disk. Only applicable for Premium SSD storage. **Optional**, default is `null`.
-    - Available tiers: `P3`, `P4`, `P6`, `P10`, `P15`, `P20`, `P30`, `P40`, `P50`, `P60`, `P70`, `P80`
+    - [Available tiers](https://learn.microsoft.com/en-us/azure/virtual-machines/disks-types#premium-ssd-size)
     - Each tier provides different IOPS and throughput capabilities
 
 ### Configuring with Ansible
@@ -298,7 +298,7 @@ gitaly_data_disks:
 **Azure**
 
 ```yaml
-postgres_data_disks:
+gitaly_data_disks:
   - { device_name: '0', mount_dir: '/var/opt/gitlab' }
   - { device_name: '1', mount_dir: '/var/log/gitlab' }
 ```
