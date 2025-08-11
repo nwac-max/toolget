@@ -347,21 +347,6 @@ variable "sidekiq_disk_size" {
   type    = string
   default = null
 }
-variable "sidekiq_data_disks" {
-  type = list(
-    object({
-      name                      = string,
-      size                      = optional(number),
-      storage_account_type      = optional(string),
-      lun                       = number,
-      create_option             = optional(string),
-      caching                   = optional(string),
-      write_accelerator_enabled = optional(bool),
-      tier                      = optional(string)
-    })
-  )
-  default = []
-}
 
 variable "consul_data_disks" {
   type = list(
@@ -588,6 +573,22 @@ variable "redis_cache_data_disks" {
 }
 
 variable "redis_persistent_data_disks" {
+  type = list(
+    object({
+      name                      = string,
+      size                      = optional(number),
+      storage_account_type      = optional(string),
+      lun                       = number,
+      create_option             = optional(string),
+      caching                   = optional(string),
+      write_accelerator_enabled = optional(bool),
+      tier                      = optional(string)
+    })
+  )
+  default = []
+}
+
+variable "sidekiq_data_disks" {
   type = list(
     object({
       name                      = string,
