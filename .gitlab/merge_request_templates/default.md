@@ -35,7 +35,7 @@ We aim to review all MRs within 2 weeks although generally it's much quicker tha
 When ready for review, the Author applies the ~"workflow::ready for review" label and mention `@gitlab-org/software-delivery/get-maintainers`:
 
 - Merge request:
-  - [ ] Corresponding Issue raised and reviewed by the GET maintainers team.
+  - [ ] Corresponding Issue raised and reviewed by the GET maintainers team
   - [ ] Merge Request Title and Description are up-to-date, accurate, and descriptive
   - [ ] MR targeting the appropriate branch
   - [ ] MR has a green pipeline
@@ -45,6 +45,6 @@ When ready for review, the Author applies the ~"workflow::ready for review" labe
   - [ ] Documentation created/updated in the same MR.
   - [ ] If this MR adds an optional configuration - check that all permutations continue to work.
   - [ ] For Terraform changes: set up a previous version environment, then run a `terraform plan` with your new changes and ensure nothing will be destroyed. If anything will be destroyed and this can't be avoided please add a comment to the current MR.
-- [ ] Create any follow-up issue(s) to support the new feature across other supported cloud providers or advanced configurations. Create 1 issue for each provider/configuration. Contact the [Framework](https://handbook.gitlab.com/handbook/engineering/infrastructure-platforms/gitlab-delivery/framework/) team if unsure.
+  - [ ] If MR updates GitLab configuration - create relevant downstream documentation update to [Reference Architecture](https://docs.gitlab.com/administration/reference_architectures/) documentation
 
-/label ~"group::framework"
+/label ~"group::Operate"
