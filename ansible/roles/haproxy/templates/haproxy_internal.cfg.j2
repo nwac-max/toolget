@@ -34,6 +34,10 @@ frontend internal-patroni-leader
     mode tcp
     option tcplog
     option clitcpka
+    acl allowed_ips src {{ haproxy_internal_patroni_leader_allowed_ips }}
+
+    http-request deny unless allowed_ips
+    tcp-request connection reject unless allowed_ips
 
     default_backend patroni-leader
 {% endif %}
