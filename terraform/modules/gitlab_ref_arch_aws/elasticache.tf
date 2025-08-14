@@ -247,6 +247,7 @@ resource "aws_elasticache_replication_group" "gitlab_redis_persistent" {
   num_cache_clusters   = var.elasticache_redis_persistent_node_count
   parameter_group_name = aws_elasticache_parameter_group.gitlab_redis_persistent[0].name
 
+  engine                     = local.elasticache_redis_persistent_engine
   engine_version             = local.elasticache_redis_persistent_engine_version
   port                       = local.elasticache_redis_persistent_port
   multi_az_enabled           = var.elasticache_redis_persistent_node_count > 1 ? local.elasticache_redis_persistent_multi_az : false
