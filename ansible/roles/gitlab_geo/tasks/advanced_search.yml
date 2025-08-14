@@ -36,8 +36,6 @@
       command: |
         gitlab-rails runner "
           env_settings = ApplicationSetting.last.attributes.select {|k,v| !k.include?('encrypted') }
-          env_settings['current_license_plan'] = License.current&.plan
-
           print env_settings.to_json
         "
       delegate_to: "{{ groups['gitlab_rails'][0] }}"
@@ -61,8 +59,6 @@
         command: |
           gitlab-rails runner "
             env_settings = ApplicationSetting.last.attributes.select {|k,v| !k.include?('encrypted') }
-            env_settings['current_license_plan'] = License.current&.plan
-
             print env_settings.to_json
           "
       register: env_settings_response_pod
@@ -83,7 +79,7 @@
 - name: Configure Advanced Search
   vars:
     advanced_search_reconfigure: true
-    opensearch_int_addrs: "{{ ((groups[geo_secondary_site_group_name + '_opensearch_primary'] | default([])) + (groups[geo_secondary_site_group_name + '_opensearch_secondary'] | default([]))) | sort | map('extract', hostvars, internal_addr_lookup) | list }}"
+    advanced_search_hosts: "{{ geo_secondary_advanced_search_hosts }}"
     advanced_search_username: "{{ geo_secondary_advanced_search_username }}"
     advanced_search_password: "{{ geo_secondary_advanced_search_password }}"
   include_role:
