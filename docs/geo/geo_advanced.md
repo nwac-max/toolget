@@ -82,10 +82,10 @@ The Toolkit provides the ability to failover from a Geo primary site to a second
 
 Before running the failover process you should ensure you have read and completed any required steps outlined in the [Disaster recovery for planned failover](https://docs.gitlab.com/ee/administration/geo/disaster_recovery/planned_failover.html) documentation.
 
-When using Advanced Search, and the original primary and secondary sites use authentication for OpenSearch, if the username/password are not the same between the 2 sites you can set the following variables for the secondary site to ensure this is correctly configured during failover.
+When using Advanced Search, and the original primary and secondary sites use authentication for OpenSearch, you must set the following variables for the secondary site to ensure this is correctly configured during failover.
 
-- `geo_secondary_advanced_search_username`: Username for OpenSearch authentication, only required if different to the primary site.
-- `geo_secondary_advanced_search_password`: Password for OpenSearch authentication, only required if different to the primary site.
+- `geo_secondary_advanced_search_username`: Username for OpenSearch authentication for the secondary site. **Required**
+- `geo_secondary_advanced_search_password`: Password for OpenSearch authentication for the secondary site. **Required**
 - `geo_secondary_advanced_search_hosts`: - A list of search backend URLs GitLab should use for Advanced Search. Only required when using an external search provider.
   - When using a service such as AWS OpenSearch this will typically be only one address but still be provided in list format, e.g. `["https://<AWS_OPENSEARCH_URL>"]`.
 
