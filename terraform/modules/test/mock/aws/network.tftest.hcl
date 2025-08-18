@@ -109,7 +109,7 @@ run "test_network_modes_are_mutually_exclusive" {
   }
 
   variables {
-    prefix                     = "gitlab-test"
+    prefix = "gitlab-test"
     # Try to set conflicting network modes
     create_network             = true
     vpc_id                     = "vpc-existing123"
