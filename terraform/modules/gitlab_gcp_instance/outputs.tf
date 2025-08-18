@@ -2,6 +2,10 @@ output "machine_names" {
   value = google_compute_instance.gitlab[*].name
 }
 
+output "machine_types" {
+  value = google_compute_instance.gitlab[*].machine_type
+}
+
 output "internal_addresses" {
   value = {
     for _, v in google_compute_instance.gitlab[*] : "${v.name}.c.${v.project}.internal" => v.network_interface[0].network_ip
