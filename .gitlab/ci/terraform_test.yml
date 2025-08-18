@@ -5,10 +5,12 @@
   variables:
     TF_IN_AUTOMATION: "true"
     TF_INPUT: "false"
-  script:
+  before_script:
+    - mise install terraform -y
     - cd $TERRAFORM_TEST_DIRECTORY
     - echo "Running terraform init in $(pwd)"
     - terraform init -backend=false
+  script:
     - echo "Running terraform test -verbose"
     - terraform test -verbose
 
