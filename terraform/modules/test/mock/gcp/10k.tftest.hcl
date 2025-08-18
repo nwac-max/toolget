@@ -50,10 +50,10 @@ run "mock_gcp_10k_environment" {
     postgres_node_count   = 3
     postgres_machine_type = "n1-standard-8"
 
-    redis_cache_node_count         = 3
-    redis_cache_machine_type       = "n1-standard-4"
-    redis_persistent_node_count    = 3
-    redis_persistent_machine_type  = "n1-standard-4"
+    redis_cache_node_count        = 3
+    redis_cache_machine_type      = "n1-standard-4"
+    redis_persistent_node_count   = 3
+    redis_persistent_machine_type = "n1-standard-4"
 
     sidekiq_node_count   = 4
     sidekiq_machine_type = "n1-standard-4"
