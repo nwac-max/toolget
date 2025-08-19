@@ -191,6 +191,8 @@ rockylinux9:os-verification:
 
 ubuntu2404:multi-node:
   extends: .molecule
+  tags:
+    - saas-linux-2xlarge-amd64
   variables:
     MOLECULE_SCENARIO: multi-node
   rules:
