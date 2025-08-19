@@ -10,7 +10,12 @@
   services:
     - name: ${GITLAB_DEPENDENCY_PROXY}docker:dind
       alias: docker
-      entrypoint: ["sh", "-c", "dockerd-entrypoint.sh --registry-mirror=https://mirror.gcr.io"]
+      entrypoint:
+        [
+          "sh",
+          "-c",
+          "dockerd-entrypoint.sh --registry-mirror=https://mirror.gcr.io",
+        ]
   variables:
     DOCKER_DRIVER: overlay2
     DOCKER_HOST: tcp://docker:2375
@@ -176,7 +181,6 @@ rockylinux9:os-verification:
   variables:
     MOLECULE_SCENARIO: os-verification
     MOLECULE_DISTRO: rockylinux9
-
 ## Runner tag sizes
 
 # - saas-linux-small-amd64
@@ -184,3 +188,10 @@ rockylinux9:os-verification:
 # - saas-linux-large-amd64
 # - saas-linux-xlarge-amd64
 # - saas-linux-2xlarge-amd64
+
+ubuntu2404:multi-node:
+  extends: .molecule
+  variables:
+    MOLECULE_SCENARIO: multi-node
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
