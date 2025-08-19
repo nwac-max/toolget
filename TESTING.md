@@ -62,7 +62,7 @@ In the command above, the `test` keyword triggers the complete Molecule sequence
 
 When debugging, it's often helpful to keep the infrastructure running after tests complete. To do this, replace `test` with `converge` in the command. This creates and runs the scenario but doesn't destroy it afterward. You can later remove the infrastructure separately using the `destroy` keyword.
 
-For more information on available commands, refer to the [Getting started with Molecule](https://ansible.readthedocs.io/projects/molecule/getting-started/#run-a-full-test-sequence) documentation.
+For more information on available commands, refer to the [Getting started with Molecule](https://ansible.readthedocs.io/projects/molecule/getting-started-playbooks/) documentation.
 
 ### Troubleshooting
 
@@ -342,4 +342,4 @@ module "gitlab_ref_arch_azure" {
 
 ## Further guidance or questions
 
-If you require any additional guidance or have any questions please [reach out to the Framework team](https://handbook.gitlab.com/handbook/engineering/infrastructure-platforms/gitlab-delivery/framework/#working-with-us).
+If you require any additional guidance or have any questions please [reach out to the Operate team](https://handbook.gitlab.com/handbook/engineering/infrastructure-platforms/gitlab-delivery/operate).

@@ -1,6 +1,6 @@
 namespace: "gitlab"
 name: "gitlab_environment_toolkit"
-version: "3.7.1"
+version: "3.7.2"
 readme: "../README.md"
 description: |
   The GitLab Environment Toolkit (GET) is a collection of tools to deploy and operate production
@@ -8,7 +8,7 @@ description: |
 documentation: "https://gitlab.com/gitlab-org/gitlab-environment-toolkit#documentation"
 issues: "https://gitlab.com/gitlab-org/gitlab-environment-toolkit/-/issues"
 authors:
-    - "GitLab Delivery: Framework team"
+    - "GitLab Delivery: Operate team"
 dependencies:
     "google.cloud": ">=1.1.2"
     "azure.azcollection": ">=1.10"
