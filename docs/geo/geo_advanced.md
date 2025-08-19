@@ -20,6 +20,12 @@
 
 [TOC]
 
+## HAProxy access restriction for Geo replication
+
+By default, the Toolkit can be used to deploy HAProxy as an internal load balancer that will be used for sevaral services on a single site, but it will also be used to enable replication from the secondary site to the primary. This connection must also be locked down and limited to only internal networks. To enable further restrictions on this connection you can set the variable `haproxy_internal_patroni_leader_allowed_ips` in your Ansible inventory on the primary site.
+
+This variable is set with a default value of "0.0.0.0/0" (allowing all IPs). When configured with specific IP addresses or CIDR blocks (e.g., "192.168.1.0/24 10.0.0.5"), HAProxy will reject TCP connections to the internal Patroni leader database that don't originate from the allowed sources.
+
 ## Custom Servers with Geo (On Prem)
 
 On Prem servers are supported by the toolkit, details on how to work with On Prem servers can be found in our [Custom Servers (On Prem)](../environment_advanced.md#custom-servers-on-prem) documentation.
@@ -34,7 +40,7 @@ To use a single unified URL to access the primary and secondary sites with the T
 - Primary URL: This is a URL that will always route traffic to the primary site.
 - Secondary URL: This is a URL that will always route traffic to the secondary site.
 
- With the URLs setup you will now need to change a few settings within your inventories to enable this feature.
+With the URLs setup you will now need to change a few settings within your inventories to enable this feature.
 
 ```yaml
 external_url: "<Unified URL>"
@@ -200,11 +206,12 @@ During the setup of Geo some secrets are copied over from the primary site to th
 
 The [repository storage paths](https://docs.gitlab.com/ee/administration/repository_storage_paths.html) of Gitaly are required to match between two Geo sites. As such this means that the environment you are looking to migrate from will need to match the default structure the Toolkit creates.
 
->>> [!note]
-If you have not configured anything specific with repository storage paths or [weights](https://docs.gitlab.com/ee/administration/repository_storage_paths.html#configure-where-new-repositories-are-stored) then all of your repositories will be on the required `default` storage path and no further action will be required.
+> > > [!note]
+> > > If you have not configured anything specific with repository storage paths or [weights](https://docs.gitlab.com/ee/administration/repository_storage_paths.html#configure-where-new-repositories-are-stored) then all of your repositories will be on the required `default` storage path and no further action will be required.
 
 If you think this does apply, it's strongly recommended to raise a Support ticket or engage Professional Services for more guided assistance as this can be complex and involves moving data.
->>>
+
+> > >
 
 For reference, the Toolkit follows the documentation [defaults](https://docs.gitlab.com/ee/administration/gitaly/) and sets up the following:
 
@@ -254,19 +261,17 @@ The below settings are only required when migrating to a Cloud Native Hybrid ins
 > These are sensitive variables. It's strongly recommended taking appropriate precautions to avoid leaking secrets such as using [secret managers or environment variables](../environment_configure.md#sensitive-variable-handling-in-ansible).
 
 ```yml
-geo_primary_ssh_host_keys: {
-  ssh_host_ecdsa_key: '',
-  ssh_host_ecdsa_key.pub: '',
-  ssh_host_ed25519_key: '',
-  ssh_host_ed25519_key.pub: '',
-  ssh_host_rsa_key: '',
-  ssh_host_rsa_key.pub: ''
-}
+geo_primary_ssh_host_keys:
+  {
+    ssh_host_ecdsa_key: "",
+    ssh_host_ecdsa_key.pub: "",
+    ssh_host_ed25519_key: "",
+    ssh_host_ed25519_key.pub: "",
+    ssh_host_rsa_key: "",
+    ssh_host_rsa_key.pub: "",
+  }
 
-geo_primary_registry_keys: {
-  registry-auth.crt: '',
-  registry-auth.key: ''
-}
+geo_primary_registry_keys: { registry-auth.crt: "", registry-auth.key: "" }
 ```
 
 ### Running Geo
