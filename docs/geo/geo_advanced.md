@@ -266,7 +266,7 @@ geo_primary_ssh_host_keys: {
   ssh_host_ed25519_key: '',
   ssh_host_ed25519_key.pub: '',
   ssh_host_rsa_key: '',
-  ssh_host_rsa_key.pub: '',
+  ssh_host_rsa_key.pub: ''
 }
 
 geo_primary_registry_keys: {
