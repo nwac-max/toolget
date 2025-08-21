@@ -20,11 +20,21 @@
 
 [TOC]
 
-## HAProxy access restriction for Geo replication
+## HAProxy Access Control for Database Replication
 
-By default, the Toolkit can be used to deploy HAProxy as an internal load balancer that will be used for sevaral services on a single site, but it will also be used to enable replication from the secondary site to the primary. This connection must also be locked down and limited to only internal networks. To enable further restrictions on this connection you can set the variable `haproxy_internal_patroni_leader_allowed_ips` in your Ansible inventory on the primary site.
+When using Geo replication, the Toolkit will utalise HAProxy as an internal load balancer that handles database connections between the primary and secondary sites. By default, this connection accepts traffic from any IP address, but you can restrict access to improve security.
 
-This variable is set with a default value of "0.0.0.0/0" (allowing all IPs). When configured with specific IP addresses or CIDR blocks (e.g., "192.168.1.0/24 10.0.0.5"), HAProxy will reject TCP connections to the internal Patroni leader database that don't originate from the allowed sources.
+To limit which IP addresses can connect to the internal Patroni leader database, configure the `haproxy_internal_patroni_leader_allowed_ips` variable in your primary site's Ansible inventory:
+
+```yaml
+# Allow specific IP addresses or CIDR blocks (space-separated)
+haproxy_internal_patroni_leader_allowed_ips: "192.168.1.0/24 10.0.0.5"
+
+# Default: allow all IPs (less secure)
+haproxy_internal_patroni_leader_allowed_ips: "0.0.0.0/0"
+```
+
+When configured with specific IP addresses, HAProxy will reject TCP connections that don't originate from the allowed sources, helping prevent unauthorized access to your database replication traffic.
 
 ## Custom Servers with Geo (On Prem)
 
