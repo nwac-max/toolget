@@ -261,17 +261,17 @@ The below settings are only required when migrating to a Cloud Native Hybrid ins
 
 ```yml
 geo_primary_ssh_host_keys: {
-  ssh_host_ecdsa_key: "",
-  ssh_host_ecdsa_key.pub: "",
-  ssh_host_ed25519_key: "",
-  ssh_host_ed25519_key.pub: "",
-  ssh_host_rsa_key: "",
-  ssh_host_rsa_key.pub: "",
+  ssh_host_ecdsa_key: '',
+  ssh_host_ecdsa_key.pub: '',
+  ssh_host_ed25519_key: '',
+  ssh_host_ed25519_key.pub: '',
+  ssh_host_rsa_key: '',
+  ssh_host_rsa_key.pub: '',
 }
 
 geo_primary_registry_keys: {
-  registry-auth.crt: "",
-  registry-auth.key: ""
+  registry-auth.crt: '',
+  registry-auth.key: ''
 }
 ```
 
