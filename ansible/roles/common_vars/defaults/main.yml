@@ -16,24 +16,12 @@ ansible_facts_gathered: false
 ## Cloud Provider Settings
 ################################################################################
 
-cloud_provider: ""
+cloud_provider: ''
 cloud_provider_labels_name: "{{ 'labels' if cloud_provider == 'gcp' else 'tags' }}"
 
 internal_addr_use_hostnames: false
-internal_ip_lookup:
-  {
-    gcp: ["networkInterfaces", 0, "networkIP"],
-    aws: ["private_ip_address"],
-    azure: ["private_ipv4_addresses", 0],
-    none: ["ansible_default_ipv4", "address"],
-  }
-internal_hostname_lookup:
-  {
-    gcp: ["ansible_facts", "fqdn"],
-    aws: ["private_dns_name"],
-    azure: ["ansible_facts", "fqdn"],
-    none: ["ansible_facts", "fqdn"],
-  }
+internal_ip_lookup: {gcp: ['networkInterfaces', 0, 'networkIP'], aws: ['private_ip_address'], azure: ['private_ipv4_addresses', 0], none: ['ansible_default_ipv4', 'address']}
+internal_hostname_lookup: {gcp: ['ansible_facts', 'fqdn'], aws: ['private_dns_name'], azure: ['ansible_facts', 'fqdn'], none: ['ansible_facts', 'fqdn']}
 internal_addr_lookup: "{{ internal_hostname_lookup[cloud_provider] if internal_addr_use_hostnames else internal_ip_lookup[cloud_provider] }}"
 
 ## GCP
@@ -50,11 +38,11 @@ aws_s3_endpoint: ""
 
 external_url_sanitised: "{{ external_url | regex_replace('\\/$', '') }}"
 external_host: "{{ external_url | regex_replace('^https?:\/\/') }}"
-external_ip: "" # IP is only used for Cloud Native Hybrid deployments - provided by user
+external_ip: ""  # IP is only used for Cloud Native Hybrid deployments - provided by user
 
 ## External SSL
 external_url_ssl: "{{ 'https' in external_url }}"
-external_ssl_source: "" # letsencrypt or user
+external_ssl_source: ""  # letsencrypt or user
 
 ### Let's Encrypt Certificates
 external_ssl_letsencrypt_issuer_email: ""
@@ -86,7 +74,7 @@ offline_setup: false
 ## GitLab Install Settings
 ################################################################################
 
-prefix: ""
+prefix: ''
 omnibus_node: true
 
 ## When setting a specific version for upgrading to, review [standard GitLab Upgrade rules still apply](https://docs.gitlab.com/ee/update/#upgrade-paths)
@@ -96,7 +84,7 @@ gitlab_edition: "gitlab-ee"
 
 gitlab_node_type: "{{ lookup('vars', cloud_provider_labels_name, default = {}).gitlab_node_type | default((group_names | reject('match', '.*_primary|.*_secondary|' + geo_primary_site_group_name + '|' + geo_secondary_site_group_name) | first), true) | replace('-', '_') }}"
 
-gitlab_shell_ssh_daemon: "openssh" # openssh or gitlab-sshd
+gitlab_shell_ssh_daemon: "openssh"  # openssh or gitlab-sshd
 gitlab_shell_ssh_port: "{{ '22' if cloud_native_hybrid_environment or (groups['gitlab_rails'] | length == 1 and 'haproxy_external' not in groups and gitlab_shell_ssh_daemon == 'openssh') else '2222' }}"
 gitlab_shell_ssh_internal_port: "{{ '2222' if (gitlab_shell_ssh_daemon == 'gitlab-sshd' or cloud_native_hybrid_environment) else '22' }}"
 gitlab_shell_ssh_key_path: "{{ '/var/opt/gitlab/gitlab-sshd' if gitlab_shell_ssh_daemon == 'gitlab-sshd' else '/etc/ssh/' }}"
@@ -106,23 +94,10 @@ gitlab_root_password: "{{ lookup('env','GITLAB_ROOT_PASSWORD') }}"
 gitlab_secrets_setup: true
 
 # Object Storage Settings
-gitlab_object_storage_type: "object_storage" # object_storage or nfs
+gitlab_object_storage_type: "object_storage"  # object_storage or nfs
 
 ## Object Storage Buckets
-gitlab_object_storage_list:
-  [
-    "artifacts",
-    "dependency_proxy",
-    "lfs",
-    "external_diffs",
-    "packages",
-    "terraform_state",
-    "uploads",
-    "backups",
-    "registry",
-    "ci_secure_files",
-    "pages",
-  ]
+gitlab_object_storage_list: ["artifacts", "dependency_proxy", "lfs", "external_diffs", "packages", "terraform_state", "uploads", "backups", "registry", "ci_secure_files", "pages"]
 gitlab_object_storage_prefix: "{{ prefix }}"
 gitlab_object_storage_bucket_names:
   artifacts: "{{ gitlab_object_storage_prefix }}-artifacts"
@@ -141,7 +116,7 @@ gitlab_object_storage_registry_chunksize_mb: "{{ '10' if cloud_provider == 'aws'
 
 # AWS S3 storage driver to use for GitLab container registry https://gitlab.com/gitlab-org/gitlab/-/issues/523095
 # https://docs.gitlab.com/update/deprecations/#s3-storage-driver-aws-sdk-v1-for-the-container-registry
-container_registry_aws_storage_driver: "s3"
+container_registry_aws_storage_driver: 's3'
 
 # Container Registry Settings
 container_registry_enable: "{{ (cloud_provider == 'aws' or cloud_provider == 'gcp') and external_url_ssl and external_ssl_source != '' and 'registry' in gitlab_object_storage_list }}"
@@ -155,11 +130,11 @@ container_registry_external_host: "{{ container_registry_external_url | regex_re
 
 # Consul
 consul_int_addrs: "{{ (groups['consul'] | sort | map('extract', hostvars, internal_addr_lookup) | list) if 'consul' in groups else [] }}"
-consul_additional_config: ""
+consul_additional_config: ''
 
 # GitLab Rails (Application nodes)
 gitlab_rails_int_addrs: "{{ (groups['gitlab_rails'] | sort | map('extract', hostvars, internal_addr_lookup) | list) if 'gitlab_rails' in groups else [] }}"
-gitlab_rails_monitoring_cidr_blocks: ["0.0.0.0/0"]
+gitlab_rails_monitoring_cidr_blocks: ['0.0.0.0/0']
 gitlab_rails_nginx_real_ip_trusted_cidr_blocks: []
 
 ## GitLab Rails NGINX SSL
@@ -179,9 +154,9 @@ postgres_int_addrs: "{{ (groups['postgres'] | sort | map('extract', hostvars, in
 pgbouncer_int_addrs: "{{ (groups['pgbouncer'] | sort | map('extract', hostvars, internal_addr_lookup) | list) if 'pgbouncer' in groups else [] }}"
 
 postgres_host: "{{ postgres_primary_int_addr }}"
-postgres_port: "5432"
+postgres_port: '5432'
 postgres_migrations_host: "{{ postgres_host }}"
-postgres_migrations_port: "5432"
+postgres_migrations_port: '5432'
 postgres_username: "gitlab"
 postgres_password: ""
 postgres_admin_username: "{{ postgres_username }}"
@@ -192,7 +167,7 @@ postgres_external: "{{ 'postgres' not in groups and postgres_host != '' }}"
 postgres_external_prep: true
 
 ## Postgres Omnibus
-postgres_md5_auth_cidr_blocks: ["0.0.0.0/0"]
+postgres_md5_auth_cidr_blocks: ['0.0.0.0/0']
 
 # Gitaly
 gitaly_int_addrs: "{{ (groups['gitaly'] | sort | map('extract', hostvars, internal_addr_lookup) | list) if 'gitaly' in groups else [] }}"
@@ -261,7 +236,7 @@ praefect_postgres_md5_auth_cidr_blocks: ['0.0.0.0/0']
 monitor_int_addr: "{{ (groups['monitor'] | sort | map('extract', hostvars, internal_addr_lookup) | join('')) if 'monitor' in groups else '' }}"
 monitor_int_ip: "{{ (groups['monitor'] | sort | map('extract', hostvars, internal_ip_lookup[cloud_provider]) | join('')) if 'monitor' in groups else '' }}"
 monitor_prometheus_scrape_config_setup: true
-monitor_custom_prometheus_scrape_config: ""
+monitor_custom_prometheus_scrape_config: ''
 monitor_custom_rules: []
 monitor_custom_rules_path: "{{ inventory_path }}/../files/prometheus"
 
@@ -320,8 +295,8 @@ advanced_search_external: "{{ 'opensearch' not in groups and advanced_search_hos
 advanced_search_clean_install: "{{ lookup('env','ADVANCED_SEARCH_CLEAN_INSTALL') | default('false', true) }}" # Deprecated
 advanced_search_reconfigure: "{{ lookup('env','ADVANCED_SEARCH_RECONFIGURE') | default(advanced_search_clean_install, true) }}"
 advanced_search_enable: true
-advanced_search_username: ""
-advanced_search_password: ""
+advanced_search_username: ''
+advanced_search_password: ''
 advanced_search_custom_config: {}
 
 ################################################################################
@@ -481,7 +456,11 @@ geo_tracking_postgres_admin_password: "{{ geo_tracking_postgres_password if geo_
 geo_tracking_postgres_database: "gitlabhq_geo_production"
 geo_tracking_postgres_external: "{{ 'postgres' not in groups and 'praefect_postgres' not in groups and geo_tracking_postgres_host != geo_secondary_site_postgres_int_ip }}"
 geo_tracking_postgres_external_prep: "{{ true if geo_tracking_postgres_host != praefect_postgres_host else praefect_postgres_external_prep }}"
-geo_tracking_postgres_md5_auth_cidr_blocks: ["0.0.0.0/0"]
+geo_tracking_postgres_md5_auth_cidr_blocks: ['0.0.0.0/0']
 
 # Registry
 geo_primary_registry_url: "{{ ('https://registry.' + geo_primary_external_url | regex_replace('^https?:\/\/')) if geo_primary_external_url != '' else '' }}"
+
+geo_secondary_advanced_search_hosts: "{{ ((groups[geo_secondary_site_group_name + '_opensearch_primary'] | default([])) + (groups[geo_secondary_site_group_name + '_opensearch_secondary'] | default([]))) | sort | map('extract', hostvars, internal_addr_lookup) | list }}"
+geo_secondary_advanced_search_username: ""
+geo_secondary_advanced_search_password: ""
