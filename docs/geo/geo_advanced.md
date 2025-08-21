@@ -260,8 +260,7 @@ The below settings are only required when migrating to a Cloud Native Hybrid ins
 > These are sensitive variables. It's strongly recommended taking appropriate precautions to avoid leaking secrets such as using [secret managers or environment variables](../environment_configure.md#sensitive-variable-handling-in-ansible).
 
 ```yml
-geo_primary_ssh_host_keys:
-{
+geo_primary_ssh_host_keys: {
   ssh_host_ecdsa_key: "",
   ssh_host_ecdsa_key.pub: "",
   ssh_host_ed25519_key: "",
@@ -270,7 +269,10 @@ geo_primary_ssh_host_keys:
   ssh_host_rsa_key.pub: "",
 }
 
-geo_primary_registry_keys: { registry-auth.crt: "", registry-auth.key: "" }
+geo_primary_registry_keys: {
+  registry-auth.crt: "",
+  registry-auth.key: ""
+}
 ```
 
 ### Running Geo
