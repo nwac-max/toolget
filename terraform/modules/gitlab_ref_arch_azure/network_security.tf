@@ -1,8 +1,18 @@
 locals {
   gitlab_shell_ssh_port = var.haproxy_external_node_count > 0 && var.gitlab_shell_ssh_port == null ? 2222 : (var.external_ssh_port != 2222 ? var.external_ssh_port : var.gitlab_shell_ssh_port)
+
+  use_existing_network_security_group = var.existing_network_security_group_name != ""
+  network_security_group              = local.use_existing_network_security_group ? one(data.azurerm_network_security_group.existing[*]) : one(azurerm_network_security_group.gitlab[*])
+}
+
+data "azurerm_network_security_group" "existing" {
+  count               = local.use_existing_network_security_group ? 1 : 0
+  name                = var.existing_network_security_group_name
+  resource_group_name = var.resource_group_name
 }
 
 resource "azurerm_network_security_group" "gitlab" {
+  count               = local.use_existing_network_security_group ? 0 : 1
   name                = "${var.prefix}-gitlab-network-security-group"
   location            = var.location
   resource_group_name = var.resource_group_name
@@ -12,8 +22,9 @@ resource "azurerm_network_security_group" "gitlab" {
 }
 
 resource "azurerm_subnet_network_security_group_association" "gitlab" {
-  subnet_id                 = azurerm_subnet.gitlab.id
-  network_security_group_id = azurerm_network_security_group.gitlab.id
+  count                     = local.use_existing_network_security_group ? 0 : 1
+  subnet_id                 = local.subnet.id
+  network_security_group_id = local.network_security_group.id
 }
 
 resource "azurerm_application_security_group" "haproxy" {
@@ -51,7 +62,7 @@ resource "azurerm_network_security_rule" "icmp_rule" {
   source_address_prefixes                    = coalescelist(var.icmp_allowed_ingress_cidr_blocks, var.default_allowed_ingress_cidr_blocks)
   destination_application_security_group_ids = [azurerm_application_security_group.haproxy[0].id]
   resource_group_name                        = var.resource_group_name
-  network_security_group_name                = azurerm_network_security_group.gitlab.name
+  network_security_group_name                = local.network_security_group.name
 }
 
 resource "azurerm_network_security_rule" "http_rule" {
@@ -67,7 +78,7 @@ resource "azurerm_network_security_rule" "http_rule" {
   source_address_prefixes                    = coalescelist(var.http_allowed_ingress_cidr_blocks, var.default_allowed_ingress_cidr_blocks)
   destination_application_security_group_ids = [length(var.gitlab_rails_external_ip_names) > 0 ? azurerm_application_security_group.gitlab_rails[0].id : azurerm_application_security_group.haproxy[0].id]
   resource_group_name                        = var.resource_group_name
-  network_security_group_name                = azurerm_network_security_group.gitlab.name
+  network_security_group_name                = local.network_security_group.name
 }
 
 resource "azurerm_network_security_rule" "git_ssh_rule" {
@@ -83,7 +94,7 @@ resource "azurerm_network_security_rule" "git_ssh_rule" {
   source_address_prefixes                    = coalescelist(var.ssh_allowed_ingress_cidr_blocks, var.default_allowed_ingress_cidr_blocks)
   destination_application_security_group_ids = [length(var.gitlab_rails_external_ip_names) > 0 ? azurerm_application_security_group.gitlab_rails[0].id : azurerm_application_security_group.haproxy[0].id]
   resource_group_name                        = var.resource_group_name
-  network_security_group_name                = azurerm_network_security_group.gitlab.name
+  network_security_group_name                = local.network_security_group.name
 }
 
 resource "azurerm_network_security_rule" "external_ssh_rule" {
@@ -99,9 +110,8 @@ resource "azurerm_network_security_rule" "external_ssh_rule" {
   source_address_prefixes                    = coalescelist(var.external_ssh_allowed_ingress_cidr_blocks, var.default_allowed_ingress_cidr_blocks)
   destination_application_security_group_ids = [azurerm_application_security_group.haproxy[0].id]
   resource_group_name                        = var.resource_group_name
-  network_security_group_name                = azurerm_network_security_group.gitlab.name
+  network_security_group_name                = local.network_security_group.name
 }
-
 
 resource "azurerm_application_security_group" "ssh" {
   name                = "${var.prefix}-ssh-default-application-security-group"
@@ -127,5 +137,5 @@ resource "azurerm_network_security_rule" "ssh_rule" {
   source_address_prefixes                    = coalescelist(var.ssh_allowed_ingress_cidr_blocks, var.default_allowed_ingress_cidr_blocks)
   destination_application_security_group_ids = compact([azurerm_application_security_group.ssh.id, length(var.gitlab_rails_external_ip_names) > 0 ? azurerm_application_security_group.gitlab_rails[0].id : null])
   resource_group_name                        = var.resource_group_name
-  network_security_group_name                = azurerm_network_security_group.gitlab.name
+  network_security_group_name                = local.network_security_group.name
 }

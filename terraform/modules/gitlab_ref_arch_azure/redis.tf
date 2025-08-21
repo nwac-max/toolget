@@ -14,7 +14,7 @@ module "redis" {
   storage_account_type   = coalesce(var.redis_storage_account_type, var.default_storage_account_type)
 
   resource_group_name = var.resource_group_name
-  subnet_id           = azurerm_subnet.gitlab.id
+  subnet_id           = local.subnet.id
   vm_admin_username   = var.vm_admin_username
   ssh_public_key      = var.ssh_public_key
   location            = var.location
@@ -51,7 +51,7 @@ module "redis_cache" {
   storage_account_type   = coalesce(var.redis_cache_storage_account_type, var.default_storage_account_type)
 
   resource_group_name = var.resource_group_name
-  subnet_id           = azurerm_subnet.gitlab.id
+  subnet_id           = local.subnet.id
   vm_admin_username   = var.vm_admin_username
   ssh_public_key      = var.ssh_public_key
   location            = var.location
@@ -86,7 +86,7 @@ module "redis_persistent" {
   storage_account_type   = coalesce(var.redis_persistent_storage_account_type, var.default_storage_account_type)
 
   resource_group_name = var.resource_group_name
-  subnet_id           = azurerm_subnet.gitlab.id
+  subnet_id           = local.subnet.id
   vm_admin_username   = var.vm_admin_username
   ssh_public_key      = var.ssh_public_key
   location            = var.location

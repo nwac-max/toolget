@@ -360,6 +360,26 @@ variable "subnet_address_ranges" {
 }
 
 ## Default network
+variable "existing_network_name" {
+  type    = string
+  default = ""
+}
+
+variable "existing_subnet_name" {
+  type    = string
+  default = ""
+}
+
+variable "existing_network_security_group_name" {
+  type    = string
+  default = ""
+}
+
+variable "existing_nat_gateway" {
+  type    = bool
+  default = false
+}
+
 variable "default_allowed_ingress_cidr_blocks" {
   type    = list(string)
   default = ["0.0.0.0/0"]

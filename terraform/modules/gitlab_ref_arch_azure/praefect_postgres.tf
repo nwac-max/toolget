@@ -14,7 +14,7 @@ module "praefect_postgres" {
   storage_account_type   = coalesce(var.praefect_postgres_storage_account_type, var.default_storage_account_type)
 
   resource_group_name = var.resource_group_name
-  subnet_id           = azurerm_subnet.gitlab.id
+  subnet_id           = local.subnet.id
   vm_admin_username   = var.vm_admin_username
   ssh_public_key      = var.ssh_public_key
   location            = var.location
