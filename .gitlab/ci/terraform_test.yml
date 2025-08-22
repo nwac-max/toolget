@@ -37,3 +37,14 @@ terraform_test:gcp:
         - terraform/modules/gitlab_gcp_service_account/**/*
         - terraform/modules/gitlab_ref_arch_gcp/**/*
         - terraform/modules/test/mock/gcp/**/*
+
+terraform_test:azure:
+  extends: .terraform_test
+  variables:
+    TERRAFORM_TEST_DIRECTORY: terraform/modules/test/mock/azure
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes:
+        - terraform/modules/gitlab_azure_instance/**/*
+        - terraform/modules/gitlab_ref_arch_azure/**/*
+        - terraform/modules/test/mock/azure/**/*
