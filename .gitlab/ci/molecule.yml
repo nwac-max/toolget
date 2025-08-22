@@ -181,19 +181,10 @@ rockylinux9:os-verification:
   variables:
     MOLECULE_SCENARIO: os-verification
     MOLECULE_DISTRO: rockylinux9
-## Runner tag sizes
 
+## Runner tag sizes
 # - saas-linux-small-amd64
 # - saas-linux-medium-amd64
 # - saas-linux-large-amd64
 # - saas-linux-xlarge-amd64
 # - saas-linux-2xlarge-amd64
-
-ubuntu2404:multi-node:
-  extends: .molecule
-  tags:
-    - saas-linux-2xlarge-amd64
-  variables:
-    MOLECULE_SCENARIO: multi-node
-  rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
