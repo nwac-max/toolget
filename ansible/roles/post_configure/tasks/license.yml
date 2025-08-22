@@ -1,65 +1,215 @@
-- name: Check for or configure subscription / license via GitLab Rails
+- name: Set GitLab license management command
+  set_fact:
+    gitlab_license_command: |
+      gitlab-rails runner "
+      # Check for existing license first
+      if License.current&.plan != nil
+        current_license = License.current
+        puts 'EXISTING LICENSE FOUND'
+        puts \"Plan: #{current_license.plan}\"
+        puts \"Expires At: #{current_license.expires_at}\"
+        puts \"Licensed to: #{current_license.licensee}\"
+        
+        # Validate existing license
+        if current_license.valid?
+          if current_license.expired?
+            puts 'WARNING: Existing license is EXPIRED'
+            puts \"Expired on: #{current_license.expires_at}\"
+            puts 'Attempting to apply new license...'
+          else
+            puts 'Existing license is valid and active'
+            puts \"PLAN_OUTPUT:#{current_license.plan}\"
+            exit 0
+          end
+        else
+          puts 'WARNING: Existing license is INVALID'
+          puts \"Validation errors: #{current_license.errors.full_messages.join(' | ')}\"
+          puts 'Attempting to apply new license...'
+        end
+      end
+
+      activation_code = '{{ gitlab_subscription_activation_code | default('') }}'
+      license_text = '{{ gitlab_license_text | default('') }}'
+      license_applied = false
+      method_used = 'none'
+      
+      # Try activation code first if provided
+      if activation_code.present?
+        puts 'Processing activation code...'
+        begin
+          result = GitlabSubscriptions::ActivateService.new.execute(activation_code)
+          
+          if result.success?
+            license = License.current
+            if license&.plan
+              puts 'SUCCESS: Activation code applied successfully'
+              puts \"Plan: #{license.plan}\"
+              puts \"Expires At: #{license.expires_at}\"
+              puts \"Licensed to: #{license.licensee}\"
+              puts \"PLAN_OUTPUT:#{license.plan}\"
+              license_applied = true
+              method_used = 'activation_code'
+            else
+              puts 'ERROR: Activation succeeded but no license found'
+            end
+          else
+            puts 'ERROR: Activation code is not valid'
+            puts \"Reason: #{result.errors.join(' | ')}\" if result.respond_to?(:errors)
+            puts 'Attempting license text fallback...'
+          end
+        rescue => e
+          puts 'ERROR: Failed to process activation code'
+          puts \"Exception: #{e.message}\"
+          puts 'Attempting license text fallback...'
+        end
+      else
+        puts 'No activation code provided'
+      end
+      
+      # Try license text if activation code was not successful or was not provided
+      if !license_applied && license_text.present?
+        puts 'Processing license text...'
+        begin
+          license = License.new(data: license_text)
+          
+          # Check license validity before saving
+          if license.valid?
+            if license.expired?
+              puts 'ERROR: License text is expired'
+              puts \"Expired on: #{license.expires_at}\"
+            elsif license.starts_at && license.starts_at > Time.current
+              puts 'ERROR: License text is not yet active'
+              puts \"Becomes active on: #{license.starts_at}\"
+            else
+              # Apply the license
+              if license.save
+                current_license = License.current
+                puts 'SUCCESS: License text applied successfully'
+                puts \"Plan: #{current_license.plan}\"
+                puts \"Expires At: #{current_license.expires_at}\"
+                puts \"Licensed to: #{current_license.licensee}\"
+                puts \"Valid from: #{current_license.starts_at}\"
+                puts \"PLAN_OUTPUT:#{current_license.plan}\"
+                license_applied = true
+                method_used = 'license_text'
+              else
+                puts 'ERROR: Failed to save license'
+                puts \"Errors: #{license.errors.full_messages.join(' | ')}\"
+              end
+            end
+          else
+            puts 'ERROR: License text is not valid'
+            puts \"Validation errors: #{license.errors.full_messages.join(' | ')}\"
+          end
+        rescue => e
+          puts 'ERROR: Failed to process license text'
+          puts \"Exception: #{e.message}\"
+        end
+      elsif !license_applied && license_text.blank?
+        puts 'No license text provided'
+      end
+      
+      # Final status
+      if license_applied
+        puts \"FINAL_STATUS: SUCCESS - License applied via #{method_used}\"
+        exit 0
+      else
+        puts 'FINAL_STATUS: FAILED - No valid license could be applied'
+        puts 'PLAN_OUTPUT:'
+        exit 1
+      end
+      "
+
+- name: Execute GitLab license management
   block:
+    # Execute via GitLab Rails
     - name: Check for existing license or configure new subscription / license via GitLab Rails
-      command: |
-        gitlab-rails runner "
-          if License.current&.plan != nil
-            print License.current.plan
-            exit
-          end
-
-          if '{{ gitlab_subscription_activation_code }}' != ''
-            GitlabSubscriptions::ActivateService.new.execute('{{ gitlab_subscription_activation_code }}')
-          elsif '{{ gitlab_license_text }}' != ''
-            license = License.new(data: '{{ gitlab_license_text }}')
-            license.save
-          end
-
-          License.current&.plan != nil ? (print License.current&.plan) : exit(1)
-        "
+      shell: "{{ gitlab_license_command }}"
       delegate_to: "{{ groups['gitlab_rails'][0] }}"
       delegate_facts: true
       become: true
       no_log: true
       diff: false
       register: configure_license_response
+      failed_when: false
+      when: "'gitlab_rails' in groups"
 
-    - name: Save license plan
-      set_fact:
-        gitlab_environment_settings: "{{ gitlab_environment_settings | combine( { 'current_license_plan': configure_license_response.stdout }, recursive=True ) }}"
-  when: "'gitlab_rails' in groups"
-  tags: license
-
-- name: Check for or configure subscription / license via GitLab Toolbox pod
-  block:
+    # Execute via GitLab Toolbox pod
     - name: Check for existing license or configure new subscription / license via GitLab Toolbox pod
       kubernetes.core.k8s_exec:
         pod: "{{ toolbox_pod }}"
         namespace: "{{ gitlab_cloud_native_release_namespace }}"
-        command: |
-          gitlab-rails runner "
-            if License.current&.plan != nil
-              print License.current.plan
-              exit
-            end
-
-            if '{{ gitlab_subscription_activation_code }}' != ''
-              GitlabSubscriptions::ActivateService.new.execute('{{ gitlab_subscription_activation_code }}')
-            elsif '{{ gitlab_license_text }}' != ''
-              license = License.new(data: '{{ gitlab_license_text }}')
-              license.save
-            end
-
-            License.current&.plan != nil ? (print License.current&.plan) : exit(1)
-          "
+        command: "{{ gitlab_license_command }}"
       no_log: true
       diff: false
-      register: configure_license_response
+      register: configure_license_response_k8s
+      failed_when: false
+      when:
+        - toolbox_pod is defined
+        - "'gitlab_rails' not in groups"
 
-    - name: Save license plan
+    # Normalize the response variable
+    - name: Set unified license response
       set_fact:
-        gitlab_environment_settings: "{{ gitlab_environment_settings | combine( { 'current_license_plan': configure_license_response.stdout }, recursive=True ) }}"
-  when:
-    - toolbox_pod is defined
-    - "'gitlab_rails' not in groups"
+        configure_license_response: >-
+          {{
+            configure_license_response if (configure_license_response is defined and not configure_license_response.skipped | default(false))
+            else configure_license_response_k8s if (configure_license_response_k8s is defined and not configure_license_response_k8s.skipped | default(false))
+            else {}
+          }}
+
+    # Common tasks for both execution methods
+    - name: Display license success message
+      debug:
+        msg: |
+          GitLab License Applied Successfully! ✅
+          
+          License Details:
+          {% for line in configure_license_response.stdout_lines %}
+          {{ line }}
+          {% endfor %}
+      when: 
+        - configure_license_response is defined
+        - configure_license_response.stdout is defined
+        - "'FINAL_STATUS: SUCCESS' in configure_license_response.stdout"
+
+    - name: Check for license application failure and stop playbook
+      fail:
+        msg: |
+          GitLab License Application Failed!
+          
+          Details from license check:
+          {% for line in configure_license_response.stdout_lines %}
+          {{ line }}
+          {% endfor %}
+          
+          Common reasons for failure:
+          - Activation code is invalid or expired
+          - License file is malformed, expired, or not yet active
+          - Network connectivity issues (for activation codes)
+          - GitLab instance version incompatibility
+          
+          Please verify your license credentials and try again.
+      when: 
+        - configure_license_response is defined
+        - configure_license_response.stdout is defined
+        - "'FINAL_STATUS: FAILED' in configure_license_response.stdout"
+        - "'FINAL_STATUS: SUCCESS' not in configure_license_response.stdout"
+        - (gitlab_subscription_activation_code is defined and gitlab_subscription_activation_code != '') or (gitlab_license_text is defined and gitlab_license_text != '')
+
+    - name: Save license plan and status
+      set_fact:
+        gitlab_environment_settings: "{{ gitlab_environment_settings | combine( { 'current_license_plan': ((configure_license_response.stdout | regex_search('PLAN_OUTPUT:(.*)$', '\\1')) or [''])[0] }, recursive=True ) }}"
+        gitlab_license_applied: "{{ 'FINAL_STATUS: SUCCESS' in configure_license_response.stdout }}"
+        gitlab_license_method: >-
+          {{
+            'existing' if ('EXISTING LICENSE FOUND' in configure_license_response.stdout)
+            else 'activation_code' if ('SUCCESS - License applied via activation_code' in configure_license_response.stdout)
+            else 'license_text' if ('SUCCESS - License applied via license_text' in configure_license_response.stdout)
+            else 'none'
+          }}
+      when: 
+        - configure_license_response is defined
+        - configure_license_response.stdout is defined
+
   tags: license
