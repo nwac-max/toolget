@@ -18,7 +18,6 @@ mock_provider "aws" {
   }
 }
 
-# Default Network (baseline)
 run "mock_aws_default_network" {
   command = plan
 
@@ -43,7 +42,6 @@ run "mock_aws_default_network" {
   }
 }
 
-# Created Network
 run "mock_aws_created_network" {
   command = plan
 
@@ -59,20 +57,17 @@ run "mock_aws_created_network" {
     gitlab_rails_instance_type = "m5.xlarge"
   }
 
-  # Created network should use custom CIDR
   assert {
     condition     = output.network.vpc_cidr_block == "172.31.0.0/16"
     error_message = "Created network should use custom CIDR when specified"
   }
 
-  # Created network should have route tables (vs empty in default)
   assert {
     condition     = length(output.network.vpc_route_table_pub_ids) > 0
     error_message = "Created network should create public route tables"
   }
 }
 
-# Existing Network
 run "mock_aws_existing_network" {
   command = plan
 
@@ -88,7 +83,6 @@ run "mock_aws_existing_network" {
     gitlab_rails_instance_type = "m5.xlarge"
   }
 
-  # Should use exact existing resources
   assert {
     condition     = output.network.vpc_id == "vpc-12345678"
     error_message = "Existing network should use specified VPC"
@@ -100,8 +94,7 @@ run "mock_aws_existing_network" {
   }
 }
 
-# Private Subnets Configuration
-run "test_network_modes_are_mutually_exclusive" {
+run "test_network_modes_private_subnets" {
   command = plan
 
   module {
@@ -109,8 +102,7 @@ run "test_network_modes_are_mutually_exclusive" {
   }
 
   variables {
-    prefix = "gitlab-test"
-    # Try to set conflicting network modes
+    prefix                     = "gitlab-test"
     create_network             = true
     vpc_id                     = "vpc-existing123"
     subnet_pub_ids             = ["subnet-existing123", "subnet-existing456", "subnet-existing789"]
@@ -118,7 +110,6 @@ run "test_network_modes_are_mutually_exclusive" {
     gitlab_rails_instance_type = "m5.xlarge"
   }
 
-  # Should use existing network when both are set (existing takes precedence)
   assert {
     condition     = output.network.vpc_id == "vpc-existing123"
     error_message = "Existing network should take precedence over create_network when both are specified"

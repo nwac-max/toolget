@@ -15,6 +15,7 @@ run "mock_azure_1k_environment" {
     vm_admin_username    = "gitlab"
     ssh_public_key       = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHixxgIecuJvikK/QZt0ZfI1EYdaXtfgDfm0Fdwx94tt test@example.com"
 
+    # 1k Reference Architecture Configuration
     gitlab_rails_node_count = 1
     gitlab_rails_size       = "Standard_F32s_v2"
   }

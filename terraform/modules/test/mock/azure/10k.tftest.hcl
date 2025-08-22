@@ -15,6 +15,7 @@ run "mock_azure_1k_environment" {
     vm_admin_username    = "gitlab"
     ssh_public_key       = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHixxgIecuJvikK/QZt0ZfI1EYdaXtfgDfm0Fdwx94tt test@example.com"
 
+    # 10k Reference Architecture Configuration
     consul_node_count = 3
     consul_size       = "Standard_F2s_v2"
 
@@ -62,31 +63,26 @@ run "mock_azure_1k_environment" {
     error_message = "10k architecture should create exactly 3 Consul nodes for HA"
   }
 
-  # Assert Gitaly cluster configuration (Git repository storage)
   assert {
     condition     = length(module.gitaly.virtual_machine_ids) == 3
     error_message = "10k architecture should create exactly 3 Gitaly nodes for HA"
   }
 
-  # Assert Praefect cluster configuration (Gitaly load balancer/proxy)
   assert {
     condition     = length(module.praefect.virtual_machine_ids) == 3
     error_message = "10k architecture should create exactly 3 Praefect nodes for HA"
   }
 
-  # Assert Praefect PostgreSQL configuration
   assert {
     condition     = length(module.praefect_postgres.virtual_machine_ids) == 1
     error_message = "10k architecture should create 1 Praefect PostgreSQL node"
   }
 
-  # Assert GitLab Rails cluster configuration (main application servers)
   assert {
     condition     = length(module.gitlab_rails.virtual_machine_ids) == 3
     error_message = "10k architecture should create exactly 3 GitLab Rails nodes for HA"
   }
 
-  # Assert HAProxy load balancer configuration
   assert {
     condition     = length(module.haproxy_external.virtual_machine_ids) == 1
     error_message = "10k architecture should create 1 external HAProxy node"
@@ -97,49 +93,41 @@ run "mock_azure_1k_environment" {
     error_message = "10k architecture should create 1 internal HAProxy node"
   }
 
-  # Assert monitoring configuration
   assert {
     condition     = length(module.monitor.virtual_machine_ids) == 1
     error_message = "10k architecture should create 1 monitoring node"
   }
 
-  # Assert OpenSearch cluster configuration (search and logging)
   assert {
     condition     = length(module.opensearch_vm.virtual_machine_ids) == 3
     error_message = "10k architecture should create exactly 3 OpenSearch nodes for HA"
   }
 
-  # Assert PgBouncer cluster configuration (PostgreSQL connection pooling)
   assert {
     condition     = length(module.pgbouncer.virtual_machine_ids) == 3
     error_message = "10k architecture should create exactly 3 PgBouncer nodes for HA"
   }
 
-  # Assert PostgreSQL cluster configuration (main database)
   assert {
     condition     = length(module.postgres.virtual_machine_ids) == 3
     error_message = "10k architecture should create exactly 3 PostgreSQL nodes for HA"
   }
 
-  # Assert Redis Cache cluster configuration
   assert {
     condition     = length(module.redis_cache.virtual_machine_ids) == 3
     error_message = "10k architecture should create exactly 3 Redis cache nodes for HA"
   }
 
-  # Assert Redis Persistent cluster configuration
   assert {
     condition     = length(module.redis_persistent.virtual_machine_ids) == 3
     error_message = "10k architecture should create exactly 3 Redis persistent nodes for HA"
   }
 
-  # Assert Sidekiq cluster configuration (background job processing)
   assert {
     condition     = length(module.sidekiq.virtual_machine_ids) == 4
     error_message = "10k architecture should create exactly 4 Sidekiq nodes for job processing capacity"
   }
 
-  # Assert total architecture complexity (all components present)
   assert {
     condition = (
       length(module.consul.virtual_machine_ids) +

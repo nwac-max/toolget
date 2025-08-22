@@ -9,12 +9,13 @@ run "mock_aws_1k_environment" {
   }
 
   variables {
-    prefix                     = "gitlab-1k-test"
+    prefix = "gitlab-1k-test"
+
+    # 1k Reference Architecture Configuration
     gitlab_rails_node_count    = 1
     gitlab_rails_instance_type = "m5.xlarge"
   }
 
-  # Reference resources directly (the module is the "root" context in the test)
   assert {
     condition     = length(module.gitlab_rails.instance_ids) == 1
     error_message = "Should create exactly 1 GitLab Rails EC2 instance"

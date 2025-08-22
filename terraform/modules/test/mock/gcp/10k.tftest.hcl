@@ -59,7 +59,6 @@ run "mock_gcp_10k_environment" {
     sidekiq_machine_type = "n1-standard-4"
   }
 
-  # Assert Consul cluster configuration (distributed configuration management)
   assert {
     condition     = length(module.consul.machine_names) == 3
     error_message = "10k architecture should create exactly 3 Consul nodes for HA"
@@ -70,7 +69,6 @@ run "mock_gcp_10k_environment" {
     error_message = "Consul nodes should use n1-highcpu-2 for 10k architecture"
   }
 
-  # Assert Gitaly cluster configuration (Git repository storage)
   assert {
     condition     = length(module.gitaly.machine_names) == 3
     error_message = "10k architecture should create exactly 3 Gitaly nodes for HA"
@@ -81,7 +79,6 @@ run "mock_gcp_10k_environment" {
     error_message = "Gitaly nodes should use n1-standard-16 for 10k workload (high memory for Git operations)"
   }
 
-  # Assert Praefect cluster configuration (Gitaly load balancer/proxy)
   assert {
     condition     = length(module.praefect.machine_names) == 3
     error_message = "10k architecture should create exactly 3 Praefect nodes for HA"
@@ -92,7 +89,6 @@ run "mock_gcp_10k_environment" {
     error_message = "Praefect nodes should use n1-highcpu-2 for proxy workload"
   }
 
-  # Assert Praefect PostgreSQL configuration
   assert {
     condition     = length(module.praefect_postgres.machine_names) == 1
     error_message = "10k architecture should create 1 Praefect PostgreSQL node"
@@ -103,7 +99,6 @@ run "mock_gcp_10k_environment" {
     error_message = "Praefect PostgreSQL should use n1-highcpu-2"
   }
 
-  # Assert GitLab Rails cluster configuration (main application servers)
   assert {
     condition     = length(module.gitlab_rails.machine_names) == 3
     error_message = "10k architecture should create exactly 3 GitLab Rails nodes for HA"
@@ -114,7 +109,6 @@ run "mock_gcp_10k_environment" {
     error_message = "GitLab Rails nodes should use n1-highcpu-32 for 10k user load (high CPU for web requests)"
   }
 
-  # Assert HAProxy load balancer configuration
   assert {
     condition     = length(module.haproxy_external.machine_names) == 1
     error_message = "10k architecture should create 1 external HAProxy node"
@@ -135,7 +129,6 @@ run "mock_gcp_10k_environment" {
     error_message = "Internal HAProxy should use n1-highcpu-4 for internal load balancing"
   }
 
-  # Assert monitoring configuration
   assert {
     condition     = length(module.monitor.machine_names) == 1
     error_message = "10k architecture should create 1 monitoring node"
@@ -146,7 +139,6 @@ run "mock_gcp_10k_environment" {
     error_message = "Monitor node should use n1-highcpu-4"
   }
 
-  # Assert OpenSearch cluster configuration (search and logging)
   assert {
     condition     = length(module.opensearch_vm.machine_names) == 3
     error_message = "10k architecture should create exactly 3 OpenSearch nodes for HA"
@@ -157,7 +149,6 @@ run "mock_gcp_10k_environment" {
     error_message = "OpenSearch nodes should use n1-highcpu-16 for search workload"
   }
 
-  # Assert PgBouncer cluster configuration (PostgreSQL connection pooling)
   assert {
     condition     = length(module.pgbouncer.machine_names) == 3
     error_message = "10k architecture should create exactly 3 PgBouncer nodes for HA"
@@ -168,7 +159,6 @@ run "mock_gcp_10k_environment" {
     error_message = "PgBouncer nodes should use n1-highcpu-2 for connection pooling"
   }
 
-  # Assert PostgreSQL cluster configuration (main database)
   assert {
     condition     = length(module.postgres.machine_names) == 3
     error_message = "10k architecture should create exactly 3 PostgreSQL nodes for HA"
@@ -179,7 +169,6 @@ run "mock_gcp_10k_environment" {
     error_message = "PostgreSQL nodes should use n1-standard-8 for database workload (balanced CPU/memory)"
   }
 
-  # Assert Redis Cache cluster configuration
   assert {
     condition     = length(module.redis_cache.machine_names) == 3
     error_message = "10k architecture should create exactly 3 Redis cache nodes for HA"
@@ -190,7 +179,6 @@ run "mock_gcp_10k_environment" {
     error_message = "Redis cache nodes should use n1-standard-4"
   }
 
-  # Assert Redis Persistent cluster configuration
   assert {
     condition     = length(module.redis_persistent.machine_names) == 3
     error_message = "10k architecture should create exactly 3 Redis persistent nodes for HA"
@@ -201,7 +189,6 @@ run "mock_gcp_10k_environment" {
     error_message = "Redis persistent nodes should use n1-standard-4"
   }
 
-  # Assert Sidekiq cluster configuration (background job processing)
   assert {
     condition     = length(module.sidekiq.machine_names) == 4
     error_message = "10k architecture should create exactly 4 Sidekiq nodes for job processing capacity"
@@ -212,7 +199,6 @@ run "mock_gcp_10k_environment" {
     error_message = "Sidekiq nodes should use n1-standard-4 for background job processing"
   }
 
-  # Assert total architecture complexity (all components present)
   assert {
     condition = (
       length(module.consul.machine_names) +
