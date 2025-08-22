@@ -30,20 +30,21 @@ locals {
     "nodeadm"   = templatefile("${path.module}/templates/nodeadm.yml.tpl", { cluster_name = aws_eks_cluster.gitlab_cluster[0].name, endpoint = aws_eks_cluster.gitlab_cluster[0].endpoint, certificateAuthority = aws_eks_cluster.gitlab_cluster[0].certificate_authority[0].data, cidr = aws_eks_cluster.gitlab_cluster[0].kubernetes_network_config[0].service_ipv4_cidr }),
   } : null
 
-  ## Node Group Counts
-  webservice_node_groups_count    = var.webservice_node_pool_max_count + var.webservice_node_pool_count > 0 ? 1 : var.webservice_node_groups_count
+  ## Node Group Config
+  ### Defaults to 1 node group if any pool/group settings are configured, unless explicit count is set
+  webservice_node_groups_count    = var.webservice_node_pool_max_count + var.webservice_node_pool_count > 0 ? 1 : max(var.webservice_node_groups_count, var.webservice_node_groups_max_size + var.webservice_node_groups_min_size > 0 ? 1 : 0)
   webservice_node_groups_max_size = max(var.webservice_node_groups_max_size, var.webservice_node_pool_max_count, var.webservice_node_pool_count)
   webservice_node_groups_min_size = max(var.webservice_node_groups_min_size, var.webservice_node_pool_min_count, var.webservice_node_pool_count)
 
-  sidekiq_node_groups_count    = var.sidekiq_node_pool_max_count + var.sidekiq_node_pool_count > 0 ? 1 : var.sidekiq_node_groups_count
+  sidekiq_node_groups_count    = var.sidekiq_node_pool_max_count + var.sidekiq_node_pool_count > 0 ? 1 : max(var.sidekiq_node_groups_count, var.sidekiq_node_groups_max_size + var.sidekiq_node_groups_min_size > 0 ? 1 : 0)
   sidekiq_node_groups_max_size = max(var.sidekiq_node_groups_max_size, var.sidekiq_node_pool_max_count, var.sidekiq_node_pool_count)
   sidekiq_node_groups_min_size = max(var.sidekiq_node_groups_min_size, var.sidekiq_node_pool_min_count, var.sidekiq_node_pool_count)
 
-  supporting_node_groups_count    = var.supporting_node_pool_max_count + var.supporting_node_pool_count > 0 ? 1 : var.supporting_node_groups_count
+  supporting_node_groups_count    = var.supporting_node_pool_max_count + var.supporting_node_pool_count > 0 ? 1 : max(var.supporting_node_groups_count, var.supporting_node_groups_max_size + var.supporting_node_groups_min_size > 0 ? 1 : 0)
   supporting_node_groups_max_size = max(var.supporting_node_groups_max_size, var.supporting_node_pool_max_count, var.supporting_node_pool_count)
   supporting_node_groups_min_size = max(var.supporting_node_groups_min_size, var.supporting_node_pool_min_count, var.supporting_node_pool_count)
 
-  gitaly_node_groups_count    = var.gitaly_node_pool_max_count + var.gitaly_node_pool_count > 0 ? 1 : var.gitaly_node_groups_count
+  gitaly_node_groups_count    = var.gitaly_node_pool_max_count + var.gitaly_node_pool_count > 0 ? 1 : max(var.gitaly_node_groups_count, var.gitaly_node_groups_max_size + var.gitaly_node_groups_min_size > 0 ? 1 : 0)
   gitaly_node_groups_max_size = max(var.gitaly_node_groups_max_size, var.gitaly_node_pool_max_count, var.gitaly_node_pool_count)
   gitaly_node_groups_min_size = max(var.gitaly_node_groups_min_size, var.gitaly_node_pool_min_count, var.gitaly_node_pool_count)
 
@@ -185,9 +186,9 @@ resource "aws_launch_template" "gitlab_webservice" {
 
     ## TODO: additional_tags is deprecated and will be removed in 4.x
     tags = merge({
-      Name               = "${var.prefix}-webservice-node-group"
+      Name               = "${var.prefix}-webservice-node-${var.webservice_node_groups_max_size > 0 ? "group" : "pool"}"
       gitlab_node_prefix = var.prefix
-      gitlab_node_type   = "gitlab-webservice-node-pool"
+      gitlab_node_type   = "gitlab-webservice-node-${var.webservice_node_groups_max_size > 0 ? "group" : "pool"}"
     }, var.additional_tags, var.custom_tags, var.webservice_node_pool_custom_tags, var.webservice_node_groups_custom_tags)
   }
 
@@ -196,7 +197,7 @@ resource "aws_launch_template" "gitlab_webservice" {
 
     ## TODO: additional_tags is deprecated and will be removed in 4.x
     tags = merge({
-      Name = "${var.prefix}-webservice-node-group-root"
+      Name = "${var.prefix}-webservice-${var.webservice_node_groups_max_size > 0 ? "node-group" : "pool"}-root"
     }, var.additional_tags, var.custom_tags, var.webservice_node_pool_custom_tags, var.webservice_node_groups_custom_tags)
   }
 
@@ -238,7 +239,7 @@ resource "aws_eks_node_group" "gitlab_webservice" {
   ## TODO: additional_tags is deprecated and will be removed in 4.x
   tags = merge({
     gitlab_node_prefix = var.prefix
-    gitlab_node_type   = "gitlab-webservice-node-pool"
+    gitlab_node_type   = "gitlab-webservice-node-${var.webservice_node_groups_max_size > 0 ? "group" : "pool"}"
 
     "k8s.io/cluster-autoscaler/${aws_eks_cluster.gitlab_cluster[0].name}" = "owned"
     "k8s.io/cluster-autoscaler/enabled"                                   = "true"
@@ -299,9 +300,9 @@ resource "aws_launch_template" "gitlab_sidekiq" {
 
     ## TODO: additional_tags is deprecated and will be removed in 4.x
     tags = merge({
-      Name               = "${var.prefix}-sidekiq-node-group"
+      Name               = "${var.prefix}-sidekiq-node-${var.sidekiq_node_groups_max_size > 0 ? "group" : "pool"}"
       gitlab_node_prefix = var.prefix
-      gitlab_node_type   = "gitlab-sidekiq-node-pool"
+      gitlab_node_type   = "gitlab-sidekiq-node-${var.sidekiq_node_groups_max_size > 0 ? "group" : "pool"}"
     }, var.additional_tags, var.custom_tags, var.sidekiq_node_pool_custom_tags, var.sidekiq_node_groups_custom_tags)
   }
 
@@ -310,7 +311,7 @@ resource "aws_launch_template" "gitlab_sidekiq" {
 
     ## TODO: additional_tags is deprecated and will be removed in 4.x
     tags = merge({
-      Name = "${var.prefix}-sidekiq-node-group-root"
+      Name = "${var.prefix}-sidekiq-${var.sidekiq_node_groups_max_size > 0 ? "node-group" : "pool"}-root"
     }, var.additional_tags, var.custom_tags, var.sidekiq_node_pool_custom_tags, var.sidekiq_node_groups_custom_tags)
   }
 
@@ -352,7 +353,7 @@ resource "aws_eks_node_group" "gitlab_sidekiq" {
   ## TODO: additional_tags is deprecated and will be removed in 4.x
   tags = merge({
     gitlab_node_prefix = var.prefix
-    gitlab_node_type   = "gitlab-sidekiq-node-pool"
+    gitlab_node_type   = "gitlab-sidekiq-node-${var.sidekiq_node_groups_max_size > 0 ? "group" : "pool"}"
 
     "k8s.io/cluster-autoscaler/${aws_eks_cluster.gitlab_cluster[0].name}" = "owned"
     "k8s.io/cluster-autoscaler/enabled"                                   = "true"
@@ -413,9 +414,9 @@ resource "aws_launch_template" "gitlab_supporting" {
 
     ## TODO: additional_tags is deprecated and will be removed in 4.x
     tags = merge({
-      Name               = "${var.prefix}-supporting-node-group"
+      Name               = "${var.prefix}-supporting-node-${var.supporting_node_groups_max_size > 0 ? "group" : "pool"}"
       gitlab_node_prefix = var.prefix
-      gitlab_node_type   = "gitlab-supporting-node-pool"
+      gitlab_node_type   = "gitlab-supporting-node-${var.supporting_node_groups_max_size > 0 ? "group" : "pool"}"
     }, var.additional_tags, var.custom_tags, var.supporting_node_pool_custom_tags, var.supporting_node_groups_custom_tags)
   }
 
@@ -424,7 +425,7 @@ resource "aws_launch_template" "gitlab_supporting" {
 
     ## TODO: additional_tags is deprecated and will be removed in 4.x
     tags = merge({
-      Name = "${var.prefix}-supporting-node-group-root"
+      Name = "${var.prefix}-supporting-${var.supporting_node_groups_max_size > 0 ? "node-group" : "pool"}-root"
     }, var.additional_tags, var.custom_tags, var.supporting_node_pool_custom_tags, var.supporting_node_groups_custom_tags)
   }
 
@@ -467,7 +468,7 @@ resource "aws_eks_node_group" "gitlab_supporting" {
   ## TODO: additional_tags is deprecated and will be removed in 4.x
   tags = merge({
     gitlab_node_prefix = var.prefix
-    gitlab_node_type   = "gitlab-supporting-node-pool"
+    gitlab_node_type   = "gitlab-supporting-node-${var.supporting_node_groups_max_size > 0 ? "group" : "pool"}"
 
     "k8s.io/cluster-autoscaler/${aws_eks_cluster.gitlab_cluster[0].name}" = "owned"
     "k8s.io/cluster-autoscaler/enabled"                                   = "true"
@@ -529,9 +530,9 @@ resource "aws_launch_template" "gitlab_gitaly" {
 
     ## TODO: additional_tags is deprecated and will be removed in 4.x
     tags = merge({
-      Name               = "${var.prefix}-gitaly-node-group"
+      Name               = "${var.prefix}-gitaly-node-${var.gitaly_node_groups_max_size > 0 ? "group" : "pool"}"
       gitlab_node_prefix = var.prefix
-      gitlab_node_type   = "gitlab-gitaly-node-pool"
+      gitlab_node_type   = "gitlab-gitaly-node-${var.gitaly_node_groups_max_size > 0 ? "group" : "pool"}"
     }, var.additional_tags, var.custom_tags, var.gitaly_node_pool_custom_tags, var.gitaly_node_groups_custom_tags)
   }
 
@@ -540,7 +541,7 @@ resource "aws_launch_template" "gitlab_gitaly" {
 
     ## TODO: additional_tags is deprecated and will be removed in 4.x
     tags = merge({
-      Name = "${var.prefix}-gitaly-node-group-root"
+      Name = "${var.prefix}-gitaly-${var.gitaly_node_groups_max_size > 0 ? "node-group" : "pool"}-root"
     }, var.additional_tags, var.custom_tags, var.gitaly_node_pool_custom_tags, var.gitaly_node_groups_custom_tags)
   }
 
@@ -582,7 +583,7 @@ resource "aws_eks_node_group" "gitlab_gitaly" {
   ## TODO: additional_tags is deprecated and will be removed in 4.x
   tags = merge({
     gitlab_node_prefix = var.prefix
-    gitlab_node_type   = "gitlab-gitaly-node-pool"
+    gitlab_node_type   = "gitlab-gitaly-node-${var.gitaly_node_groups_max_size > 0 ? "group" : "pool"}"
 
     "k8s.io/cluster-autoscaler/${aws_eks_cluster.gitlab_cluster[0].name}" = "owned"
     "k8s.io/cluster-autoscaler/enabled"                                   = "true"
