@@ -12,17 +12,6 @@ module "gitlab_ref_arch_azure" {
   # 2k
   gitaly_node_count = 1
   gitaly_size       = "Standard_D4s_v3"
-  # Example: Adding a data disk for Gitaly storage
-  # gitaly_data_disks = [
-  #   {
-  #     name                 = "gitaly-data"
-  #     size                 = 500
-  #     storage_account_type = "Premium_LRS"
-  #     lun                  = 0
-  #     caching              = "ReadWrite"
-  #     tier                 = "P20"
-  #   }
-  # ]
 
   gitlab_rails_node_count = 2
   gitlab_rails_size       = "Standard_F8s_v2"
