@@ -30,11 +30,7 @@ resource "azurerm_managed_disk" "gitlab" {
   disk_size_gb         = each.value.size
   tier                 = each.value.tier
 
-  tags = merge({
-    gitlab_node_data_disk_role = "${var.prefix}-${var.node_type}-${each.value.name}"
-    gitlab_node_prefix         = var.prefix
-    gitlab_node_type           = var.node_type
-  }, var.custom_tags)
+  tags = var.custom_tags
 
   lifecycle {
     ignore_changes = [
