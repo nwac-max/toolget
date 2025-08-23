@@ -28,17 +28,6 @@ module "gitlab_ref_arch_azure" {
 
   postgres_node_count = 1
   postgres_size       = "Standard_D2s_v3"
-  # Example: Adding a data disk for Postgres storage
-  # postgres_data_disks = [
-  #   {
-  #     name                 = "postgres-data"
-  #     size                 = 200
-  #     storage_account_type = "Premium_LRS"
-  #     lun                  = 0
-  #     caching              = "ReadWrite"
-  #     tier                 = "P15"
-  #   }
-  # ]
 
   redis_node_count = 1
   redis_size       = "Standard_D2s_v3"
