@@ -4,16 +4,15 @@ locals {
     for i in range(var.node_count) :
     [
       for data_disk in var.data_disks : {
-        name                      = data_disk.name
-        size                      = coalesce(data_disk.size, var.disk_size)
-        storage_account_type      = coalesce(data_disk.storage_account_type, var.storage_account_type)
-        instance_name             = "${var.prefix}-${var.node_type}-${i + 1}"
-        vm_id                     = azurerm_linux_virtual_machine.gitlab[i].id
-        lun                       = data_disk.lun
-        create_option             = coalesce(data_disk.create_option, "Empty")
-        caching                   = coalesce(data_disk.caching, "ReadWrite")
-        write_accelerator_enabled = try(data_disk.write_accelerator_enabled, false)
-        tier                      = try(data_disk.tier, null)
+        name                 = data_disk.name
+        size                 = coalesce(data_disk.size, var.disk_size)
+        storage_account_type = coalesce(data_disk.storage_account_type, var.storage_account_type)
+        instance_name        = "${var.prefix}-${var.node_type}-${i + 1}"
+        vm_id                = azurerm_linux_virtual_machine.gitlab[i].id
+        lun                  = data_disk.lun
+        create_option        = "Empty"
+        caching              = coalesce(data_disk.caching, "ReadWrite")
+        tier                 = try(data_disk.tier, null)
       }
       if data_disk.name != null
     ]
@@ -47,9 +46,8 @@ resource "azurerm_managed_disk" "gitlab" {
 resource "azurerm_virtual_machine_data_disk_attachment" "gitlab" {
   for_each = { for d in local.node_data_disks : "${d.instance_name}-${d.name}" => d }
 
-  managed_disk_id           = azurerm_managed_disk.gitlab[each.key].id
-  virtual_machine_id        = each.value.vm_id
-  lun                       = each.value.lun
-  caching                   = each.value.caching
-  write_accelerator_enabled = each.value.write_accelerator_enabled
+  managed_disk_id    = azurerm_managed_disk.gitlab[each.key].id
+  virtual_machine_id = each.value.vm_id
+  lun                = each.value.lun
+  caching            = each.value.caching
 }

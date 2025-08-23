@@ -351,14 +351,12 @@ variable "sidekiq_disk_size" {
 variable "consul_data_disks" {
   type = list(
     object({
-      name                      = string,
-      size                      = optional(number),
-      storage_account_type      = optional(string),
-      lun                       = number,
-      create_option             = optional(string),
-      caching                   = optional(string),
-      write_accelerator_enabled = optional(bool),
-      tier                      = optional(string)
+      name                 = string,
+      size                 = optional(number),
+      storage_account_type = optional(string),
+      lun                  = number,
+      caching              = optional(string),
+      tier                 = optional(string)
     })
   )
   default = []
@@ -367,14 +365,12 @@ variable "consul_data_disks" {
 variable "gitaly_data_disks" {
   type = list(
     object({
-      name                      = string,
-      size                      = optional(number),
-      storage_account_type      = optional(string),
-      lun                       = number,
-      create_option             = optional(string),
-      caching                   = optional(string),
-      write_accelerator_enabled = optional(bool),
-      tier                      = optional(string)
+      name                 = string,
+      size                 = optional(number),
+      storage_account_type = optional(string),
+      lun                  = number,
+      caching              = optional(string),
+      tier                 = optional(string)
     })
   )
   default = []
@@ -383,14 +379,12 @@ variable "gitaly_data_disks" {
 variable "gitlab_nfs_data_disks" {
   type = list(
     object({
-      name                      = string,
-      size                      = optional(number),
-      storage_account_type      = optional(string),
-      lun                       = number,
-      create_option             = optional(string),
-      caching                   = optional(string),
-      write_accelerator_enabled = optional(bool),
-      tier                      = optional(string)
+      name                 = string,
+      size                 = optional(number),
+      storage_account_type = optional(string),
+      lun                  = number,
+      caching              = optional(string),
+      tier                 = optional(string)
     })
   )
   default = []
@@ -399,14 +393,12 @@ variable "gitlab_nfs_data_disks" {
 variable "gitlab_rails_data_disks" {
   type = list(
     object({
-      name                      = string,
-      size                      = optional(number),
-      storage_account_type      = optional(string),
-      lun                       = number,
-      create_option             = optional(string),
-      caching                   = optional(string),
-      write_accelerator_enabled = optional(bool),
-      tier                      = optional(string)
+      name                 = string,
+      size                 = optional(number),
+      storage_account_type = optional(string),
+      lun                  = number,
+      caching              = optional(string),
+      tier                 = optional(string)
     })
   )
   default = []
@@ -415,14 +407,12 @@ variable "gitlab_rails_data_disks" {
 variable "haproxy_external_data_disks" {
   type = list(
     object({
-      name                      = string,
-      size                      = optional(number),
-      storage_account_type      = optional(string),
-      lun                       = number,
-      create_option             = optional(string),
-      caching                   = optional(string),
-      write_accelerator_enabled = optional(bool),
-      tier                      = optional(string)
+      name                 = string,
+      size                 = optional(number),
+      storage_account_type = optional(string),
+      lun                  = number,
+      caching              = optional(string),
+      tier                 = optional(string)
     })
   )
   default = []
@@ -431,14 +421,12 @@ variable "haproxy_external_data_disks" {
 variable "haproxy_internal_data_disks" {
   type = list(
     object({
-      name                      = string,
-      size                      = optional(number),
-      storage_account_type      = optional(string),
-      lun                       = number,
-      create_option             = optional(string),
-      caching                   = optional(string),
-      write_accelerator_enabled = optional(bool),
-      tier                      = optional(string)
+      name                 = string,
+      size                 = optional(number),
+      storage_account_type = optional(string),
+      lun                  = number,
+      caching              = optional(string),
+      tier                 = optional(string)
     })
   )
   default = []
@@ -447,14 +435,12 @@ variable "haproxy_internal_data_disks" {
 variable "monitor_data_disks" {
   type = list(
     object({
-      name                      = string,
-      size                      = optional(number),
-      storage_account_type      = optional(string),
-      lun                       = number,
-      create_option             = optional(string),
-      caching                   = optional(string),
-      write_accelerator_enabled = optional(bool),
-      tier                      = optional(string)
+      name                 = string,
+      size                 = optional(number),
+      storage_account_type = optional(string),
+      lun                  = number,
+      caching              = optional(string),
+      tier                 = optional(string)
     })
   )
   default = []
@@ -463,14 +449,12 @@ variable "monitor_data_disks" {
 variable "opensearch_vm_data_disks" {
   type = list(
     object({
-      name                      = string,
-      size                      = optional(number),
-      storage_account_type      = optional(string),
-      lun                       = number,
-      create_option             = optional(string),
-      caching                   = optional(string),
-      write_accelerator_enabled = optional(bool),
-      tier                      = optional(string)
+      name                 = string,
+      size                 = optional(number),
+      storage_account_type = optional(string),
+      lun                  = number,
+      caching              = optional(string),
+      tier                 = optional(string)
     })
   )
   default = []
@@ -479,14 +463,12 @@ variable "opensearch_vm_data_disks" {
 variable "pgbouncer_data_disks" {
   type = list(
     object({
-      name                      = string,
-      size                      = optional(number),
-      storage_account_type      = optional(string),
-      lun                       = number,
-      create_option             = optional(string),
-      caching                   = optional(string),
-      write_accelerator_enabled = optional(bool),
-      tier                      = optional(string)
+      name                 = string,
+      size                 = optional(number),
+      storage_account_type = optional(string),
+      lun                  = number,
+      caching              = optional(string),
+      tier                 = optional(string)
     })
   )
   default = []
@@ -495,14 +477,12 @@ variable "pgbouncer_data_disks" {
 variable "postgres_data_disks" {
   type = list(
     object({
-      name                      = string,
-      size                      = optional(number),
-      storage_account_type      = optional(string),
-      lun                       = number,
-      create_option             = optional(string),
-      caching                   = optional(string),
-      write_accelerator_enabled = optional(bool),
-      tier                      = optional(string)
+      name                 = string,
+      size                 = optional(number),
+      storage_account_type = optional(string),
+      lun                  = number,
+      caching              = optional(string),
+      tier                 = optional(string)
     })
   )
   default = []
@@ -511,14 +491,12 @@ variable "postgres_data_disks" {
 variable "praefect_data_disks" {
   type = list(
     object({
-      name                      = string,
-      size                      = optional(number),
-      storage_account_type      = optional(string),
-      lun                       = number,
-      create_option             = optional(string),
-      caching                   = optional(string),
-      write_accelerator_enabled = optional(bool),
-      tier                      = optional(string)
+      name                 = string,
+      size                 = optional(number),
+      storage_account_type = optional(string),
+      lun                  = number,
+      caching              = optional(string),
+      tier                 = optional(string)
     })
   )
   default = []
@@ -527,14 +505,12 @@ variable "praefect_data_disks" {
 variable "praefect_postgres_data_disks" {
   type = list(
     object({
-      name                      = string,
-      size                      = optional(number),
-      storage_account_type      = optional(string),
-      lun                       = number,
-      create_option             = optional(string),
-      caching                   = optional(string),
-      write_accelerator_enabled = optional(bool),
-      tier                      = optional(string)
+      name                 = string,
+      size                 = optional(number),
+      storage_account_type = optional(string),
+      lun                  = number,
+      caching              = optional(string),
+      tier                 = optional(string)
     })
   )
   default = []
@@ -543,14 +519,12 @@ variable "praefect_postgres_data_disks" {
 variable "redis_data_disks" {
   type = list(
     object({
-      name                      = string,
-      size                      = optional(number),
-      storage_account_type      = optional(string),
-      lun                       = number,
-      create_option             = optional(string),
-      caching                   = optional(string),
-      write_accelerator_enabled = optional(bool),
-      tier                      = optional(string)
+      name                 = string,
+      size                 = optional(number),
+      storage_account_type = optional(string),
+      lun                  = number,
+      caching              = optional(string),
+      tier                 = optional(string)
     })
   )
   default = []
@@ -559,14 +533,12 @@ variable "redis_data_disks" {
 variable "redis_cache_data_disks" {
   type = list(
     object({
-      name                      = string,
-      size                      = optional(number),
-      storage_account_type      = optional(string),
-      lun                       = number,
-      create_option             = optional(string),
-      caching                   = optional(string),
-      write_accelerator_enabled = optional(bool),
-      tier                      = optional(string)
+      name                 = string,
+      size                 = optional(number),
+      storage_account_type = optional(string),
+      lun                  = number,
+      caching              = optional(string),
+      tier                 = optional(string)
     })
   )
   default = []
@@ -575,14 +547,12 @@ variable "redis_cache_data_disks" {
 variable "redis_persistent_data_disks" {
   type = list(
     object({
-      name                      = string,
-      size                      = optional(number),
-      storage_account_type      = optional(string),
-      lun                       = number,
-      create_option             = optional(string),
-      caching                   = optional(string),
-      write_accelerator_enabled = optional(bool),
-      tier                      = optional(string)
+      name                 = string,
+      size                 = optional(number),
+      storage_account_type = optional(string),
+      lun                  = number,
+      caching              = optional(string),
+      tier                 = optional(string)
     })
   )
   default = []
@@ -591,14 +561,12 @@ variable "redis_persistent_data_disks" {
 variable "sidekiq_data_disks" {
   type = list(
     object({
-      name                      = string,
-      size                      = optional(number),
-      storage_account_type      = optional(string),
-      lun                       = number,
-      create_option             = optional(string),
-      caching                   = optional(string),
-      write_accelerator_enabled = optional(bool),
-      tier                      = optional(string)
+      name                 = string,
+      size                 = optional(number),
+      storage_account_type = optional(string),
+      lun                  = number,
+      caching              = optional(string),
+      tier                 = optional(string)
     })
   )
   default = []

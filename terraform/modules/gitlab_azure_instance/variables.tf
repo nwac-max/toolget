@@ -107,14 +107,12 @@ variable "additional_tags" {
 variable "data_disks" {
   type = list(
     object({
-      name                      = string,
-      size                      = optional(number),
-      storage_account_type      = optional(string),
-      lun                       = number,
-      create_option             = optional(string),
-      caching                   = optional(string),
-      write_accelerator_enabled = optional(bool),
-      tier                      = optional(string)
+      name                 = string,
+      size                 = optional(number),
+      storage_account_type = optional(string),
+      lun                  = number,
+      caching              = optional(string),
+      tier                 = optional(string)
     })
   )
   default = []

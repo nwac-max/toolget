@@ -263,8 +263,6 @@ gitaly_data_disks = [
     - `None` - No caching
     - `ReadOnly` - Read-only caching
     - `ReadWrite` - Read and write caching
-  - `create_option` - Specifies how the data disk should be created. **Optional**, default is `Empty`.
-  - `write_accelerator_enabled` - Specifies if write accelerator should be enabled on the disk. **Optional**, default is `false`.
   - `tier` - The performance tier of the data disk. Only applicable for Premium SSD storage. **Optional**, default is `null`.
     - [Available tiers](https://learn.microsoft.com/en-us/azure/virtual-machines/disks-types#premium-ssd-size)
     - Each tier provides different IOPS and throughput capabilities
