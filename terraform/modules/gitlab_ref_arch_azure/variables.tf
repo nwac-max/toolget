@@ -83,7 +83,6 @@ variable "consul_disk_size" {
   type    = string
   default = null
 }
-
 variable "consul_data_disks" {
   type = list(
     object({
@@ -114,7 +113,6 @@ variable "gitaly_disk_size" {
   type    = string
   default = "4095"
 }
-
 variable "gitaly_data_disks" {
   type = list(
     object({
@@ -145,7 +143,6 @@ variable "gitlab_nfs_disk_size" {
   type    = string
   default = null
 }
-
 variable "gitlab_nfs_data_disks" {
   type = list(
     object({
@@ -181,7 +178,6 @@ variable "gitlab_rails_external_ip_names" {
   type        = list(string)
   default     = []
 }
-
 variable "gitlab_rails_data_disks" {
   type = list(
     object({
@@ -216,7 +212,6 @@ variable "haproxy_external_external_ip_names" {
   type    = list(string)
   default = []
 }
-
 variable "haproxy_external_data_disks" {
   type = list(
     object({
@@ -247,7 +242,6 @@ variable "haproxy_internal_disk_size" {
   type    = string
   default = null
 }
-
 variable "haproxy_internal_data_disks" {
   type = list(
     object({
@@ -278,7 +272,6 @@ variable "monitor_disk_size" {
   type    = string
   default = null
 }
-
 variable "monitor_data_disks" {
   type = list(
     object({
@@ -309,7 +302,6 @@ variable "opensearch_vm_disk_size" {
   type    = string
   default = null
 }
-
 variable "opensearch_vm_data_disks" {
   type = list(
     object({
@@ -340,7 +332,6 @@ variable "pgbouncer_disk_size" {
   type    = string
   default = null
 }
-
 variable "pgbouncer_data_disks" {
   type = list(
     object({
@@ -371,7 +362,6 @@ variable "postgres_disk_size" {
   type    = string
   default = null
 }
-
 variable "postgres_data_disks" {
   type = list(
     object({
@@ -402,7 +392,6 @@ variable "praefect_disk_size" {
   type    = string
   default = null
 }
-
 variable "praefect_data_disks" {
   type = list(
     object({
@@ -433,7 +422,6 @@ variable "praefect_postgres_disk_size" {
   type    = string
   default = null
 }
-
 variable "praefect_postgres_data_disks" {
   type = list(
     object({
@@ -464,7 +452,6 @@ variable "redis_disk_size" {
   type    = string
   default = null
 }
-
 variable "redis_data_disks" {
   type = list(
     object({
@@ -495,7 +482,6 @@ variable "redis_cache_disk_size" {
   type    = string
   default = null
 }
-
 variable "redis_cache_data_disks" {
   type = list(
     object({
@@ -526,7 +512,6 @@ variable "redis_persistent_disk_size" {
   type    = string
   default = null
 }
-
 variable "redis_persistent_data_disks" {
   type = list(
     object({
@@ -557,7 +542,6 @@ variable "sidekiq_disk_size" {
   type    = string
   default = null
 }
-
 variable "sidekiq_data_disks" {
   type = list(
     object({
