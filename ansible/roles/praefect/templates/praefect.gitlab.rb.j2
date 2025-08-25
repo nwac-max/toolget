@@ -45,6 +45,25 @@ praefect['configuration'] = {
   },
 
   virtual_storage: [
+{% if gitaly_cluster_virtual_storages | length > 0 %}
+    # Custom Virtual Storage Setup
+{% for vs in gitaly_cluster_virtual_storages %}
+{% set vs_start_index = gitaly_cluster_virtual_storages[:loop.index0] | map(attribute='node_count') | list | sum %} # Calculate starting node index using Python list slicing notation
+    {
+      name: '{{ vs.name }}',
+      node: [
+{% for i in range(vs.node_count) %}
+        {
+          storage: 'gitaly-{{ vs_start_index + i + 1 }}',
+          address: "{{ 'tls' if gitaly_ssl else 'tcp' }}://{{ gitaly_int_addrs[vs_start_index + i] }}:{{ gitaly_ssl_port if gitaly_ssl else '8075' }}",
+          token: '{{ praefect_internal_token }}'
+        },
+{% endfor %}
+      ],
+    },
+{% endfor %}
+{% else %}
+    # Default Single Virtual Storage Setup
     {
       name: 'default',
       node: [
@@ -62,6 +81,7 @@ praefect['configuration'] = {
 {% endfor %}
       ],
     },
+{% endif %}
   ],
   prometheus_listen_addr: '0.0.0.0:9652',
 }

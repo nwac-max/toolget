@@ -146,6 +146,18 @@ gitlab_rails_nginx_ssl_ca: "{{ lookup('file', gitlab_rails_nginx_ssl_ca_file) if
 gitlab_rails_nginx_ssl_ca_file: ""
 gitlab_rails_nginx_ssl: "{{ gitlab_rails_nginx_ssl_cert != '' and gitlab_rails_nginx_ssl_key != '' }}"
 
+# Pages
+pages_enable: "{{ pages_external_url != '' and 'pages' in gitlab_object_storage_list }}"
+pages_external_url: ""
+pages_host: "{{ pages_external_url | regex_replace('^https?:\/\/') }}"
+
+## Pages SSL
+pages_ssl_enable: "{{ 'https' in pages_external_url }}"
+pages_ssl_cert: "{{ lookup('file', pages_ssl_cert_file) if pages_ssl_cert_file != '' else '' }}"
+pages_ssl_cert_file: ""
+pages_ssl_key: "{{ lookup('file', pages_ssl_key_file) if pages_ssl_key_file != '' else '' }}"
+pages_ssl_key_file: ""
+
 # GitLab Postgres / PGBouncer
 postgres_version: "{{ lookup('env','POSTGRES_VERSION') }}"
 
@@ -187,17 +199,8 @@ gitaly_ssl: "{{ gitaly_ssl_cert != '' and gitaly_ssl_key != '' }}"
 ## Gitaly Server Side Backup
 gitaly_server_side_backups_enable: false
 
-# Pages
-pages_enable: "{{ pages_external_url != '' and 'pages' in gitlab_object_storage_list }}"
-pages_external_url: ""
-pages_host: "{{ pages_external_url | regex_replace('^https?:\/\/') }}"
-
-## Pages SSL
-pages_ssl_enable: "{{ 'https' in pages_external_url }}"
-pages_ssl_cert: "{{ lookup('file', pages_ssl_cert_file) if pages_ssl_cert_file != '' else '' }}"
-pages_ssl_cert_file: ""
-pages_ssl_key: "{{ lookup('file', pages_ssl_key_file) if pages_ssl_key_file != '' else '' }}"
-pages_ssl_key_file: ""
+## Gitaly Cluster Virtual Storages
+gitaly_cluster_virtual_storages: []
 
 # Praefect
 praefect_primary_int_addr: "{{ (groups['praefect_primary'] | map('extract', hostvars, internal_addr_lookup) | join('')) if 'praefect_primary' in groups else '' }}"

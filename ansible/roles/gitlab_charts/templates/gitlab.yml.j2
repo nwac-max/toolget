@@ -285,6 +285,20 @@ global:
 # Linux Package - Gitaly Cluster
 {% if 'gitaly' in groups and 'praefect' in groups %}
     external:
+{% if gitaly_cluster_virtual_storages | length > 0 %}
+## Custom Virtual Storage Setup
+{% for vs in gitaly_cluster_virtual_storages %}
+    - name: "{{ vs.name }}"
+      hostname: "{{ internal_lb_host }}"
+{% if praefect_ssl %}
+      port: "{{ praefect_ssl_port }}"
+      tlsEnabled: true
+{% else %}
+      port: 2305
+{% endif %}
+{% endfor %}
+{% else %}
+## Default Single Virtual Storage Setup
     - name: default
       hostname: "{{ internal_lb_host }}"
 {% if praefect_ssl %}
