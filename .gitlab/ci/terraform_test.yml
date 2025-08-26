@@ -11,8 +11,7 @@
     - echo "Running terraform init in $(pwd)"
     - terraform init -backend=false
   script:
-    - echo "Running terraform test -verbose"
-    - terraform test -verbose
+    - terraform test
 
 terraform_test:aws:
   extends: .terraform_test

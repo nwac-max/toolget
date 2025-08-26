@@ -17,17 +17,17 @@ Terraform testing focuses specifically on infrastructure-as-code validation, ens
 
 ### Running Tests
 
-All Terraform test commands should be executed from the directory containing the `.tftest.hcl files` e.g. `./terraform/modules/test/mock/aws`. The tests can then be run using:
+All Terraform test commands should be executed from the directory containing the `.tftest.hcl files`, for example `./terraform/modules/test/mock/aws`. The tests can then be run using:
 
 ```sh
 # Initialize
 terraform init
 
 # Run All Tests
-terraform test -verbose
+terraform test
 
 #Run a Specific Test File
-terraform test aws_10k.tftest.hcl
+terraform test 10k.tftest.hcl
 ```
 
 ## Molecule Testing

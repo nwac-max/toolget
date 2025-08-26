@@ -1,7 +1,7 @@
 
 mock_provider "azurerm" {}
 
-run "mock_azure_1k_environment" {
+run "mock_azure_10k_environment" {
   command = plan
 
   module {
