@@ -32,3 +32,11 @@ output "service_account" {
   description = "Details of the service account associated with the created instances"
   value       = var.node_count > 0 ? module.google_service_account[0].details : null
 }
+
+output "machine_boot_disk_types" {
+  value = google_compute_instance.gitlab[*].boot_disk[0].initialize_params[0].type
+}
+
+output "machine_boot_disk_sizes" {
+  value = google_compute_instance.gitlab[*].boot_disk[0].initialize_params[0].size
+}
