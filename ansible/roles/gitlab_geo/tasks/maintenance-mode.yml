@@ -19,6 +19,7 @@
       until: secondary_result.rc == 0
       ignore_errors: true
       run_once: true
+      retries: 1
       when: hostvars[groups['gitlab_rails_primary'][0]]['primary_result']['rc'] != 0
   when:
     - not cloud_native_hybrid_geo
