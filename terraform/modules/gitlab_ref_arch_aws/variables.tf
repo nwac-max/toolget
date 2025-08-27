@@ -933,7 +933,7 @@ variable "eks_coredns_configuration_values" {
   default     = null
 
   validation {
-    condition = can(jsonencode(var.eks_coredns_configuration_values))
+    condition = var.eks_coredns_configuration_values == null || can(jsonencode(var.eks_coredns_configuration_values))
     error_message = "Configuration values must be encodable as JSON"
   }
 }
