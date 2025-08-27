@@ -486,6 +486,17 @@ global:
     enabled: true
     # global.registry.bucket is used by GitLab backups
     bucket: "{{ gitlab_object_storage_bucket_names['registry'] }}"
+    database:
+      enabled: {{ container_registry_database_enabled }}
+      configure: {{ container_registry_database_configure }}
+      host: "{{ container_registry_database_host }}"
+      port: {{ container_registry_database_port }}
+			database: {{ container_registry_database_name }}
+			name: {{ container_registry_database_name }}
+			user: {{ container_registry_database_user }}
+			password:
+        secret: gitlab-registry-db-password
+			  key: password
 # Needed for Geo on Primary and Secondary sites for container registry replication
 {% if (geo_container_registry_notification_secret != '') %}
     notificationSecret:

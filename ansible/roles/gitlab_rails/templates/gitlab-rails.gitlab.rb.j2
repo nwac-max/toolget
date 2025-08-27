@@ -90,6 +90,16 @@ registry_external_url "{{ container_registry_external_url }}"
 
 registry['debug_addr'] = "0.0.0.0:5001" # https://docs.gitlab.com/administration/monitoring/prometheus/registry_exporter/
 
+# Registry Metadata Database https://docs.gitlab.com/administration/packages/container_registry_metadata_database
+registry['database'] = {
+  'enabled' => {{ container_registry_database_enabled }},
+  'host' => '{{ container_registry_database_host }}',
+  'port' => {{ container_registry_database_port }},
+  'user' => {{ container_registry_database_user }},
+  'name' => {{ container_registry_database_name }},
+  'password' => {{ container_registry_database_password }},
+}
+
 # Registry NGINX SSL Config
 {% if gitlab_rails_nginx_external_ssl_user %}
 ## External NGINX SSL - Single Node (User Provided)
