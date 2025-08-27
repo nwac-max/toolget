@@ -70,7 +70,6 @@ run "mock_aws_created_network" {
 
     create_network = true
 
-    vpc_cidr_id    = var.get_vpc
     vpc_cidr_block = var.get_cidr
 
     gitlab_rails_node_count    = 1
