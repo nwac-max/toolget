@@ -21,5 +21,5 @@ output "virtual_machine_sizes" {
 }
 
 output "virtual_machine_disk_size" {
-  value = azurerm_linux_virtual_machine.gitlab[*].os_disk[0].disk_size_gb
+  value = try(azurerm_linux_virtual_machine.gitlab[*].os_disk[0].disk_size_gb, 0)
 }

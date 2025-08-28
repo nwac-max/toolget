@@ -34,9 +34,9 @@ output "security_group_ids" {
 }
 
 output "instance_volume_type" {
-  value = aws_instance.gitlab[*].root_block_device[0].volume_type
+  value = try(aws_instance.gitlab[*].root_block_device[0].volume_type, "")
 }
 
 output "instance_volume_size" {
-  value = aws_instance.gitlab[*].root_block_device[0].volume_size
+  value = try(aws_instance.gitlab[*].root_block_device[0].volume_size, 0)
 }

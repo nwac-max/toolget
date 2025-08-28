@@ -34,9 +34,9 @@ output "service_account" {
 }
 
 output "machine_boot_disk_types" {
-  value = google_compute_instance.gitlab[*].boot_disk[0].initialize_params[0].type
+  value = try(google_compute_instance.gitlab[*].boot_disk[0].initialize_params[0].type, "")
 }
 
 output "machine_boot_disk_sizes" {
-  value = google_compute_instance.gitlab[*].boot_disk[0].initialize_params[0].size
+  value = try(google_compute_instance.gitlab[*].boot_disk[0].initialize_params[0].size, 0)
 }
