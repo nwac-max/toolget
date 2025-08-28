@@ -27,7 +27,7 @@ terraform init
 terraform test
 
 #Run a Specific Test File
-terraform test 10k.tftest.hcl
+terraform test -filter 10k.tftest.hcl
 ```
 
 ## Molecule Testing
