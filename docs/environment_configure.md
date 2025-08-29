@@ -416,7 +416,7 @@ This method can be customised in several ways via the following variables in you
 - `gitlab_repo_package` - The full name of the GitLab package to be installed from the repo. Should only be changed if a custom package is to be used. Optional, defaults to the official package name for the selected `gitlab_edition` and `gitlab_version` (if specified). Can also be specified via the environment variable `GITLAB_REPO_PACKAGE`.
 
 > [!important]
-> If you are setting the GitLab version, you need to include the `gitlab_version` varibale as well. For example, if you are using the `gitlab_repo_package` variable to install a custom package, you need to set the version by including `gitlab_version` to ensure that the Toolkit knows which components to configure.
+> If you are setting the GitLab version, you need to include the `gitlab_version` variable as well. For example, if you are using the `gitlab_repo_package` variable to install a custom package, you need to set the version by including `gitlab_version` to ensure that the Toolkit knows which components to configure.
 
 ###### Direct
 
