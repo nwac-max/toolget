@@ -415,6 +415,9 @@ This method can be customised in several ways via the following variables in you
 - `gitlab_repo_script_url` - The URL of the installation script to use to set up the repo. Should only be changed if a custom repo is to be used. Optional, defaults to the official GitLab repository installation script for the selected `gitlab_edition` and OS. Can also be specified via the environment variable `GITLAB_REPO_SCRIPT_URL`.
 - `gitlab_repo_package` - The full name of the GitLab package to be installed from the repo. Should only be changed if a custom package is to be used. Optional, defaults to the official package name for the selected `gitlab_edition` and `gitlab_version` (if specified). Can also be specified via the environment variable `GITLAB_REPO_PACKAGE`.
 
+> [!important]
+> If you are setting the GitLab version, you need to include the `gitlab_version` varibale as well. For example, if you are using the `gitlab_repo_package` variable to install a custom package, you need to set the version by including `gitlab_version` to ensure that the Toolkit knows which components to configure.
+
 ###### Direct
 
 The GitLab Omnibus package can also be installed directly, for example a `.deb` or `.rpm` file. This is an alternative method for installing GitLab when access to a repo isn't desired. In this setup the file must be provided to the Toolkit locally or from a reachable URL.
