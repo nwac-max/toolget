@@ -103,7 +103,6 @@ run "mock_aws_existing_network" {
     vpc_id         = var.existing_vpc
     subnet_pub_ids = var.existing_pub_subnet_ids
 
-
     gitlab_rails_node_count    = 1
     gitlab_rails_instance_type = "m5.xlarge"
   }
