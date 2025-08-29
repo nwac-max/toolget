@@ -207,7 +207,7 @@ run "mock_aws_10k_environment" {
   }
 
   assert {
-    condition     = module.opensearch_vm.instance_volume_size[0] == var.opensearch_vm_disk_size
+    condition     = module.opensearch_vm.instance_volume_size[0] == tonumber(var.opensearch_vm_disk_size)
     error_message = "OpenSearch VM volume size should be ${var.opensearch_vm_disk_size}, but got ${module.opensearch_vm.instance_volume_size[0]}"
   }
 
