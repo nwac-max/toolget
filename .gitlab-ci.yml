@@ -8,7 +8,7 @@ include:
   - local: .gitlab/ci/terraform_test.yml
 
 stages:
-  - check
+  - test
   - terraform_test
   - ansible_molecule_test
   - upload
@@ -86,7 +86,7 @@ kics-iac-sast:
 #########################
 
 check:terraform-fmt:
-  stage: check
+  stage: test
   image:
     name: "hashicorp/terraform"
     entrypoint: [""]
@@ -101,7 +101,7 @@ check:terraform-fmt:
       ]
 
 check:tflint:
-  stage: check
+  stage: test
   image:
     name: ghcr.io/terraform-linters/tflint:latest
     entrypoint: [""]
@@ -115,7 +115,7 @@ check:tflint:
       ]
 
 check:ansible-lint:
-  stage: check
+  stage: test
   image: registry.gitlab.com/pipeline-components/ansible-lint:latest
   script:
     - chmod 700 ansible
@@ -131,7 +131,7 @@ check:ansible-lint:
   retry: 2
 
 check:markdownlint:
-  stage: check
+  stage: test
   image:
     name: node:lts-alpine3.19
     entrypoint: [""]
@@ -145,7 +145,7 @@ check:markdownlint:
       ]
 
 check:markdown-external-link-check:
-  stage: check
+  stage: test
   image:
     name: ghcr.io/tcort/markdown-link-check:3.12.2
     entrypoint: [""]
@@ -159,7 +159,7 @@ check:markdown-external-link-check:
   retry: 2
 
 check:markdown-internal-link-check:
-  stage: check
+  stage: test
   image:
     name: lycheeverse/lychee:latest-alpine
     entrypoint: [""]
@@ -202,7 +202,7 @@ upload-terraform-module:
     - docker
 
 check:docker-image:
-  stage: check
+  stage: test
   extends: .upload-docker-image-base
   script:
     - docker build -t $CI_REGISTRY_IMAGE:test .
