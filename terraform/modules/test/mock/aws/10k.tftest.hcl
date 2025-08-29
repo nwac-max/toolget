@@ -1,49 +1,49 @@
 mock_provider "aws" {}
 
 variables {
-  expected_consul_node_count    = 3
-  expected_consul_instance_type = "c5.large"
+  consul_node_count    = 3
+  consul_instance_type = "c5.large"
 
-  expected_gitaly_node_count    = 3
-  expected_gitaly_instance_type = "m5.4xlarge"
+  gitaly_node_count    = 3
+  gitaly_instance_type = "m5.4xlarge"
 
-  expected_praefect_node_count    = 3
-  expected_praefect_instance_type = "c5.large"
+  praefect_node_count    = 3
+  praefect_instance_type = "c5.large"
 
-  expected_praefect_postgres_node_count    = 1
-  expected_praefect_postgres_instance_type = "c5.large"
+  praefect_postgres_node_count    = 1
+  praefect_postgres_instance_type = "c5.large"
 
-  expected_gitlab_rails_node_count    = 3
-  expected_gitlab_rails_instance_type = "c5.9xlarge"
+  gitlab_rails_node_count    = 3
+  gitlab_rails_instance_type = "c5.9xlarge"
 
-  expected_haproxy_external_node_count    = 1
-  expected_haproxy_external_instance_type = "c5.xlarge"
+  haproxy_external_node_count    = 1
+  haproxy_external_instance_type = "c5.xlarge"
 
-  expected_haproxy_internal_node_count    = 1
-  expected_haproxy_internal_instance_type = "c5.xlarge"
+  haproxy_internal_node_count    = 1
+  haproxy_internal_instance_type = "c5.xlarge"
 
-  expected_monitor_node_count    = 1
-  expected_monitor_instance_type = "c5.xlarge"
+  monitor_node_count    = 1
+  monitor_instance_type = "c5.xlarge"
 
-  expected_opensearch_vm_node_count    = 3
-  expected_opensearch_vm_instance_type = "m5.4xlarge"
-  expected_opensearch_vm_disk_type     = "gp3"
-  expected_opensearch_vm_disk_size     = 100
+  opensearch_vm_node_count    = 3
+  opensearch_vm_instance_type = "m5.4xlarge"
+  opensearch_vm_disk_type     = "gp3"
+  opensearch_vm_disk_size     = 100
 
-  expected_pgbouncer_node_count    = 3
-  expected_pgbouncer_instance_type = "c5.large"
+  pgbouncer_node_count    = 3
+  pgbouncer_instance_type = "c5.large"
 
-  expected_postgres_node_count    = 3
-  expected_postgres_instance_type = "m5.2xlarge"
+  postgres_node_count    = 3
+  postgres_instance_type = "m5.2xlarge"
 
-  expected_redis_cache_node_count    = 3
-  expected_redis_cache_instance_type = "m5.xlarge"
+  redis_cache_node_count    = 3
+  redis_cache_instance_type = "m5.xlarge"
 
-  expected_redis_persistent_node_count    = 3
-  expected_redis_persistent_instance_type = "m5.xlarge"
+  redis_persistent_node_count    = 3
+  redis_persistent_instance_type = "m5.xlarge"
 
-  expected_sidekiq_node_count    = 4
-  expected_sidekiq_instance_type = "m5.xlarge"
+  sidekiq_node_count    = 4
+  sidekiq_instance_type = "m5.xlarge"
 }
 
 run "mock_aws_10k_environment" {
