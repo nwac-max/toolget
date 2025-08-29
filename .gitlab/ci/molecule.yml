@@ -3,7 +3,7 @@
 ########################
 
 .molecule:
-  stage: molecule
+  stage: ansible_molecule_test
   image: registry.gitlab.com/gitlab-org/gitlab-environment-toolkit:dev
   tags:
     - saas-linux-medium-amd64
@@ -181,7 +181,6 @@ rockylinux9:os-verification:
   variables:
     MOLECULE_SCENARIO: os-verification
     MOLECULE_DISTRO: rockylinux9
-
 ## Runner tag sizes
 # - saas-linux-small-amd64
 # - saas-linux-medium-amd64
