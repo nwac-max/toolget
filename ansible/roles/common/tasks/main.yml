@@ -62,11 +62,11 @@
         - sysctl
         - common_prep
 
-    - name: Mount data disks (GCP / AWS)
+    - name: Mount data disks (GCP / AWS / Azure)
       import_tasks: data_disks.yml
       when:
         - group_data_disks | length > 0
-        - (cloud_provider == 'aws' or cloud_provider == 'gcp')
+        - cloud_provider != 'none'
       tags:
         - data_disks
         - common_prep
