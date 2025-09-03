@@ -126,6 +126,13 @@ container_registry_enable: "{{ (cloud_provider == 'aws' or cloud_provider == 'gc
 
 container_registry_external_url: "https://registry.{{ external_host }}"
 container_registry_external_host: "{{ container_registry_external_url | regex_replace('^https?:\/\/') }}"
+container_registry_database_enabled: false
+container_registry_database_configure: false
+container_registry_database_host: "{{ postgres_host }}"
+container_registry_database_port: "{{ postgres_port | int }}"
+container_registry_database_name: "registry"
+container_registry_database_username: "registry"
+container_registry_database_password: ""
 
 ################################################################################
 ## GitLab Component Settings (Omnibus)
