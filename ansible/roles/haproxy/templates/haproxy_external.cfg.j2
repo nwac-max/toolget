@@ -1,5 +1,6 @@
 frontend http-in
     bind *:80
+    mode http
 {% if (external_url_ssl and external_ssl_source != '') or (pages_enable and pages_ssl_enable) %}
     bind *:443 ssl crt /usr/local/etc/haproxy/ssl/ strict-sni
 
@@ -35,6 +36,9 @@ frontend gitlab-ssh-in
     default_backend gitlab-rails-ssh
 
 backend gitlab-rails
+    mode http
+    balance roundrobin
+    cookie SERVER insert indirect nocache
     option httpchk GET /-/readiness
     option forwardfor
 {% if external_url_ssl and external_ssl_source != '' %}
@@ -43,9 +47,9 @@ backend gitlab-rails
 
 {% for ip in gitlab_rails_int_addrs %}
 {% if gitlab_rails_nginx_ssl %}
-    server gitlab-rails{{loop.index}} {{ ip }}:443 check inter 3s fall 1 {{ 'ssl verify required ca-file /usr/local/etc/haproxy/trusted-certs/gitlab_rails_nginx_ca.pem' if gitlab_rails_nginx_ssl_ca != '' else '' }}
+    server gitlab-rails{{loop.index}} {{ ip }}:443 check cookie gitlab-rails{{loop.index}} {{ 'ssl verify required ca-file /usr/local/etc/haproxy/trusted-certs/gitlab_rails_nginx_ca.pem' if gitlab_rails_nginx_ssl_ca != '' else '' }}
 {% else %}
-    server gitlab-rails{{loop.index}} {{ ip }}:80 check inter 3s fall 1
+    server gitlab-rails{{loop.index}} {{ ip }}:80 check cookie gitlab-rails{{loop.index}}
 {% endif %}
 {% endfor %}
 
