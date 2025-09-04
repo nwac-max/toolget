@@ -244,7 +244,8 @@ This feature requires a [Cloud KMS key to be created separately](https://cloud.g
 
 For AWS Elastic Kubernetes Service (EKS), the following main settings are available to configure a Kubernetes cluster and its associated Node Groups:
 
-- `*_node_groups_count` - The number of separate node groups to create for the component. Defaults to `1` for a single node group across multiple AZs. Set to a higher value to create multiple node groups distributed across Availability Zones.
+- `*_node_groups_count` - The number of separate node groups to create for the component. Defaults to `1` if `*_node_groups_max_size` / `*_node_groups_min_size` has been set. Typically this would only be increased higher in advanced scenarios, see [EKS Node Group Deployment Patterns](#eks-node-group-deployment-patterns) for more information and guidance.
+- `*_node_groups_az_distribution` - How to distribute node groups across Availability Zones. `"multi-az"` spans all AZs, `"single-az"` uses one AZ per node group. Defaults to `"multi-az"`.
 - `*_node_groups_max_size` / `*_node_groups_min_size` - The maximum and minimum nodes per node group that will be provisioned via Cluster Autoscaling.
 - `*_node_groups_instance_type` - The [AWS Instance Type](https://aws.amazon.com/ec2/instance-types/) (size) for each machine in the node groups.
 - `*_node_groups_max_unavailable` - The [AWS Update Config `maxUnavailable`](https://docs.aws.amazon.com/eks/latest/APIReference/API_NodegroupUpdateConfig.html) machines in the node groups during an update. Optional, defaults to `1` if not set, matching AWS' default behavior.
@@ -275,10 +276,11 @@ module "gitlab_ref_arch_aws" {
   sidekiq_node_groups_instance_type = "m5.xlarge"
 
   # Supporting services (Optionally Stateful) - Multiple node groups per AZ
-  supporting_node_groups_count        = 3
-  supporting_node_groups_max_size     = 1
-  supporting_node_groups_min_size     = 0  # First group will be set to 1 for Cluster Autoscaler deployment
-  supporting_node_groups_instance_type = "m5.xlarge"
+  supporting_node_groups_count           = 3
+  supporting_node_groups_max_size        = 1
+  supporting_node_groups_min_size        = 0  # First group will be set to 1 for Cluster Autoscaler deployment
+  supporting_node_groups_instance_type   = "m5.xlarge"
+  supporting_node_groups_az_distribution = "single-az"
 
   # 10k Hybrid - Compute VMs
   consul_node_count    = 3
@@ -321,13 +323,20 @@ output "gitlab_ref_arch_aws" {
 
 #### EKS Node Group Deployment Patterns
 
-The Toolkit supports multiple deployment patterns in EKS to accommodate different workload requirements:
+The Toolkit supports multiple deployment patterns in EKS to accommodate different workload requirements and avoid [StatefulSet volume node affinity conflicts](https://github.com/kubernetes/autoscaler/issues/6000):
 
-- **Single Multi-AZ Node Group** (Default) - One node group spans multiple Availability Zones. Best for stateless workloads like Webservice and Sidekiq.
-- **Fixed-Size Node Groups** - Node groups with identical max and min sizes, disabling autoscaling. Best for static stateful workloads, avoiding [StatefulSet volume node affinity conflicts](https://github.com/kubernetes/autoscaler/issues/6000) when using Cluster Autoscaler.
-- **Multiple Node Groups per AZ** - Separate node groups created per Availability Zone. Alternative option for dynamic stateful workloads, avoiding [StatefulSet volume node affinity conflicts](https://github.com/kubernetes/autoscaler/issues/6000) when using Cluster Autoscaler.
+**For Stateless Workloads:**
+
+- **Single Multi-AZ Node Group** (`*_node_groups_az_distribution = "multi-az"`) - One node group spans multiple Availability Zones. Best for Webservice and Sidekiq pods that don't use persistent volumes.
+
+**For Stateful Workloads (to avoid PVC/AZ conflicts):**
+
+- **Fixed-Size Multi-AZ Node Groups** - Set `min_size = max_size` with `*_node_groups_az_distribution = "multi-az"`. Prevents Cluster Autoscaler changing nodes that can strand PVCs.
+- **Dynamic Single-AZ Node Groups** (`*_node_groups_az_distribution = "single-az"`) - Create separate node groups per AZ. Allows Cluster Autoscaler to provision nodes in the correct AZ for existing PVCs.
   > [!note]
   > Node groups that can scale above 1 instance may result in uneven pod distribution across AZs due to scheduler behavior. To mitigate this, use pod anti-affinity rules or configure 1 node per group and create additional groups as needed.
+
+The AZ distribution is configured via `*_node_groups_az_distribution`, while fixed-size behavior is achieved by setting equal min/max sizes.
 
 Single Multi-AZ Node Groups work well for most deployments, but stateful workloads require the other two options to avoid volume affinity conflicts, such as when deploying the [optional Monitoring stack](environment_advanced_monitoring.md#cloud-native-hybrid-kube-prometheus-stack) where Prometheus requests a PVC.
 

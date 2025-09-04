@@ -993,6 +993,16 @@ variable "webservice_node_groups_disk_kms_key_arn" {
   type    = string
   default = null
 }
+variable "webservice_node_groups_az_distribution" {
+  description = "How to distribute node groups across AZs. 'multi-az' spans all AZs, 'single-az' uses one AZ per node group."
+  type        = string
+  default     = "multi-az"
+
+  validation {
+    condition     = contains(["multi-az", "single-az"], var.webservice_node_groups_az_distribution)
+    error_message = "webservice_node_groups_az_distribution must be either 'multi-az' or 'single-az'."
+  }
+}
 
 ## Sidekiq
 variable "sidekiq_node_groups_count" {
@@ -1022,6 +1032,16 @@ variable "sidekiq_node_groups_disk_size" {
 variable "sidekiq_node_groups_disk_kms_key_arn" {
   type    = string
   default = null
+}
+variable "sidekiq_node_groups_az_distribution" {
+  description = "How to distribute node groups across AZs. 'multi-az' spans all AZs, 'single-az' uses one AZ per node group."
+  type        = string
+  default     = "multi-az"
+
+  validation {
+    condition     = contains(["multi-az", "single-az"], var.sidekiq_node_groups_az_distribution)
+    error_message = "sidekiq_node_groups_az_distribution must be either 'multi-az' or 'single-az'."
+  }
 }
 
 ## Supporting
@@ -1053,6 +1073,16 @@ variable "supporting_node_groups_disk_kms_key_arn" {
   type    = string
   default = null
 }
+variable "supporting_node_groups_az_distribution" {
+  description = "How to distribute node groups across AZs. 'multi-az' spans all AZs, 'single-az' uses one AZ per node group."
+  type        = string
+  default     = "multi-az"
+
+  validation {
+    condition     = contains(["multi-az", "single-az"], var.supporting_node_groups_az_distribution)
+    error_message = "supporting_node_groups_az_distribution must be either 'multi-az' or 'single-az'."
+  }
+}
 
 ## Gitaly
 ## EXPERIMENTAL. Deploying Gitaly on Kubernetes is not supported in Production - https://gitlab.com/groups/gitlab-org/-/epics/6127
@@ -1083,6 +1113,16 @@ variable "gitaly_node_groups_disk_size" {
 variable "gitaly_node_groups_disk_kms_key_arn" {
   type    = string
   default = null
+}
+variable "gitaly_node_groups_az_distribution" {
+  description = "How to distribute node groups across AZs. 'multi-az' spans all AZs, 'single-az' uses one AZ per node group."
+  type        = string
+  default     = "multi-az"
+
+  validation {
+    condition     = contains(["multi-az", "single-az"], var.gitaly_node_groups_az_distribution)
+    error_message = "gitaly_node_groups_az_distribution must be either 'multi-az' or 'single-az'."
+  }
 }
 
 # PaaS Services

@@ -211,8 +211,9 @@ resource "aws_eks_node_group" "gitlab_webservice" {
 
   node_group_name_prefix = "${format("%.25s", var.prefix)}-webservice-" # Create a unique name to allow node group replacements
   cluster_name           = aws_eks_cluster.gitlab_cluster[0].name
-  subnet_ids             = local.webservice_node_groups_count > 1 ? [element(local.eks_node_group_subnet_ids, count.index)] : local.eks_node_group_subnet_ids
   node_role_arn          = aws_iam_role.gitlab_eks_node_role[0].arn
+
+  subnet_ids = var.webservice_node_groups_az_distribution == "multi-az" ? local.eks_node_group_subnet_ids : [element(local.eks_node_group_subnet_ids, count.index)]
 
   launch_template {
     id      = aws_launch_template.gitlab_webservice[0].id
@@ -325,8 +326,9 @@ resource "aws_eks_node_group" "gitlab_sidekiq" {
 
   node_group_name_prefix = "${format("%.28s", var.prefix)}-sidekiq-" # Create a unique name to allow node group replacements
   cluster_name           = aws_eks_cluster.gitlab_cluster[0].name
-  subnet_ids             = local.sidekiq_node_groups_count > 1 ? [element(local.eks_node_group_subnet_ids, count.index)] : local.eks_node_group_subnet_ids
   node_role_arn          = aws_iam_role.gitlab_eks_node_role[0].arn
+
+  subnet_ids = var.sidekiq_node_groups_az_distribution == "multi-az" ? local.eks_node_group_subnet_ids : [element(local.eks_node_group_subnet_ids, count.index)]
 
   launch_template {
     id      = aws_launch_template.gitlab_sidekiq[0].id
@@ -439,8 +441,9 @@ resource "aws_eks_node_group" "gitlab_supporting" {
 
   node_group_name_prefix = "${format("%.25s", var.prefix)}-supporting-" # Create a unique name to allow node group replacements
   cluster_name           = aws_eks_cluster.gitlab_cluster[0].name
-  subnet_ids             = local.supporting_node_groups_count > 1 ? [element(local.eks_node_group_subnet_ids, count.index)] : local.eks_node_group_subnet_ids
   node_role_arn          = aws_iam_role.gitlab_eks_node_role[0].arn
+
+  subnet_ids = var.supporting_node_groups_az_distribution == "multi-az" ? local.eks_node_group_subnet_ids : [element(local.eks_node_group_subnet_ids, count.index)]
 
   launch_template {
     id      = aws_launch_template.gitlab_supporting[0].id
@@ -555,8 +558,9 @@ resource "aws_eks_node_group" "gitlab_gitaly" {
 
   node_group_name_prefix = "${format("%.28s", var.prefix)}-gitaly-" # Create a unique name to allow node group replacements
   cluster_name           = aws_eks_cluster.gitlab_cluster[0].name
-  subnet_ids             = local.gitaly_node_groups_count > 1 ? [element(local.eks_node_group_subnet_ids, count.index)] : local.eks_node_group_subnet_ids
   node_role_arn          = aws_iam_role.gitlab_eks_node_role[0].arn
+
+  subnet_ids = var.gitaly_node_groups_az_distribution == "multi-az" ? local.eks_node_group_subnet_ids : [element(local.eks_node_group_subnet_ids, count.index)]
 
   launch_template {
     id      = aws_launch_template.gitlab_gitaly[0].id
