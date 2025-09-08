@@ -1,3 +1,11 @@
+mock_provider "aws" {
+  override_data {
+    target = data.aws_partition.current
+    values = {
+      partition = "aws"
+    }
+  }
+}
 
 run "mock_eks_custom_namespace" {
   command = plan
