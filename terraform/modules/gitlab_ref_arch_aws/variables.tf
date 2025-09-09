@@ -1095,6 +1095,71 @@ variable "gitaly_node_pool_max_unavailable" {
 
 # PaaS Services
 ## PostgreSQL
+variable "rds_databases" {
+  description = "Map of RDS PostgreSQL databases to create"
+  type = map(object({
+    # Essential configuration
+    instance_type       = string
+    username            = optional(string, "postgres")
+    password_wo         = optional(string, null)
+    password_wo_version = optional(number, 1)
+    
+    # Database settings
+    version = optional(number, 16)
+    db_name = optional(string, null)
+    port    = optional(number, 5432)
+    
+    # Storage configuration
+    allocated_storage     = optional(number, 20)
+    max_allocated_storage = optional(number, 100)
+    storage_type          = optional(string, "gp3")
+    iops                  = optional(number, null)
+    
+    # High availability & reliability
+    multi_az            = optional(bool, false)
+    deletion_protection = optional(bool, true)
+
+    # Networking
+    subnet_ids                          = optional(list(string), null)
+    default_subnet_count                = optional(number, 2)
+
+    # Security
+    allowed_cidr_blocks                 = optional(list(string), [])
+    kms_key_arn                         = optional(string, null)
+    ca_cert_identifier                  = optional(string, null)
+    iam_database_authentication_enabled = optional(bool, false)
+
+    # Backup & Maintenance settings
+    backup_retention_period    = optional(number, null)
+    backup_window              = optional(string, null)
+    delete_automated_backups   = optional(bool, null)
+    maintenance_window         = optional(string, null)
+    auto_minor_version_upgrade = optional(bool, null)
+
+    # Monitoring & logging
+    enabled_cloudwatch_logs_exports       = optional(list(string), [])
+    monitoring_interval                   = optional(number, 0)
+    monitoring_role_arn                   = optional(string, null)
+    performance_insights                  = optional(bool, false)
+    performance_insights_retention_period = optional(number, null)
+    
+    # Read replica configuration
+    read_replica_count               = optional(number, 0)
+    read_replica_port                = optional(number, null)
+    read_replica_multi_az            = optional(bool, null)
+    read_replica_deletion_protection = optional(bool, null)
+    
+    # Advanced options
+    lifecycle_support    = optional(string, "open-source-rds-extended-support-disabled")
+    create_timeout       = optional(string, "2h")
+    snapshot_identifier  = optional(string, null)
+    replicate_source_arn = optional(string, null)
+    parameters           = optional(map(any), {})
+    custom_tags          = optional(map(string), {})
+  }))
+  default = {}
+}
+
 variable "rds_postgres_instance_type" {
   type    = string
   default = ""
