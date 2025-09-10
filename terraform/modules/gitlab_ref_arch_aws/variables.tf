@@ -65,6 +65,11 @@ variable "ssh_public_key" {
   default = null
 }
 
+variable "ssh_key_name" {
+  type    = string
+  default = null
+}
+
 variable "object_storage_buckets" {
   type    = list(string)
   default = ["artifacts", "backups", "dependency-proxy", "lfs", "mr-diffs", "packages", "terraform-state", "uploads", "registry", "ci-secure-files", "pages"]
