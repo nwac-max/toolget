@@ -66,8 +66,9 @@ variable "ssh_public_key" {
 }
 
 variable "ssh_key_name" {
-  type    = string
-  default = null
+  description = "Name of an existing AWS Key Pair to use for SSH access to instances. Takes precedence over ssh_public_key if both are provided."
+  type        = string
+  default     = null
 }
 
 variable "object_storage_buckets" {
