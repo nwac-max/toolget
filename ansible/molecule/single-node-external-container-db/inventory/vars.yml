@@ -1,0 +1,15 @@
+all:
+  vars:
+    external_url: "https://docker"
+    cloud_provider: none
+
+    external_ssl_source: "user"
+    external_ssl_files_host_certificate_file: "{{ lookup('env', 'MOLECULE_HOST_CERTIFICATE') }}"
+    external_ssl_files_host_key_file: "{{ lookup('env', 'MOLECULE_HOST_KEY') }}"
+
+    gitlab_license_text: "{{ lookup('env', 'EE_LICENSE') }}"
+
+    common_custom_tasks_file: "{{ lookup('env', 'PWD') }}/molecule/gitlab_tasks/common.yml"
+    gitlab_rails_custom_config_file: "{{ lookup('env', 'PWD') }}/molecule/gitlab_configs/gitlab_rails.rb.j2"
+
+    gitlab_root_password: "{{ lookup('env','MOLECULE_GITLAB_ROOT_PASSWORD') }}"
