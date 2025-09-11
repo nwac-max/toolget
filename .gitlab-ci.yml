@@ -150,7 +150,7 @@ check:markdown-external-link-check:
     name: ghcr.io/tcort/markdown-link-check:3.12.2
     entrypoint: [""]
   script:
-    - /src/markdown-link-check *.md docs/*.md
+    - /src/markdown-link-check --retry *.md docs/*.md
   rules:
     - !reference [
         .on_merge_request_and_merged_events_except_schedule_and_tag,
