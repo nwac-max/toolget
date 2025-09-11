@@ -1,6 +1,6 @@
 locals {
   default_postgres_params = {
-    password_encryption                  = "scram-sha-256"
+    password_encryption                 = "scram-sha-256"
     log_min_duration_statement          = 1000
     idle_in_transaction_session_timeout = 60000
     statement_timeout                   = 15000
@@ -33,8 +33,8 @@ locals {
 # Subnet groups
 resource "aws_db_subnet_group" "gitlab_database" {
   for_each = var.rds_databases
-  
-  name       = "${var.prefix}-${each.key}-rds-subnet-group"
+
+  name = "${var.prefix}-${each.key}-rds-subnet-group"
   subnet_ids = coalesce(
     each.value.subnet_ids,
     local.backend_subnet_ids,
@@ -74,7 +74,7 @@ resource "aws_db_parameter_group" "gitlab_database" {
 # Security groups
 resource "aws_security_group" "gitlab_database" {
   for_each = var.rds_databases
-  
+
   name_prefix = "${var.prefix}-${each.key}-rds-"
   description = "RDS Security Group for internal access to RDS"
   vpc_id      = local.vpc_id
@@ -126,8 +126,8 @@ resource "aws_vpc_security_group_ingress_rule" "gitlab_database_cidr" {
 # aws_db_instance doesn't follow standard null design for kms_key_id and not track changes correctly
 # This ensures default key is used
 data "aws_kms_key" "rds_default" {
-  for_each = { for name, db in var.rds_databases : 
-    name => db if db.kms_key_arn == null && var.default_kms_key_arn == null 
+  for_each = { for name, db in var.rds_databases :
+    name => db if db.kms_key_arn == null && var.default_kms_key_arn == null
   }
   key_id = "alias/aws/rds"
 }
@@ -139,26 +139,26 @@ resource "aws_db_instance" "gitlab_database" {
   # Basic identification
   identifier     = "${var.prefix}-${each.key}-rds"
   instance_class = "db.${each.value.instance_type}"
-  
+
   # Engine configuration
   engine                   = each.value.replicate_source_arn == null ? "postgres" : null
   engine_version           = each.value.replicate_source_arn == null ? each.value.version : null
   engine_lifecycle_support = each.value.replicate_source_arn == null ? each.value.lifecycle_support : null
-  
+
   # Database credentials & connection
   db_name             = each.value.replicate_source_arn == null ? each.value.db_name : null
   username            = each.value.replicate_source_arn == null ? each.value.username : null
   password_wo         = each.value.replicate_source_arn == null ? each.value.password_wo : null
   password_wo_version = each.value.replicate_source_arn == null ? each.value.password_wo_version : null
   port                = each.value.port
-  
+
   # High availability & deployment
   multi_az = each.value.multi_az
-  
+
   # Network configuration
   db_subnet_group_name   = aws_db_subnet_group.gitlab_database[each.key].name
   vpc_security_group_ids = [aws_security_group.gitlab_database[each.key].id]
-  
+
   # Security & certificates
   ca_cert_identifier                  = each.value.ca_cert_identifier
   iam_database_authentication_enabled = each.value.iam_database_authentication_enabled
@@ -178,7 +178,7 @@ resource "aws_db_instance" "gitlab_database" {
   # Database parameters & replication
   parameter_group_name = each.value.replicate_source_arn == null ? aws_db_parameter_group.gitlab_database[each.key].name : null
   replicate_source_db  = each.value.replicate_source_arn
-  
+
   # Update & maintenance settings
   allow_major_version_upgrade = true
   auto_minor_version_upgrade  = each.value.auto_minor_version_upgrade
@@ -291,17 +291,17 @@ output "rds_databases" {
     db_name  = db.db_name
     username = db.username
     arn      = db.arn
-    
+
     # Key operational details
     version     = db.engine_version_actual
     kms_key_arn = db.kms_key_id
     multi_az    = db.multi_az
     identifier  = db.identifier
-    
+
     # Read replicas
     read_replica_hosts = [
       for replica_key, replica in aws_db_instance.gitlab_database_read_replicas : replica.address
       if startswith(replica_key, "${name}-replica-")
     ]
-  }}
+  } }
 }

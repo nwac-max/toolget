@@ -7,7 +7,7 @@ mock_provider "aws" {
       partition = "aws"
     }
   }
-  
+
   mock_data "aws_availability_zones" {
     defaults = {
       names = ["us-east-1a", "us-east-1b", "us-east-1c"]
@@ -47,7 +47,7 @@ run "single_database" {
 
   variables {
     prefix = "gitlab-rds-test"
-    
+
     rds_databases = {
       main = {
         instance_type = "m6g.large"
@@ -59,17 +59,17 @@ run "single_database" {
   }
 
   assert {
-    condition = length(aws_db_instance.gitlab_database) == 1
+    condition     = length(aws_db_instance.gitlab_database) == 1
     error_message = "Should create exactly 1 database"
   }
 
   assert {
-    condition = aws_db_instance.gitlab_database["main"].engine == "postgres"
+    condition     = aws_db_instance.gitlab_database["main"].engine == "postgres"
     error_message = "Should use postgres engine"
   }
 
   assert {
-    condition = aws_db_instance.gitlab_database["main"].engine_version == "16"
+    condition     = aws_db_instance.gitlab_database["main"].engine_version == "16"
     error_message = "Should default to version 16"
   }
 }
@@ -84,7 +84,7 @@ run "multiple_databases" {
 
   variables {
     prefix = "gitlab-rds-multi"
-    
+
     rds_databases = {
       main = {
         instance_type = "r6g.xlarge"
@@ -93,7 +93,7 @@ run "multiple_databases" {
         db_name       = "gitlabhq_production"
         multi_az      = true
       }
-      
+
       praefect = {
         instance_type = "t3.medium"
         username      = "praefect"
@@ -105,17 +105,17 @@ run "multiple_databases" {
   }
 
   assert {
-    condition = length(aws_db_instance.gitlab_database) == 2
+    condition     = length(aws_db_instance.gitlab_database) == 2
     error_message = "Should create exactly 2 databases"
   }
 
   assert {
-    condition = aws_db_instance.gitlab_database["main"].multi_az == true
+    condition     = aws_db_instance.gitlab_database["main"].multi_az == true
     error_message = "Main should be multi-AZ"
   }
 
   assert {
-    condition = aws_db_instance.gitlab_database["praefect"].multi_az == false
+    condition     = aws_db_instance.gitlab_database["praefect"].multi_az == false
     error_message = "Praefect should be single-AZ"
   }
 }
@@ -130,7 +130,7 @@ run "read_replicas" {
 
   variables {
     prefix = "gitlab-rds-replicas"
-    
+
     rds_databases = {
       main = {
         instance_type           = "r6g.large"
@@ -143,12 +143,12 @@ run "read_replicas" {
   }
 
   assert {
-    condition = length(aws_db_instance.gitlab_database_read_replicas) == 2
+    condition     = length(aws_db_instance.gitlab_database_read_replicas) == 2
     error_message = "Should create 2 read replicas"
   }
 
   assert {
-    condition = contains(keys(aws_db_instance.gitlab_database_read_replicas), "main-replica-1")
+    condition     = contains(keys(aws_db_instance.gitlab_database_read_replicas), "main-replica-1")
     error_message = "Should create main-replica-1"
   }
 }
@@ -163,7 +163,7 @@ run "security_groups_cidr" {
 
   variables {
     prefix = "gitlab-rds-sg"
-    
+
     rds_databases = {
       database1 = {
         instance_type       = "t3.medium"
@@ -171,7 +171,7 @@ run "security_groups_cidr" {
         password_wo         = "password"
         allowed_cidr_blocks = ["10.0.0.0/16", "192.168.1.0/24"]
       }
-      
+
       database2 = {
         instance_type       = "t3.small"
         username            = "user2"
@@ -182,12 +182,12 @@ run "security_groups_cidr" {
   }
 
   assert {
-    condition = length(aws_security_group.gitlab_database) == 2
+    condition     = length(aws_security_group.gitlab_database) == 2
     error_message = "Should create 2 security groups"
   }
 
   assert {
-    condition = length(aws_vpc_security_group_ingress_rule.gitlab_database_cidr) == 3
+    condition     = length(aws_vpc_security_group_ingress_rule.gitlab_database_cidr) == 3
     error_message = "Should create 3 CIDR rules (2+1)"
   }
 }
@@ -202,7 +202,7 @@ run "custom_storage" {
 
   variables {
     prefix = "gitlab-rds-storage"
-    
+
     rds_databases = {
       high-perf = {
         instance_type     = "r6g.2xlarge"
@@ -216,12 +216,12 @@ run "custom_storage" {
   }
 
   assert {
-    condition = aws_db_instance.gitlab_database["high-perf"].storage_type == "io1"
+    condition     = aws_db_instance.gitlab_database["high-perf"].storage_type == "io1"
     error_message = "Should use io1 storage"
   }
 
   assert {
-    condition = aws_db_instance.gitlab_database["high-perf"].iops == 3000
+    condition     = aws_db_instance.gitlab_database["high-perf"].iops == 3000
     error_message = "Should use custom IOPS"
   }
 }
@@ -236,7 +236,7 @@ run "parameter_groups" {
 
   variables {
     prefix = "gitlab-rds-params"
-    
+
     rds_databases = {
       custom = {
         instance_type = "m6g.large"
@@ -256,7 +256,7 @@ run "parameter_groups" {
   }
 
   assert {
-    condition = aws_db_parameter_group.gitlab_database["custom"].family == "postgres15"
+    condition     = aws_db_parameter_group.gitlab_database["custom"].family == "postgres15"
     error_message = "Should create postgres15 parameter group"
   }
 }
@@ -271,7 +271,7 @@ run "monitoring_config" {
 
   variables {
     prefix = "gitlab-rds-monitoring"
-    
+
     rds_databases = {
       monitored = {
         instance_type                         = "r6g.large"
@@ -286,12 +286,12 @@ run "monitoring_config" {
   }
 
   assert {
-    condition = aws_db_instance.gitlab_database["monitored"].monitoring_interval == 60
+    condition     = aws_db_instance.gitlab_database["monitored"].monitoring_interval == 60
     error_message = "Should set monitoring interval"
   }
 
   assert {
-    condition = aws_db_instance.gitlab_database["monitored"].performance_insights_enabled == true
+    condition     = aws_db_instance.gitlab_database["monitored"].performance_insights_enabled == true
     error_message = "Should enable performance insights"
   }
 }
@@ -306,7 +306,7 @@ run "gitlab_production_scenario" {
 
   variables {
     prefix = "gitlab-prod"
-    
+
     rds_databases = {
       main = {
         instance_type           = "r6g.xlarge"
@@ -318,7 +318,7 @@ run "gitlab_production_scenario" {
         read_replica_count      = 2
         performance_insights    = true
       }
-      
+
       praefect = {
         instance_type           = "t3.large"
         username                = "praefect"
@@ -327,7 +327,7 @@ run "gitlab_production_scenario" {
         backup_retention_period = 7
         read_replica_count      = 1
       }
-      
+
       registry = {
         instance_type           = "m6g.large"
         username                = "registry"
@@ -343,17 +343,17 @@ run "gitlab_production_scenario" {
   }
 
   assert {
-    condition = length(aws_db_instance.gitlab_database) == 3
+    condition     = length(aws_db_instance.gitlab_database) == 3
     error_message = "Should create 3 databases"
   }
 
   assert {
-    condition = length(aws_db_instance.gitlab_database_read_replicas) == 3
+    condition     = length(aws_db_instance.gitlab_database_read_replicas) == 3
     error_message = "Should create 3 read replicas (2+1+0)"
   }
 
   assert {
-    condition = aws_db_instance.gitlab_database["registry"].db_name == "registry_production"
+    condition     = aws_db_instance.gitlab_database["registry"].db_name == "registry_production"
     error_message = "New registry database should work without code changes"
   }
 }
@@ -368,7 +368,7 @@ run "cross_region_replication" {
 
   variables {
     prefix = "gitlab-rds-geo"
-    
+
     rds_databases = {
       geo-replica = {
         instance_type        = "m6g.large"
@@ -381,17 +381,17 @@ run "cross_region_replication" {
   }
 
   assert {
-    condition = aws_db_instance.gitlab_database["geo-replica"].replicate_source_db == "arn:aws:rds:us-east-1:123456789012:db:main-database"
+    condition     = aws_db_instance.gitlab_database["geo-replica"].replicate_source_db == "arn:aws:rds:us-east-1:123456789012:db:main-database"
     error_message = "Should set cross-region replication source"
   }
 
   assert {
-    condition = aws_db_instance.gitlab_database["geo-replica"].kms_key_id == "arn:aws:kms:us-west-2:123456789012:key/12345678-1234-1234-1234-123456789012"
+    condition     = aws_db_instance.gitlab_database["geo-replica"].kms_key_id == "arn:aws:kms:us-west-2:123456789012:key/12345678-1234-1234-1234-123456789012"
     error_message = "Should use region-specific KMS key"
   }
 
   assert {
-    condition = aws_db_instance.gitlab_database["geo-replica"].storage_encrypted == true
+    condition     = aws_db_instance.gitlab_database["geo-replica"].storage_encrypted == true
     error_message = "Cross-region replica should be encrypted"
   }
 }
@@ -405,9 +405,9 @@ run "kms_key_fallback" {
   }
 
   variables {
-    prefix = "gitlab-rds-kms"
+    prefix              = "gitlab-rds-kms"
     default_kms_key_arn = "arn:aws:kms:us-east-1:123456789012:key/default-key-1234"
-    
+
     rds_databases = {
       custom-key = {
         instance_type = "t3.medium"
@@ -415,7 +415,7 @@ run "kms_key_fallback" {
         password_wo   = "password"
         kms_key_arn   = "arn:aws:kms:us-east-1:123456789012:key/custom-key-5678"
       }
-      
+
       default-key = {
         instance_type = "t3.medium"
         username      = "gitlab"
@@ -426,12 +426,12 @@ run "kms_key_fallback" {
   }
 
   assert {
-    condition = aws_db_instance.gitlab_database["custom-key"].kms_key_id == "arn:aws:kms:us-east-1:123456789012:key/custom-key-5678"
+    condition     = aws_db_instance.gitlab_database["custom-key"].kms_key_id == "arn:aws:kms:us-east-1:123456789012:key/custom-key-5678"
     error_message = "Should use custom KMS key when specified"
   }
 
   assert {
-    condition = aws_db_instance.gitlab_database["default-key"].kms_key_id == "arn:aws:kms:us-east-1:123456789012:key/default-key-1234"
+    condition     = aws_db_instance.gitlab_database["default-key"].kms_key_id == "arn:aws:kms:us-east-1:123456789012:key/default-key-1234"
     error_message = "Should use module default KMS key when no custom key"
   }
 }
@@ -446,7 +446,7 @@ run "subnet_default_count" {
 
   variables {
     prefix = "gitlab-rds-subnet-count"
-    
+
     rds_databases = {
       two-subnets = {
         instance_type        = "t3.medium"
@@ -454,7 +454,7 @@ run "subnet_default_count" {
         password_wo          = "password"
         default_subnet_count = 2
       }
-      
+
       three-subnets = {
         instance_type        = "t3.medium"
         username             = "gitlab"
@@ -465,7 +465,7 @@ run "subnet_default_count" {
   }
 
   assert {
-    condition = length(aws_db_subnet_group.gitlab_database) == 2
+    condition     = length(aws_db_subnet_group.gitlab_database) == 2
     error_message = "Should create 2 subnet groups"
   }
 }
@@ -479,12 +479,12 @@ run "empty_databases" {
   }
 
   variables {
-    prefix = "gitlab-rds-empty"
+    prefix        = "gitlab-rds-empty"
     rds_databases = {}
   }
 
   assert {
-    condition = length(aws_db_instance.gitlab_database) == 0
+    condition     = length(aws_db_instance.gitlab_database) == 0
     error_message = "Empty map should create no databases"
   }
 }
