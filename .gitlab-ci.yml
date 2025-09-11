@@ -147,10 +147,10 @@ check:markdownlint:
 check:markdown-external-link-check:
   stage: test
   image:
-    name: ghcr.io/tcort/markdown-link-check:3.12.2
+    name: ghcr.io/tcort/markdown-link-check
     entrypoint: [""]
   script:
-    - /src/markdown-link-check --ignore-pattern "https://developer\.hashicorp\.com.*" *.md docs/*.md
+    - /src/markdown-link-check *.md docs/*.md
   rules:
     - !reference [
         .on_merge_request_and_merged_events_except_schedule_and_tag,
