@@ -1,0 +1,11 @@
+---
+- import_playbook: playbook_prep.yml
+
+- hosts: haproxy_*
+  become: true
+  gather_facts: true
+  environment: "{{ remote_env }}"
+  roles:
+    - keepalived
+  tags:
+    - keepalived

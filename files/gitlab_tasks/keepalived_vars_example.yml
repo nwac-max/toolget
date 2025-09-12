@@ -1,0 +1,36 @@
+# Keepalived Configuration Variables
+# Add these variables to your inventory file (e.g., environments/10k/inventory/group_vars/all.yml)
+
+# External HAProxy Keepalived Configuration
+keepalived_external_vip: "192.168.1.100"  # Virtual IP for external HAProxy
+keepalived_external_vip_netmask: "24"
+keepalived_external_interface: "eth0"  # Network interface to bind VIP
+keepalived_external_vrid: 51  # Virtual Router ID (must be unique in network)
+keepalived_external_auth_pass: "your_secure_password_external"
+keepalived_external_master_priority: 110
+keepalived_external_backup_priority: 100
+
+# Internal HAProxy Keepalived Configuration  
+keepalived_internal_vip: "192.168.1.101"  # Virtual IP for internal HAProxy
+keepalived_internal_vip_netmask: "24"
+keepalived_internal_interface: "eth0"  # Network interface to bind VIP
+keepalived_internal_vrid: 52  # Virtual Router ID (must be unique in network)
+keepalived_internal_auth_pass: "your_secure_password_internal"
+keepalived_internal_master_priority: 110
+keepalived_internal_backup_priority: 100
+
+# Health Check Configuration
+keepalived_check_interval: 2  # Check every 2 seconds
+keepalived_check_weight: -2   # Decrease priority by 2 on failure
+keepalived_check_fall: 3      # Consider down after 3 failures
+keepalived_check_rise: 2      # Consider up after 2 successes
+
+# Notification Configuration (optional)
+keepalived_notification_email: "admin@example.com"
+keepalived_notification_from: "keepalived@gitlab.example.com"
+keepalived_smtp_server: "localhost"
+
+# Notify scripts (optional)
+# keepalived_external_notify_master: "/path/to/script_when_becoming_master.sh"
+# keepalived_external_notify_backup: "/path/to/script_when_becoming_backup.sh"
+# keepalived_external_notify_fault: "/path/to/script_when_fault.sh"

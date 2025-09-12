@@ -1,0 +1,29 @@
+---
+# Keepalived default variables
+
+# Health check configuration
+keepalived_check_interval: 2
+keepalived_check_weight: -2
+keepalived_check_fall: 3
+keepalived_check_rise: 2
+
+# Notification settings
+keepalived_smtp_server: "localhost"
+keepalived_notification_email: "admin@{{ external_host | default('localhost') }}"
+keepalived_notification_from: "keepalived@{{ ansible_hostname }}"
+
+# External HAProxy settings
+keepalived_external_vrid: 51
+keepalived_external_master_priority: 110
+keepalived_external_backup_priority: 100
+keepalived_external_advert_int: 1
+keepalived_external_auth_pass: "changeme_external"
+keepalived_external_vip_netmask: "24"
+
+# Internal HAProxy settings  
+keepalived_internal_vrid: 52
+keepalived_internal_master_priority: 110
+keepalived_internal_backup_priority: 100
+keepalived_internal_advert_int: 1
+keepalived_internal_auth_pass: "changeme_internal"
+keepalived_internal_vip_netmask: "24"

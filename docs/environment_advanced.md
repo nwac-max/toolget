@@ -120,6 +120,57 @@ Any task within the [Ansible library](https://docs.ansible.com/ansible/2.9/modul
 - If there's a requirement to only run Common tasks across all Linux package (Omnibus) VMs only you can do this by setting a `when` condition on the tasks to the Toolkit provided variable `omnibus_node`.
 - Except for Common, tasks will run after component setup.
 
+### HAProxy High Availability with Keepalived
+
+The Toolkit's HAProxy role supports adding Keepalived for high availability through the custom tasks hook. This setup provides automatic failover between HAProxy instances using Virtual IP addresses (VIPs).
+
+To set up HAProxy with Keepalived:
+
+1. **Use the provided custom tasks and templates** that are included with the Toolkit:
+   - Copy `files/gitlab_tasks/haproxy.yml` to your environment's `files/gitlab_tasks/` directory
+   - Copy the `files/gitlab_tasks/templates/` directory with the Keepalived configuration templates
+   - These files provide a complete Keepalived setup that installs and configures Keepalived with HAProxy health checks
+
+2. **Configure the required inventory variables** in your environment's `vars.yml` file:
+
+```yaml
+# Keepalived Configuration Variables (Required)
+keepalived_external_vip: "10.0.1.100"  # Virtual IP for external HAProxy
+keepalived_external_interface: "eth0"  # Network interface to bind VIP
+keepalived_external_auth_pass: "your_secure_password_external"
+
+keepalived_internal_vip: "10.0.1.101"  # Virtual IP for internal HAProxy  
+keepalived_internal_interface: "eth0"  # Network interface to bind VIP
+keepalived_internal_auth_pass: "your_secure_password_internal"
+```
+
+Additional optional variables are available for customizing priorities, check intervals, and notification settings. See the template files for all available options.
+
+3. **Deploy the configuration** by running the HAProxy playbook:
+
+```bash
+ansible-playbook -i environments/10k/inventory playbooks/haproxy.yml
+```
+
+#### Key Features
+
+This Keepalived setup provides:
+
+- **High Availability**: Automatic failover between HAProxy instances
+- **Health Monitoring**: Comprehensive HAProxy health checks including Docker container status and port availability
+- **Virtual IP Management**: Separate VIPs for external and internal HAProxy instances
+- **Integration**: Works seamlessly with the existing Toolkit HAProxy Docker deployment
+- **Security**: VRRP authentication and configurable priorities
+
+#### Important Notes
+
+- **Network Configuration**: Ensure your network infrastructure supports VRRP multicast traffic (224.0.0.18)
+- **Firewall Rules**: Configure firewalls to allow VRRP traffic between HAProxy nodes
+- **VIP Planning**: Choose VIP addresses that are in the same subnet as your HAProxy nodes but not assigned to any other devices
+- **Testing**: Always test failover scenarios in a non-production environment first
+
+The setup automatically determines master/backup roles based on the alphabetical order of hostnames in your inventory, with the first node becoming the master.
+
 ## Custom Files
 
 The Toolkit allows for copying files or folders to component node groups as desired. This can be useful when additional files are required for setup such as SSL certificates.

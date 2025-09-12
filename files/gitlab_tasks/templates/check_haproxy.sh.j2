@@ -1,0 +1,46 @@
+#!/bin/bash
+# HAProxy health check script for Keepalived
+# This script checks if HAProxy is running and responding
+
+# Check if HAProxy Docker container is running
+if ! docker inspect haproxy >/dev/null 2>&1; then
+    echo "HAProxy container not found"
+    exit 1
+fi
+
+# Check if HAProxy container is in running state
+if [ "$(docker inspect -f '{{.State.Status}}' haproxy 2>/dev/null)" != "running" ]; then
+    echo "HAProxy container is not running"
+    exit 1
+fi
+
+# Check HAProxy stats endpoint
+if ! curl -f -s http://localhost:1936/haproxy?stats >/dev/null 2>&1; then
+    echo "HAProxy stats endpoint not responding"
+    exit 1
+fi
+
+# Additional check: verify HAProxy is listening on expected ports
+{% if 'haproxy_external' in group_names %}
+# Check external HAProxy ports
+if ! netstat -tuln | grep -q ":80 "; then
+    echo "HAProxy not listening on port 80"
+    exit 1
+fi
+
+if ! netstat -tuln | grep -q ":443 "; then
+    echo "HAProxy not listening on port 443"
+    exit 1
+fi
+{% endif %}
+
+{% if 'haproxy_internal' in group_names %}
+# Check internal HAProxy ports
+if ! netstat -tuln | grep -q ":6432 "; then
+    echo "HAProxy not listening on port 6432 (PgBouncer)"
+    exit 1
+fi
+{% endif %}
+
+# All checks passed
+exit 0

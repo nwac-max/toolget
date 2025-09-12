@@ -1,0 +1,35 @@
+---
+- name: Install Keepalived
+  package:
+    name: keepalived
+    state: present
+
+- name: Configure sysctl settings for Keepalived
+  sysctl:
+    name: "{{ item.name }}"
+    value: "{{ item.value }}"
+    state: present
+    reload: yes
+  loop:
+    - { name: 'net.ipv4.ip_forward', value: '1' }
+    - { name: 'net.ipv4.ip_nonlocal_bind', value: '1' }
+
+- name: Create Keepalived configuration
+  template:
+    src: keepalived.conf.j2
+    dest: /etc/keepalived/keepalived.conf
+    mode: '0644'
+    backup: yes
+  notify: restart keepalived
+
+- name: Create HAProxy health check script
+  template:
+    src: check_haproxy.sh.j2
+    dest: /etc/keepalived/check_haproxy.sh
+    mode: '0755'
+
+- name: Enable and start Keepalived service
+  systemd:
+    name: keepalived
+    enabled: yes
+    state: started

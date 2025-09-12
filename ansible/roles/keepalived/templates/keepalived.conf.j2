@@ -1,0 +1,92 @@
+! Configuration File for keepalived
+
+global_defs {
+   notification_email {
+     {{ keepalived_notification_email | default('admin@' + external_host) }}
+   }
+   notification_email_from {{ keepalived_notification_from | default('keepalived@' + ansible_hostname) }}
+   smtp_server {{ keepalived_smtp_server | default('localhost') }}
+   smtp_connect_timeout 30
+   router_id {{ ansible_hostname }}
+   vrrp_skip_check_adv_addr
+   vrrp_strict
+   vrrp_garp_interval 0
+   vrrp_gna_interval 0
+}
+
+# Health check script for HAProxy
+vrrp_script chk_haproxy {
+    script "/etc/keepalived/check_haproxy.sh"
+    interval {{ keepalived_check_interval | default(2) }}
+    weight {{ keepalived_check_weight | default(-2) }}
+    fall {{ keepalived_check_fall | default(3) }}
+    rise {{ keepalived_check_rise | default(2) }}
+}
+
+{% if 'haproxy_external' in group_names %}
+# VRRP instance for HAProxy External
+vrrp_instance VI_EXTERNAL {
+    state {% if ansible_hostname == (groups['haproxy_external'] | sort | first) %}MASTER{% else %}BACKUP{% endif %}
+    
+    interface {{ keepalived_external_interface | default(ansible_default_ipv4.interface) }}
+    virtual_router_id {{ keepalived_external_vrid | default(51) }}
+    priority {% if ansible_hostname == (groups['haproxy_external'] | sort | first) %}{{ keepalived_external_master_priority | default(110) }}{% else %}{{ keepalived_external_backup_priority | default(100) }}{% endif %}
+    
+    advert_int {{ keepalived_external_advert_int | default(1) }}
+    authentication {
+        auth_type PASS
+        auth_pass {{ keepalived_external_auth_pass | default('changeme_external') }}
+    }
+    virtual_ipaddress {
+        {{ keepalived_external_vip | default('192.168.1.100') }}/{{ keepalived_external_vip_netmask | default('24') }}
+    }
+    track_script {
+        chk_haproxy
+    }
+    
+    # Notify scripts (optional)
+    {% if keepalived_external_notify_master is defined %}
+    notify_master "{{ keepalived_external_notify_master }}"
+    {% endif %}
+    {% if keepalived_external_notify_backup is defined %}
+    notify_backup "{{ keepalived_external_notify_backup }}"
+    {% endif %}
+    {% if keepalived_external_notify_fault is defined %}
+    notify_fault "{{ keepalived_external_notify_fault }}"
+    {% endif %}
+}
+{% endif %}
+
+{% if 'haproxy_internal' in group_names %}
+# VRRP instance for HAProxy Internal
+vrrp_instance VI_INTERNAL {
+    state {% if ansible_hostname == (groups['haproxy_internal'] | sort | first) %}MASTER{% else %}BACKUP{% endif %}
+    
+    interface {{ keepalived_internal_interface | default(ansible_default_ipv4.interface) }}
+    virtual_router_id {{ keepalived_internal_vrid | default(52) }}
+    priority {% if ansible_hostname == (groups['haproxy_internal'] | sort | first) %}{{ keepalived_internal_master_priority | default(110) }}{% else %}{{ keepalived_internal_backup_priority | default(100) }}{% endif %}
+    
+    advert_int {{ keepalived_internal_advert_int | default(1) }}
+    authentication {
+        auth_type PASS
+        auth_pass {{ keepalived_internal_auth_pass | default('changeme_internal') }}
+    }
+    virtual_ipaddress {
+        {{ keepalived_internal_vip | default('192.168.1.101') }}/{{ keepalived_internal_vip_netmask | default('24') }}
+    }
+    track_script {
+        chk_haproxy
+    }
+    
+    # Notify scripts (optional)
+    {% if keepalived_internal_notify_master is defined %}
+    notify_master "{{ keepalived_internal_notify_master }}"
+    {% endif %}
+    {% if keepalived_internal_notify_backup is defined %}
+    notify_backup "{{ keepalived_internal_notify_backup }}"
+    {% endif %}
+    {% if keepalived_internal_notify_fault is defined %}
+    notify_fault "{{ keepalived_internal_notify_fault }}"
+    {% endif %}
+}
+{% endif %}

@@ -1,0 +1,54 @@
+---
+# Custom HAProxy tasks for Keepalived setup
+# This file will be automatically included by the HAProxy role
+
+- name: Install Keepalived
+  package:
+    name: keepalived
+    state: present
+
+- name: Create Keepalived configuration directory
+  file:
+    path: /etc/keepalived
+    state: directory
+    mode: '0755'
+
+- name: Configure Keepalived
+  template:
+    src: "{{ inventory_dir }}/../files/gitlab_tasks/templates/keepalived.conf.j2"
+    dest: /etc/keepalived/keepalived.conf
+    mode: '0644'
+    backup: yes
+  notify: restart keepalived
+
+- name: Create Keepalived check script
+  template:
+    src: "{{ inventory_dir }}/../files/gitlab_tasks/templates/check_haproxy.sh.j2"
+    dest: /etc/keepalived/check_haproxy.sh
+    mode: '0755'
+
+- name: Enable and start Keepalived service
+  systemd:
+    name: keepalived
+    enabled: yes
+    state: started
+
+- name: Configure sysctl for IP forwarding (required for VRRP)
+  sysctl:
+    name: net.ipv4.ip_forward
+    value: '1'
+    state: present
+    reload: yes
+
+- name: Configure sysctl for non-local bind (allows binding to VIP before it's active)
+  sysctl:
+    name: net.ipv4.ip_nonlocal_bind
+    value: '1'
+    state: present
+    reload: yes
+
+handlers:
+  - name: restart keepalived
+    systemd:
+      name: keepalived
+      state: restarted
