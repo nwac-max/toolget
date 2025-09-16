@@ -965,132 +965,164 @@ variable "eks_envelope_kms_key_arn" {
 }
 
 ## Webservice
-variable "webservice_node_pool_count" {
+variable "webservice_node_groups_count" {
   type    = number
   default = 0
 }
-variable "webservice_node_pool_instance_type" {
+variable "webservice_node_groups_max_size" {
+  type    = number
+  default = 0
+}
+variable "webservice_node_groups_min_size" {
+  type    = number
+  default = 0
+}
+variable "webservice_node_groups_max_unavailable" {
+  type    = number
+  default = 0
+}
+variable "webservice_node_groups_instance_type" {
   type    = string
   default = ""
 }
-variable "webservice_node_pool_disk_size" {
+variable "webservice_node_groups_disk_size" {
   type    = string
   default = null
 }
-variable "webservice_node_pool_disk_kms_key_arn" {
+variable "webservice_node_groups_disk_kms_key_arn" {
   type    = string
   default = null
 }
-## Cluster Autoscaling (Optional)
-variable "webservice_node_pool_max_count" {
-  type    = number
-  default = 0
-}
-variable "webservice_node_pool_min_count" {
-  type    = number
-  default = 0
-}
-## Cluster Updates (Optional)
-variable "webservice_node_pool_max_unavailable" {
-  type    = number
-  default = 0
+variable "webservice_node_groups_az_distribution" {
+  description = "How to distribute node groups across AZs. 'multi-az' spans all AZs, 'single-az' uses one AZ per node group."
+  type        = string
+  default     = "multi-az"
+
+  validation {
+    condition     = contains(["multi-az", "single-az"], var.webservice_node_groups_az_distribution)
+    error_message = "webservice_node_groups_az_distribution must be either 'multi-az' or 'single-az'."
+  }
 }
 
 ## Sidekiq
-variable "sidekiq_node_pool_count" {
+variable "sidekiq_node_groups_count" {
   type    = number
   default = 0
 }
-variable "sidekiq_node_pool_instance_type" {
+variable "sidekiq_node_groups_max_size" {
+  type    = number
+  default = 0
+}
+variable "sidekiq_node_groups_min_size" {
+  type    = number
+  default = 0
+}
+variable "sidekiq_node_groups_max_unavailable" {
+  type    = number
+  default = 0
+}
+variable "sidekiq_node_groups_instance_type" {
   type    = string
   default = ""
 }
-variable "sidekiq_node_pool_disk_size" {
+variable "sidekiq_node_groups_disk_size" {
   type    = string
   default = null
 }
-variable "sidekiq_node_pool_disk_kms_key_arn" {
+variable "sidekiq_node_groups_disk_kms_key_arn" {
   type    = string
   default = null
 }
-## Cluster Autoscaling (Optional)
-variable "sidekiq_node_pool_max_count" {
-  type    = number
-  default = 0
-}
-variable "sidekiq_node_pool_min_count" {
-  type    = number
-  default = 0
-}
-## Cluster Updates (Optional)
-variable "sidekiq_node_pool_max_unavailable" {
-  type    = number
-  default = 0
+variable "sidekiq_node_groups_az_distribution" {
+  description = "How to distribute node groups across AZs. 'multi-az' spans all AZs, 'single-az' uses one AZ per node group."
+  type        = string
+  default     = "multi-az"
+
+  validation {
+    condition     = contains(["multi-az", "single-az"], var.sidekiq_node_groups_az_distribution)
+    error_message = "sidekiq_node_groups_az_distribution must be either 'multi-az' or 'single-az'."
+  }
 }
 
 ## Supporting
-variable "supporting_node_pool_count" {
+variable "supporting_node_groups_count" {
   type    = number
   default = 0
 }
-variable "supporting_node_pool_instance_type" {
+variable "supporting_node_groups_max_size" {
+  type    = number
+  default = 0
+}
+variable "supporting_node_groups_min_size" {
+  type    = number
+  default = 0
+}
+variable "supporting_node_groups_max_unavailable" {
+  type    = number
+  default = 0
+}
+variable "supporting_node_groups_instance_type" {
   type    = string
   default = ""
 }
-variable "supporting_node_pool_disk_size" {
+variable "supporting_node_groups_disk_size" {
   type    = string
   default = null
 }
-variable "supporting_node_pool_disk_kms_key_arn" {
+variable "supporting_node_groups_disk_kms_key_arn" {
   type    = string
   default = null
 }
-## Cluster Autoscaling (Optional)
-variable "supporting_node_pool_max_count" {
-  type    = number
-  default = 0
-}
-variable "supporting_node_pool_min_count" {
-  type    = number
-  default = 0
-}
-## Cluster Updates (Optional)
-variable "supporting_node_pool_max_unavailable" {
-  type    = number
-  default = 0
+variable "supporting_node_groups_az_distribution" {
+  description = "How to distribute node groups across AZs. 'multi-az' spans all AZs, 'single-az' uses one AZ per node group."
+  type        = string
+  default     = "multi-az"
+
+  validation {
+    condition     = contains(["multi-az", "single-az"], var.supporting_node_groups_az_distribution)
+    error_message = "supporting_node_groups_az_distribution must be either 'multi-az' or 'single-az'."
+  }
 }
 
 ## Gitaly
 ## EXPERIMENTAL. Deploying Gitaly on Kubernetes is not supported in Production - https://gitlab.com/groups/gitlab-org/-/epics/6127
-variable "gitaly_node_pool_count" {
+variable "gitaly_node_groups_count" {
   type    = number
   default = 0
 }
-variable "gitaly_node_pool_instance_type" {
+variable "gitaly_node_groups_max_size" {
+  type    = number
+  default = 0
+}
+variable "gitaly_node_groups_min_size" {
+  type    = number
+  default = 0
+}
+variable "gitaly_node_groups_max_unavailable" {
+  type    = number
+  default = 0
+}
+variable "gitaly_node_groups_instance_type" {
   type    = string
   default = ""
 }
-variable "gitaly_node_pool_disk_size" {
+variable "gitaly_node_groups_disk_size" {
   type    = string
   default = null
 }
-variable "gitaly_node_pool_disk_kms_key_arn" {
+variable "gitaly_node_groups_disk_kms_key_arn" {
   type    = string
   default = null
 }
-## Cluster Autoscaling (Optional)
-variable "gitaly_node_pool_max_count" {
-  type    = number
-  default = 0
-}
-variable "gitaly_node_pool_min_count" {
-  type    = number
-  default = 0
-}
-## Cluster Updates (Optional)
-variable "gitaly_node_pool_max_unavailable" {
-  type    = number
-  default = 0
+variable "gitaly_node_groups_az_distribution" {
+  description = "How to distribute node groups across AZs. 'multi-az' spans all AZs, 'single-az' uses one AZ per node group."
+  type        = string
+  default     = "multi-az"
+
+  validation {
+    condition     = contains(["multi-az", "single-az"], var.gitaly_node_groups_az_distribution)
+    error_message = "gitaly_node_groups_az_distribution must be either 'multi-az' or 'single-az'."
+  }
 }
 
 # PaaS Services
@@ -2016,20 +2048,20 @@ variable "eks_custom_tags" {
   type    = map(string)
   default = {}
 }
-variable "webservice_node_pool_custom_tags" {
+variable "webservice_node_groups_custom_tags" {
   type    = map(string)
   default = {}
 }
-variable "sidekiq_node_pool_custom_tags" {
+variable "sidekiq_node_groups_custom_tags" {
   type    = map(string)
   default = {}
 }
-variable "supporting_node_pool_custom_tags" {
+variable "supporting_node_groups_custom_tags" {
   type    = map(string)
   default = {}
 }
 ## EXPERIMENTAL. Deploying Gitaly on Kubernetes is not supported in Production - https://gitlab.com/groups/gitlab-org/-/epics/6127
-variable "gitaly_node_pool_custom_tags" {
+variable "gitaly_node_groups_custom_tags" {
   type    = map(string)
   default = {}
 }
@@ -2131,4 +2163,138 @@ variable "eks_gitlab_charts_namespace" {
   description = "Deprecated. Replaced by eks_gitlab_cloud_native_namespace"
   type        = string
   default     = null
+}
+
+## Replaced by node_groups values
+variable "webservice_node_pool_count" {
+  type    = number
+  default = 0
+}
+variable "webservice_node_pool_instance_type" {
+  type    = string
+  default = ""
+}
+variable "webservice_node_pool_disk_size" {
+  type    = string
+  default = null
+}
+variable "webservice_node_pool_disk_kms_key_arn" {
+  type    = string
+  default = null
+}
+variable "webservice_node_pool_max_count" {
+  type    = number
+  default = 0
+}
+variable "webservice_node_pool_min_count" {
+  type    = number
+  default = 0
+}
+variable "webservice_node_pool_max_unavailable" {
+  type    = number
+  default = 0
+}
+
+variable "sidekiq_node_pool_count" {
+  type    = number
+  default = 0
+}
+variable "sidekiq_node_pool_instance_type" {
+  type    = string
+  default = ""
+}
+variable "sidekiq_node_pool_disk_size" {
+  type    = string
+  default = null
+}
+variable "sidekiq_node_pool_disk_kms_key_arn" {
+  type    = string
+  default = null
+}
+variable "sidekiq_node_pool_max_count" {
+  type    = number
+  default = 0
+}
+variable "sidekiq_node_pool_min_count" {
+  type    = number
+  default = 0
+}
+variable "sidekiq_node_pool_max_unavailable" {
+  type    = number
+  default = 0
+}
+
+variable "supporting_node_pool_count" {
+  type    = number
+  default = 0
+}
+variable "supporting_node_pool_instance_type" {
+  type    = string
+  default = ""
+}
+variable "supporting_node_pool_disk_size" {
+  type    = string
+  default = null
+}
+variable "supporting_node_pool_disk_kms_key_arn" {
+  type    = string
+  default = null
+}
+variable "supporting_node_pool_max_count" {
+  type    = number
+  default = 0
+}
+variable "supporting_node_pool_min_count" {
+  type    = number
+  default = 0
+}
+variable "supporting_node_pool_max_unavailable" {
+  type    = number
+  default = 0
+}
+
+variable "gitaly_node_pool_count" {
+  type    = number
+  default = 0
+}
+variable "gitaly_node_pool_instance_type" {
+  type    = string
+  default = ""
+}
+variable "gitaly_node_pool_disk_size" {
+  type    = string
+  default = null
+}
+variable "gitaly_node_pool_disk_kms_key_arn" {
+  type    = string
+  default = null
+}
+variable "gitaly_node_pool_max_count" {
+  type    = number
+  default = 0
+}
+variable "gitaly_node_pool_min_count" {
+  type    = number
+  default = 0
+}
+variable "gitaly_node_pool_max_unavailable" {
+  type    = number
+  default = 0
+}
+
+variable "webservice_node_pool_custom_tags" {
+  type    = map(string)
+  default = {}
+}
+variable "sidekiq_node_pool_custom_tags" {
+  type    = map(string)
+  default = {}
+}
+variable "supporting_node_pool_custom_tags" {
+  type    = map(string)
+  default = {}
+}
+variable "gitaly_node_pool_custom_tags" {
+  type    = map(string)
+  default = {}
 }

@@ -18,10 +18,7 @@
   - [GitLab Environment Toolkit - Geo - Advanced](geo/geo_advanced.md)
 - [GitLab Environment Toolkit - Troubleshooting](environment_troubleshooting.md)
 
-The Toolkit by default will deploy the latest version of the selected [Reference Architecture](https://docs.gitlab.com/ee/administration/reference_architectures/). However, it can also support deploying our alternative [Cloud Native Hybrid Reference Architectures](https://docs.gitlab.com/ee/administration/reference_architectures/10k_users.html#cloud-native-hybrid-reference-architecture-with-helm-charts-alternative) where select stateless components are deployed in Kubernetes via our [Helm charts](https://docs.gitlab.com/charts/) or [Operator](https://docs.gitlab.com/operator/) instead of static compute VMs. To achieve this the Toolkit can provision the Kubernetes cluster via Terraform and then configure the Cloud Native deployment via Ansible.
-
-While the Toolkit can deploy such an architecture it should be noted that this is an advanced setup as running services in Kubernetes is well known to be complex. **This setup is only recommended** if
-you have strong working knowledge and experience in Kubernetes. For most users a standard Reference Architecture on static compute VMs typically will suffice, Hybrid architectures should only be used if the specific benefits of Kubernetes are desired.
+The Toolkit can be used to deploy the [Cloud Native Hybrid Reference Architectures](https://docs.gitlab.com/ee/administration/reference_architectures/10k_users.html#cloud-native-hybrid-reference-architecture-with-helm-charts-alternative) where select stateless components are deployed in Kubernetes via our [Helm charts](https://docs.gitlab.com/charts/) or [Operator](https://docs.gitlab.com/operator/) instead of static compute VMs.
 
 On this page we'll detail how to deploy a Cloud Native Hybrid Reference Architecture with the Toolkit. **It's worth noting this guide is supplementary to the rest of the docs, and it will assume this throughout.**
 
@@ -32,45 +29,34 @@ On this page we'll detail how to deploy a Cloud Native Hybrid Reference Architec
 
 ## Overview
 
-As detailed in the docs, a Cloud Native Hybrid Reference Architecture is an alternative approach where select stateless components are deployed in Kubernetes via Helm Charts or Operator. This primarily includes running the equivalent of GitLab Rails and Sidekiq nodes, named Webservice and Sidekiq respectively, along with some supporting services such as Shell and Registry.
+A Cloud Native Hybrid Reference Architecture is where select stateless GitLab components are deployed in Kubernetes via Helm Charts or Operator. This primarily includes running the equivalent of GitLab Rails and Sidekiq nodes, named Webservice and Sidekiq respectively, along with some supporting services such as Shell and Registry.
 
 To achieve this with the Toolkit it can provision the Kubernetes cluster via Terraform and then configure the Cloud Native deployment via Ansible.
 
 ## 1. Install Kubernetes Tools
 
-For the Toolkit to be able to provision and configure Kubernetes clusters and Helm charts it requires some additional application to be installed on the runner machine as follows:
+For the Toolkit to be able to provision and configure Kubernetes clusters and Helm charts it requires additional applications to be installed and available on the PATH of the host machine as follows:
 
 - `kubectl` - [Install guide](https://kubernetes.io/docs/tasks/tools/#kubectl)
 - `helm` - [Install guide](https://helm.sh/docs/intro/install/)
-- `gcloud` - [Install guide](https://cloud.google.com/sdk/install). (GCP only)
+- `gcloud` - [Install guide](https://cloud.google.com/sdk/install) (GCP only)
 - `aws cli` - [Install guide](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html) (AWS only)
 
-Latest info on version requirements for both tools can be found in the [GitLab Charts docs](https://docs.gitlab.com/charts/installation/tools.html). Also note that both of the above tools will need to be found on the PATH for them to be used by the Toolkit.
+Latest info on version requirements can be found in the [GitLab Charts docs](https://docs.gitlab.com/charts/installation/tools.html).
 
 ## 2. Provisioning the Kubernetes Cluster with Terraform
 
-Provisioning a Cloud Native Hybrid Reference Architecture has been designed to be very similar to a standard one, with native support added to the Toolkit's modules. As such, it only requires some minor config changes in your Environment's config file (`environment.tf`).
-
-Provisioning the required Kubernetes cluster with a cloud provider only requires a few tweaks to your [Environment config file](environment_provision.md#configure-module-settings-environmenttf) (`environment.tf`) - Namely replacing the GitLab Rails and Sidekiq VMs with equivalent k8s Node Pools instead.
-
-By design, the `environment.tf` file is similar to the one used in a [standard environment](environment_provision.md#configure-module-settings-environmenttf) with the following differences:
-
-- `gitlab_rails_x` entries are replaced with `webservice_node_pool_x`. In the cloud native we run Puma and Workhorse in Webservice pods.
-- `sidekiq_x` entries are replaced with `sidekiq_node_pool_x`
-- `supporting_node_pool_x` entries are added for several additional supporting services needed when running components in Kubernetes, e.g. Registry.
-- `haproxy_external_x` entries are removed as the Cloud Native deployment handles external load balancing.
-
-Each node pool setting configures the following. To avoid repetition we'll describe each setting once:
-
-- `*_node_pool_max_count` / `*_node_pool_min_count` - The maximum and minimum node pool machines that will be provisioned via Cluster Autoscaling.
-  - `*_node_pool_count` - Static number of node pool machines to provision with no autoscaling. This should not be set if configuring `*_node_pool_max_count` / `*_node_pool_min_count`.
-- `*_node_pool_machine_type` - **GCP only** The [GCP Machine Type](https://cloud.google.com/compute/docs/machine-types) (size) for each machine in the node pool.
-- `*_node_pool_instance_type` - **AWS only** The [AWS Instance Type](https://aws.amazon.com/ec2/instance-types/) (size) for each machine in the node pool.
-- `*_node_pool_max_unavailable` - **AWS only** The [AWS Update Config `maxUnavailable`](https://docs.aws.amazon.com/eks/latest/APIReference/API_NodegroupUpdateConfig.html) machines in the node pool during an update. Optional, defaults to 1 if not set, matching AWS' default behaviour.
-
-Below are examples for a `environment.tf` file with all config for each cloud provider based on a [10k Cloud Native Hybrid Reference Architecture](https://docs.gitlab.com/ee/administration/reference_architectures/10k_users.html#cloud-native-hybrid-reference-architecture-with-helm-charts-alternative) with additional Cloud Specific guidances as required:
+The Toolkit supports provisioning a Kubernetes cluster using Google Kubernetes Engine (GKE) on GCP or Elastic Kubernetes Service (EKS) on AWS. Like a Linux Package (Omnibus) environment, the same [`environment.tf` file is used](environment_provision.md#configure-module-settings-environmenttf), with specific variables for each service. Refer to the sections below for each cloud provider respectively.
 
 ### Google Cloud Platform (GCP)
+
+For Google Kubernetes Engine (GKE), the following main settings are available to configure a Kubernetes cluster and its associated Node Pools:
+
+- `*_node_pool_max_count` / `*_node_pool_min_count` - The maximum and minimum amount of machines to be deployed in a node pool, managed via Cluster Autoscaling.
+  - `*_node_pool_count` - Static number of node pool machines to provision with no autoscaling. This should not be set if configuring `*_node_pool_max_count` / `*_node_pool_min_count`.
+- `*_node_pool_machine_type` - The [GCP Machine Type](https://cloud.google.com/compute/docs/machine-types) (size) for each machine in the node pool.
+
+Below is an example `environment.tf` configuration for a [10k Cloud Native Hybrid](https://docs.gitlab.com/ee/administration/reference_architectures/10k_users.html#cloud-native-hybrid-reference-architecture-with-helm-charts-alternative) Reference Architecture:
 
 ```tf
 module "gitlab_ref_arch_gcp" {
@@ -132,13 +118,13 @@ output "gitlab_ref_arch_gcp" {
 ```
 
 > [!note]
-> With default settings, GKE will provision a Regional cluster that can't be changed after. Refer to [GKE Cluster Availability Type (Regional, Zonal and Autoscaling)](#gke-cluster-availability-type-regional-zonal-and-autoscaling) for more information.
+> With default settings, GKE will provision a Regional cluster that can't be changed after creation. Refer to [GKE Cluster Availability Type (Regional, Zonal and Autoscaling)](#gke-cluster-availability-type-regional-zonal-and-autoscaling) for more information.
 
-In addition to the above there are some optional settings that can configure the GKE setup as follows:
+In addition to the above, there are optional settings that can further configure the GKE setup:
 
-- `gke_release_channel` - Set the [GKE release channel](https://cloud.google.com/kubernetes-engine/docs/concepts/release-channels), how fast the cluster will be updated to new Kubernetes releases, `STABLE` by default.
+- `gke_release_channel` - Set the [GKE release channel](https://cloud.google.com/kubernetes-engine/docs/concepts/release-channels) to control how fast the cluster updates to new Kubernetes releases. Default is `STABLE`.
 - `gke_deletion_protection` - Configures [deletion protection](https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/container_cluster#deletion_protection) in Terraform. Default is `false`.
-- `gke_datapath_provider` - Configures Dataplane type for the GKE cluster. Set to `ADVANCED_DATAPATH` to enable [Dataplane v2](https://cloud.google.com/kubernetes-engine/docs/concepts/dataplane-v2) on new GKE clusters. If left unset the GKE default legacy dataplane will be used. Optional, default is `null`.
+- `gke_datapath_provider` - Configures Dataplane type for the GKE cluster. Set to `ADVANCED_DATAPATH` to enable [Dataplane v2](https://cloud.google.com/kubernetes-engine/docs/concepts/dataplane-v2) on new GKE clusters. If left unset, the GKE default legacy dataplane will be used. Optional, default is `null`.
 
 #### GKE Cluster Availability Type (Regional, Zonal and Autoscaling)
 
@@ -256,6 +242,19 @@ This feature requires a [Cloud KMS key to be created separately](https://cloud.g
 
 ### Amazon Web Services (AWS)
 
+For AWS Elastic Kubernetes Service (EKS), the following main settings are available to configure a Kubernetes cluster and its associated Node Groups:
+
+- `*_node_groups_count` - The number of separate node groups to create for the component. Defaults to `1` if `*_node_groups_max_size` / `*_node_groups_min_size` has been set. Typically this would only be increased higher in advanced scenarios, see [EKS Node Group Deployment Patterns](#eks-node-group-deployment-patterns) for more information and guidance.
+- `*_node_groups_az_distribution` - How to distribute node groups across Availability Zones. `"multi-az"` spans all AZs, `"single-az"` uses one AZ per node group. Defaults to `"multi-az"`.
+- `*_node_groups_max_size` / `*_node_groups_min_size` - The maximum and minimum nodes per node group that will be provisioned via Cluster Autoscaling.
+- `*_node_groups_instance_type` - The [AWS Instance Type](https://aws.amazon.com/ec2/instance-types/) (size) for each machine in the node groups.
+- `*_node_groups_max_unavailable` - The [AWS Update Config `maxUnavailable`](https://docs.aws.amazon.com/eks/latest/APIReference/API_NodegroupUpdateConfig.html) machines in the node groups during an update. Optional, defaults to `1` if not set, matching AWS' default behavior.
+
+> [!important]
+> AWS EKS supports multiple deployment patterns for node groups. See [EKS Node Group Deployment Patterns](#eks-node-group-deployment-patterns) below for guidance on choosing the right approach for your workloads.
+
+Below is an example `environment.tf` configuration for a [10k Cloud Native Hybrid](https://docs.gitlab.com/ee/administration/reference_architectures/10k_users.html#cloud-native-hybrid-reference-architecture-with-helm-charts-alternative) Reference Architecture:
+
 ```tf
 module "gitlab_ref_arch_aws" {
   source = "../../modules/gitlab_ref_arch_aws"
@@ -265,18 +264,23 @@ module "gitlab_ref_arch_aws" {
 
   create_network = true
 
-  # 10k Hybrid - k8s Node Pools
-  webservice_node_pool_max_count     = 4
-  webservice_node_pool_min_count     = 1
-  webservice_node_pool_instance_type = "c5.9xlarge"
+  # 10k Hybrid - k8s Node Groups
+  # Webservice (Stateless) - Single multi-AZ node group
+  webservice_node_groups_max_size      = 4
+  webservice_node_groups_min_size      = 0
+  webservice_node_groups_instance_type = "c5.9xlarge"
 
-  sidekiq_node_pool_max_count     = 4
-  sidekiq_node_pool_min_count     = 0
-  sidekiq_node_pool_instance_type = "m5.xlarge"
+  # Sidekiq (Stateless) - Single multi-AZ node group
+  sidekiq_node_groups_max_size      = 4
+  sidekiq_node_groups_min_size      = 0
+  sidekiq_node_groups_instance_type = "m5.xlarge"
 
-  supporting_node_pool_max_count     = 3
-  supporting_node_pool_min_count     = 1
-  supporting_node_pool_instance_type = "m5.xlarge"
+  # Supporting services (Optionally Stateful) - Multiple node groups per AZ
+  supporting_node_groups_count           = 3
+  supporting_node_groups_max_size        = 1
+  supporting_node_groups_min_size        = 0  # First group will be set to 1 for Cluster Autoscaler deployment
+  supporting_node_groups_instance_type   = "m5.xlarge"
+  supporting_node_groups_az_distribution = "single-az"
 
   # 10k Hybrid - Compute VMs
   consul_node_count    = 3
@@ -316,6 +320,25 @@ output "gitlab_ref_arch_aws" {
   value = module.gitlab_ref_arch_aws
 }
 ```
+
+#### EKS Node Group Deployment Patterns
+
+The Toolkit supports multiple deployment patterns in EKS to accommodate different workload requirements and avoid [StatefulSet volume node affinity conflicts](https://github.com/kubernetes/autoscaler/issues/6000):
+
+**For Stateless Workloads:**
+
+- **Single Multi-AZ Node Group** (`*_node_groups_az_distribution = "multi-az"`) - One node group spans multiple Availability Zones. Best for Webservice and Sidekiq pods that don't use persistent volumes.
+
+**For Stateful Workloads (to avoid PVC/AZ conflicts):**
+
+- **Fixed-Size Multi-AZ Node Groups** - Set `min_size = max_size` with `*_node_groups_az_distribution = "multi-az"`. Prevents Cluster Autoscaler changing nodes that can strand PVCs.
+- **Dynamic Single-AZ Node Groups** (`*_node_groups_az_distribution = "single-az"`) - Create separate node groups per AZ. Allows Cluster Autoscaler to provision nodes in the correct AZ for existing PVCs.
+  > [!note]
+  > Node groups that can scale above 1 instance may result in uneven pod distribution across AZs due to scheduler behavior. To mitigate this, use pod anti-affinity rules or configure 1 node per group and create additional groups as needed.
+
+The AZ distribution is configured via `*_node_groups_az_distribution`, while fixed-size behavior is achieved by setting equal min/max sizes.
+
+Single Multi-AZ Node Groups work well for most deployments, but stateful workloads require the other two options to avoid volume affinity conflicts, such as when deploying the [optional Monitoring stack](environment_advanced_monitoring.md#cloud-native-hybrid-kube-prometheus-stack) where Prometheus requests a PVC.
 
 #### EKS Version
 
@@ -452,7 +475,7 @@ all:
 
 #### EKS Cluster Autoscaling
 
-The provisioned EKS cluster is always _prepared_ for Cluster Autoscaling when setting node counts via the single (`*_node_pool_count`) or max / min values (`*_node_pool_max_count` / `*_node_pool_min_count`).
+The provisioned EKS cluster has been configured to work with Cluster Autoscaler when setting node counts via the max / min values (`*_node_groups_max_size` / `*_node_groups_min_size`).
 
 However, [Cluster Autoscaling won't actually be enabled until the component is deployed](https://docs.aws.amazon.com/eks/latest/userguide/autoscaling.html). This either needs to be done manually or can be done with the Toolkit via an additional setting in Ansible - `cloud_native_hybrid_cluster_autoscaler_setup`. Refer to the [Additional Config Settings](#additional-config-settings) for more detail.
 
@@ -491,7 +514,7 @@ The Toolkit allows for you to configure EKS Node Group disk encryption with [Cus
 This can be configured in Terraform via the [module's environment config file](environment_provision.md#configure-module-settings-environmenttf) with the following variables:
 
 - `eks_default_disk_kms_key_arn` - The AWS KMS key ARN for [CMEK storage encryption](environment_provision.md#customer-managed-encryption-keys-cmek-aws). If not set AWS provided keys will be used instead. Optional, default is `null`.
-  - `*_node_pool_disk_kms_key_arn` - The AWS KMS key ARN to be used for specific EKS Node Group VM disks. Will override `eks_default_disk_kms_key_arn` if specified. Default is `null`.
+  - `*_node_groups_disk_kms_key_arn` - The AWS KMS key ARN to be used for specific EKS Node Group VM disks. Will override `eks_default_disk_kms_key_arn` if specified. Default is `null`.
     - Available component options: `webservice`, `sidekiq`, `supporting`.
 
 ##### EKS Secrets Envelope Encryption (CMEK)
