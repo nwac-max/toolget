@@ -138,11 +138,11 @@ container_registry_database_password: ""
 container_registry_database_ssl_mode: "disable"
 
 container_registry_database_additional_roles:
-{
-  gcp: ["cloudsqlsuperuser"],
-  aws: ["rds_superuser"],
-  azure: ["azure_pg_admin"],
-}
+  {
+    gcp: ["cloudsqlsuperuser"],
+    aws: ["rds_superuser"],
+    azure: ["azure_pg_admin"],
+  }
 
 ################################################################################
 ## GitLab Component Settings (Omnibus)
