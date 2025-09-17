@@ -124,6 +124,26 @@ container_registry_enable: "{{ (cloud_provider == 'aws' or cloud_provider == 'gc
 container_registry_external_url: "https://registry.{{ external_host }}"
 container_registry_external_host: "{{ container_registry_external_url | regex_replace('^https?:\/\/') }}"
 
+## Container Registry Metadata Database Settings
+container_registry_database_enabled: false
+container_registry_database_configure: true
+container_registry_database_host: "{{ postgres_host }}"
+container_registry_database_port: "{{ postgres_port | int }}"
+container_registry_database_name: "registry"
+container_registry_database_admin_username: "registry"
+container_registry_database_admin_password: ""
+container_registry_login_database: "{{ container_registry_database_admin_username }}"
+container_registry_database_username: "registry"
+container_registry_database_password: ""
+container_registry_database_ssl_mode: "disable"
+
+container_registry_database_additional_roles:
+{
+  gcp: ["cloudsqlsuperuser"],
+  aws: ["rds_superuser"],
+  azure: ["azure_pg_admin"],
+}
+
 ################################################################################
 ## GitLab Component Settings (Omnibus)
 ################################################################################

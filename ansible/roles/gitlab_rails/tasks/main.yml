@@ -56,6 +56,11 @@
     - reconfigure
     - db_migrate
 
+- name: Configure Container Registry Database
+  import_tasks: container_registry_database_prep.yml
+  tags: container_registry
+  when: container_registry_database_configure
+
 - name: Configure database on externally managed Postgres
   block:
     - name: Create Database User
