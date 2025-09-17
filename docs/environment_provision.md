@@ -665,7 +665,12 @@ However, this can be changed via the `ami_id` setting in the [module's environme
 
 ##### Object Storage versioning (AWS)
 
-The Toolkit can enable [versioning in S3 buckets](https://docs.aws.amazon.com/AmazonS3/latest/userguide/Versioning.html) within AWS by setting the `object_storage_versioning` flag to `true`. This will enable the storing of multiple variants of an object in the same bucket. As this can lead to increased storage costs it is recommended to set up a [storage lifecycle configuration](https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lifecycle-mgmt.html) to remove older versions of stored objects.
+The Toolkit can configure [versioning in S3 buckets](https://docs.aws.amazon.com/AmazonS3/latest/userguide/Versioning.html) with the following variable:
+
+- `object_storage_versioning_status` - [S3 bucket versioning status](https://registry.terraform.io/providers/hashicorp/aws/6.13.0/docs/resources/s3_bucket_versioning#versioning_configuration). Valid values are `"Enabled"` (stores multiple object variants), `"Suspended"` (suspend versioning but keep existing versions for cost optimization), or `null` (no versioning configuration). Defaults to `null`.
+
+> [!note]
+> Once enabled, S3 versioning cannot be disabled, only suspended.
 
 ##### Configure network setup (AWS)
 
