@@ -1098,18 +1098,16 @@ variable "gitaly_node_pool_max_unavailable" {
 variable "rds_databases" {
   description = "Map of RDS PostgreSQL databases to create"
   type = map(object({
-    # Essential configuration
+    # Main configuration
     instance_type       = string
     username            = optional(string, "postgres")
     password_wo         = optional(string, null)
     password_wo_version = optional(number, 1)
+    version             = optional(number, 16)
+    db_name             = optional(string, null)
+    port                = optional(number, 5432)
 
-    # Database settings
-    version = optional(number, 16)
-    db_name = optional(string, null)
-    port    = optional(number, 5432)
-
-    # Storage configuration
+    # Storage
     allocated_storage     = optional(number, 20)
     max_allocated_storage = optional(number, 100)
     storage_type          = optional(string, "gp3")
