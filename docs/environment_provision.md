@@ -18,7 +18,7 @@
   - [GitLab Environment Toolkit - Geo - Advanced](geo/geo_advanced.md)
 - [GitLab Environment Toolkit - Troubleshooting](environment_troubleshooting.md)
 
-With [Terraform](https://www.terraform.io/), you can automatically provision machines and associated dependencies on a provider.
+With [Terraform](https://developer.hashicorp.com/terraform), you can automatically provision machines and associated dependencies on a provider.
 
 The Toolkit provides multiple curated [Terraform Modules](../terraform/modules) that will provision the machines for a GitLab environment as per the [Reference Architectures](https://docs.gitlab.com/ee/administration/reference_architectures/).
 
@@ -68,7 +68,7 @@ Follow the official [Docker installation instructions](https://docs.docker.com/e
 
 Before you start setting up the config you should select a Terraform Module source to use.
 
-Terraform can retrieve Modules from various [sources](https://www.terraform.io/language/modules/sources). The Toolkit's Modules are available from Local paths, Git URL or this Project's Terraform Module Registry.
+Terraform can retrieve Modules from various [sources](https://developer.hashicorp.com/terraform/language/modules/configuration). The Toolkit's Modules are available from Local paths, Git URL or this Project's Terraform Module Registry.
 
 Below we detail each source and how to configure them:
 
@@ -91,7 +91,7 @@ module "gitlab_ref_arch_gcp" {
 
 ### Git URL
 
-Terraform can also pull the Modules directly from this repo via a [Git URL](https://www.terraform.io/language/modules/sources#generic-git-repository).
+Terraform can also pull the Modules directly from this repo via a [Git URL](https://developer.hashicorp.com/terraform/language/block/module#git-repository).
 
 For example, to configure the `gitlab_ref_arch_gcp` module to pull from the repo you would configure it follows:
 
@@ -118,7 +118,7 @@ module "gitlab_ref_arch_gcp" {
 }
 ```
 
-Note the `version` setting here [can be changed as desired to any constraint](https://www.terraform.io/language/expressions/version-constraints#version-constraint-syntax) that's `2.0.0` or greater.
+Note the `version` setting here [can be changed as desired to any constraint](https://developer.hashicorp.com/terraform/language/expressions/version-constraints#version-constraint-syntax) that's `2.0.0` or greater.
 
 ## 3. Set up the Environment's config
 
@@ -201,7 +201,7 @@ provider "google" {
 ```
 
 - `terraform` - The main Terraform config block.
-  - `backend "gcs"` - The [`gcs` backend](https://www.terraform.io/docs/language/settings/backends/gcs.html) config block.
+  - `backend "gcs"` - The [`gcs` backend](https://developer.hashicorp.com/terraform/language/backend/gcs) config block.
     - `bucket` - The name of the bucket [previously created](environment_prep.md#5-setup-terraform-state-storage-bucket-gcp-cloud-storage) to store the State.
     - `prefix` - The name of the folder to create in the bucket to store the State.
   - `required_providers` - Config block for the required provider(s) Terraform needs to download and use.
@@ -310,7 +310,7 @@ The following optional settings are available for configuring Object Storage set
 - `object_storage_prefix` - An optional prefix to use for the bucket names instead of `prefix`. Can be used to ensure unique names for buckets. 
 - `object_storage_location` - The [GCS Location](https://cloud.google.com/storage/docs/locations) buckets are created in. Refer to the [Object Storage Location (GCP)](#object-storage-location-gcp) below for more info.
 - `object_storage_force_destroy` - Controls whether Terraform can delete all objects (including any locked objects) from the bucket so that the bucket can be destroyed without error. Consider setting this value to `false` for production systems. Defaults to `true`.
-- `object_storage_versioning` - Controls whether Terraform will enable [versioning in GCS buckets](https://cloud.google.com/storage/docs/object-versioning). Defaults to `false`.
+- `object_storage_versioning_status` - [S3 bucket versioning status](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/s3_bucket_versioning#versioning_configuration). Valid values are `"Enabled"` (stores multiple object variants), `"Suspended"` (suspend versioning but keep existing versions for cost optimization), or `null` (no versioning configuration). Defaults to `null`.
 
 > [!tip]
 > To add custom labels to the different resources created by Terraform you can follow the steps in the [Custom Tags/Labels](environment_advanced.md#custom-tagslabels) documentation.
@@ -466,7 +466,7 @@ module "gitlab_ref_arch_gcp" {
 
 Finally, the last thing to configure is authentication. This is required to allow Terraform to access GCP (provider) as well as its State Storage Bucket (backend).
 
-Terraform provides multiple ways to authenticate with the [provider](https://registry.terraform.io/providers/hashicorp/google/latest/docs/guides/provider_reference#authentication) and [backend](https://www.terraform.io/docs/language/settings/backends/gcs.html#configuration-variables), you can select any method that is desired.
+Terraform provides multiple ways to authenticate with the [provider](https://registry.terraform.io/providers/hashicorp/google/latest/docs/guides/provider_reference#authentication) and [backend](https://developer.hashicorp.com/terraform/language/backend/gcs#configuration-variables), you can select any method that is desired.
 
 All the methods given involve the Service Account file you generated previously. We've found the authentication methods that work best with the Toolkit in terms of ease of use are as follows:
 
@@ -538,7 +538,7 @@ provider "aws" {
 ```
 
 - `terraform` - The main Terraform config block.
-  - `backend "s3"` - The [`s3` backend](https://www.terraform.io/docs/language/settings/backends/s3.html) config block.
+  - `backend "s3"` - The [`s3` backend](https://developer.hashicorp.com/terraform/language/backend/s3) config block.
     - `bucket` - The name of the bucket [previously created](environment_prep.md#3-setup-terraform-state-storage-aws-s3) to store the State.
     - `key` - The file path and name to store the state in (example: `path/to/my/key`- [must not start with '/'](https://github.com/hashicorp/terraform/blob/main/internal/backend/remote-state/s3/backend.go#L30-L41)).
     - `region` - The AWS region of the bucket.
@@ -645,7 +645,7 @@ The following optional settings are available for configuring Object Storage set
 - `object_storage_buckets` - The list of buckets Terraform should create. By default, this will create every type of bucket GitLab uses. This list can be adjusted for advanced scenarios where only select buckets are wanted.
 - `object_storage_prefix` - An optional prefix to use for the bucket names instead of `prefix`. Can be used to ensure unique names for buckets.
 - `object_storage_force_destroy` - Controls whether Terraform can delete all objects (including any locked objects) from the bucket so that the bucket can be destroyed without error. Consider setting this value to `false` for production systems. Defaults to `true`.
-- `object_storage_versioning` - Controls whether Object Storage versioning is enabled for the buckets. Refer to the [Object Storage versioning (AWS)](#object-storage-versioning-aws) below for more info.
+- `object_storage_versioning_status` - [S3 bucket versioning status](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/s3_bucket_versioning#versioning_configuration). Valid values are `"Enabled"` (stores multiple object variants), `"Suspended"` (suspend versioning but keep existing versions for cost optimization), or `Disabled` (no versioning configuration). If not set no configuration is passed and the default on AWS's side of `Disabled` is used. Defaults to `null`.
 - `object_storage_block_public_access` - Controls whether [public access](https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html) is blocked for object storage. Should only be changed when public access to objects is required, for example [Proxy Download](https://docs.gitlab.com/ee/administration/object_storage.html#proxy-download). Optional, default is `true`.
 
 > [!tip]
@@ -662,10 +662,6 @@ However, this can be changed via the `ami_id` setting in the [module's environme
 
 > [!note]
 > Changing the `ami_id` setting after deployment typically would trigger every node to be rebuilt. For this reason, the Terraform modules in the Toolkit have been explicitly configured to ignore any changes once deployed. It's recommended to upgrade the OS via it's standard process, for more information refer to [this section](environment_upgrades.md#avoid-changing-machine-os-image).
-
-##### Object Storage versioning (AWS)
-
-The Toolkit can enable [versioning in S3 buckets](https://docs.aws.amazon.com/AmazonS3/latest/userguide/Versioning.html) within AWS by setting the `object_storage_versioning` flag to `true`. This will enable the storing of multiple variants of an object in the same bucket. As this can lead to increased storage costs it is recommended to set up a [storage lifecycle configuration](https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lifecycle-mgmt.html) to remove older versions of stored objects.
 
 ##### Configure network setup (AWS)
 
@@ -726,7 +722,7 @@ Once the Key(s) are created they can be configured in Terraform via the [module'
 
 Finally, the last thing to configure is authentication. This is required to allow Terraform to access AWS (provider) as well as its State Storage Bucket (backend).
 
-Terraform provides multiple ways to authenticate with the [provider](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#authentication) and [backend](https://www.terraform.io/docs/language/settings/backends/s3.html#configuration), you can select any method that is desired.
+Terraform provides multiple ways to authenticate with the [provider](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#authentication) and [backend](https://developer.hashicorp.com/terraform/language/backend/s3#configuration), you can select any method that is desired.
 
 All the methods given involve the AWS Access Key you generated previously. We've found that the easiest and secure way to do this is with the official [environment variables](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#environment-variables):
 
@@ -815,7 +811,7 @@ provider "azurerm" {
 ```
 
 - `terraform` - The main Terraform config block.
-  - `backend "azurerm"` - The [`azurerm` backend](https://www.terraform.io/docs/language/settings/backends/azurerm.html) config block.
+  - `backend "azurerm"` - The [`azurerm` backend](https://developer.hashicorp.com/terraform/language/backend/azurerm) config block.
     - `resource_group_name` - The name of the resource group previously created in the [Create Azure Resource Group](environment_prep.md#1-create-azure-resource-group) step.
     - `storage_account_name` - The name of the storage account previously created in the [Setup Terraform State Storage - Azure Blob Storage](environment_prep.md#4-setup-terraform-state-storage-azure-blob-storage) step.
     - `container_name` - The name of the container [previously created](environment_prep.md#4-setup-terraform-state-storage-azure-blob-storage) to store the State.
@@ -968,7 +964,7 @@ The module for Azure will handle the networking by default by setting up the inf
 
 Finally, the last thing to configure is authentication. This is required to allow Terraform to access Azure (provider) as well as its State Storage Bucket (backend).
 
-Terraform provides multiple ways to authenticate with the [provider](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs#authenticating-to-azure) and [backend](https://www.terraform.io/docs/language/settings/backends/azurerm.html), you can select any method that is desired.
+Terraform provides multiple ways to authenticate with the [provider](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs#authenticating-to-azure) and [backend](https://developer.hashicorp.com/terraform/language/backend/azurerm), you can select any method that is desired.
 
 If you are planning to run the toolkit locally, use [Azure CLI](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/guides/azure_cli) authentication method. Otherwise, you can use either a Service Principal or Managed Service Identity when running Terraform non-interactively. Refer to [Authenticating to Azure](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs#authenticating-to-azure) documentation for details. Once you have selected the authentication method and obtained the credentials you may export them as Environment Variables following the Terraform instructions for the specific authentication type to fully authenticate for both the provider and backend.
 
@@ -978,13 +974,13 @@ There may be times when you have to pass in sensitive variables in the Terraform
 
 The Toolkit has been designed to be open in terms of sensitive variables as there are various strategies that could be used to secure them depending on your preferences. As long as the variables are configured in Terraform at runtime the Toolkit isn't concerned where they come from.
 
-Some of these strategies are Environment Variables and [Terraform Data Sources](https://www.terraform.io/docs/language/data-sources/index.html), the latter being able to pull in variables from various sources such as Secret Managers.
+Some of these strategies are Environment Variables and [Terraform Data Sources](https://developer.hashicorp.com/terraform/language/data-sources), the latter being able to pull in variables from various sources such as Secret Managers.
 
 Below are some examples of select sources that are well suited to this.
 
 #### Environment Variables
 
-[Terraform can read any Environment Variable on the machine running it](https://www.terraform.io/docs/cli/config/environment-variables.html#tf_var_name) with the prefix `TF_VAR_*`.
+[Terraform can read any Environment Variable on the machine running it](https://developer.hashicorp.com/terraform/cli/config/environment-variables#tf_var_name) with the prefix `TF_VAR_*`.
 
 Terraform will treat all `TF_VAR_*` environment variables as variables, and you can set those in your config as desired. This is ideal for sensitive variables and in CI for overriding any variables as desired.
 
@@ -992,7 +988,7 @@ As an example, on an AWS environment, if you wanted to set the `ssh_public_key_f
 
 #### Terraform Data Sources
 
-Terraform has multiple [Data Sources](https://www.terraform.io/docs/language/data-sources/index.html) available depending on the cloud provider that you can utilize to pull in variables from other sources, such as Secret Managers.
+Terraform has multiple [Data Sources](https://developer.hashicorp.com/terraform/language/data-sources) available depending on the cloud provider that you can utilize to pull in variables from other sources, such as Secret Managers.
 
 As the Terraform config files you've configured are normal Terraform files, you can configure Data Sources to first collect variables and then pass them into the Toolkit's modules.
 
