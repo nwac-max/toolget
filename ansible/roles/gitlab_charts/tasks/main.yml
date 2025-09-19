@@ -69,13 +69,64 @@
     - charts
     - cloud_provider_prep
 
-- name: Run any database prep tasks
-  import_tasks: database_prep.yml
+- name: Gather facts for Omnibus Postgres cluster
+  block:
+    - name: Get latest Postgres Leader
+      command: gitlab-ctl get-postgresql-primary
+      register: postgres_leader_int_address
+      delegate_to: "{{ groups['postgres'][0] }}"
+      delegate_facts: true
+      become: true
+
+    - name: Set Postgres Leader IP and Port
+      set_fact:
+        postgres_host: "{{ postgres_leader_int_address.stdout.split(':')[0] }}"
+        postgres_port: "{{ postgres_leader_int_address.stdout.split(':')[1] }}"
+  when:
+    - "'postgres' in groups and groups['postgres'] | length > 1"
+    - not postgres_external
   tags:
     - reconfigure
     - charts
-    - secrets
-    - database_prep
+    - charts_values
+
+- name: Run exteranl Postgres database prep
+  import_tasks: database_prep.yml
+  vars:
+    database_pod_name: gitlab-psql
+    database_secret_name: gitlab-psql-admin-password
+    database_host: "{{ postgres_host }}"
+    database_port: "{{ postgres_port }}"
+    database_admin_user: "{{ postgres_admin_username }}"
+    database_admin_password: "{{ postgres_admin_password }}"
+    database_user: "{{ postgres_username.split('@')[0] }}"
+    database_password_secret: gitlab-postgres-password
+    database_name: "{{ postgres_database_name }}"
+    database_extensions: ["amcheck", "pg_trgm", "btree_gist", "plpgsql"]
+  tags:
+    - reconfigure
+    - db_migrate
+    - postgres_external_prep
+  when:
+    - postgres_external
+    - postgres_external_prep
+    - cloud_native_hybrid_geo_role != 'secondary'
+
+- name: Run exteranl Container Registry database prep
+  import_tasks: database_prep.yml
+  vars:
+    database_pod_name: gitlab-container-registry-psql
+    database_secret_name: gitlab-container-registry-psql-admin-password
+    database_host: "{{ container_registry_database_host }}"
+    database_port: "{{ container_registry_database_port }}"
+    database_admin_user: "{{ container_registry_database_admin_username }}"
+    database_admin_password: "{{ container_registry_database_admin_password }}"
+    database_user: "{{ container_registry_database_username }}"
+    database_password_secret: gitlab-container-registry-db-password
+    database_name: "{{ container_registry_database_name }}"
+  tags: container_registry
+  when:
+    - container_registry_database_configure
 
 - name: Calculate Webservice / Sidekiq pod replica counts as required
   block:

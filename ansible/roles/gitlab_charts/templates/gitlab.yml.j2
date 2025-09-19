@@ -492,6 +492,19 @@ global:
       secret: gitlab-registry-notification
       key: secret_token
 {% endif %}
+{% if (gitlab_version == '' or gitlab_version is version('18.3', '>=')) and container_registry_database_configure %}
+    database:
+      enabled: {{ container_registry_database_enabled }}
+      host: {{ container_registry_database_host }}
+      port: {{ container_registry_database_port }}
+      name: {{ container_registry_database_name }}
+      user: {{ container_registry_database_username }}
+      password:
+        secret: gitlab-container-registry-db-password
+        key: password
+      migrations:
+        enabled: true
+{% endif %}
 {% else %}
     enabled: false
 {% endif %}
