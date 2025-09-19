@@ -253,9 +253,9 @@ resource "aws_db_instance" "gitlab_database_read_replicas" {
   iam_database_authentication_enabled = aws_db_instance.gitlab_database[each.value.source_db].iam_database_authentication_enabled
 
   # Backup settings - use version check like original
-  backup_window            = floor(tonumber(each.value.config.version)) >= 14 ? each.value.config.backup_window : null
-  backup_retention_period  = floor(tonumber(each.value.config.version)) >= 14 ? each.value.config.backup_retention_period : null
-  delete_automated_backups = floor(tonumber(each.value.config.version)) >= 14 ? each.value.config.delete_automated_backups : null
+  backup_window            = floor(each.value.config.version) >= 14 ? each.value.config.backup_window : null
+  backup_retention_period  = floor(each.value.config.version) >= 14 ? each.value.config.backup_retention_period : null
+  delete_automated_backups = floor(each.value.config.version) >= 14 ? each.value.config.delete_automated_backups : null
 
   deletion_protection = each.value.config.read_replica_deletion_protection
 
