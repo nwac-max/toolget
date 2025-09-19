@@ -1125,7 +1125,7 @@ variable "rds_databases" {
     allowed_cidr_blocks                 = optional(list(string), [])
     kms_key_arn                         = optional(string, null)
     ca_cert_identifier                  = optional(string, null)
-    iam_database_authentication_enabled = optional(bool, false)
+    iam_database_authentication_enabled = optional(bool, null)
 
     # Backup & Maintenance settings
     backup_retention_period    = optional(number, null)

@@ -172,7 +172,7 @@ Each database in the `rds_databases` map supports the following options:
 - `allowed_cidr_blocks` - A list of CIDR blocks that configures the IP ranges that will be able to access RDS internally. Optional, default is `[]`.
 - `kms_key_arn` - The AWS KMS key ARN for [CMEK storage encryption](environment_provision.md#customer-managed-encryption-keys-cmek-aws). Optional, default is `null`.
 - `ca_cert_identifier` - The identifier of the SSL Certificate Authority to use. Optional, default is `null`.
-- `iam_database_authentication_enabled` - Specifies if the RDS has IAM Authentication enabled. Optional, default is `false`.
+- `iam_database_authentication_enabled` - Specifies if the RDS has IAM Authentication enabled. Optional, default is `null`.
 
 **Monitoring & logging:**
 
