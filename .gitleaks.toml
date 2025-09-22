@@ -1,0 +1,2 @@
+[extend]
+path = ".gitlab/gitleaks-ansible-rules.toml"
