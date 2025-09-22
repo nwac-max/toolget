@@ -126,7 +126,10 @@
     database_name: "{{ container_registry_database_name }}"
   tags: container_registry
   when:
+    - container_registry_enable
     - container_registry_database_configure
+    - postgres_external
+    - container_registry_database_host != ''
 
 - name: Calculate Webservice / Sidekiq pod replica counts as required
   block:
