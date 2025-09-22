@@ -408,15 +408,13 @@ After running the above commands you should see Autoscaler correctly scaling dow
 
 #### Pods not deploying due to Cluster Autoscaler and EBS Persistent Volume zone mismatch
 
-[Due to a limitation with AWS EKS and Cluster Autoscaler](https://github.com/kubernetes/autoscaler/issues/4772), deployments across multiple availability zones may sometimes result in a pod deployment clash if it's attached to an EBS backed Persistent Volume (PV).
+[Due to a fundamental limitation with AWS EKS and Cluster Autoscaler](https://github.com/kubernetes/autoscaler/issues/6000), StatefulSet pods with EBS-backed PersistentVolumes may fail to deploy when their volumes are in different Availability Zones than available nodes.
 
-In AWS EKS, EBS backed Persistent Volumes are deployed in a specific zone. Due to this if the future nodes available for the pod are not in the specific zone given the pod will fail to deploy.
+The issue occurs because Cluster Autoscaler cannot create nodes in specific zones to match volume locations. When this happens, pods will be stuck in `Pending` state with "volume node affinity conflict" errors.
 
-It's worth noting the risk of this is low as Cluster Autoscaler itself shouldn't remove a node when this pod is deployed, but it can occur in other situations such as a manual Node Pool upgrade.
+The best method to avoid this issue is to use static node counts for stateful deployments. Cluster Autoscaler will ignore these pools and when AWS EKS performs it's operations directly it [guarantees zone replacements](https://docs.aws.amazon.com/eks/latest/userguide/managed-node-update-behavior.html).
 
-When this occurs the easiest solution is to [scale up the node pool manually](https://docs.aws.amazon.com/eks/latest/userguide/update-managed-node-group.html#mng-edit) to the same number as zones (subnets) and then back down again. The pod will deploy on the new node in the correct zone in this scenario and then Cluster Autoscaler will correctly evict and remove the others.
-
-Another solution suggested is to deploy [Karpenter](https://karpenter.sh/) manually instead of Cluster Autoscaler as [it has more permissions to handle this solution directly](https://karpenter.sh/preview/concepts/scheduling/#persistent-volume-topology).
+If this issue does occur, the easiest solution is to [scale up the node group manually](https://docs.aws.amazon.com/eks/latest/userguide/update-managed-node-group.html#mng-edit) to match the number of zones, allow pods to schedule, then scale back down.
 
 #### Unable to adjust Node Pool sizes due to Minimum / Desired Size limitations after deployment
 
