@@ -98,7 +98,7 @@ registry['database'] = {
   'user' => "{{ container_registry_database_username }}",
   'password' => "{{ container_registry_database_password }}",
   'dbname' => "{{ container_registry_database_name }}",
-  'sslmode' => 'disable'
+  'sslmode' => '{{ container_registry_database_ssl_mode }}'
 }
 {% endif %}
 
