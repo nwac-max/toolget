@@ -428,18 +428,13 @@ As Desired Size is likely to be adjusted outside of Terraform, either manually o
 
 As such, if this issue is occurring you would need to first [adjust the Desired Size manually](https://docs.aws.amazon.com/eks/latest/userguide/update-managed-node-group.html#mng-edit) to be equal to or greater than the target Minimum Size and then run Terraform again.
 
-#### `kube-prometheus-stack` not deploying its Prometheus pod due to no default StorageClass from EKS v1.30 and up
+#### Stateful workloads not deploying due to missing default StorageClass
 
-From AWS EKS `1.30` a default StorageClass is no longer set for new deployments. As such, [from GET `3.5.0` for new setups it configures a dedicated StorageClass](environment_advanced_monitoring.md#persistent-volume-storageclass) for each workload type that requires ones.
+From AWS EKS `1.30` and up, a default StorageClass is no longer set for new cluster deployments. This affects any stateful workloads that require persistent volumes, including monitoring components like `kube-prometheus-stack` and Gitaly when deployed in Kubernetes.
 
-On older versions of GET running against AWS EKS `1.30` with the optional [`kube-prometheus-stack`](environment_advanced_monitoring.md#cloud-native-hybrid-kube-prometheus-stack) enabled, the Prometheus pod will fail to deploy due to its PVC failing as a result of this upstream change.
+From GET `3.5.0`, the Toolkit can [automatically configure dedicated StorageClasses or allow for custom StorageClasses to be used](environment_advanced_hybrid.md#persistent-volume-configuration-storageclass) for workloads that require persistent storage. 
 
-There are several options available on how to mitigate this:
-
-- Set the `gp2` StorageClass to `default` if you're happy to continue using this class.
-- Undeploy the `kube-prometheus-stack` operator and either:
-  - Run again with GET `3.5.0`, which will create a new StorageClass to be used.
-  - Create a separate StorageClass and set this via the `kube_prometheus_stack_charts_storage_class`
+For older versions, manual intervention is required by separately creating a default StorageClass as desired.
 
 ## GitLab
 

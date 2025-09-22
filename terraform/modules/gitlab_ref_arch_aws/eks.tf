@@ -227,11 +227,11 @@ resource "aws_eks_node_group" "gitlab_webservice_pool" {
   tags = merge({
     gitlab_node_prefix = var.prefix
     gitlab_node_type   = "gitlab-webservice-node-pool"
-  },
-  local.webservice_node_pool_autoscaling ? {
-    "k8s.io/cluster-autoscaler/${aws_eks_cluster.gitlab_cluster[0].name}" = "owned"
-    "k8s.io/cluster-autoscaler/enabled"                                   = "true"
-  } : {},
+    },
+    local.webservice_node_pool_autoscaling ? {
+      "k8s.io/cluster-autoscaler/${aws_eks_cluster.gitlab_cluster[0].name}" = "owned"
+      "k8s.io/cluster-autoscaler/enabled"                                   = "true"
+    } : {},
   var.additional_tags, var.custom_tags, var.webservice_node_pool_custom_tags)
 
   # Ensure that IAM Role policies, Addons and NAT Gateways are created beforehand as required by Node Pool
@@ -343,11 +343,11 @@ resource "aws_eks_node_group" "gitlab_sidekiq_pool" {
   tags = merge({
     gitlab_node_prefix = var.prefix
     gitlab_node_type   = "gitlab-sidekiq-node-pool"
-  },
-  local.sidekiq_node_pool_autoscaling ? {
-    "k8s.io/cluster-autoscaler/${aws_eks_cluster.gitlab_cluster[0].name}" = "owned"
-    "k8s.io/cluster-autoscaler/enabled"                                   = "true"
-  } : {},
+    },
+    local.sidekiq_node_pool_autoscaling ? {
+      "k8s.io/cluster-autoscaler/${aws_eks_cluster.gitlab_cluster[0].name}" = "owned"
+      "k8s.io/cluster-autoscaler/enabled"                                   = "true"
+    } : {},
   var.additional_tags, var.custom_tags, var.sidekiq_node_pool_custom_tags)
 
   # Ensure that IAM Role policies, Addons and NAT Gateways are created beforehand as required by Node Pool
@@ -459,11 +459,11 @@ resource "aws_eks_node_group" "gitlab_supporting_pool" {
   tags = merge({
     gitlab_node_prefix = var.prefix
     gitlab_node_type   = "gitlab-supporting-node-pool"
-  },
-  local.supporting_node_pool_autoscaling ? {
-    "k8s.io/cluster-autoscaler/${aws_eks_cluster.gitlab_cluster[0].name}" = "owned"
-    "k8s.io/cluster-autoscaler/enabled"                                   = "true"
-  } : {},
+    },
+    local.supporting_node_pool_autoscaling ? {
+      "k8s.io/cluster-autoscaler/${aws_eks_cluster.gitlab_cluster[0].name}" = "owned"
+      "k8s.io/cluster-autoscaler/enabled"                                   = "true"
+    } : {},
   var.additional_tags, var.custom_tags, var.supporting_node_pool_custom_tags)
 
   # Ensure that IAM Role policies, Addons and NAT Gateways are created beforehand as required by Node Pool
@@ -575,11 +575,11 @@ resource "aws_eks_node_group" "gitlab_gitaly_pool" {
   tags = merge({
     gitlab_node_prefix = var.prefix
     gitlab_node_type   = "gitlab-gitaly-node-pool"
-  },
-  local.gitaly_node_pool_autoscaling ? {
-    "k8s.io/cluster-autoscaler/${aws_eks_cluster.gitlab_cluster[0].name}" = "owned"
-    "k8s.io/cluster-autoscaler/enabled"                                   = "true"
-  } : {},
+    },
+    local.gitaly_node_pool_autoscaling ? {
+      "k8s.io/cluster-autoscaler/${aws_eks_cluster.gitlab_cluster[0].name}" = "owned"
+      "k8s.io/cluster-autoscaler/enabled"                                   = "true"
+    } : {},
   var.additional_tags, var.custom_tags, var.gitaly_node_pool_custom_tags)
 
   # Ensure that IAM Role policies, Addons and NAT Gateways are created beforehand as required by Node Pool
