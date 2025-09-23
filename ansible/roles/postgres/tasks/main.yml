@@ -53,7 +53,7 @@
 
 - name: Get latest Postgres Primary (Multi Node)
   command: gitlab-ctl get-postgresql-primary
-  register: postgres_primary_int_address
+  register: postgres_leader_int_address
   run_once: true
   when: groups['postgres'] | length > 1
 
@@ -61,7 +61,7 @@
   include_tasks: reconfigure.yml
   when:
     - groups['postgres'] | length > 1
-    - (ansible_default_ipv4.address != postgres_primary_int_address.stdout.split(':')[0])
+    - (ansible_default_ipv4.address != postgres_leader_int_address.stdout.split(':')[0])
   tags:
     - reconfigure
     - restart
@@ -69,7 +69,7 @@
 - name: Reconfigure and Restart PostgreSQL (Multi Node - Primary, Single Node)
   include_tasks: reconfigure.yml
   when: groups['postgres'] | length == 1 or
-        (ansible_default_ipv4.address == postgres_primary_int_address.stdout.split(':')[0])
+        (ansible_default_ipv4.address == postgres_leader_int_address.stdout.split(':')[0])
   tags:
     - reconfigure
     - restart

@@ -11,14 +11,14 @@
       block:
         - name: Get latest Postgres Primary
           command: gitlab-ctl get-postgresql-primary
-          register: postgres_primary_int_address
+          register: postgres_leader_int_address
           run_once: true
 
         - name: Stop if secondary
           command: gitlab-ctl stop patroni
-          when: (ansible_default_ipv4.address != postgres_primary_int_address.stdout.split(':')[0])
+          when: (ansible_default_ipv4.address != postgres_leader_int_address.stdout.split(':')[0])
 
         - name: Stop if primary
           command: gitlab-ctl stop patroni
-          when: (ansible_default_ipv4.address == postgres_primary_int_address.stdout.split(':')[0])
+          when: (ansible_default_ipv4.address == postgres_leader_int_address.stdout.split(':')[0])
       when: (groups['postgres'] | length > 1)
