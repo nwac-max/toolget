@@ -18,7 +18,7 @@
   - [GitLab Environment Toolkit - Geo - Advanced](geo/geo_advanced.md)
 - [GitLab Environment Toolkit - Troubleshooting](environment_troubleshooting.md)
 
-The Toolkit can be used to deploy the [Cloud Native Hybrid Reference Architectures](https://docs.gitlab.com/ee/administration/reference_architectures/10k_users.html#cloud-native-hybrid-reference-architecture-with-helm-charts-alternative) where select stateless components are deployed in Kubernetes via our [Helm charts](https://docs.gitlab.com/charts/) or [Operator](https://docs.gitlab.com/operator/) instead of static compute VMs.
+The Toolkit can be used to deploy the [Cloud Native Hybrid Reference Architectures](https://docs.gitlab.com/administration/reference_architectures/#cloud-native-hybrid) where select components are deployed in Kubernetes via our [Helm charts](https://docs.gitlab.com/charts/) or [Operator](https://docs.gitlab.com/operator/) instead of static compute VMs.
 
 On this page we'll detail how to deploy a Cloud Native Hybrid Reference Architecture with the Toolkit. **It's worth noting this guide is supplementary to the rest of the docs, and it will assume this throughout.**
 
@@ -29,7 +29,7 @@ On this page we'll detail how to deploy a Cloud Native Hybrid Reference Architec
 
 ## Overview
 
-A Cloud Native Hybrid Reference Architecture is where select stateless GitLab components are deployed in Kubernetes via Helm Charts or Operator. This primarily includes running the equivalent of GitLab Rails and Sidekiq nodes, named Webservice and Sidekiq respectively, along with some supporting services such as Shell and Registry.
+A Cloud Native Hybrid Reference Architecture is where select GitLab components are deployed in Kubernetes via Helm Charts or Operator. This primarily includes running the equivalent of GitLab Rails and Sidekiq nodes, named Webservice and Sidekiq respectively, along with some supporting services such as Shell and Registry.
 
 ## 1. Install Kubernetes Tools
 
@@ -56,7 +56,7 @@ For Google Kubernetes Engine (GKE), the following main settings are available to
 - `*_node_pool_disk_size` - Root disk size in GB (optional)
 - `*_node_pool_disk_kms_key` - KMS key for disk encryption (optional)
 
-Below is an example `environment.tf` configuration for a [10k Cloud Native Hybrid](https://docs.gitlab.com/ee/administration/reference_architectures/10k_users.html#cloud-native-hybrid-reference-architecture-with-helm-charts-alternative) Reference Architecture, using [Cloud Provider services for Postgres and Redis](environment_advanced_services.md) and [created network stack](environment_advanced_network.md#created-gcp):
+Below is an example `environment.tf` configuration for a [10k Cloud Native Hybrid](https://docs.gitlab.com/administration/reference_architectures/#cloud-native-hybrid) Reference Architecture, using [Cloud Provider services for Postgres and Redis](environment_advanced_services.md) and [created network stack](environment_advanced_network.md#created-gcp):
 
 ```tf
 module "gitlab_ref_arch_gcp" {
@@ -244,7 +244,7 @@ For AWS Elastic Kubernetes Service (EKS), the following main settings are availa
 - `*_node_pool_disk_kms_key_arn` - KMS key for disk encryption (optional)
 - `*_node_pool_max_unavailable` - Maximum machines [unavailable](https://docs.aws.amazon.com/eks/latest/APIReference/API_NodegroupUpdateConfig.html) during updates (optional, defaults to 1)
 
-Below is an example `environment.tf` configuration for a [10k Cloud Native Hybrid](https://docs.gitlab.com/ee/administration/reference_architectures/10k_users.html#cloud-native-hybrid-reference-architecture-with-helm-charts-alternative) Reference Architecture, using [Cloud Provider services for Postgres and Redis](environment_advanced_services.md) and [created network stack](environment_advanced_network.md#created-aws):
+Below is an example `environment.tf` configuration for a [10k Cloud Native Hybrid](https://docs.gitlab.com/administration/reference_architectures/#cloud-native-hybrid) Reference Architecture, using [Cloud Provider services for Postgres and Redis](environment_advanced_services.md) and [created network stack](environment_advanced_network.md#created-aws):
 
 ```tf
 module "gitlab_ref_arch_aws" {
@@ -562,15 +562,19 @@ The following settings apply to any Cloud Provider:
 
 ### Chart Install Options
 
-Configure Helm chart installation method:
+The Toolkit supports two methods for installing GitLab Helm Charts. Configure the installation method using the following settings:
 
 **Helm Repository (default):**
+
+Charts are retrieved and installed from a Helm repository server.
 
 - `gitlab_charts_repo_url` - Chart repository URL. Default is `https://charts.gitlab.io/`
 - `gitlab_charts_repo_name` - Repository name for Helm. Default is `gitlab`
 - `gitlab_charts_gpg_key_file_path` - GPG key for [chart verification](https://docs.gitlab.com/charts/installation/chart-provenance.html)
 
 **Direct Package:**
+
+Charts are installed directly from a packaged `.tgz` file.
 
 - `gitlab_charts_ref` - File path/URL to GitLab Charts `.tgz` package, accessible to the Ansible control node
 
@@ -583,7 +587,7 @@ For environments using GKE the following additional settings are available:
 - `gcp_gke_workload_identity_setup` - Sets up deployments to use [GKE Workload Identity](#gke-workload-identity) for authentication via Service Account annotations. This must be set to `true` if the equivalent Terraform `gke_enable_workload_identity` setting has been enabled.
   - `gcp_service_account_prefix` - If `gcp_gke_workload_identity_setup` has been set to `true` and the [GCP Service Account prefix](environment_provision.md#service-account-prefix-gcp) was changed in Terraform from the default of `gl` this needs to also be set in Ansible to ensure the correct setup.
 
-A full `vars.yml` file config example for GKE based on a [10k Cloud Native Hybrid Reference Architecture](https://docs.gitlab.com/ee/administration/reference_architectures/10k_users.html#cloud-native-hybrid-reference-architecture-with-helm-charts-alternative) is as follows:
+A full `vars.yml` file config example for GKE based on a [10k Cloud Native Hybrid Reference Architecture](https://docs.gitlab.com/administration/reference_architectures/#cloud-native-hybrid) is as follows:
 
 ```yml
 all:
@@ -641,7 +645,7 @@ For environments using EKS the following additional settings are available:
   - With AWS, you **must have an [Elastic IP](https://gitlab.com/gitlab-org/gitlab-environment-toolkit/-/blob/main/docs/environment_prep.md#4-create-static-external-ip-aws-elastic-ip-allocation) for each subnet being used**. For example using a VPC with 3 subnets will require the creation of 3 Elastic IPs and their individual allocation IDs will need to be stored in this list.
 - `cloud_native_hybrid_cluster_autoscaler_setup` - When `true` will deploy the [Cluster Autoscaler](https://docs.aws.amazon.com/eks/latest/userguide/autoscaling.html) onto the AWS EKS Kubernetes cluster to enable node autoscaling. Set to `false` by default.
 
-A full `vars.yml` file config example for ELS based on a [10k Cloud Native Hybrid Reference Architecture](https://docs.gitlab.com/ee/administration/reference_architectures/10k_users.html#cloud-native-hybrid-reference-architecture-with-helm-charts-alternative) is as follows:
+A full `vars.yml` file config example for ELS based on a [10k Cloud Native Hybrid Reference Architecture](https://docs.gitlab.com/administration/reference_architectures/#cloud-native-hybrid) is as follows:
 
 ```yml
 all:
@@ -723,9 +727,9 @@ The Toolkit provides several other settings that can customize a Cloud Native Hy
 
 - `gitlab_charts_gitaly_setup` - Enables running Gitaly in Kubernetes instead of VMs.
 - `gitlab_charts_gitaly_requests_memory_gb` - Memory [request](https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/#requests-and-limits) for each Gitaly pod in GB. Default is `''`.
-- `gitlab_charts_gitaly_limits_memory_gb` - Memory [limits](https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/#requests-and-limits) for each Gitaly pod in GB. Should equal requests for Guaranteed QoS. Default is same as requests.
+- `gitlab_charts_gitaly_limits_memory_gb` - Memory [limits](https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/#requests-and-limits) for each Gitaly pod in GB. By default, this matches `gitlab_charts_gitaly_requests_memory_gb` to ensure Guaranteed QoS. Changing this should only be done in advanced scenarios.
 - `gitlab_charts_gitaly_requests_cpu` - CPU [request](https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/#requests-and-limits) for Gitaly pods. Default is `''`.
-- `gitlab_charts_gitaly_limits_cpu` - CPU [limits](https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/#requests-and-limits) for Gitaly pods. Should equal requests for Guaranteed QoS. Default is same as requests.
+- `gitlab_charts_gitaly_limits_cpu` - CPU [limits](https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/#requests-and-limits) for Gitaly pods. By default, this matches `gitlab_charts_gitaly_requests_cpu` to ensure Guaranteed QoS. Changing this should only be done in advanced scenarios.
 - `gitlab_charts_gitaly_storage_size` - The size of the [Persistent Volume](https://kubernetes.io/docs/concepts/storage/persistent-volumes/) for Gitaly data storage in [SI or Binary notation](https://kubernetes.io/docs/reference/glossary/?all=true#term-quantity), e.g. `300Gi`. Default is `50Gi`.
 - `gitlab_charts_gitaly_storage_class` - Custom [Storage Class](https://kubernetes.io/docs/concepts/storage/storage-classes/) for Gitaly persistent volumes. If unset, the Toolkit creates an appropriate storage class. See [Persistent Volume Configuration](#persistent-volume-configuration-storageclass) for details. Default is `''`.
 - `gitlab_charts_gitaly_storage_names` - List of storage names to configure for Gitaly. Controls the number of pods deployed (one pod per storage). Default is `['default']`.
