@@ -419,8 +419,8 @@ global:
 {% endif %}
 {% endif %}
 # Redis
-{% if redis_external %}
   redis:
+{% if redis_external %}
 ## Redis Non Omnibus (PaaS \ User Provided)
 ### Combined Queues
     host: "{{ redis_host }}"
