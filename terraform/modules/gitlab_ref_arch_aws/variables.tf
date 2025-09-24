@@ -1557,7 +1557,7 @@ variable "rds_databases" {
     username            = optional(string, "postgres")
     password_wo         = optional(string, null)
     password_wo_version = optional(number, 1)
-    version             = optional(number, 16)
+    version             = optional(string, "16")
     db_name             = optional(string, null)
     port                = optional(number, 5432)
 
@@ -1586,7 +1586,7 @@ variable "rds_databases" {
     backup_window              = optional(string, null)
     delete_automated_backups   = optional(bool, null)
     maintenance_window         = optional(string, null)
-    auto_minor_version_upgrade = optional(bool, null)
+    auto_minor_version_upgrade = optional(bool, false)
 
     # Monitoring & logging
     enabled_cloudwatch_logs_exports       = optional(list(string), [])

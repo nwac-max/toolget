@@ -254,7 +254,7 @@ resource "aws_db_instance" "gitlab_database_read_replicas" {
 
   iam_database_authentication_enabled = aws_db_instance.gitlab_database[each.value.source_db].iam_database_authentication_enabled
 
-  # Backup settings - use version check like original
+  # Backup settings
   backup_window            = floor(each.value.config.version) >= 14 ? each.value.config.backup_window : null
   backup_retention_period  = floor(each.value.config.version) >= 14 ? each.value.config.backup_retention_period : null
   delete_automated_backups = floor(each.value.config.version) >= 14 ? each.value.config.delete_automated_backups : null
@@ -264,7 +264,7 @@ resource "aws_db_instance" "gitlab_database_read_replicas" {
   skip_final_snapshot   = true
   copy_tags_to_snapshot = true
 
-  # Monitoring from variables (like original)
+  # Monitoring from variables
   enabled_cloudwatch_logs_exports = length(each.value.config.enabled_cloudwatch_logs_exports) > 0 ? toset(each.value.config.enabled_cloudwatch_logs_exports) : null
   monitoring_interval             = each.value.config.monitoring_interval
   monitoring_role_arn             = each.value.config.monitoring_role_arn

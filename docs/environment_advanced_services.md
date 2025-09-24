@@ -223,6 +223,7 @@ Configure multiple PostgreSQL databases using the `rds_databases` map variable i
 - `backup_window` - The daily time range where backups will be taken, e.g. `09:46-10:16`. Must not overlap with `maintenance_window`. Optional, default is `null`.
 - `delete_automated_backups` - Whether automated backups will be deleted when the RDS instance is deleted. Optional, default is `null`.
 - `maintenance_window` - The window to perform maintenance in, e.g. `Mon:00:00-Mon:03:00`. Optional, default is `null`.
+- `auto_minor_version_upgrade` - Whether automated upgrades to minor versions should occur during maintenance window. Optional, default is `false`.
 
 **Security & networking:**
 
@@ -230,7 +231,7 @@ Configure multiple PostgreSQL databases using the `rds_databases` map variable i
 - `default_subnet_count` - Specifies the number of default subnets to use when running on the default network. Optional, default is `2`.
 - `allowed_cidr_blocks` - A list of CIDR blocks that configures the IP ranges that will be able to access RDS internally. Optional, default is `[]`.
 - `kms_key_arn` - The AWS KMS key ARN for [CMEK storage encryption](environment_provision.md#customer-managed-encryption-keys-cmek-aws). Optional, default is `null`.
-- `ca_cert_identifier` - The identifier of the SSL Certificate Authority to use. Optional, default is `null`.
+- `ca_cert_identifier` - The identifier of the SSL [Certificate Authority](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/UsingWithRDS.SSL.html#UsingWithRDS.SSL.RegionCertificateAuthorities) to use. Only set for [certificate rotation](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/UsingWithRDS.SSL-certificate-rotation.html) via Terraform; AWS handles default selection and [automatic rotation](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/UsingWithRDS.SSL-certificate-rotation.html#UsingWithRDS.SSL-certificate-rotation-server-cert-rotation) otherwise. Optional, default is `null`.
 - `iam_database_authentication_enabled` - Specifies if the RDS has IAM Authentication enabled. Optional, default is `null`.
 
 **Monitoring & logging:**
@@ -254,7 +255,7 @@ Configure multiple PostgreSQL databases using the `rds_databases` map variable i
 - `snapshot_identifier` - Name of a snapshot from which to restore data for initial creation. Optional, default is `null`.
 - `replicate_source_arn` - ARN of source DB instance for cross-region replication. For Geo secondary sites, set this to the ARN of the primary site's RDS instance. Optional, default is `null`.
 - `create_timeout` - How long to wait for creation before timing out. Optional, default is `2h`.
-- `parameters` - A map of additional RDS parameter group settings. Takes precedence over GitLab recommended defaults. Parameters can be applied either immediately or on reboot using nested `apply_method` values. Optional, default is `{}`.
+- `parameters` - A map of additional [RDS parameter group settings](#aws-rds---parameters). Takes precedence over GitLab recommended defaults. Parameters can be applied either immediately or on reboot using nested `apply_method` values. Optional, default is `{}`.
 - `custom_tags` - A map of tags to assign to RDS instance. Optional, default is `{}`.
 
 Below is an example of how to configure both a Main and Praefect database through unified config for a 10k environment in your [Environment config file](environment_provision.md#configure-module-settings-environmenttf) (`environment.tf`):
@@ -292,12 +293,18 @@ Configure versions using:
 
 ##### AWS RDS - Parameters
 
-Configure [RDS Postgres parameters](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Appendix.PostgreSQL.CommonDBATasks.Parameters.html) to customize database behavior. The Toolkit applies GitLab recommended defaults.
+Configure [RDS Postgres parameters](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Appendix.PostgreSQL.CommonDBATasks.Parameters.html) to customize database behavior.
+
+The Toolkit applies the following GitLab recommended defaults: `password_encryption = "scram-sha-256"`, `log_min_duration_statement = 1000`, `idle_in_transaction_session_timeout = 60000`, `statement_timeout = 15000`, and `deadlock_timeout = 5000`.
+
+Users can override any of these defaults or add additional parameters as required.
+
+Parameters can be applied immediately or on reboot. For reboot-required parameters, use nested `apply_method` values.
 
 Configure parameters using:
 
-- Individual configuration: `rds_postgres_params`
-- Unified configuration: `parameters`
+- **Individual Database Configuration**: `rds_postgres_params`
+- **Unified Database Configuration**: `parameters` option in each database
 
 ##### AWS RDS - Read Replicas
 

@@ -244,9 +244,11 @@ run "parameter_groups" {
         password_wo   = "password"
         version       = 15
         parameters = {
-          shared_buffers = {
-            value = "256MB"
+          # Override default: log_min_duration_statement from 1000 to 500
+          log_min_duration_statement = {
+            value = "500"
           }
+          # Add new parameter not in defaults
           max_connections = {
             value = "200"
           }
@@ -258,6 +260,22 @@ run "parameter_groups" {
   assert {
     condition     = aws_db_parameter_group.gitlab_database["custom"].family == "postgres15"
     error_message = "Should create postgres15 parameter group"
+  }
+
+  assert {
+    condition = contains([
+      for param in aws_db_parameter_group.gitlab_database["custom"].parameter :
+      param.value if param.name == "log_min_duration_statement"
+    ], "500")
+    error_message = "Should override default log_min_duration_statement with user value"
+  }
+
+  assert {
+    condition = contains([
+      for param in aws_db_parameter_group.gitlab_database["custom"].parameter :
+      param.name if param.name == "password_encryption"
+    ], "password_encryption")
+    error_message = "Should include default parameters not overridden by user"
   }
 }
 
