@@ -18,7 +18,7 @@
       command: gitlab-ctl reconfigure
 
     - name: Run post deployment migrations
-      command: gitlab-rake db:migrate
+      command: gitlab-rake gitlab:db:configure
 
     - name: Remove config for post deployment migrations
       file:
