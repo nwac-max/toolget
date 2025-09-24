@@ -51,12 +51,12 @@ The Toolkit supports provisioning a Kubernetes cluster using Google Kubernetes E
 For Google Kubernetes Engine (GKE), the following main settings are available to configure a Kubernetes cluster and its associated Node Pools:
 
 - `*_node_pool_max_count` / `*_node_pool_min_count` - The maximum and minimum amount of machines to be deployed in a node pool, managed via Cluster Autoscaling.
-  - `*_node_pool_count` - Static number of node pool machines to provision with no autoscaling. This should not be set if configuring `*_node_pool_max_count` / `*_node_pool_min_count`.
+- `*_node_pool_count` - Static number of node pool machines to provision with no autoscaling. This should not be set if configuring `*_node_pool_max_count` / `*_node_pool_min_count`.
 - `*_node_pool_machine_type` - The [GCP Machine Type](https://cloud.google.com/compute/docs/machine-types) (size) for each machine in the node pool.
 - `*_node_pool_disk_size` - Root disk size in GB (optional)
 - `*_node_pool_disk_kms_key` - KMS key for disk encryption (optional)
 
-Below is an example `environment.tf` configuration for a [10k Cloud Native Hybrid](https://docs.gitlab.com/ee/administration/reference_architectures/10k_users.html#cloud-native-hybrid-reference-architecture-with-helm-charts-alternative) Reference Architecture, using [Cloud Provider services for Postgres and Redis](environment_advanced_services.md):
+Below is an example `environment.tf` configuration for a [10k Cloud Native Hybrid](https://docs.gitlab.com/ee/administration/reference_architectures/10k_users.html#cloud-native-hybrid-reference-architecture-with-helm-charts-alternative) Reference Architecture, using [Cloud Provider services for Postgres and Redis](environment_advanced_services.md) and [created network stack](environment_advanced_network.md#created-gcp):
 
 ```tf
 module "gitlab_ref_arch_gcp" {
@@ -242,9 +242,9 @@ For AWS Elastic Kubernetes Service (EKS), the following main settings are availa
 - `*_node_pool_instance_type` - The [AWS Instance Type](https://aws.amazon.com/ec2/instance-types/) for each machine
 - `*_node_pool_disk_size` - Root disk size in GB (optional)
 - `*_node_pool_disk_kms_key_arn` - KMS key for disk encryption (optional)
-- `*_node_pool_max_unavailable` - Maximum machines unavailable during updates (optional, defaults to 1)
+- `*_node_pool_max_unavailable` - Maximum machines [unavailable](https://docs.aws.amazon.com/eks/latest/APIReference/API_NodegroupUpdateConfig.html) during updates (optional, defaults to 1)
 
-Below is an example `environment.tf` configuration for a [10k Cloud Native Hybrid](https://docs.gitlab.com/ee/administration/reference_architectures/10k_users.html#cloud-native-hybrid-reference-architecture-with-helm-charts-alternative) Reference Architecture, using [Cloud Provider services for Postgres and Redis](environment_advanced_services.md):
+Below is an example `environment.tf` configuration for a [10k Cloud Native Hybrid](https://docs.gitlab.com/ee/administration/reference_architectures/10k_users.html#cloud-native-hybrid-reference-architecture-with-helm-charts-alternative) Reference Architecture, using [Cloud Provider services for Postgres and Redis](environment_advanced_services.md) and [created network stack](environment_advanced_network.md#created-aws):
 
 ```tf
 module "gitlab_ref_arch_aws" {
@@ -572,7 +572,7 @@ Configure Helm chart installation method:
 
 **Direct Package:**
 
-- `gitlab_charts_ref` - Path/URL to GitLab Charts `.tgz` package
+- `gitlab_charts_ref` - File path/URL to GitLab Charts `.tgz` package, accessible to the Ansible control node
 
 ### Google Cloud Platform (GCP)
 

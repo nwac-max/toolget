@@ -412,7 +412,7 @@ After running the above commands you should see Autoscaler correctly scaling dow
 
 The issue occurs because Cluster Autoscaler cannot create nodes in specific zones to match volume locations. When this happens, pods will be stuck in `Pending` state with "volume node affinity conflict" errors.
 
-The best method to avoid this issue is to use static node counts for stateful deployments. Cluster Autoscaler will ignore these pools and when AWS EKS performs it's operations directly it [guarantees zone replacements](https://docs.aws.amazon.com/eks/latest/userguide/managed-node-update-behavior.html).
+The best method to avoid this issue is to use static node counts for stateful deployments. Cluster Autoscaler will ignore these pools and when AWS EKS performs its operations directly it [guarantees zone replacements](https://docs.aws.amazon.com/eks/latest/userguide/managed-node-update-behavior.html).
 
 If this issue does occur, the easiest solution is to [scale up the node group manually](https://docs.aws.amazon.com/eks/latest/userguide/update-managed-node-group.html#mng-edit) to match the number of zones, allow pods to schedule, then scale back down.
 
