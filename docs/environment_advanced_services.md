@@ -219,7 +219,7 @@ Configure multiple PostgreSQL databases using the `rds_databases` map variable i
 
 **Backup & maintenance:**
 
-- `backup_retention_period` - The number of days to retain backups for. Must be between 0 and 35. Must be greater than 0 when Read Replicas are to be used (including Geo primary instances). Optional, default is `null`.
+- `backup_retention_period` - The number of days to [retain backups for](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_WorkingWithAutomatedBackups.BackupRetention.html). Must be between 0 and 35. Must be greater than 0 when Read Replicas are to be used (including Geo primary instances). Optional, default is `null`.
 - `backup_window` - The daily time range where backups will be taken, e.g. `09:46-10:16`. Must not overlap with `maintenance_window`. Optional, default is `null`.
 - `delete_automated_backups` - Whether automated backups will be deleted when the RDS instance is deleted. Optional, default is `null`.
 - `maintenance_window` - The window to perform maintenance in, e.g. `Mon:00:00-Mon:03:00`. Optional, default is `null`.
@@ -232,7 +232,7 @@ Configure multiple PostgreSQL databases using the `rds_databases` map variable i
 - `allowed_cidr_blocks` - A list of CIDR blocks that configures the IP ranges that will be able to access RDS internally. Optional, default is `[]`.
 - `kms_key_arn` - The AWS KMS key ARN for [CMEK storage encryption](environment_provision.md#customer-managed-encryption-keys-cmek-aws). Optional, default is `null`.
 - `ca_cert_identifier` - The identifier of the SSL [Certificate Authority](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/UsingWithRDS.SSL.html#UsingWithRDS.SSL.RegionCertificateAuthorities) to use. Only set for [certificate rotation](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/UsingWithRDS.SSL-certificate-rotation.html) via Terraform; AWS handles default selection and [automatic rotation](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/UsingWithRDS.SSL-certificate-rotation.html#UsingWithRDS.SSL-certificate-rotation-server-cert-rotation) otherwise. Optional, default is `null`.
-- `iam_database_authentication_enabled` - Specifies if the RDS has IAM Authentication enabled. Optional, default is `null`.
+- `iam_database_authentication_enabled` - Specifies if the RDS has [IAM Authentication](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/UsingWithRDS.IAMDBAuth.html) enabled. Optional, default is `null`.
 
 **Monitoring & logging:**
 
