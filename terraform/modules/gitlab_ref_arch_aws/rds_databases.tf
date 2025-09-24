@@ -295,10 +295,11 @@ output "rds_databases" {
     arn      = db.arn
 
     # Key operational details
-    version     = db.engine_version_actual
-    kms_key_arn = db.kms_key_id
-    multi_az    = db.multi_az
-    identifier  = db.identifier
+    version            = db.engine_version_actual
+    kms_key_arn        = db.kms_key_id
+    multi_az           = db.multi_az
+    identifier         = db.identifier
+    ca_cert_identifier = db.ca_cert_identifier
 
     # Read replicas
     read_replica_hosts = [
