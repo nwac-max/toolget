@@ -285,24 +285,36 @@ run "custom_parameters" {
     rds_postgres_password      = "password"
     rds_postgres_version       = "15"
     rds_postgres_params = {
-      shared_buffers = {
-        value        = "512MB"
-        apply_method = "pending-reboot"
+      # Override default: log_min_duration_statement from 1000 to 500
+      log_min_duration_statement = {
+        value = "500"
       }
+      # Add new parameter not in defaults
       max_connections = {
-        value = "300"
+        value = "200"
       }
     }
   }
 
   assert {
     condition     = aws_db_parameter_group.gitlab[0].family == "postgres15"
-    error_message = "Should use postgres15 parameter group family"
+    error_message = "Should create postgres15 parameter group"
   }
 
   assert {
-    condition     = aws_db_instance.gitlab[0].engine_version == "15"
-    error_message = "Should use specified version"
+    condition = contains([
+      for param in aws_db_parameter_group.gitlab[0].parameter :
+      param.value if param.name == "log_min_duration_statement"
+    ], "500")
+    error_message = "Should override default log_min_duration_statement with user value"
+  }
+
+  assert {
+    condition = contains([
+      for param in aws_db_parameter_group.gitlab[0].parameter :
+      param.name if param.name == "password_encryption"
+    ], "password_encryption")
+    error_message = "Should include default parameters not overridden by user"
   }
 }
 
@@ -526,36 +538,7 @@ run "backup_maintenance" {
   }
 }
 
-# Test 14: Empty configuration (no databases)
-run "no_databases" {
-  command = plan
-
-  module {
-    source = "../../../gitlab_ref_arch_aws"
-  }
-
-  variables {
-    prefix = "gitlab-rds-none"
-    # No RDS variables set
-  }
-
-  assert {
-    condition     = length(aws_db_instance.gitlab) == 0
-    error_message = "Should create no main databases when not configured"
-  }
-
-  assert {
-    condition     = length(aws_db_instance.gitlab_praefect) == 0
-    error_message = "Should create no praefect databases when not configured"
-  }
-
-  assert {
-    condition     = length(aws_db_instance.gitlab_geo_tracking) == 0
-    error_message = "Should create no geo tracking databases when not configured"
-  }
-}
-
-# Test 15: KMS key configuration
+# Test 14: KMS key configuration
 run "kms_key_configuration" {
   command = plan
 
@@ -584,5 +567,61 @@ run "kms_key_configuration" {
   assert {
     condition     = aws_db_instance.gitlab_praefect[0].kms_key_id == "arn:aws:kms:us-east-1:123456789012:key/default-key-1234"
     error_message = "Should use default KMS key for praefect database"
+  }
+}
+
+# Test 15: Database restoration from snapshot
+run "snapshot_restoration" {
+  command = plan
+
+  module {
+    source = "../../../gitlab_ref_arch_aws"
+  }
+
+  variables {
+    prefix = "gitlab-rds-snapshot"
+
+    rds_postgres_instance_type = "m5.large"
+    rds_postgres_password      = "password"
+    rds_snapshot_identifier    = "gitlab-prod-backup-20241201"
+  }
+
+  assert {
+    condition     = aws_db_instance.gitlab[0].snapshot_identifier == "gitlab-prod-backup-20241201"
+    error_message = "Should restore from specified snapshot"
+  }
+
+  assert {
+    condition     = aws_db_instance.gitlab[0].skip_final_snapshot == true
+    error_message = "Should skip final snapshot on destroy"
+  }
+}
+
+# Test 15: Empty configuration (renumbered)
+run "no_databases" {
+  command = plan
+
+  module {
+    source = "../../../gitlab_ref_arch_aws"
+  }
+
+  variables {
+    prefix = "gitlab-rds-none"
+    # No RDS variables set
+  }
+
+  assert {
+    condition     = length(aws_db_instance.gitlab) == 0
+    error_message = "Should create no main databases when not configured"
+  }
+
+  assert {
+    condition     = length(aws_db_instance.gitlab_praefect) == 0
+    error_message = "Should create no praefect databases when not configured"
+  }
+
+  assert {
+    condition     = length(aws_db_instance.gitlab_geo_tracking) == 0
+    error_message = "Should create no geo tracking databases when not configured"
   }
 }

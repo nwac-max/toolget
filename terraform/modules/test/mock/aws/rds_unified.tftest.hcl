@@ -488,7 +488,39 @@ run "subnet_default_count" {
   }
 }
 
-# Test 12: Empty configuration
+# Test 13: Database restoration from snapshot
+run "snapshot_restoration" {
+  command = plan
+
+  module {
+    source = "../../../gitlab_ref_arch_aws"
+  }
+
+  variables {
+    prefix = "gitlab-rds-snapshot"
+
+    rds_databases = {
+      main = {
+        instance_type       = "m6g.large"
+        username            = "gitlab"
+        password_wo         = "password"
+        snapshot_identifier = "gitlab-prod-backup-20241201"
+      }
+    }
+  }
+
+  assert {
+    condition     = aws_db_instance.gitlab_database["main"].snapshot_identifier == "gitlab-prod-backup-20241201"
+    error_message = "Should restore from specified snapshot"
+  }
+
+  assert {
+    condition     = aws_db_instance.gitlab_database["main"].skip_final_snapshot == true
+    error_message = "Should skip final snapshot on destroy"
+  }
+}
+
+# Test 14: Empty configuration
 run "empty_databases" {
   command = plan
 
