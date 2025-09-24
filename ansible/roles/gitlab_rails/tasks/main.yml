@@ -57,7 +57,7 @@
     - db_migrate
 
 - name: Configure database on externally managed Postgres
-  import_tasks: container_registry_database_prep.yml
+  import_tasks: external_database_prep.yml
   vars:
     database_host: "{{ postgres_host }}"
     database_port: "{{ postgres_port }}"
@@ -80,7 +80,7 @@
     - geo_secondary_site_group_name not in groups
 
 - name: Configure Container Registry Database
-  import_tasks: container_registry_database_prep.yml
+  import_tasks: external_database_prep.yml
   vars:
     database_host: "{{ container_registry_database_host }}"
     database_port: "{{ container_registry_database_port }}"
