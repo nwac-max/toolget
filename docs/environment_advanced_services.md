@@ -132,9 +132,68 @@ Like the main provisioning docs there are sections for each supported provider o
 
 The Toolkit supports provisioning [AWS RDS PostgreSQL service](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/CHAP_PostgreSQL.html) instances with everything GitLab requires or recommends such as built in HA support over AZs and encryption.
 
-Configure PostgreSQL databases using the `rds_databases` map variable in your [Environment config file](environment_provision.md#configure-module-settings-environmenttf) (`environment.tf`).
+##### Individual Database Configuration
 
-Each database in the `rds_databases` map supports the following options:
+The variables for this service start with the prefix `rds_postgres_*` and should replace any previous `postgres_*`, `pgbouncer_*` and `praefect_postgres_*` settings. The available variables are as follows:
+
+- `rds_postgres_instance_type`- The [AWS Instance Type](https://aws.amazon.com/rds/instance-types/) for the RDS service to use without the `db.` prefix. For example, to use a `db.m5.2xlarge` RDS instance type, the value of this variable should be `m5.2xlarge`. **Required**.
+- `rds_postgres_password` - The password for the instance. **Required**.
+- `rds_postgres_username` - The username for the instance. Optional, default is `gitlab`.
+- `rds_postgres_database_name` - The name of the main database in the instance for use by GitLab. Optional, default is `gitlabhq_production`.
+- `rds_postgres_version` - The version of the PostgreSQL instance to set up. Optional, default is `16`.
+- `rds_postgres_port` - The port for the instance. Should only be changed if desired. Optional, default is `5432`.
+- `rds_postgres_multi_az` - Specifies if the RDS instance is multi-AZ. Should only be disabled when HA isn't required. Optional, default is `true`.
+- `rds_postgres_auto_minor_version_upgrade` - Whether automated upgrades to minor versions should occur during maintenance window. Optional, default is `false`.
+- `rds_postgres_allowed_ingress_cidr_blocks` - A list of CIDR blocks that configures the IP ranges that will be able to access RDS internally. Optional, defaults to selected VPC internal CIDR block.
+- `rds_postgres_default_subnet_count` - Specifies the number of default subnets to use when running on the default network. Optional, default is `2`.
+- `rds_postgres_ca_cert_identifier` - The identifier of the SSL Certificate Authority to use. Optional, default is `null`.
+- `rds_postgres_allocated_storage` - The initial disk size for the instance. Optional, default is `100`.
+- `rds_postgres_max_allocated_storage` - The max disk size for the instance. Optional, default is `1000`.
+- `rds_postgres_iops` - The amount of provisioned IOPS. Setting this requires a storage_type of `io1` or `gp3`. Optional, default is `null`.
+- `rds_postgres_storage_type` - The type of storage to use. Optional, default is `io1`.
+- `rds_postgres_kms_key_arn` - The AWS KMS key ARN for CMEK storage encryption. Optional, default is `null`.
+- `rds_postgres_iam_database_authentication_enabled` - Specifies if the RDS has IAM Authentication enabled. Optional, default is `true`.
+- `rds_postgres_backup_retention_period` - The number of days to retain backups for. Must be greater than 0 when Read Replicas are to be used. Optional, default is `null`.
+- `rds_postgres_backup_window` - The daily time range where backups will be taken. Optional, default is `null`.
+- `rds_postgres_delete_automated_backups` - Whether automated backups will be deleted when the RDS instance is deleted. Optional, default is `null`.
+- `rds_postgres_maintenance_window` - The window to perform maintenance in. Must not overlap with backup window. Optional, default is `null`.
+- `rds_postgres_deletion_protection` - The database can't be deleted when this value is set to true. Optional, default is `false`.
+- `rds_postgres_lifecycle_support` - The support lifecycle type - Extended or Standard. Optional, default is `null`.
+- `rds_postgres_performance_insights_enabled` - Enables AWS RDS Performance Insights. Optional, default is `null`.
+- `rds_postgres_performance_insights_retention_period` - Sets the retention period for AWS RDS Performance Insights. Optional, default is `null`.
+- `rds_postgres_monitoring_interval` - The interval between Enhanced Monitoring metrics collection. Optional, default is `0`.
+- `rds_postgres_monitoring_role_arn` - An IAM Role used to publish RDS logs to Cloudwatch. Optional, default is `null`.
+- `rds_postgres_read_replica_count` - The number of read replicas to configure. Optional, default is `0`.
+- `rds_postgres_read_replica_port` - The port read replicas will run on. Optional, default is `5432`.
+- `rds_postgres_read_replica_multi_az` - Whether each replica should have a standby replica for HA. Optional, default is `false`.
+- `rds_postgres_read_replica_deletion_protection` - Deletion protection for read replicas. Optional, default is `false`.
+- `rds_postgres_create_timeout` - How long to wait for creation before timing out. Optional, default is `2h`.
+- `rds_postgres_read_replica_create_timeout` - How long to wait for read replica creation before timing out. Optional, default is `2h`.
+- `rds_postgres_params` - A map of parameters to configure in RDS. Takes precedence over defaults. Optional, default is `{}`.
+- `rds_postgres_tags` - A map of tags to assign to RDS instance. Optional, default is `{}`.
+- `rds_postgres_replication_database_arn` - ARN of source DB instance for cross-region replication. Optional, default is `null`.
+
+Below is an example of how to configure a Main database through individual config for a 10k environment in your [Environment config file](environment_provision.md#configure-module-settings-environmenttf) (`environment.tf`):
+
+```tf
+module "gitlab_ref_arch_aws" {
+  source = "../../modules/gitlab_ref_arch_aws"
+
+  [...]
+
+  rds_postgres_instance_type = "m5.2xlarge"
+  rds_postgres_password = "<postgres_password>"
+}
+```
+
+> [!note]
+> For supported separated out databases, use the same parameters with different prefixes. Use `rds_praefect_postgres_*` for Praefect databases or `rds_geo_tracking_postgres_*` for Geo Tracking databases respectively.
+
+Once provisioned you'll see several new outputs including `rds_host`, which contains the address for the database instance that needs to be passed to Ansible. Note that provisioning can take several minutes on AWS's side.
+
+##### Unified Database Configuration ([Beta](../TECHNICAL_DESIGN.md#beta-or-experimental-support))
+
+Configure multiple PostgreSQL databases using the `rds_databases` map variable in your [Environment config file](environment_provision.md#configure-module-settings-environmenttf) (`environment.tf`). This approach lets you easily add new databases as your GitLab deployment grows, with consistent configuration across all your database instances.
 
 **Main options:**
 
@@ -148,15 +207,15 @@ Each database in the `rds_databases` map supports the following options:
 
 **Storage:**
 
-- `allocated_storage` - The initial disk size for the instance. Optional, default is `20`.
-- `max_allocated_storage` - The max disk size for the instance. Optional, default is `100`.
+- `allocated_storage` - The initial disk size for the instance. Optional, default is `100`.
+- `max_allocated_storage` - The max disk size for the instance. Optional, default is `1000`.
 - `storage_type` - The type of storage to use. Optional, default is `gp3`.
 - `iops` - The amount of provisioned IOPS. Setting this requires a storage_type of `io1` or `gp3`. Optional, default is `null`.
 
 **High availability & reliability:**
 
-- `multi_az` - Specifies if the RDS instance is multi-AZ. Optional, default is `false`.
-- `deletion_protection` - The database can't be deleted when this value is set to true. Optional, default is `true`.
+- `multi_az` - Specifies if the RDS instance is multi-AZ. Optional, default is `null`.
+- `deletion_protection` - The database can't be deleted when this value is set to true. Optional, default is `null`.
 
 **Backup & maintenance:**
 
@@ -198,48 +257,71 @@ Each database in the `rds_databases` map supports the following options:
 - `parameters` - A map of additional RDS parameter group settings. Takes precedence over GitLab recommended defaults. Parameters can be applied either immediately or on reboot using nested `apply_method` values. Optional, default is `{}`.
 - `custom_tags` - A map of tags to assign to RDS instance. Optional, default is `{}`.
 
-> [!note]
-> **Previous Variables**: For environments using individual database variables from GET 3.7.0 and earlier (`rds_postgres_*`, `rds_praefect_postgres_*`, etc.), refer to the [GET 3.7.0 documentation](https://gitlab.com/gitlab-org/gitlab-environment-toolkit/-/blob/3.7.0/docs/environment_advanced_services.md#aws-rds) for details. These variables are deprecated and will be removed in a future major release.
-
-##### AWS RDS - Version
-
-It's strongly recommended to explicitly set the PostgreSQL `version` to ensure full control over database upgrades. After database upgrades, run the [`ANALYZE` operation](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_UpgradeDBInstance.PostgreSQL.html#USER_UpgradeDBInstance.PostgreSQL.MajorVersion.Process) to ensure optimum performance.
-
-AWS RDS has [version management policies](https://aws.amazon.com/rds/faqs/#Database_Engine_Versions) that can affect PostgreSQL deployments. The Toolkit disables automatic minor version upgrades by default to prevent Terraform state conflicts.
-
-##### AWS RDS - Parameters
-
-The Toolkit allows setting of [RDS Postgres parameters](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Appendix.PostgreSQL.CommonDBATasks.Parameters.html) through the `parameters` option for each database.
-
-By default, it applies the following [GitLab recommended](https://docs.gitlab.com/ee/administration/troubleshooting/postgresql.html#database-deadlocks) parameters:
-
-```yaml
-{ password_encryption = "scram-sha-256", log_min_duration_statement = 1000, idle_in_transaction_session_timeout = 60000, statement_timeout = 15000, deadlock_timeout = 5000 }
-```
-
-Parameters can be applied either [immediately or on reboot](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/db_parameter_group#problematic-plan-changes). For parameters requiring reboot, use nested `apply_method` values:
+Below is an example of how to configure both a Main and Praefect database through unified config for a 10k environment in your [Environment config file](environment_provision.md#configure-module-settings-environmenttf) (`environment.tf`):
 
 ```tf
-rds_databases = {
-  main = {
-    [...]
-    parameters = { shared_preload_libraries = { value = "pg_stat_statements,pgaudit", apply_method = "pending-reboot" }, deadlock_timeout = 4000 }
+module "gitlab_ref_arch_aws" {
+  source = "../../modules/gitlab_ref_arch_aws"
+
+  rds_databases = {
+    main = {
+      instance_type = "m5.2xlarge"
+      password_wo   = "<postgres_password>"
+      db_name       = "gitlabhq_production"
+    }
+    
+    praefect = {
+      instance_type = "m5.large"
+      password_wo   = "<praefect_password>"
+      db_name       = "praefect_production"
+    }
   }
 }
 ```
 
-You can configure any available parameter using the parameters option, which takes precedence over defaults.
+Once provisioned you'll see new outputs - `rds_databases` contains connection details for all databases that need to be passed to Ansible.
+
+##### AWS RDS - Version
+
+It's strongly recommended to explicitly set the PostgreSQL version to ensure full control over database upgrades. After upgrades, run the [`ANALYZE` operation](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_UpgradeDBInstance.PostgreSQL.html#USER_UpgradeDBInstance.PostgreSQL.MajorVersion.Process) for optimum performance.
+
+Configure versions using:
+
+- Individual configuration: `rds_postgres_version` and `rds_postgres_auto_minor_version_upgrade`
+- Unified configuration: `version`
+
+##### AWS RDS - Parameters
+
+Configure [RDS Postgres parameters](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Appendix.PostgreSQL.CommonDBATasks.Parameters.html) to customize database behavior. The Toolkit applies GitLab recommended defaults.
+
+Configure parameters using:
+
+- Individual configuration: `rds_postgres_params`
+- Unified configuration: `parameters`
+
+##### AWS RDS - Read Replicas
+
+RDS offers [Read Replicas](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ReadRepl.html) that can serve read requests and enable [Database Load Balancing](https://docs.gitlab.com/ee/administration/postgresql/database_load_balancing.html) for the main GitLab database.
+
+Configure read replicas using:
+
+- Individual configuration: `rds_postgres_read_replica_count`, `rds_postgres_read_replica_port`, `rds_postgres_read_replica_multi_az`
+- Unified configuration: `read_replica_count`, `read_replica_port`, `read_replica_multi_az`
+
+> [!note]
+> To enable Read Replicas, set backup retention period to 1 or higher.
 
 ##### AWS RDS - Geo
 
 For Geo deployments with cross-region replication:
 
-- **Primary site**: Set `backup_retention_period` to 1 or higher to enable replication source
-- **Secondary site**: Set `replicate_source_arn` to the primary site's RDS ARN and `kms_key_arn` to a key in the target region
+- **Primary site**: Set backup retention period to 1 or higher
+- **Secondary site**: Configure replication source ARN and region-appropriate KMS key
 
-Multiple databases can share a single RDS instance or be separated. For cost optimization, the primary site can combine GitLab and Praefect databases in one instance.
+Configure Geo replication using:
 
-Once provisioned you'll see new outputs - `rds_databases` contains connection details for all databases that need to be passed to Ansible.
+- Individual configuration: `rds_postgres_replication_database_arn`, `rds_postgres_kms_key_arn`
+- Unified configuration: `replicate_source_arn`, `kms_key_arn`
 
 #### GCP Cloud SQL
 
