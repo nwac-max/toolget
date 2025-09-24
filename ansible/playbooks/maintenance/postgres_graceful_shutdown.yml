@@ -1,5 +1,5 @@
 ---
-# Performs full graceful shutdown of Postgres if required by ensuring no partial failover is triggered
+# Performs full graceful shutdown of PostgreSQL if required by ensuring no partial failover is triggered
 # Stops secondaries first and then the primary
 - hosts: postgres
   become: true
@@ -7,9 +7,9 @@
   roles:
     - common_vars
   tasks:
-    - name: Perform graceful Postgres HA shutdown
+    - name: Perform graceful PostgreSQL HA shutdown
       block:
-        - name: Get latest Postgres Primary
+        - name: Get latest PostgreSQL leader
           command: gitlab-ctl get-postgresql-primary
           register: postgres_leader_int_address
           run_once: true

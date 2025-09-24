@@ -1,4 +1,4 @@
-- name: Set Omnibus Postgres primary IP and Port for migrations
+- name: Set Omnibus PostgreSQL leader IP and Port for migrations
   set_fact:
     postgres_migrations_host: "{{ postgres_leader_int_address.stdout.split(':')[0] }}"
     postgres_migrations_port: "{{ postgres_leader_int_address.stdout.split(':')[1] }}"

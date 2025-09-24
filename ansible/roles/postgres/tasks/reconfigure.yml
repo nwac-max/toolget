@@ -6,7 +6,7 @@
   until: result is success
   tags: reconfigure
 
-- name: Restart PostgreSQL (Single Node) 
+- name: Restart PostgreSQL (Single Node PostgreSQL)
   command: gitlab-ctl restart
   register: result
   retries: 2
@@ -14,7 +14,7 @@
   when: groups['postgres'] | length == 1
   tags: restart
 
-- name: Restart PostgreSQL (Multi Node) 
+- name: Restart PostgreSQL (Multi Node PostgreSQL)
   block:
     - name: Restart PostgreSQL
       command: gitlab-ctl restart-except consul

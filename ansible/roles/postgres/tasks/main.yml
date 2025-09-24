@@ -51,7 +51,7 @@
     - secrets
     - gitlab-secrets
 
-- name: Get latest Postgres Primary (Multi Node)
+- name: Get latest Postgres Primary (Multi Node Postgres)
   command: gitlab-ctl get-postgresql-primary
   register: postgres_leader_int_address
   run_once: true

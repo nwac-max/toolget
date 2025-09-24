@@ -8,9 +8,9 @@
   loop_control:
     loop_var: hostname_result
 
-- name: Update Postgres nodes
+- name: Update PostgreSQL nodes
   block:
-    - name: Get PostgreSQL Primary for ZDU ordering
+    - name: Get PostgreSQL leader for ZDU ordering
       command: gitlab-ctl get-postgresql-primary
       register: postgres_leader_int_address
       delegate_to: "{{ groups['postgres'][0] }}"
@@ -28,7 +28,7 @@
       loop_control:
         loop_var: hostname_result
 
-    - name: Update PostgreSQL (Primary)
+    - name: Update PostgreSQL (Leader)
       include_role:
         name: postgres
       when:
