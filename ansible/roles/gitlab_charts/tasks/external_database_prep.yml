@@ -57,7 +57,7 @@
     - name: Check psql pod is ready
       command: "kubectl wait --for=condition=ready --timeout=360s pod/{{ database_pod_name }} -n {{ gitlab_cloud_native_release_namespace }}"
 
-    - name: Create Database User if missing
+    - name: Create Database User - {{ database_user }}
       kubernetes.core.k8s_exec:
         pod: "{{ database_pod_name }}"
         namespace: "{{ gitlab_cloud_native_release_namespace }}"
@@ -68,7 +68,7 @@
         - database_user_create_result.rc != 0
         - ("already exists" not in database_user_create_result.stderr)
 
-    - name: Create Database if missing
+    - name: Create Database - {{ database_name }}
       kubernetes.core.k8s_exec:
         pod: "{{ database_pod_name }}"
         namespace: "{{ gitlab_cloud_native_release_namespace }}"
