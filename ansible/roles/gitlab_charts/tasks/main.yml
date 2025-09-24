@@ -91,7 +91,7 @@
     - charts_values
 
 - name: Run external Postgres database prep
-  import_tasks: database_prep.yml
+  import_tasks: external_database_prep.yml
   vars:
     database_pod_name: gitlab-psql
     database_secret_name: gitlab-psql-admin-password
@@ -113,7 +113,7 @@
     - cloud_native_hybrid_geo_role != 'secondary'
 
 - name: Run external Container Registry database prep
-  import_tasks: database_prep.yml
+  import_tasks: external_database_prep.yml
   vars:
     database_pod_name: gitlab-container-registry-psql
     database_secret_name: gitlab-container-registry-psql-admin-password
