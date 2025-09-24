@@ -90,7 +90,7 @@
     - charts
     - charts_values
 
-- name: Run exteranl Postgres database prep
+- name: Run external Postgres database prep
   import_tasks: database_prep.yml
   vars:
     database_pod_name: gitlab-psql
@@ -112,7 +112,7 @@
     - postgres_external_prep
     - cloud_native_hybrid_geo_role != 'secondary'
 
-- name: Run exteranl Container Registry database prep
+- name: Run external Container Registry database prep
   import_tasks: database_prep.yml
   vars:
     database_pod_name: gitlab-container-registry-psql
