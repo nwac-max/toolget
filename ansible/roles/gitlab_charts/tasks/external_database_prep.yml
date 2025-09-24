@@ -50,7 +50,7 @@
                         name: "{{ database_password_secret }}"
                         key: password
             nodeSelector:
-              workload: "support"
+              workload: "{{ gitlab_charts_supporting_node_selector }}"
       no_log: true
       diff: true
 
