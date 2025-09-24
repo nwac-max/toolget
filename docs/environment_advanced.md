@@ -68,7 +68,7 @@ With the above done the file will be picked up by the Toolkit and used when conf
 Providing custom config for components deployed via Helm charts in Cloud Native Hybrid environments is done as follows:
 
 1. Create an Ansible template file named `gitlab_charts.yml.j2`, based on [GitLab Charts](https://docs.gitlab.com/charts/) with the correct variable format for the specific custom settings you wish to apply
-1. Place the file in the the [environment's](environment_configure.md#2-set-up-the-environments-inventory-and-config) `files/gitlab_configs` folder path, for example `ansible/environments/<env_name>/files/gitlab_configs/gitlab_charts.yml.j2`
+1. Place the file in the [environment's](environment_configure.md#2-set-up-the-environments-inventory-and-config) `files/gitlab_configs` folder path, for example `ansible/environments/<env_name>/files/gitlab_configs/gitlab_charts.yml.j2`
 1. Update the Ansible inventory `vars.yml` for the environment to add the variable and its value
 
 By default, the Toolkit looks for a [Jinja2 template file](https://docs.ansible.com/ansible/latest/user_guide/playbooks_templating.html) named `gitlab_charts.yml.j2` in the [environment's](environment_configure.md#2-set-up-the-environments-inventory-and-config) `files/gitlab_configs` folder path:
@@ -83,7 +83,7 @@ With the above done the file will be picked up by the Toolkit and used when conf
 Providing custom config for the GitLab Operator in Cloud Native Hybrid environments is done as follows:
 
 1. Create an Ansible template file named `gitlab_operator.yml.j2`, based on the [GitLab Operator chart](https://docs.gitlab.com/operator/installation.html?tab=Helm+Chart) with the correct variable format for the specific custom settings you wish to apply
-1. Place the file in the the [environment's](environment_configure.md#2-set-up-the-environments-inventory-and-config) `files/gitlab_configs` folder path, for example `ansible/environments/<env_name>/files/gitlab_configs/gitlab_operator.yml.j2`
+1. Place the file in the [environment's](environment_configure.md#2-set-up-the-environments-inventory-and-config) `files/gitlab_configs` folder path, for example `ansible/environments/<env_name>/files/gitlab_configs/gitlab_operator.yml.j2`
 1. Update the Ansible inventory `vars.yml` for the environment to add the variable and its value
 
 By default, the Toolkit looks for a [Jinja2 template file](https://docs.ansible.com/ansible/latest/user_guide/playbooks_templating.html) named `gitlab_operator.yml.j2` in the [environment's](environment_configure.md#2-set-up-the-environments-inventory-and-config) `files/gitlab_configs` folder path:
