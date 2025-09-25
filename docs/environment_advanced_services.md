@@ -132,6 +132,13 @@ Like the main provisioning docs there are sections for each supported provider o
 
 The Toolkit supports provisioning [AWS RDS PostgreSQL service](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/CHAP_PostgreSQL.html) instances with everything GitLab requires or recommends such as built in HA support over AZs and encryption.
 
+Two configuration approaches are available:
+
+- **Individual Database Configuration** - Uses separate prefixed variables (`rds_postgres_*`, `rds_praefect_postgres_*`, `rds_geo_tracking_postgres_*`) for each database type.
+- **Unified Database Configuration** ([Beta](../TECHNICAL_DESIGN.md#beta-or-experimental-support)) - Uses a single `rds_databases` map to configure multiple databases dynamically.
+
+Both approaches can be used together for deployment flexibility. Refer to the sections below for more information.
+
 ##### Individual Database Configuration
 
 The variables for this service start with the prefix `rds_postgres_*` and should replace any previous `postgres_*`, `pgbouncer_*` and `praefect_postgres_*` settings. The available variables are as follows:
@@ -212,10 +219,26 @@ Configure multiple PostgreSQL databases using the `rds_databases` map variable i
 - `storage_type` - The type of storage to use. Optional, default is `gp3`.
 - `iops` - The amount of provisioned IOPS. Setting this requires a storage_type of `io1` or `gp3`. Optional, default is `null`.
 
+**Networking & security:**
+
+- `subnet_ids` - List of existing subnet IDs in VPC to be used by RDS instance. Optional, default is `null`.
+- `default_subnet_count` - Specifies the number of default subnets to use when running on the default network. Optional, default is `2`.
+- `allowed_cidr_blocks` - A list of CIDR blocks that configures the IP ranges that will be able to access RDS internally. Optional, default is `[]`.
+- `kms_key_arn` - The AWS KMS key ARN for [CMEK storage encryption](environment_provision.md#customer-managed-encryption-keys-cmek-aws). Optional, default is `null`.
+- `ca_cert_identifier` - The identifier of the SSL [Certificate Authority](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/UsingWithRDS.SSL.html#UsingWithRDS.SSL.RegionCertificateAuthorities) to use. Only set for [certificate rotation](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/UsingWithRDS.SSL-certificate-rotation.html) via Terraform; AWS handles default selection and [automatic rotation](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/UsingWithRDS.SSL-certificate-rotation.html#UsingWithRDS.SSL-certificate-rotation-server-cert-rotation) otherwise. Optional, default is `null`.
+- `iam_database_authentication_enabled` - Specifies if the RDS has [IAM Authentication](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/UsingWithRDS.IAMDBAuth.html) enabled. Optional, default is `null`.
+
 **High availability & reliability:**
 
 - `multi_az` - Specifies if the RDS instance is multi-AZ. Optional, default is `null`.
 - `deletion_protection` - The database can't be deleted when this value is set to true. Optional, default is `null`.
+
+**Read replicas:**
+
+- `read_replica_count` - The number of [read replicas](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ReadRepl.html) to configure. Can be used to enable [Database Load Balancing](https://docs.gitlab.com/ee/administration/postgresql/database_load_balancing.html) for GitLab components that support it. Optional, default is `0`.
+- `read_replica_port` - The port read replicas will run on. Optional, default is `null` (inherits from primary).
+- `read_replica_multi_az` - Whether each replica should have a standby replica for HA. Optional, default is `null` (inherits from primary).
+- `read_replica_deletion_protection` - Deletion protection for read replicas. Optional, default is `null` (inherits from primary).
 
 **Backup & maintenance:**
 
@@ -225,15 +248,6 @@ Configure multiple PostgreSQL databases using the `rds_databases` map variable i
 - `maintenance_window` - The window to perform maintenance in, e.g. `Mon:00:00-Mon:03:00`. Optional, default is `null`.
 - `auto_minor_version_upgrade` - Whether automated upgrades to minor versions should occur during maintenance window. Optional, default is `false`.
 
-**Security & networking:**
-
-- `subnet_ids` - List of existing subnet IDs in VPC to be used by RDS instance. Optional, default is `null`.
-- `default_subnet_count` - Specifies the number of default subnets to use when running on the default network. Optional, default is `2`.
-- `allowed_cidr_blocks` - A list of CIDR blocks that configures the IP ranges that will be able to access RDS internally. Optional, default is `[]`.
-- `kms_key_arn` - The AWS KMS key ARN for [CMEK storage encryption](environment_provision.md#customer-managed-encryption-keys-cmek-aws). Optional, default is `null`.
-- `ca_cert_identifier` - The identifier of the SSL [Certificate Authority](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/UsingWithRDS.SSL.html#UsingWithRDS.SSL.RegionCertificateAuthorities) to use. Only set for [certificate rotation](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/UsingWithRDS.SSL-certificate-rotation.html) via Terraform; AWS handles default selection and [automatic rotation](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/UsingWithRDS.SSL-certificate-rotation.html#UsingWithRDS.SSL-certificate-rotation-server-cert-rotation) otherwise. Optional, default is `null`.
-- `iam_database_authentication_enabled` - Specifies if the RDS has [IAM Authentication](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/UsingWithRDS.IAMDBAuth.html) enabled. Optional, default is `null`.
-
 **Monitoring & logging:**
 
 - `enabled_cloudwatch_logs_exports` - Log types to export to Cloudwatch. For Postgres, valid values are `postgresql` and `upgrade`. Optional, default is `[]`.
@@ -241,13 +255,6 @@ Configure multiple PostgreSQL databases using the `rds_databases` map variable i
 - `monitoring_role_arn` - An IAM Role used to publish RDS logs to Cloudwatch. Optional, default is `null`.
 - `performance_insights` - Enables AWS RDS Performance Insights. Optional, default is `false`.
 - `performance_insights_retention_period` - Sets the retention period for Performance Insights (7 or 731 days). Optional, default is `null`.
-
-**Read replicas:**
-
-- `read_replica_count` - The number of [read replicas](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ReadRepl.html) to configure. Can be used to enable [Database Load Balancing](https://docs.gitlab.com/ee/administration/postgresql/database_load_balancing.html) for GitLab components that support it. Optional, default is `0`.
-- `read_replica_port` - The port read replicas will run on. Optional, default is `null` (inherits from primary).
-- `read_replica_multi_az` - Whether each replica should have a standby replica for HA. Optional, default is `null` (inherits from primary).
-- `read_replica_deletion_protection` - Deletion protection for read replicas. Optional, default is `null` (inherits from primary).
 
 **Advanced options:**
 
