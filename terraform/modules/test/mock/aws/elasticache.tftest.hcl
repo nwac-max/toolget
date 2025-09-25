@@ -45,23 +45,6 @@ run "test_combined_redis_deployment" {
     elasticache_redis_instance_type = "t3.micro"
     elasticache_redis_password      = "combinedtest16chars"
     elasticache_redis_multi_az      = true
-
-    # Disable all other components
-    gitlab_rails_node_count      = 0
-    gitaly_node_count            = 0
-    praefect_node_count          = 0
-    praefect_postgres_node_count = 0
-    sidekiq_node_count           = 0
-    consul_node_count            = 0
-    postgres_node_count          = 0
-    pgbouncer_node_count         = 0
-    redis_node_count             = 0
-    redis_cache_node_count       = 0
-    redis_persistent_node_count  = 0
-    gitlab_nfs_node_count        = 0
-    haproxy_external_node_count  = 0
-    haproxy_internal_node_count  = 0
-    monitor_node_count           = 0
   }
 
   # Basic resource creation
@@ -112,23 +95,6 @@ run "test_cache_persistent_deployment" {
     elasticache_redis_persistent_instance_type = "m5.large"
     elasticache_redis_persistent_multi_az      = true
     elasticache_redis_password                 = "cachepersistent16char"
-
-    # Disable all other components
-    gitlab_rails_node_count      = 0
-    gitaly_node_count            = 0
-    praefect_node_count          = 0
-    praefect_postgres_node_count = 0
-    sidekiq_node_count           = 0
-    consul_node_count            = 0
-    postgres_node_count          = 0
-    pgbouncer_node_count         = 0
-    redis_node_count             = 0
-    redis_cache_node_count       = 0
-    redis_persistent_node_count  = 0
-    gitlab_nfs_node_count        = 0
-    haproxy_external_node_count  = 0
-    haproxy_internal_node_count  = 0
-    monitor_node_count           = 0
   }
 
   # Shared subnet group
@@ -202,23 +168,6 @@ run "test_engines_and_versions" {
     elasticache_redis_persistent_engine_version = "7.0"
 
     elasticache_redis_password = "enginesversions16char"
-
-    # Disable all other components
-    gitlab_rails_node_count      = 0
-    gitaly_node_count            = 0
-    praefect_node_count          = 0
-    praefect_postgres_node_count = 0
-    sidekiq_node_count           = 0
-    consul_node_count            = 0
-    postgres_node_count          = 0
-    pgbouncer_node_count         = 0
-    redis_node_count             = 0
-    redis_cache_node_count       = 0
-    redis_persistent_node_count  = 0
-    gitlab_nfs_node_count        = 0
-    haproxy_external_node_count  = 0
-    haproxy_internal_node_count  = 0
-    monitor_node_count           = 0
   }
 
   # Combined: Redis 6.x
@@ -268,26 +217,6 @@ run "test_configuration_inheritance" {
     # Cache inherits from base (no cache-specific engine/version)
     elasticache_redis_cache_node_count    = 1
     elasticache_redis_cache_instance_type = "t3.small"
-
-    # Disable combined
-    elasticache_redis_node_count = 0
-
-    # Disable all other components
-    gitlab_rails_node_count      = 0
-    gitaly_node_count            = 0
-    praefect_node_count          = 0
-    praefect_postgres_node_count = 0
-    sidekiq_node_count           = 0
-    consul_node_count            = 0
-    postgres_node_count          = 0
-    pgbouncer_node_count         = 0
-    redis_node_count             = 0
-    redis_cache_node_count       = 0
-    redis_persistent_node_count  = 0
-    gitlab_nfs_node_count        = 0
-    haproxy_external_node_count  = 0
-    haproxy_internal_node_count  = 0
-    monitor_node_count           = 0
   }
 
   # Test inheritance works
@@ -329,23 +258,6 @@ run "test_security_encryption" {
     elasticache_redis_persistent_instance_type = "m5.large"
     elasticache_redis_kms_key_arn              = var.test_kms_key
     elasticache_redis_password                 = "security16characters"
-
-    # Disable all other components
-    gitlab_rails_node_count      = 0
-    gitaly_node_count            = 0
-    praefect_node_count          = 0
-    praefect_postgres_node_count = 0
-    sidekiq_node_count           = 0
-    consul_node_count            = 0
-    postgres_node_count          = 0
-    pgbouncer_node_count         = 0
-    redis_node_count             = 0
-    redis_cache_node_count       = 0
-    redis_persistent_node_count  = 0
-    gitlab_nfs_node_count        = 0
-    haproxy_external_node_count  = 0
-    haproxy_internal_node_count  = 0
-    monitor_node_count           = 0
   }
 
   # Encryption settings
@@ -411,23 +323,6 @@ run "test_outputs" {
     elasticache_redis_persistent_node_count    = 1
     elasticache_redis_persistent_instance_type = "m5.large"
     elasticache_redis_password                 = "outputs16characters"
-
-    # Disable all other components
-    gitlab_rails_node_count      = 0
-    gitaly_node_count            = 0
-    praefect_node_count          = 0
-    praefect_postgres_node_count = 0
-    sidekiq_node_count           = 0
-    consul_node_count            = 0
-    postgres_node_count          = 0
-    pgbouncer_node_count         = 0
-    redis_node_count             = 0
-    redis_cache_node_count       = 0
-    redis_persistent_node_count  = 0
-    gitlab_nfs_node_count        = 0
-    haproxy_external_node_count  = 0
-    haproxy_internal_node_count  = 0
-    monitor_node_count           = 0
   }
 
   # Output objects and fields exist
@@ -454,27 +349,6 @@ run "test_disabled_state" {
 
   variables {
     prefix = var.test_prefix
-    # All ElastiCache counts at 0 (default)
-    elasticache_redis_node_count            = 0
-    elasticache_redis_cache_node_count      = 0
-    elasticache_redis_persistent_node_count = 0
-
-    # Disable all other components
-    gitlab_rails_node_count      = 0
-    gitaly_node_count            = 0
-    praefect_node_count          = 0
-    praefect_postgres_node_count = 0
-    sidekiq_node_count           = 0
-    consul_node_count            = 0
-    postgres_node_count          = 0
-    pgbouncer_node_count         = 0
-    redis_node_count             = 0
-    redis_cache_node_count       = 0
-    redis_persistent_node_count  = 0
-    gitlab_nfs_node_count        = 0
-    haproxy_external_node_count  = 0
-    haproxy_internal_node_count  = 0
-    monitor_node_count           = 0
   }
 
   # No resources should be created
@@ -510,23 +384,6 @@ run "test_default_created_networks" {
     # Created network
     create_network = true
     vpc_cidr_block = "10.0.0.0/16"
-
-    # Disable all other components
-    gitlab_rails_node_count      = 0
-    gitaly_node_count            = 0
-    praefect_node_count          = 0
-    praefect_postgres_node_count = 0
-    sidekiq_node_count           = 0
-    consul_node_count            = 0
-    postgres_node_count          = 0
-    pgbouncer_node_count         = 0
-    redis_node_count             = 0
-    redis_cache_node_count       = 0
-    redis_persistent_node_count  = 0
-    gitlab_nfs_node_count        = 0
-    haproxy_external_node_count  = 0
-    haproxy_internal_node_count  = 0
-    monitor_node_count           = 0
   }
 
   # Basic network functionality
@@ -564,23 +421,6 @@ run "test_existing_network_override" {
     create_network = false
     vpc_id         = "vpc-base789"
     subnet_pub_ids = ["subnet-base1", "subnet-base2", "subnet-base3"]
-
-    # Disable all other components
-    gitlab_rails_node_count      = 0
-    gitaly_node_count            = 0
-    praefect_node_count          = 0
-    praefect_postgres_node_count = 0
-    sidekiq_node_count           = 0
-    consul_node_count            = 0
-    postgres_node_count          = 0
-    pgbouncer_node_count         = 0
-    redis_node_count             = 0
-    redis_cache_node_count       = 0
-    redis_persistent_node_count  = 0
-    gitlab_nfs_node_count        = 0
-    haproxy_external_node_count  = 0
-    haproxy_internal_node_count  = 0
-    monitor_node_count           = 0
   }
 
   # Test ElastiCache-specific override
@@ -616,23 +456,6 @@ run "test_network_fallback" {
     create_network = false
     vpc_id         = "vpc-existing789"
     subnet_pub_ids = ["subnet-exist1", "subnet-exist2", "subnet-exist3"]
-
-    # Disable all other components
-    gitlab_rails_node_count      = 0
-    gitaly_node_count            = 0
-    praefect_node_count          = 0
-    praefect_postgres_node_count = 0
-    sidekiq_node_count           = 0
-    consul_node_count            = 0
-    postgres_node_count          = 0
-    pgbouncer_node_count         = 0
-    redis_node_count             = 0
-    redis_cache_node_count       = 0
-    redis_persistent_node_count  = 0
-    gitlab_nfs_node_count        = 0
-    haproxy_external_node_count  = 0
-    haproxy_internal_node_count  = 0
-    monitor_node_count           = 0
   }
 
   # Should use provided existing subnets
@@ -660,23 +483,6 @@ run "test_resource_stability" {
     elasticache_redis_instance_type = "t3.micro"
     elasticache_redis_password      = "stability16chars"
     elasticache_redis_kms_key_arn   = var.test_kms_key
-
-    # Disable all other components
-    gitlab_rails_node_count      = 0
-    gitaly_node_count            = 0
-    praefect_node_count          = 0
-    praefect_postgres_node_count = 0
-    sidekiq_node_count           = 0
-    consul_node_count            = 0
-    postgres_node_count          = 0
-    pgbouncer_node_count         = 0
-    redis_node_count             = 0
-    redis_cache_node_count       = 0
-    redis_persistent_node_count  = 0
-    gitlab_nfs_node_count        = 0
-    haproxy_external_node_count  = 0
-    haproxy_internal_node_count  = 0
-    monitor_node_count           = 0
   }
 
   # Test replication group ID follows expected pattern (stability for lifecycle ignore_changes)
@@ -721,23 +527,6 @@ run "test_configuration_safety" {
     elasticache_redis_engine         = "redis"
     elasticache_redis_engine_version = "6.x"
     elasticache_redis_password       = "configsafety16chars"
-
-    # Disable all other components
-    gitlab_rails_node_count      = 0
-    gitaly_node_count            = 0
-    praefect_node_count          = 0
-    praefect_postgres_node_count = 0
-    sidekiq_node_count           = 0
-    consul_node_count            = 0
-    postgres_node_count          = 0
-    pgbouncer_node_count         = 0
-    redis_node_count             = 0
-    redis_cache_node_count       = 0
-    redis_persistent_node_count  = 0
-    gitlab_nfs_node_count        = 0
-    haproxy_external_node_count  = 0
-    haproxy_internal_node_count  = 0
-    monitor_node_count           = 0
   }
 
   # Test replication group ID length limits (40 char AWS limit)
@@ -802,23 +591,6 @@ run "test_end_to_end_mixed" {
     create_network = false
     vpc_id         = "vpc-integration123"
     subnet_pub_ids = ["subnet-int1", "subnet-int2"]
-
-    # Disable all other components
-    gitlab_rails_node_count      = 0
-    gitaly_node_count            = 0
-    praefect_node_count          = 0
-    praefect_postgres_node_count = 0
-    sidekiq_node_count           = 0
-    consul_node_count            = 0
-    postgres_node_count          = 0
-    pgbouncer_node_count         = 0
-    redis_node_count             = 0
-    redis_cache_node_count       = 0
-    redis_persistent_node_count  = 0
-    gitlab_nfs_node_count        = 0
-    haproxy_external_node_count  = 0
-    haproxy_internal_node_count  = 0
-    monitor_node_count           = 0
   }
 
   # Mixed engines working together
