@@ -1,5 +1,5 @@
 ---
-- name: Configure externally managed Postgres
+- name: Configure externally managed PostgreSQL
   block:
     - name: Configure Database Preparation admin password secret
       kubernetes.core.k8s:

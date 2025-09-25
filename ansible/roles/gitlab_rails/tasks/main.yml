@@ -56,7 +56,7 @@
     - reconfigure
     - db_migrate
 
-- name: Configure database on externally managed Postgres
+- name: Configure database on externally managed PostgreSQL
   import_tasks: external_database_prep.yml
   vars:
     database_host: "{{ postgres_host }}"

@@ -1,4 +1,4 @@
-- name: Configure database on externally managed Postgres
+- name: Configure database on externally managed PostgreSQL
   block:
     - name: Create Database User - {{ database_user }}
       community.postgresql.postgresql_user:
@@ -22,7 +22,7 @@
         encoding: UTF-8
         maintenance_db: "{{ maintenance_database_name }}"
 
-    - name: Enable Postgres extensions
+    - name: Enable PostgreSQL extensions
       community.postgresql.postgresql_ext:
         login_host: "{{ database_host }}"
         login_port: "{{ database_port }}"

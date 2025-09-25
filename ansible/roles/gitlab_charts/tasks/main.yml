@@ -69,7 +69,7 @@
     - charts
     - cloud_provider_prep
 
-- name: Run external Postgres database prep
+- name: Run external PostgreSQL database prep
   import_tasks: external_database_prep.yml
   vars:
     database_pod_name: gitlab-psql
