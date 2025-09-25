@@ -126,7 +126,7 @@ container_registry_external_host: "{{ container_registry_external_url | regex_re
 
 ## Container Registry Metadata Database Settings
 container_registry_database_enabled: false
-container_registry_database_configure: true
+container_registry_database_configure: false
 container_registry_database_host: "{{ postgres_host }}"
 container_registry_database_port: "{{ postgres_port | int }}"
 container_registry_database_name: "registry"
