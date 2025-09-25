@@ -79,7 +79,7 @@
         - database_create_result.rc != 0
         - ("already exists" not in database_create_result.stderr)
 
-    - name: Enable required Postgres extensions
+    - name: Enable required PostgreSQL extensions
       kubernetes.core.k8s_exec:
         pod: "{{ database_pod_name }}"
         namespace: "{{ gitlab_cloud_native_release_namespace }}"
