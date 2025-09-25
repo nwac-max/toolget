@@ -14,14 +14,14 @@ all:
 
     gitlab_root_password: "{{ lookup('env','MOLECULE_GITLAB_ROOT_PASSWORD') }}"
 
-    postgres_host: "172.18.0.4"
+    postgres_host: "192.168.49.52"
     postgres_username: "postgres"
     postgres_password: "{{ lookup('env','MOLECULE_POSTGRES_ADMIN_PASSWORD') }}"
 
     container_registry_enable: true
     container_registry_database_enabled: true
     container_registry_database_configure: true
-    container_registry_database_host: "172.18.0.4"
+    container_registry_database_host: "192.168.49.52"
     container_registry_database_port: 5432
     container_registry_database_admin_username: "postgres"
     container_registry_database_admin_password: "{{ lookup('env','MOLECULE_POSTGRES_ADMIN_PASSWORD') }}"
