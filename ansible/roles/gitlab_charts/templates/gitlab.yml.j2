@@ -577,6 +577,7 @@ registry:
       key: password
     migrations:
       enabled: true
+    sslmode: "{{ container_registry_database_ssl_mode }}"
 {% endif %}
 {% if container_registry_enable %}
   storage:
