@@ -87,11 +87,13 @@
           stringData:
             config: |-
               s3:
-                region: "us-east-1"
+                v4auth: true
+                regionendpoint: "http://minio.default.svc.cluster.local:9000"
+                pathstyle: true
+                region: eu-west-1
+                bucket: gitlab
                 accesskey: "{{ minio_access_key }}"
                 secretkey: "{{ minio_secret_key }}"
-                bucket: gitlab
-                endpoint: "http://minio.default.svc.cluster.local:9000"
       when: container_registry_enable
 
     - name: Configure MinIO secret - Backups
