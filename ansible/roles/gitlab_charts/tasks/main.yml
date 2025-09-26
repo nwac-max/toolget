@@ -69,6 +69,27 @@
     - charts
     - cloud_provider_prep
 
+- name: Gather facts for Omnibus PostgreSQL cluster
+  block:
+    - name: Get latest PostgreSQL leader for running Migrations
+      command: gitlab-ctl get-postgresql-primary
+      register: postgres_leader_int_address
+      delegate_to: "{{ groups['postgres'][0] | default(omit) }}"
+      delegate_facts: true
+      become: true
+
+    - name: Set PostgreSQL leader IP and Port
+      set_fact:
+        postgres_migrations_host: "{{ postgres_leader_int_address.stdout.split(':')[0] }}"
+        postgres_migrations_port: "{{ postgres_leader_int_address.stdout.split(':')[1] }}"
+  when:
+    - "'postgres' in groups and groups['postgres'] | length > 1"
+    - not postgres_external
+  tags:
+    - reconfigure
+    - charts
+    - charts_values
+
 - name: Run external PostgreSQL database prep
   import_tasks: external_database_prep.yml
   vars:
