@@ -21,6 +21,12 @@ mock_provider "aws" {
     }
   }
 
+  mock_data "aws_default_vpc" {
+    defaults = {
+      id = "vpc-default-12345"
+    }
+  }
+
   mock_data "aws_subnets" {
     defaults = {
       ids = ["subnet-12345", "subnet-67890", "subnet-abcdef"]
@@ -597,7 +603,129 @@ run "snapshot_restoration" {
   }
 }
 
-# Test 15: Empty configuration (renumbered)
+# Test 16: Default network configuration
+run "default_network" {
+  command = plan
+
+  module {
+    source = "../../../gitlab_ref_arch_aws"
+  }
+
+  variables {
+    prefix = "gitlab-rds-default-network"
+
+    rds_postgres_instance_type = "m5.large"
+    rds_postgres_password      = "password"
+  }
+
+  # Verify security group references default VPC via data source
+  assert {
+    condition     = aws_security_group.gitlab_rds[0].vpc_id != null
+    error_message = "Security group should reference default VPC ID"
+  }
+
+  # Verify subnet group is created with default network
+  assert {
+    condition     = aws_db_subnet_group.gitlab[0] != null
+    error_message = "Should create subnet group with default network"
+  }
+
+  # Verify database creation works
+  assert {
+    condition     = aws_db_instance.gitlab[0].instance_class == "db.m5.large"
+    error_message = "Database should be created with default network"
+  }
+}
+
+# Test 17: Created network configuration  
+run "created_network" {
+  command = plan
+
+  module {
+    source = "../../../gitlab_ref_arch_aws"
+  }
+
+  variables {
+    prefix = "gitlab-rds-created-network"
+
+    # Force network creation
+    create_network = true
+    vpc_cidr_block = "10.0.0.0/16"
+
+    rds_postgres_instance_type = "m5.large"
+    rds_postgres_password      = "password"
+  }
+
+  # Verify VPC is created
+  assert {
+    condition     = length(aws_vpc.gitlab_vpc) == 1
+    error_message = "Should create VPC when create_network = true"
+  }
+
+  # Verify security group references created VPC
+  assert {
+    condition     = aws_security_group.gitlab_rds[0].vpc_id != null
+    error_message = "Security group should reference created VPC"
+  }
+
+  # Verify subnet group uses created subnets
+  assert {
+    condition     = aws_db_subnet_group.gitlab[0] != null
+    error_message = "Should create subnet group with created network"
+  }
+
+  # Verify database creation works with created network
+  assert {
+    condition     = aws_db_instance.gitlab[0].instance_class == "db.m5.large"
+    error_message = "Database should be created with created network"
+  }
+}
+
+# Test 18: Existing network configuration
+run "existing_network" {
+  command = plan
+
+  module {
+    source = "../../../gitlab_ref_arch_aws"
+  }
+
+  variables {
+    prefix = "gitlab-rds-existing-network"
+
+    # Use existing network
+    vpc_id          = "vpc-12345678"
+    subnet_priv_ids = ["subnet-12345", "subnet-67890"]
+
+    rds_postgres_instance_type = "m5.large"
+    rds_postgres_password      = "password"
+  }
+
+  # Verify no VPC is created
+  assert {
+    condition     = length(aws_vpc.gitlab_vpc) == 0
+    error_message = "Should not create VPC when using existing network"
+  }
+
+  # Verify security group references existing VPC
+  assert {
+    condition     = aws_security_group.gitlab_rds[0].vpc_id != null
+    error_message = "Security group should reference existing VPC"
+  }
+
+  # Verify subnet group is created with existing network
+  assert {
+    condition     = aws_db_subnet_group.gitlab[0] != null
+    error_message = "Should create subnet group with existing network"
+  }
+
+  # Verify database creation works with existing network
+  assert {
+    condition     = aws_db_instance.gitlab[0].instance_class == "db.m5.large"
+    error_message = "Database should be created with existing network"
+  }
+}
+
+# Test 19: Empty configuration (renumbered)
 run "no_databases" {
   command = plan
 

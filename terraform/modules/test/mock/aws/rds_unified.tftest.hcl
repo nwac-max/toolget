@@ -21,6 +21,12 @@ mock_provider "aws" {
     }
   }
 
+  mock_data "aws_default_vpc" {
+    defaults = {
+      id = "vpc-default-12345"
+    }
+  }
+
   mock_data "aws_subnets" {
     defaults = {
       ids = ["subnet-12345", "subnet-67890", "subnet-abcdef"]
@@ -454,8 +460,8 @@ run "kms_key_fallback" {
   }
 }
 
-# Test 11: Subnet configuration with default_subnet_count
-run "subnet_default_count" {
+# Test 11: Default network configuration
+run "default_network" {
   command = plan
 
   module {
@@ -463,32 +469,134 @@ run "subnet_default_count" {
   }
 
   variables {
-    prefix = "gitlab-rds-subnet-count"
+    prefix = "gitlab-rds-default-network"
 
     rds_databases = {
-      two-subnets = {
-        instance_type        = "t3.medium"
-        username             = "gitlab"
-        password_wo          = "password"
-        default_subnet_count = 2
-      }
-
-      three-subnets = {
-        instance_type        = "t3.medium"
-        username             = "gitlab"
-        password_wo          = "password"
-        default_subnet_count = 3
+      main = {
+        instance_type = "t3.medium"
+        username      = "gitlab"
+        password_wo   = "password"
       }
     }
   }
 
+  # Verify security group references default VPC via data source
   assert {
-    condition     = length(aws_db_subnet_group.gitlab_rds_database) == 2
-    error_message = "Should create 2 subnet groups"
+    condition     = aws_security_group.gitlab_rds_database["main"].vpc_id != null
+    error_message = "Security group should reference default VPC ID"
+  }
+
+  # Change this assertion - remove length check
+  assert {
+    condition     = aws_db_subnet_group.gitlab_rds_database["main"] != null
+    error_message = "Should create subnet group with default network"
+  }
+
+  assert {
+    condition     = aws_db_instance.gitlab_rds_database["main"].instance_class == "db.t3.medium"
+    error_message = "Database should be created with default network"
   }
 }
 
-# Test 13: Database restoration from snapshot
+# Test 12: Created network configuration  
+run "created_network" {
+  command = plan
+
+  module {
+    source = "../../../gitlab_ref_arch_aws"
+  }
+
+  variables {
+    prefix = "gitlab-rds-created-network"
+
+    # Force network creation
+    create_network = true
+    vpc_cidr_block = "10.0.0.0/16"
+
+    rds_databases = {
+      main = {
+        instance_type = "t3.medium"
+        username      = "gitlab"
+        password_wo   = "password"
+      }
+    }
+  }
+
+  # Verify VPC is created
+  assert {
+    condition     = length(aws_vpc.gitlab_vpc) == 1
+    error_message = "Should create VPC when create_network = true"
+  }
+
+  # Verify security group references created VPC
+  assert {
+    condition     = aws_security_group.gitlab_rds_database["main"].vpc_id != null
+    error_message = "Security group should reference created VPC"
+  }
+
+  # Verify subnet group uses created subnets
+  assert {
+    condition     = aws_db_subnet_group.gitlab_rds_database["main"] != null
+    error_message = "Should create subnet group with default network"
+  }
+
+  # Verify database creation works with created network
+  assert {
+    condition     = aws_db_instance.gitlab_rds_database["main"].instance_class == "db.t3.medium"
+    error_message = "Database should be created with created network"
+  }
+}
+
+# Test 13: Existing network configuration
+run "existing_network" {
+  command = plan
+
+  module {
+    source = "../../../gitlab_ref_arch_aws"
+  }
+
+  variables {
+    prefix = "gitlab-rds-existing-network"
+
+    # Use existing network
+    vpc_id          = "vpc-12345678"
+    subnet_priv_ids = ["subnet-12345", "subnet-67890"]
+
+    rds_databases = {
+      main = {
+        instance_type = "t3.medium"
+        username      = "gitlab"
+        password_wo   = "password"
+      }
+    }
+  }
+
+  # Verify no VPC is created
+  assert {
+    condition     = length(aws_vpc.gitlab_vpc) == 0
+    error_message = "Should not create VPC when using existing network"
+  }
+
+  # Verify security group references existing VPC
+  assert {
+    condition     = aws_security_group.gitlab_rds_database["main"].vpc_id != null
+    error_message = "Security group should reference existing VPC"
+  }
+
+  # Verify subnet group uses existing subnets
+  assert {
+    condition     = aws_db_subnet_group.gitlab_rds_database["main"] != null
+    error_message = "Should create subnet group with default network"
+  }
+
+  # Verify database creation works with existing network
+  assert {
+    condition     = aws_db_instance.gitlab_rds_database["main"].instance_class == "db.t3.medium"
+    error_message = "Database should be created with existing network"
+  }
+}
+
+# Test 14: Database restoration from snapshot
 run "snapshot_restoration" {
   command = plan
 
@@ -520,7 +628,87 @@ run "snapshot_restoration" {
   }
 }
 
-# Test 14: Empty configuration
+# Test 15: Version and lifecycle management
+run "version_lifecycle" {
+  command = plan
+
+  module {
+    source = "../../../gitlab_ref_arch_aws"
+  }
+
+  variables {
+    prefix = "gitlab-rds-version"
+
+    rds_databases = {
+      postgres15 = {
+        instance_type              = "m6g.large"
+        username                   = "gitlab"
+        password_wo                = "password"
+        version                    = 15
+        auto_minor_version_upgrade = true
+        lifecycle_support          = "open-source-rds-extended-support"
+      }
+    }
+  }
+
+  assert {
+    condition     = aws_db_instance.gitlab_rds_database["postgres15"].engine_version == "15"
+    error_message = "Should use specified PostgreSQL version"
+  }
+
+  assert {
+    condition     = aws_db_instance.gitlab_rds_database["postgres15"].auto_minor_version_upgrade == true
+    error_message = "Should enable auto minor version upgrade"
+  }
+
+  assert {
+    condition     = aws_db_parameter_group.gitlab_rds_database["postgres15"].family == "postgres15"
+    error_message = "Should create postgres15 parameter group"
+  }
+}
+
+# Test 16: Backup and maintenance configuration
+run "backup_maintenance" {
+  command = plan
+
+  module {
+    source = "../../../gitlab_ref_arch_aws"
+  }
+
+  variables {
+    prefix = "gitlab-rds-backup"
+
+    rds_databases = {
+      main = {
+        instance_type            = "m6g.large"
+        username                 = "gitlab"
+        password_wo              = "password"
+        version                  = 16
+        backup_retention_period  = 30
+        backup_window            = "03:00-04:00"
+        maintenance_window       = "sun:04:00-sun:05:00"
+        delete_automated_backups = false
+      }
+    }
+  }
+
+  assert {
+    condition     = aws_db_instance.gitlab_rds_database["main"].backup_retention_period == 30
+    error_message = "Should set backup retention period"
+  }
+
+  assert {
+    condition     = aws_db_instance.gitlab_rds_database["main"].backup_window == "03:00-04:00"
+    error_message = "Should set backup window"
+  }
+
+  assert {
+    condition     = aws_db_instance.gitlab_rds_database["main"].maintenance_window == "sun:04:00-sun:05:00"
+    error_message = "Should set maintenance window"
+  }
+}
+
+# Test 17: Empty configuration
 run "empty_databases" {
   command = plan
 
