@@ -4,6 +4,8 @@ all:
     external_ip: 127.0.0.1
     cloud_provider: none
 
+    gitlab_license_text: "{{ lookup('env', 'EE_LICENSE') }}"
+
     external_ssl_source: "user"
     external_ssl_files_host_certificate_file: "{{ lookup('env', 'MOLECULE_HOST_CERTIFICATE') }}"
     external_ssl_files_host_key_file: "{{ lookup('env', 'MOLECULE_HOST_KEY') }}"

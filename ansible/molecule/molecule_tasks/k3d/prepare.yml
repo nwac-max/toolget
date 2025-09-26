@@ -8,7 +8,8 @@
       command: |
         k3d cluster create {{ molecule_cluster_name }} \
           --network molecule_network \
-          --port "80:80@loadbalancer"
+          --port "80:80@loadbalancer" \
+          --port "443:443@loadbalancer"
 
     - name: Add workload label
       command: kubectl label nodes k3d-{{ molecule_cluster_name }}-server-0 workload=gitlab
