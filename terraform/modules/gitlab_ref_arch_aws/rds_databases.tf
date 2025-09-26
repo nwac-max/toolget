@@ -211,7 +211,7 @@ resource "aws_db_instance" "gitlab_database" {
   }
 
   tags = merge(var.custom_tags, each.value.custom_tags, {
-    Name = "${var.prefix}-${each.key}-rds"
+    gitlab_env_prefix = var.prefix
   })
 
   lifecycle {
@@ -274,7 +274,7 @@ resource "aws_db_instance" "gitlab_database_read_replicas" {
   }
 
   tags = merge(var.custom_tags, each.value.config.custom_tags, {
-    Name = "${format("%.47s", var.prefix)}-${each.value.source_db}-read-replica-${each.value.replica_id}"
+    gitlab_env_prefix = var.prefix
   })
 
   lifecycle {
