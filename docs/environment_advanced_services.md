@@ -151,23 +151,25 @@ The variables for this service start with the prefix `rds_postgres_*` and should
 - `rds_postgres_port` - The port for the instance. Should only be changed if desired. Optional, default is `5432`.
 - `rds_postgres_multi_az` - Specifies if the RDS instance is multi-AZ. Should only be disabled when HA isn't required. Optional, default is `true`.
 - `rds_postgres_auto_minor_version_upgrade` - Whether automated upgrades to minor versions should occur during maintenance window. Optional, default is `false`.
-- `rds_postgres_allowed_ingress_cidr_blocks` - A list of CIDR blocks that configures the IP ranges that will be able to access RDS internally. Optional, defaults to selected VPC internal CIDR block.
+- `rds_postgres_allowed_ingress_cidr_blocks` - A list of CIDR blocks that configures the IP ranges that will be able to access RDS over HTTP/HTTPs internally. Note this only applies for access from internal resources, the instance will not be accessible publicly. Optional, defaults to selected VPC internal CIDR block.
 - `rds_postgres_default_subnet_count` - Specifies the number of default subnets to use when running on the default network. Optional, default is `2`.
-- `rds_postgres_ca_cert_identifier` - The identifier of the SSL Certificate Authority to use. Optional, default is `null`.
+- `rds_postgres_ca_cert_identifier` - The identifier of the SSL [Certificate Authority](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/UsingWithRDS.SSL.html#UsingWithRDS.SSL.RegionCertificateAuthorities) (CA) to use. It's recommended to only set this if you need to [rotate the certificate](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/UsingWithRDS.SSL-certificate-rotation.html) via Terraform (Note that rotation can also be done separately). If unset AWS will select the default certificate and will perform [automatic rotation](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/UsingWithRDS.SSL-certificate-rotation.html#UsingWithRDS.SSL-certificate-rotation-server-cert-rotation). Optional, default is `null`.
 - `rds_postgres_allocated_storage` - The initial disk size for the instance. Optional, default is `100`.
 - `rds_postgres_max_allocated_storage` - The max disk size for the instance. Optional, default is `1000`.
-- `rds_postgres_iops` - The amount of provisioned IOPS. Setting this requires a storage_type of `io1` or `gp3`. Optional, default is `null`.
+- `rds_postgres_iops` - The amount of provisioned IOPS. Setting this requires a storage_type of `io1` (must be `1000` or higher) or `gp3` (only for `gp3` disks 400 GB or larger). Optional, default is `null`.
 - `rds_postgres_storage_type` - The type of storage to use. Optional, default is `io1`.
-- `rds_postgres_kms_key_arn` - The AWS KMS key ARN for CMEK storage encryption. Optional, default is `null`.
-- `rds_postgres_iam_database_authentication_enabled` - Specifies if the RDS has IAM Authentication enabled. Optional, default is `true`.
-- `rds_postgres_backup_retention_period` - The number of days to retain backups for. Must be greater than 0 when Read Replicas are to be used. Optional, default is `null`.
-- `rds_postgres_backup_window` - The daily time range where backups will be taken. Optional, default is `null`.
-- `rds_postgres_delete_automated_backups` - Whether automated backups will be deleted when the RDS instance is deleted. Optional, default is `null`.
-- `rds_postgres_maintenance_window` - The window to perform maintenance in. Must not overlap with backup window. Optional, default is `null`.
-- `rds_postgres_deletion_protection` - The database can't be deleted when this value is set to true. Optional, default is `false`.
-- `rds_postgres_lifecycle_support` - The support lifecycle type - Extended or Standard. Optional, default is `null`.
-- `rds_postgres_performance_insights_enabled` - Enables AWS RDS Performance Insights. Optional, default is `null`.
-- `rds_postgres_performance_insights_retention_period` - Sets the retention period for AWS RDS Performance Insights. Optional, default is `null`.
+- `rds_postgres_kms_key_arn` - The AWS KMS key ARN for [CMEK storage encryption](environment_provision.md#customer-managed-encryption-keys-cmek-aws) on initial creation. If not set AWS provided keys will be used instead. Optional, default is `null`.
+- `rds_postgres_iam_database_authentication_enabled` - Specifies if the RDS has [IAM Authentication](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/UsingWithRDS.IAMDBAuth.html) enabled. Optional, defaults to `true`.
+- [`rds_postgres_backup_retention_period`](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/db_instance#backup_retention_period) - The number of days to retain backups for. Must be between 0 and 35. Must be greater than 0 when Read Replicas are to be used (Including Geo primary instances). Optional, default is `null`.
+- [`rds_postgres_backup_window`](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/db_instance#backup_window) - The daily time range where backups will be taken, e.g. `09:46-10:16`. Optional, default is `null`.
+- [`rds_postgres_delete_automated_backups`](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/db_instance#delete_automated_backups) - Whether automated backups (if taken) will be deleted when the RDS instance is deleted. Optional, default is `true`.
+- [`rds_postgres_maintenance_window`](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/db_instance#maintenance_window) - The window to perform maintenance in, e.g. `Mon:00:00-Mon:03:00`. Optional, default is `null`. Must not overlap with `rds_postgres_backup_window`.
+- [`rds_snapshot_identifier`](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/db_instance#snapshot_identifier-1) - Name of a snapshot identifier from which to restore data for the initial creation of the database. Optional, default is `null`.
+- [`rds_postgres_deletion_protection`](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/db_instance#deletion_protection-1) - The database can't be deleted when this value is set to true. Default is `false`.
+- [`rds_postgres_lifecycle_support`](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/db_instance#engine_lifecycle_support-1) - The [support lifecycle](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/extended-support-overview.html) type to set for new databases - Extended or Standard. By default, databases are created with Extended support unless disabled. Accepted values are `open-source-rds-extended-support` or `open-source-rds-extended-support-disabled`. Optional, default is `null`.
+- [`rds_postgres_tags`](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/db_instance#tags) - A map of tags to assign to RDS instance. Optional, default is `{}`.
+- `rds_postgres_performance_insights_enabled` - Enables [AWS RDS Performance Insights](https://aws.amazon.com/rds/performance-insights/). Optional, default is `null`.
+- `rds_postgres_performance_insights_retention_period` - Sets the retention period for AWS RDS Performance Insights. 7 days are included for free, refer to the [AWS Pricing page](https://aws.amazon.com/rds/performance-insights/pricing/) for costs beyond the included retention period. Optional, default `null`.
 - `rds_postgres_monitoring_interval` - The interval between Enhanced Monitoring metrics collection. Optional, default is `0`.
 - `rds_postgres_monitoring_role_arn` - An IAM Role used to publish RDS logs to Cloudwatch. Optional, default is `null`.
 - `rds_postgres_read_replica_count` - The number of read replicas to configure. Optional, default is `0`.
