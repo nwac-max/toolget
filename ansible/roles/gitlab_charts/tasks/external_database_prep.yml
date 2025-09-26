@@ -18,7 +18,7 @@
     - name: Deploy psql pod
       kubernetes.core.k8s:
         kind: Pod
-        name: "{{ database_pod_name }}"
+        name: "{{ database_label }}"
         namespace: "{{ gitlab_cloud_native_release_namespace }}"
         state: present
         definition:
@@ -55,11 +55,11 @@
       diff: true
 
     - name: Check psql pod is ready
-      command: "kubectl wait --for=condition=ready --timeout=360s pod/{{ database_pod_name }} -n {{ gitlab_cloud_native_release_namespace }}"
+      command: "kubectl wait --for=condition=ready --timeout=360s pod/{{ database_label }} -n {{ gitlab_cloud_native_release_namespace }}"
 
-    - name: Create Database User - {{ database_user }}
+    - name: Create Database User for {{ database_label }}
       kubernetes.core.k8s_exec:
-        pod: "{{ database_pod_name }}"
+        pod: "{{ database_label }}"
         namespace: "{{ gitlab_cloud_native_release_namespace }}"
         command: |
           sh -c "psql -c \"CREATE USER $GL_PGUSER WITH PASSWORD '$GL_PGPASSWORD' CREATEDB;\""
@@ -68,9 +68,9 @@
         - database_user_create_result.rc != 0
         - ("already exists" not in database_user_create_result.stderr)
 
-    - name: Create Database - {{ database_name }}
+    - name: Create Database for {{ database_label }}
       kubernetes.core.k8s_exec:
-        pod: "{{ database_pod_name }}"
+        pod: "{{ database_label }}"
         namespace: "{{ gitlab_cloud_native_release_namespace }}"
         command: |
           sh -c 'PGUSER=$GL_PGUSER PGPASSWORD=$GL_PGPASSWORD psql -c "CREATE DATABASE {{ database_name }};"'
@@ -81,7 +81,7 @@
 
     - name: Enable required PostgreSQL extensions
       kubernetes.core.k8s_exec:
-        pod: "{{ database_pod_name }}"
+        pod: "{{ database_label }}"
         namespace: "{{ gitlab_cloud_native_release_namespace }}"
         command: |
           psql -c "CREATE EXTENSION IF NOT EXISTS {{ item }};"
@@ -93,7 +93,7 @@
     - name: Remove psql pod
       kubernetes.core.k8s:
         kind: Pod
-        name: "{{ database_pod_name }}"
+        name: "{{ database_label }}"
         namespace: "{{ gitlab_cloud_native_release_namespace }}"
         state: absent
       no_log: true

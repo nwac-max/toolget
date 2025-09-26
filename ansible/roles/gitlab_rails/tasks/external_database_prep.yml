@@ -1,6 +1,6 @@
 - name: Configure database on externally managed PostgreSQL
   block:
-    - name: Create Database User - {{ database_user }}
+    - name: Create Database User for {{ database_label }}
       community.postgresql.postgresql_user:
         login_host: "{{ database_host }}"
         login_port: "{{ database_port }}"
@@ -12,7 +12,7 @@
         role_attr_flags: CREATEDB
         expires: infinity
 
-    - name: Create Database - {{ database_name }}
+    - name: Create Database for {{ database_label }}
       community.postgresql.postgresql_db:
         login_host: "{{ database_host }}"
         login_port: "{{ database_port }}"

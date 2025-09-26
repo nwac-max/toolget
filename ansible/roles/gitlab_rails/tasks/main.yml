@@ -59,6 +59,7 @@
 - name: Configure database on externally managed PostgreSQL
   import_tasks: external_database_prep.yml
   vars:
+    database_label: gitlab
     database_host: "{{ postgres_host }}"
     database_port: "{{ postgres_port }}"
     database_admin_user: "{{ postgres_admin_username }}"
@@ -82,6 +83,7 @@
 - name: Configure Container Registry Database
   import_tasks: external_database_prep.yml
   vars:
+    database_label: registry
     database_host: "{{ container_registry_database_host }}"
     database_port: "{{ container_registry_database_port }}"
     database_admin_user: "{{ container_registry_database_admin_username }}"
