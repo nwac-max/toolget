@@ -74,6 +74,25 @@
               endpoint: "http://minio.default.svc.cluster.local:9000"
               path_style: "true"
 
+    - name: Configure MinIO secret - Container Registry
+      kubernetes.core.k8s:
+        state: present
+        definition:
+          kind: Secret
+          type: Opaque
+          metadata:
+            name: "gitlab-container-registry-object-storage-key"
+            namespace: default
+          stringData:
+            config: |-
+              s3:
+                region: "us-east-1"
+                accesskey: "{{ minio_access_key }}"
+                secretkey: "{{ minio_secret_key }}"
+                bucket: gitlab
+                endpoint: "http://minio.default.svc.cluster.local:9000"
+      when: container_registry_enable
+
     - name: Configure MinIO secret - Backups
       kubernetes.core.k8s:
         name: gitlab-minio-backup-secret
