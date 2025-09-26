@@ -33,10 +33,10 @@ locals {
 }
 
 # Subnet groups
-resource "aws_db_subnet_group" "gitlab_database" {
+resource "aws_db_subnet_group" "gitlab_rds_database" {
   for_each = var.rds_databases
 
-  name = "${var.prefix}-${each.key}-rds-subnet-group"
+  name = "${var.prefix}-rds-${each.key}-subnet-group"
   subnet_ids = coalesce(
     each.value.subnet_ids,
     local.backend_subnet_ids,
@@ -44,15 +44,15 @@ resource "aws_db_subnet_group" "gitlab_database" {
   )
 
   tags = {
-    Name = "${var.prefix}-${each.key}-rds-subnet-group"
+    Name = "${var.prefix}-rds-${each.key}-subnet-group"
   }
 }
 
 # Parameter groups
-resource "aws_db_parameter_group" "gitlab_database" {
+resource "aws_db_parameter_group" "gitlab_rds_database" {
   for_each = var.rds_databases
 
-  name_prefix = "${var.prefix}-${each.key}-pg${floor(each.value.version)}-"
+  name_prefix = "${var.prefix}-rds-${each.key}-pg${floor(each.value.version)}-"
   family      = "postgres${floor(each.value.version)}"
 
   dynamic "parameter" {
@@ -67,22 +67,18 @@ resource "aws_db_parameter_group" "gitlab_database" {
   lifecycle {
     create_before_destroy = true
   }
-
-  tags = merge(var.custom_tags, each.value.custom_tags, {
-    Name = "${var.prefix}-${each.key}-parameter-group"
-  })
 }
 
 # Security groups
-resource "aws_security_group" "gitlab_database" {
+resource "aws_security_group" "gitlab_rds_database" {
   for_each = var.rds_databases
 
-  name_prefix = "${var.prefix}-${each.key}-rds-"
+  name_prefix = "${var.prefix}-rds-${each.key}-"
   description = "RDS Security Group for internal access to RDS"
-  vpc_id      = local.vpc_id
+  vpc_id      = data.aws_vpc.selected.id
 
   tags = {
-    Name = "${var.prefix}-${each.key}-rds"
+    Name = "${var.prefix}-rds-${each.key}"
   }
 
   lifecycle {
@@ -90,10 +86,10 @@ resource "aws_security_group" "gitlab_database" {
   }
 }
 ## Internal networking security group access
-resource "aws_vpc_security_group_ingress_rule" "gitlab_database_internal_networking" {
+resource "aws_vpc_security_group_ingress_rule" "gitlab_rds_database_internal_networking" {
   for_each = var.rds_databases
 
-  security_group_id = aws_security_group.gitlab_database[each.key].id
+  security_group_id = aws_security_group.gitlab_rds_database[each.key].id
 
   description = "Enable internal access to ${each.key} RDS from ${aws_security_group.gitlab_internal_networking.name} security group"
   from_port   = each.value.port
@@ -103,14 +99,14 @@ resource "aws_vpc_security_group_ingress_rule" "gitlab_database_internal_network
   referenced_security_group_id = aws_security_group.gitlab_internal_networking.id
 
   tags = {
-    Name = "${var.prefix}-${each.key}-rds-internal-networking"
+    Name = "${var.prefix}-rds-${each.key}-internal-networking"
   }
 }
 ## CIDR block access rules
-resource "aws_vpc_security_group_ingress_rule" "gitlab_database_cidr" {
+resource "aws_vpc_security_group_ingress_rule" "gitlab_rds_database_cidr" {
   for_each = { for pair in local.cidr_rules : pair.key => pair }
 
-  security_group_id = aws_security_group.gitlab_database[each.value.source_db].id
+  security_group_id = aws_security_group.gitlab_rds_database[each.value.source_db].id
 
   description = "Enable access to ${each.value.source_db} RDS from CIDR block ${each.value.cidr}"
   from_port   = each.value.config.port
@@ -135,11 +131,11 @@ data "aws_kms_key" "rds_default" {
 }
 
 # Primary databases
-resource "aws_db_instance" "gitlab_database" {
+resource "aws_db_instance" "gitlab_rds_database" {
   for_each = var.rds_databases
 
   # Basic identification
-  identifier     = "${var.prefix}-${each.key}-rds"
+  identifier     = "${var.prefix}-rds-${each.key}"
   instance_class = "db.${each.value.instance_type}"
 
   # Engine configuration
@@ -158,8 +154,8 @@ resource "aws_db_instance" "gitlab_database" {
   multi_az = each.value.multi_az
 
   # Network configuration
-  db_subnet_group_name   = aws_db_subnet_group.gitlab_database[each.key].name
-  vpc_security_group_ids = [aws_security_group.gitlab_database[each.key].id]
+  db_subnet_group_name   = aws_db_subnet_group.gitlab_rds_database[each.key].name
+  vpc_security_group_ids = [aws_security_group.gitlab_rds_database[each.key].id]
 
   # Security & certificates
   ca_cert_identifier                  = each.value.ca_cert_identifier
@@ -178,7 +174,7 @@ resource "aws_db_instance" "gitlab_database" {
   )
 
   # Database parameters & replication
-  parameter_group_name = each.value.replicate_source_arn == null ? aws_db_parameter_group.gitlab_database[each.key].name : null
+  parameter_group_name = each.value.replicate_source_arn == null ? aws_db_parameter_group.gitlab_rds_database[each.key].name : null
   replicate_source_db  = each.value.replicate_source_arn
 
   # Update & maintenance settings
@@ -224,35 +220,35 @@ resource "aws_db_instance" "gitlab_database" {
 }
 
 # Read replicas
-resource "aws_db_instance" "gitlab_database_read_replicas" {
+resource "aws_db_instance" "gitlab_rds_database_read_replicas" {
   for_each = { for pair in local.replicas : pair.key => pair }
 
   identifier     = "${format("%.47s", var.prefix)}-${each.value.source_db}-read-rep-${each.value.replica_id}"
-  instance_class = aws_db_instance.gitlab_database[each.value.source_db].instance_class
+  instance_class = aws_db_instance.gitlab_rds_database[each.value.source_db].instance_class
 
   port     = each.value.config.read_replica_port
   multi_az = each.value.config.read_replica_multi_az
 
-  vpc_security_group_ids = [aws_security_group.gitlab_database[each.value.source_db].id]
+  vpc_security_group_ids = [aws_security_group.gitlab_rds_database[each.value.source_db].id]
 
   ca_cert_identifier = each.value.config.ca_cert_identifier
 
   # Storage inherited from primary DATABASE
-  storage_type          = aws_db_instance.gitlab_database[each.value.source_db].storage_type
-  iops                  = aws_db_instance.gitlab_database[each.value.source_db].iops
-  max_allocated_storage = aws_db_instance.gitlab_database[each.value.source_db].max_allocated_storage
+  storage_type          = aws_db_instance.gitlab_rds_database[each.value.source_db].storage_type
+  iops                  = aws_db_instance.gitlab_rds_database[each.value.source_db].iops
+  max_allocated_storage = aws_db_instance.gitlab_rds_database[each.value.source_db].max_allocated_storage
   storage_encrypted     = true
-  kms_key_id            = aws_db_instance.gitlab_database[each.value.source_db].kms_key_id
+  kms_key_id            = aws_db_instance.gitlab_rds_database[each.value.source_db].kms_key_id
 
-  parameter_group_name = aws_db_parameter_group.gitlab_database[each.value.source_db].name
-  replicate_source_db  = aws_db_instance.gitlab_database[each.value.source_db].identifier
+  parameter_group_name = aws_db_parameter_group.gitlab_rds_database[each.value.source_db].name
+  replicate_source_db  = aws_db_instance.gitlab_rds_database[each.value.source_db].identifier
   apply_immediately    = true
 
   # Version settings inherited from primary DATABASE
-  allow_major_version_upgrade = aws_db_instance.gitlab_database[each.value.source_db].allow_major_version_upgrade
-  auto_minor_version_upgrade  = aws_db_instance.gitlab_database[each.value.source_db].auto_minor_version_upgrade
+  allow_major_version_upgrade = aws_db_instance.gitlab_rds_database[each.value.source_db].allow_major_version_upgrade
+  auto_minor_version_upgrade  = aws_db_instance.gitlab_rds_database[each.value.source_db].auto_minor_version_upgrade
 
-  iam_database_authentication_enabled = aws_db_instance.gitlab_database[each.value.source_db].iam_database_authentication_enabled
+  iam_database_authentication_enabled = aws_db_instance.gitlab_rds_database[each.value.source_db].iam_database_authentication_enabled
 
   # Backup settings
   backup_window            = floor(each.value.config.version) >= 14 ? each.value.config.backup_window : null
@@ -286,7 +282,7 @@ resource "aws_db_instance" "gitlab_database_read_replicas" {
 }
 
 output "rds_databases" {
-  value = { for name, db in aws_db_instance.gitlab_database : name => {
+  value = { for name, db in aws_db_instance.gitlab_rds_database : name => {
     # Connection essentials
     host     = db.address
     port     = db.port
@@ -303,7 +299,7 @@ output "rds_databases" {
 
     # Read replicas
     read_replica_hosts = [
-      for replica_key, replica in aws_db_instance.gitlab_database_read_replicas : replica.address
+      for replica_key, replica in aws_db_instance.gitlab_rds_database_read_replicas : replica.address
       if startswith(replica_key, "${name}-replica-")
     ]
   } }

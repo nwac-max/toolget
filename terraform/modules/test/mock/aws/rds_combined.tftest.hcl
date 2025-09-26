@@ -71,7 +71,7 @@ run "mixed_main_individual_praefect_unified" {
   }
 
   assert {
-    condition     = length(aws_db_instance.gitlab_database) == 1
+    condition     = length(aws_db_instance.gitlab_rds_database) == 1
     error_message = "Should create unified praefect database"
   }
 
@@ -81,7 +81,7 @@ run "mixed_main_individual_praefect_unified" {
   }
 
   assert {
-    condition     = aws_db_instance.gitlab_database["praefect"].username == "praefect"
+    condition     = aws_db_instance.gitlab_rds_database["praefect"].username == "praefect"
     error_message = "Unified database should use praefect username"
   }
 }
@@ -113,7 +113,7 @@ run "mixed_main_unified_praefect_individual" {
   }
 
   assert {
-    condition     = length(aws_db_instance.gitlab_database) == 1
+    condition     = length(aws_db_instance.gitlab_rds_database) == 1
     error_message = "Should create unified main database"
   }
 
@@ -123,7 +123,7 @@ run "mixed_main_unified_praefect_individual" {
   }
 
   assert {
-    condition     = aws_db_instance.gitlab_database["main"].db_name == "gitlabhq_production"
+    condition     = aws_db_instance.gitlab_rds_database["main"].db_name == "gitlabhq_production"
     error_message = "Unified database should use custom db_name"
   }
 
@@ -188,7 +188,7 @@ run "mixed_all_databases_different_approaches" {
   }
 
   assert {
-    condition     = length(aws_db_instance.gitlab_database) == 2
+    condition     = length(aws_db_instance.gitlab_rds_database) == 2
     error_message = "Should create 2 unified databases"
   }
 
@@ -198,12 +198,12 @@ run "mixed_all_databases_different_approaches" {
   }
 
   assert {
-    condition     = aws_db_instance.gitlab_database["registry"].db_name == "registry_production"
+    condition     = aws_db_instance.gitlab_rds_database["registry"].db_name == "registry_production"
     error_message = "Registry database should have custom name"
   }
 
   assert {
-    condition     = aws_db_instance.gitlab_database["analytics"].storage_type == "io1"
+    condition     = aws_db_instance.gitlab_rds_database["analytics"].storage_type == "io1"
     error_message = "Analytics database should use custom storage type"
   }
 }
@@ -289,7 +289,7 @@ run "kms_key_interaction" {
   }
 
   assert {
-    condition     = aws_db_instance.gitlab_database["praefect"].kms_key_id == "arn:aws:kms:us-east-1:123456789012:key/shared-default"
+    condition     = aws_db_instance.gitlab_rds_database["praefect"].kms_key_id == "arn:aws:kms:us-east-1:123456789012:key/shared-default"
     error_message = "Unified database should use shared default KMS key"
   }
 }
@@ -326,7 +326,7 @@ run "security_group_isolation" {
   }
 
   assert {
-    condition     = length(aws_security_group.gitlab_database) == 1
+    condition     = length(aws_security_group.gitlab_rds_database) == 1
     error_message = "Should create unified database security group"
   }
 
@@ -336,7 +336,7 @@ run "security_group_isolation" {
   }
 
   assert {
-    condition     = length(aws_vpc_security_group_ingress_rule.gitlab_database_cidr) == 2
+    condition     = length(aws_vpc_security_group_ingress_rule.gitlab_rds_database_cidr) == 2
     error_message = "Should create 2 CIDR rules for unified database"
   }
 }
@@ -372,12 +372,12 @@ run "resource_naming_no_collision" {
   }
 
   assert {
-    condition     = aws_db_instance.gitlab_database["main"].identifier == "gitlab-mixed-naming-main-rds"
+    condition     = aws_db_instance.gitlab_rds_database["main"].identifier == "gitlab-mixed-naming-rds-main"
     error_message = "Unified database should use keyed identifier"
   }
 
   assert {
-    condition     = aws_db_instance.gitlab[0].db_name != aws_db_instance.gitlab_database["main"].db_name
+    condition     = aws_db_instance.gitlab[0].db_name != aws_db_instance.gitlab_rds_database["main"].db_name
     error_message = "Databases should have different database names"
   }
 }
