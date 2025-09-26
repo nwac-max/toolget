@@ -94,7 +94,9 @@
                 bucket: gitlab
                 accesskey: "{{ minio_access_key }}"
                 secretkey: "{{ minio_secret_key }}"
-      when: container_registry_enable
+      when:
+        - container_registry_enable is defined
+        - container_registry_enable
 
     - name: Configure MinIO secret - Backups
       kubernetes.core.k8s:
