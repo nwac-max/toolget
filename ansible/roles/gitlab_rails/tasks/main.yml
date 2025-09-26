@@ -95,8 +95,7 @@
   when:
     - container_registry_enable
     - container_registry_database_configure
-    - postgres_external
-    - container_registry_database_host != ''
+    - container_registry_database_external
 
 - name: Run Database Migrations
   block:
