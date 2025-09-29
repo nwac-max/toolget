@@ -1,9 +1,4 @@
 ---
-- name: Check if Patroni was setup previously
-  stat:
-    path: /var/log/gitlab/patroni/current
-  register: patroni_check
-
 - name: Setup GitLab config file
   template:
     src: templates/postgres.gitlab.rb.j2
@@ -51,25 +46,35 @@
     - secrets
     - gitlab-secrets
 
-- name: Get latest Postgres Primary (Multi Node Postgres)
-  command: gitlab-ctl get-postgresql-primary
-  register: postgres_leader_int_address
-  run_once: true
-  when: groups['postgres'] | length > 1
+- name: Check if PostgreSQL data directory exists
+  stat:
+    path: /var/opt/gitlab/postgresql/data
+  register: postgres_data_dir
 
-- name: Reconfigure and Restart PostgreSQL (Multi Node - Secondaries)
+- name: Reconfigure and restart PostgreSQL (Single Node and Fresh Installs)
   include_tasks: reconfigure.yml
-  when:
-    - groups['postgres'] | length > 1
-    - (ansible_default_ipv4.address != postgres_leader_int_address.stdout.split(':')[0])
+  when: groups['postgres'] | length == 1 or not postgres_data_dir.stat.exists
   tags:
     - reconfigure
     - restart
 
-- name: Reconfigure and Restart PostgreSQL (Multi Node - Primary, Single Node)
-  include_tasks: reconfigure.yml
-  when: groups['postgres'] | length == 1 or
-        (ansible_default_ipv4.address == postgres_leader_int_address.stdout.split(':')[0])
+- name: Upgrade Multi Node PostgreSQL ordered
+  block:
+    - name: Get PostgreSQL leader (Multi Node)
+      command: gitlab-ctl get-postgresql-primary
+      register: postgres_leader_int_address
+      run_once: true
+
+    - name: Reconfigure and restart PostgreSQL (Multi Node - Secondaries)
+      include_tasks: reconfigure.yml
+      when: (ansible_default_ipv4.address != postgres_leader_int_address.stdout.split(':')[0])
+
+    - name: Reconfigure and restart PostgreSQL (Multi Node - Leader)
+      include_tasks: reconfigure.yml
+      when: (ansible_default_ipv4.address == postgres_leader_int_address.stdout.split(':')[0])
+  when:
+    - groups['postgres'] | length > 1
+    - postgres_data_dir.stat.exists
   tags:
     - reconfigure
     - restart
