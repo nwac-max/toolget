@@ -196,10 +196,9 @@ rockylinux9:os-verification:
 adhoc-molecule-scenario:
   extends: .molecule
   variables:
-    # Specify the scenario to run via pipeline variable
     MOLECULE_SCENARIO: "single-node"
   rules:
     - !reference [.molecule-skip-jobs, rules]
-    - if: $CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_PIPELINE_SOURCE == "web"
       when: manual
       allow_failure: true
