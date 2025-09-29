@@ -48,10 +48,10 @@
 
 - name: Check if PostgreSQL data directory exists
   stat:
-    path: /var/opt/gitlab/postgresql/data
+    path: ~gitlab-psql/data
   register: postgres_data_dir
 
-- name: Reconfigure and restart PostgreSQL (Single Node and Fresh Installs)
+- name: Reconfigure and restart PostgreSQL (Single Node PostgreSQL and Fresh Installs)
   include_tasks: reconfigure.yml
   when: groups['postgres'] | length == 1 or not postgres_data_dir.stat.exists
   tags:
