@@ -193,42 +193,13 @@ rockylinux9:os-verification:
 
 ## Ad-hoc Jobs
 
-adhoc-molecule-jobs:
-  stage: ansible_molecule_test
-  image: alpine:latest
+adhoc-molecule-scenario:
+  extends: .molecule
   variables:
-    MOLECULE_SCENARIOS: "single-node"
+    # Specify the scenario to run via pipeline variable
+    MOLECULE_SCENARIO: "single-node"
   rules:
     - !reference [.molecule-skip-jobs, rules]
     - if: $CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "merge_request_event"
       when: manual
       allow_failure: true
-  script:
-    - |
-      # Generate child pipeline with one job per scenario
-      cat > child-pipeline.yml << 'EOF'
-      stages:
-        - molecule_adhoc
-      EOF
-
-      IFS=',' read -ra SCENARIOS <<< "$MOLECULE_SCENARIOS"
-      for scenario in "${SCENARIOS[@]}"; do
-        scenario=$(echo "$scenario" | xargs)
-        cat >> child-pipeline.yml << EOF
-
-      adhoc-${scenario}:
-        stage: molecule_adhoc
-        extends: .molecule
-        variables:
-          MOLECULE_SCENARIO: ${scenario}
-        script:
-          - cd ansible
-          - echo "Running molecule test --scenario-name ${scenario}"
-          - molecule test --scenario-name ${scenario}
-      EOF
-      done
-
-      cat child-pipeline.yml
-  artifacts:
-    reports:
-      child_pipeline: child-pipeline.yml
