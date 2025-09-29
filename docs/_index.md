@@ -19,7 +19,7 @@ The Toolkit supports the following features:
 
 - Support for deploying all [Reference Architectures](https://docs.gitlab.com/ee/administration/reference_architectures) sizes dynamically from [1k](https://docs.gitlab.com/ee/administration/reference_architectures/1k_users.html) to [50k](https://docs.gitlab.com/ee/administration/reference_architectures/50k_users.html).
 - Support for deploying Cloud Native Hybrid variants of the Reference Architectures (AWS & GCP only at this time).
-- GCP, AWS and Azure (Linux package (Omnibus)) [cloud provider support](TECHNICAL_DESIGN.md#supported-cloud-providers)
+- GCP, AWS and Azure (Linux package (Omnibus)) [cloud provider support](https://gitlab.com/gitlab-org/gitlab-environment-toolkit/-/blob/main/TECHNICAL_DESIGN.md#supported-cloud-providers)
 - Upgrades
 - Release and nightly Linux package (Omnibus) builds support
 - Advanced search with OpenSearch
@@ -34,7 +34,7 @@ The Toolkit supports the following features:
 
 ## Before you start
 
-The Toolkit can help you with the deployment and maintenance of a scaled GitLab environment. But please note it does not remove any of the underlying challenges that come with running large production applications and that ultimately environments are the responsibility of the user. Following the [Shared Responsibility Model](TECHNICAL_DESIGN.md#shared-responsibility), the Toolkit aims to configure best practices for the GitLab application and, when using supported cloud providers, base infrastructure provisioning and configuration. However, environmental responsibility, ongoing operations, and any custom infrastructure strictly remain the user's responsibility.
+The Toolkit can help you with the deployment and maintenance of a scaled GitLab environment. But please note it does not remove any of the underlying challenges that come with running large production applications and that ultimately environments are the responsibility of the user. Following the [Shared Responsibility Model](https://gitlab.com/gitlab-org/gitlab-environment-toolkit/-/blob/main/TECHNICAL_DESIGN.md#shared-responsibility), the Toolkit aims to configure best practices for the GitLab application and, when using supported cloud providers, base infrastructure provisioning and configuration. However, environmental responsibility, ongoing operations, and any custom infrastructure strictly remain the user's responsibility.
 
 As such, users are recommended to have a good working knowledge of Terraform, Ansible, GitLab administration and Infrastructure management as well be aware of what running such an environment entails. For users who aren't in this position, our [Professional Services](https://about.gitlab.com/services/#implementation-services) team offers implementation services, but for those who want a more managed solution long term, it's recommended to instead explore our other offerings such as [GitLab SaaS](https://docs.gitlab.com/ee/subscriptions/gitlab_com/) or [GitLab Dedicated](https://about.gitlab.com/dedicated/).
 
@@ -65,7 +65,7 @@ Target machine(s):
 
 ### Config examples
 
-[Full config examples are available for select Reference Architectures](examples).
+[Full config examples are available for select Reference Architectures](https://gitlab.com/gitlab-org/gitlab-environment-toolkit/-/tree/main/examples).
 
 ## How to use
 
@@ -199,13 +199,3 @@ Due to complexities, permutations or areas best left to be configured directly w
 - [Downgrades](environment_upgrades.md#environment-downgrades)
 
 Some of the above areas are better tackled via [Custom Config](environment_advanced.md#custom-config).
-
-## Contributions
-
-This project accepts contributions to existing features. Refer to the [Contributing guide](CONTRIBUTING.md) for more information.
-
-## Testing
-
-If you wish to test the GitLab Environment Toolkit or use it for testing a scaled GitLab deployment it must be noted this can incur notable costs.
-
-Refer to the [Testing document](TESTING.md) for more information.

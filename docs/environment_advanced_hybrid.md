@@ -809,7 +809,7 @@ With the above done, the file will be run before the Cloud Native deployment to 
 
 ## Geo
 
-More information on setting up Geo within GET can be found in our [GitLab Environment Toolkit - Advanced - Geo](geo/README.md) documentation.
+More information on setting up Geo within GET can be found in our [GitLab Environment Toolkit - Advanced - Geo](geo/_index.md) documentation.
 
 ## Monitoring
 

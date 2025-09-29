@@ -1,24 +1,17 @@
-# Geo
+---
+stage: none
+group: unassigned
+info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
+description: Provision and configure GitLab Geo with multiple secondary replicas.
+title: Geo advanced
+---
 
-- [GitLab Environment Toolkit - Quick Start Guide](../environment_quick_start_guide.md)
-- [GitLab Environment Toolkit - Preparing the environment](../environment_prep.md)
-- [GitLab Environment Toolkit - Provisioning the environment with Terraform](../environment_provision.md)
-- [GitLab Environment Toolkit - Configuring the environment with Ansible](../environment_configure.md)
-- [GitLab Environment Toolkit - Advanced - Custom Config / Tasks / Files, Data Disks, Advanced Search, Container Registry and more](../environment_advanced.md)
-- [GitLab Environment Toolkit - Advanced - Cloud Native Hybrid](../environment_advanced_hybrid.md)
-- [GitLab Environment Toolkit - Advanced - Component Cloud Services / Custom (Load Balancers, PostgreSQL, Redis)](../environment_advanced_services.md)
-- [GitLab Environment Toolkit - Advanced - SSL](../environment_advanced_ssl.md)
-- [GitLab Environment Toolkit - Advanced - Network Setup](../environment_advanced_network.md)
-- [GitLab Environment Toolkit - Advanced - Monitoring](../environment_advanced_monitoring.md)
-- [GitLab Environment Toolkit - Upgrades (Toolkit, Environment)](../environment_upgrades.md)
-- [GitLab Environment Toolkit - Considerations After Deployment - Backups, Security](../environment_post_considerations.md)
-- [GitLab Environment Toolkit - Geo](README.md)
-  - [GitLab Environment Toolkit - Geo - Provisioning the environment with Terraform](geo_provision.md)
-  - [GitLab Environment Toolkit - Geo - Configuring the environment with Ansible](geo_configure.md)
-  - [**GitLab Environment Toolkit - Geo - Advanced**](geo_advanced.md)
-- [GitLab Environment Toolkit - Troubleshooting](../environment_troubleshooting.md)
+{{< details >}}
 
-[TOC]
+- Tier: Premium, Ultimate
+- Offering: GitLab Self-Managed
+
+{{< /details >}}
 
 ## HAProxy Access Control for Database Replication
 
@@ -202,7 +195,7 @@ This section details how to setup Geo replication when the primary site is an ex
 
 ### Prerequisites
 
-Firstly, the standard [Geo Prerequisites](https://docs.gitlab.com/ee/administration/geo/setup/#prerequisites) must be followed before continuing with this guide. For the purposes of this guide, the primary site must be the non Toolkit provisioned environment with a new environment having been created with the Toolkit to act as a secondary. For the secondary site, the [Toolkit Geo documentation](README.md) should still be followed up to the point of preparing to run the `gitlab_geo.yml` playbook, but refrain from actually running the playbook yet.
+Firstly, the standard [Geo Prerequisites](https://docs.gitlab.com/ee/administration/geo/setup/#prerequisites) must be followed before continuing with this guide. For the purposes of this guide, the primary site must be the non Toolkit provisioned environment with a new environment having been created with the Toolkit to act as a secondary. For the secondary site, the [Toolkit Geo documentation](_index.md) should still be followed up to the point of preparing to run the `gitlab_geo.yml` playbook, but refrain from actually running the playbook yet.
 
 #### Communication
 
@@ -332,4 +325,4 @@ For environments based on reference architectures 3k+, replication is handled by
 
 - `geo_primary_slot_name` - The replication slot to use for replication. This should match one of the values in `geo_primary_replication_slots`. Defaults to `"geo_secondary"`.
 
-For all reference architecture sizes, once the primary and secondary inventories have been updated, follow the normal [Geo process](./README.md) for adding a secondary site.
+For all reference architecture sizes, once the primary and secondary inventories have been updated, follow the normal [Geo process](_index.md) for adding a secondary site.
