@@ -749,7 +749,7 @@ output "kubernetes" {
 
     # Exporting data necessary for creating Userdata Templates outside of GET for AL2023
     "kubernetes_cluster_endpoint" = try(aws_eks_cluster.gitlab_cluster[0].endpoint, "")
-    "kubernetes_cluster_certificateAuthority" = try(aws_eks_cluster.gitlab_cluster[0].certificate_authority[0].data, "")
+    "kubernetes_cluster_certificate_authority" = try(aws_eks_cluster.gitlab_cluster[0].certificate_authority[0].data, "")
     "kubernetes_service_cidr" = try(aws_eks_cluster.gitlab_cluster[0].kubernetes_network_config[0].service_ipv4_cidr, "")
 
     # Deprecated - To be removed in 4.x
