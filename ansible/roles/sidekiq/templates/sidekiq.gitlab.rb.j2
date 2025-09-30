@@ -12,10 +12,14 @@ sidekiq['queue_groups'] = [
 ]
 
 # Ensure UIDs and GIDs match between servers for permissions
-user['uid'] = 9000
-user['gid'] = 9000
-web_server['uid'] = 9001
-web_server['gid'] = 9001
+{% if user_uid != '' and user_gid != '' -%}
+user['uid'] = {{ user_uid }}
+user['gid'] = {{ user_gid }}
+{% endif -%}
+{% if web_server_uid != '' and web_server_gid != '' -%}
+web_server['uid'] = {{ web_server_uid }}
+web_server['gid'] = {{ web_server_gid }}
+{% endif -%}
 
 {% if 'consul' in groups %}
 # Consul Agent (Monitoring Auto Discovery)
