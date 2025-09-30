@@ -747,6 +747,11 @@ output "kubernetes" {
     "kubernetes_supporting_node_group_security_group_ids" = try(flatten(aws_launch_template.gitlab_supporting[0].vpc_security_group_ids), "")
     "kubernetes_gitaly_node_group_security_group_ids"     = try(flatten(aws_launch_template.gitlab_gitaly[0].vpc_security_group_ids), "")
 
+    # Exporting data necessary for creating Userdata Templates outside of GET for AL2023
+    "kubernetes_cluster_endpoint" = try(aws_eks_cluster.gitlab_cluster[0].endpoint, "")
+    "kubernetes_cluster_certificateAuthority" = try(aws_eks_cluster.gitlab_cluster[0].certificate_authority[0].data, "")
+    "kubernetes_service_cidr" = try(aws_eks_cluster.gitlab_cluster[0].kubernetes_network_config[0].service_ipv4_cidr, "")
+
     # Deprecated - To be removed in 4.x
     "cluster_security_group_id"     = try(aws_eks_cluster.gitlab_cluster[0].vpc_config[0].cluster_security_group_id, "")
     "gitlab_internal_networking_id" = try(aws_security_group.gitlab_internal_networking.id, "")
