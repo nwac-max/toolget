@@ -46,14 +46,17 @@
     - secrets
     - gitlab-secrets
 
-- name: Check if PostgreSQL data directory exists
+- name: Check if GitLab Linux package json config file exists
   stat:
-    path: ~gitlab-psql/data
-  register: postgres_data_dir
+    path: "/opt/gitlab/embedded/nodes/{{ ansible_fqdn }}.json"
+  register: gitlab_json_config_file
+  tags:
+    - reconfigure
+    - restart
 
 - name: Reconfigure and restart PostgreSQL (Single Node PostgreSQL and Fresh Installs)
   include_tasks: reconfigure.yml
-  when: groups['postgres'] | length == 1 or not postgres_data_dir.stat.exists
+  when: groups['postgres'] | length == 1 or not gitlab_json_config_file.stat.exists
   tags:
     - reconfigure
     - restart
@@ -65,16 +68,16 @@
       register: postgres_leader_int_address
       run_once: true
 
-    - name: Reconfigure and restart PostgreSQL (Multi Node - Secondaries)
+    - name: Reconfigure and restart PostgreSQL (Multi Node PostgreSQL - Secondaries)
       include_tasks: reconfigure.yml
       when: (ansible_default_ipv4.address != postgres_leader_int_address.stdout.split(':')[0])
 
-    - name: Reconfigure and restart PostgreSQL (Multi Node - Leader)
+    - name: Reconfigure and restart PostgreSQL (Multi Node PostgreSQL - Leader)
       include_tasks: reconfigure.yml
       when: (ansible_default_ipv4.address == postgres_leader_int_address.stdout.split(':')[0])
   when:
     - groups['postgres'] | length > 1
-    - postgres_data_dir.stat.exists
+    - gitlab_json_config_file.stat.exists
   tags:
     - reconfigure
     - restart
