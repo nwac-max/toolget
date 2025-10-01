@@ -709,46 +709,46 @@ resource "aws_eks_addon" "ebs_csi_driver" {
 
 output "kubernetes" {
   value = {
-    "kubernetes_cluster_name" = try(aws_eks_cluster.gitlab_cluster[0].name, "")
+    "kubernetes_cluster_name"    = try(aws_eks_cluster.gitlab_cluster[0].name, "")
     "kubernetes_cluster_version" = try(aws_eks_cluster.gitlab_cluster[0].version, "")
 
     # Expose All Roles created for EKS
-    "kubernetes_eks_role" = try(aws_iam_role.gitlab_eks_role[0].name, "")
-    "kubernetes_eks_node_role" = try(aws_iam_role.gitlab_eks_node_role[0].name, "")
-    "kubernetes_eks_node_role_arn" = try(aws_iam_role.gitlab_eks_node_role[0].arn, "")
-    "kubernetes_eks_webservice_role" = try(aws_iam_role.gitlab_eks_webservice_role[0].name, "")
-    "kubernetes_eks_sidekiq_role" = try(aws_iam_role.gitlab_eks_sidekiq_role[0].name, "")
-    "kubernetes_eks_toolbox_role" = try(aws_iam_role.gitlab_eks_toolbox_role[0].name, "")
-    "kubernetes_eks_registry_role" = try(aws_iam_role.gitlab_eks_registry_role[0].name, "")
+    "kubernetes_eks_role"                    = try(aws_iam_role.gitlab_eks_role[0].name, "")
+    "kubernetes_eks_node_role"               = try(aws_iam_role.gitlab_eks_node_role[0].name, "")
+    "kubernetes_eks_node_role_arn"           = try(aws_iam_role.gitlab_eks_node_role[0].arn, "")
+    "kubernetes_eks_webservice_role"         = try(aws_iam_role.gitlab_eks_webservice_role[0].name, "")
+    "kubernetes_eks_sidekiq_role"            = try(aws_iam_role.gitlab_eks_sidekiq_role[0].name, "")
+    "kubernetes_eks_toolbox_role"            = try(aws_iam_role.gitlab_eks_toolbox_role[0].name, "")
+    "kubernetes_eks_registry_role"           = try(aws_iam_role.gitlab_eks_registry_role[0].name, "")
     "kubernetes_eks_cluster_autoscaler_role" = try(aws_iam_role.gitlab_eks_cluster_autoscaler_role[0].name, "")
-    "kubernetes_addon_vpc_cni_role" = try(aws_iam_role.gitlab_addon_vpc_cni_role[0].name, "")
-    "kubernetes_addon_ebs_csi_driver_role" = try(aws_iam_role.gitlab_addon_ebs_csi_driver_role[0].name, "")
+    "kubernetes_addon_vpc_cni_role"          = try(aws_iam_role.gitlab_addon_vpc_cni_role[0].name, "")
+    "kubernetes_addon_ebs_csi_driver_role"   = try(aws_iam_role.gitlab_addon_ebs_csi_driver_role[0].name, "")
 
     # Provide the OIDC information to be used outside of this module (e.g. IAM role for other K8s components)
     "kubernetes_cluster_oidc_issuer_url" = try(aws_eks_cluster.gitlab_cluster[0].identity[0].oidc[0].issuer, "")
-    "kubernetes_oidc_provider" = try(replace(aws_eks_cluster.gitlab_cluster[0].identity[0].oidc[0].issuer, "https://", ""), "")
-    "kubernetes_oidc_provider_arn" = try(aws_iam_openid_connect_provider.gitlab_cluster_openid[0].arn, "")
+    "kubernetes_oidc_provider"           = try(replace(aws_eks_cluster.gitlab_cluster[0].identity[0].oidc[0].issuer, "https://", ""), "")
+    "kubernetes_oidc_provider_arn"       = try(aws_iam_openid_connect_provider.gitlab_cluster_openid[0].arn, "")
 
     # Node Group / Addon Versions
     "kubernetes_webservice_node_group_ami_release_version" = try(aws_eks_node_group.gitlab_webservice_pool[0].release_version, "")
-    "kubernetes_sidekiq_node_group_ami_release_version" = try(aws_eks_node_group.gitlab_sidekiq_pool[0].release_version, "")
+    "kubernetes_sidekiq_node_group_ami_release_version"    = try(aws_eks_node_group.gitlab_sidekiq_pool[0].release_version, "")
     "kubernetes_supporting_node_group_ami_release_version" = try(aws_eks_node_group.gitlab_supporting_pool[0].release_version, "")
-    "kubernetes_gitaly_node_group_ami_release_version" = try(aws_eks_node_group.gitlab_gitaly_pool[0].release_version, "")
+    "kubernetes_gitaly_node_group_ami_release_version"     = try(aws_eks_node_group.gitlab_gitaly_pool[0].release_version, "")
 
-    "kubernetes_addon_kube_proxy_version" = try(aws_eks_addon.kube_proxy[0].addon_version, "")
-    "kubernetes_addon_coredns_version" = try(aws_eks_addon.coredns[0].addon_version, "")
-    "kubernetes_addon_vpc_cni_version" = try(aws_eks_addon.vpc_cni[0].addon_version, "")
+    "kubernetes_addon_kube_proxy_version"     = try(aws_eks_addon.kube_proxy[0].addon_version, "")
+    "kubernetes_addon_coredns_version"        = try(aws_eks_addon.coredns[0].addon_version, "")
+    "kubernetes_addon_vpc_cni_version"        = try(aws_eks_addon.vpc_cni[0].addon_version, "")
     "kubernetes_addon_ebs_csi_driver_version" = try(aws_eks_addon.ebs_csi_driver[0].addon_version, "")
 
     # Exporting network configuration so that additional nodepools can be added with the same settings
-    "kubernetes_cluster_security_group_ids" = try(aws_eks_cluster.gitlab_cluster[0].vpc_config[0].cluster_security_group_id, "")
+    "kubernetes_cluster_security_group_ids"               = try(aws_eks_cluster.gitlab_cluster[0].vpc_config[0].cluster_security_group_id, "")
     "kubernetes_webservice_node_group_security_group_ids" = try(flatten(aws_launch_template.gitlab_webservice[0].vpc_security_group_ids), "")
-    "kubernetes_sidekiq_node_group_security_group_ids" = try(flatten(aws_launch_template.gitlab_sidekiq[0].vpc_security_group_ids), "")
+    "kubernetes_sidekiq_node_group_security_group_ids"    = try(flatten(aws_launch_template.gitlab_sidekiq[0].vpc_security_group_ids), "")
     "kubernetes_supporting_node_group_security_group_ids" = try(flatten(aws_launch_template.gitlab_supporting[0].vpc_security_group_ids), "")
-    "kubernetes_gitaly_node_group_security_group_ids" = try(flatten(aws_launch_template.gitlab_gitaly[0].vpc_security_group_ids), "")
+    "kubernetes_gitaly_node_group_security_group_ids"     = try(flatten(aws_launch_template.gitlab_gitaly[0].vpc_security_group_ids), "")
 
     # Deprecated - To be removed in 4.x
-    "cluster_security_group_id" = try(aws_eks_cluster.gitlab_cluster[0].vpc_config[0].cluster_security_group_id, "")
+    "cluster_security_group_id"     = try(aws_eks_cluster.gitlab_cluster[0].vpc_config[0].cluster_security_group_id, "")
     "gitlab_internal_networking_id" = try(aws_security_group.gitlab_internal_networking.id, "")
   }
 }
