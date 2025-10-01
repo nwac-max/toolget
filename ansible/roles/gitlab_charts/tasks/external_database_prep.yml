@@ -39,7 +39,7 @@
                   - name: PGHOST
                     value: "{{ database_host }}"
                   - name: PGPORT
-                    value: "{{ database_port }}"
+                    value: "{{ database_port | string }}"
                   - name: PGDATABASE
                     value: "template1"
                   - name: GL_PGUSER
