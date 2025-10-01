@@ -94,8 +94,8 @@ gitlab_root_password: "{{ lookup('env','GITLAB_ROOT_PASSWORD') }}"
 gitlab_secrets_setup: true
 
 ## User and Group ID Settings
-user_uid: 9000
-user_gid: 9000
+gitlab_user_uid: 9000
+gitlab_user_gid: 9000
 web_server_uid: 9001
 web_server_gid: 9001
 

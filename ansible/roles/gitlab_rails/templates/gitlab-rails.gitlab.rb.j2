@@ -15,9 +15,9 @@ gitlab_sshd['listen_address'] ="[::]:{{ gitlab_shell_ssh_internal_port }}"
 {% endif %}
 
 # Ensure UIDs and GIDs match between servers for permissions
-{% if user_uid != '' and user_gid != '' -%}
-user['uid'] = {{ user_uid }}
-user['gid'] = {{ user_gid }}
+{% if gitlab_user_uid != '' and gitlab_user_gid != '' -%}
+user['uid'] = {{ gitlab_user_uid }}
+user['gid'] = {{ gitlab_user_gid }}
 {% endif -%}
 {% if web_server_uid != '' and web_server_gid != '' -%}
 web_server['uid'] = {{ web_server_uid }}
