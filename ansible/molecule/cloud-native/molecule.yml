@@ -20,15 +20,8 @@ platforms:
     image: "alpine:latest"
     pre_build_image: true
     command: ""
-    docker_networks:
-      - name: molecule_network
-        ipam_config:
-          - subnet: 192.168.49.0/24
-            gateway: 192.168.49.1
-    network_mode: "molecule_network"
     networks:
-      - name: molecule_network
-        ipv4_address: 192.168.49.50
+      - name: molecule-cloud-native
 scenario:
   test_sequence:
     - dependency
