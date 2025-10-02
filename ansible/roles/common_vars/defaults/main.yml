@@ -130,14 +130,14 @@ container_registry_database_external: "{{ 'postgres' not in groups and container
 container_registry_database_enabled: false
 container_registry_database_configure: false
 container_registry_database_host: "{{ postgres_host }}"
-container_registry_database_port: "{{ postgres_port | int }}"
+container_registry_database_port: "{{ postgres_port }}"
 container_registry_database_name: "registry"
-container_registry_database_admin_username: "registry"
-container_registry_database_admin_password: ""
-container_registry_login_database: "{{ container_registry_database_admin_username }}"
+container_registry_database_admin_username: "{{ container_registry_database_username if container_registry_database_host != postgres_host else postgres_admin_username }}"
+container_registry_database_admin_password: "{{ container_registry_database_password if container_registry_database_host != postgres_host else postgres_admin_password }}"
+container_registry_login_database: "{{ postgres_login_database }}"
+container_registry_maintenance_database: "{{ postgres_maintenance_database }}"
 container_registry_database_username: "registry"
 container_registry_database_password: ""
-container_registry_database_ssl_mode: "disable"
 
 ################################################################################
 ## GitLab Component Settings (Omnibus)
