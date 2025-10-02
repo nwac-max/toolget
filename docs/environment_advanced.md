@@ -1080,6 +1080,15 @@ Then in Ansible you need to configure the `gitlab_object_storage_type` variable 
 gitlab_object_storage_type: 'nfs'
 ```
 
+### NFS with GitLab Registry Enabled
+
+If you are deploying an HA environment with NFS and enabling the GitLab Registry, you will need to set the UID and GID of the registry user:
+
+```yml
+registry_uid: 9002
+registry_gid: 9002
+```
+
 ## Custom IAM options (AWS)
 
 The Toolkit provides several customization options for configuring AWS IAM.
