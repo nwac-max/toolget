@@ -138,6 +138,7 @@ container_registry_login_database: "{{ postgres_login_database }}"
 container_registry_maintenance_database: "{{ postgres_maintenance_database }}"
 container_registry_database_username: "registry"
 container_registry_database_password: ""
+container_registry_database_ssl_mode: "prefer"
 
 ################################################################################
 ## GitLab Component Settings (Omnibus)
