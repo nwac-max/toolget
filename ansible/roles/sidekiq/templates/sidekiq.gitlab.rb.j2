@@ -20,6 +20,12 @@ user['gid'] = {{ gitlab_user_gid }}
 web_server['uid'] = {{ web_server_uid }}
 web_server['gid'] = {{ web_server_gid }}
 {% endif -%}
+{% if 'gitlab_nfs' in groups and gitlab_object_storage_type == 'nfs' -%}
+{% if container_registry_enable and registry_uid != '' and registry_gid != '' -%}
+registry['uid'] = {{ registry_uid }}
+registry['gid'] = {{ registry_gid }}
+{% endif -%}
+{% endif -%}
 
 {% if 'consul' in groups %}
 # Consul Agent (Monitoring Auto Discovery)
