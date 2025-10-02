@@ -8,7 +8,7 @@
           kind: Secret
           type: Opaque
           metadata:
-            name: "{{ database_secret_name }}"
+            name: "{{ database_label }}-admin-password"
             namespace: "{{ gitlab_cloud_native_release_namespace }}"
           stringData:
             password: "{{ database_admin_password }}"
