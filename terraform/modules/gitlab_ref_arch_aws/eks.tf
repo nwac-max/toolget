@@ -752,6 +752,7 @@ output "kubernetes" {
     "gitlab_internal_networking_id" = try(aws_security_group.gitlab_internal_networking.id, "")
   }
 }
+
 output "kubernetes_userdata_config" {
   description = "EKS configuration for building custom AL2023 userdata templates"
   value = {
