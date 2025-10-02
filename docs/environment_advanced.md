@@ -453,7 +453,15 @@ For all setups, the below settings configure how the service and dependents are 
 
 ### Container Registry Metadata Database ([Beta](../TECHNICAL_DESIGN.md#beta-or-experimental-support))
 
-The Toolkit can be configured to deploy the [Container Registry Metadata Database](https://docs.gitlab.com/administration/packages/container_registry_metadata_database/). Currently, this can only be deployed when using an externally managed database. The database can be deployed alongside the main GitLab database, but for Geo deployments the database must be located separatly.
+The Toolkit can be configured to deploy the [Container Registry Metadata Database](https://docs.gitlab.com/administration/packages/container_registry_metadata_database/).
+
+#### Limitations within the Toolkit
+
+- The metadata database can only be deployed when using an externally managed database.
+- The database can be deployed alongside the main GitLab database, but for Geo deployments the database must be located separatly.
+- The metadata database was introduced in 17.5, but due to changes in the process and config, the Toolkit only supports from 18.3 onwards.
+
+#### Configuration
 
 The following settings are available to configure the metadata database:
 
