@@ -124,7 +124,7 @@ container_registry_enable: "{{ (cloud_provider == 'aws' or cloud_provider == 'gc
 container_registry_external_url: "https://registry.{{ external_host }}"
 container_registry_external_host: "{{ container_registry_external_url | regex_replace('^https?:\/\/') }}"
 
-## Container Registry Metadata Database Settings
+## [Toolkit Beta] Container Registry Metadata Database. Known limitations, see https://docs.gitlab.com/administration/packages/container_registry_metadata_database/#known-limitations
 container_registry_database_external: "{{ 'postgres' not in groups and container_registry_database_host != '' }}"
 
 container_registry_database_enabled: false
