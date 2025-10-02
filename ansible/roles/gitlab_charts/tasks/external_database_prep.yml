@@ -34,7 +34,7 @@
                   - name: PGPASSWORD
                     valueFrom:
                       secretKeyRef:
-                        name: "{{ database_secret_name }}"
+                        name: "{{ database_label }}-admin-password"
                         key: password
                   - name: PGHOST
                     value: "{{ database_host }}"
@@ -102,7 +102,7 @@
     - name: Remove Database Preparation admin password secret
       kubernetes.core.k8s:
         kind: Secret
-        name: "{{ database_secret_name }}"
+        name: "{{ database_label }}-admin-password"
         namespace: "{{ gitlab_cloud_native_release_namespace }}"
         state: absent
       no_log: true

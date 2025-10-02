@@ -94,7 +94,6 @@
   import_tasks: external_database_prep.yml
   vars:
     database_label: gitlab-psql
-    database_secret_name: gitlab-psql-admin-password
     database_host: "{{ postgres_host }}"
     database_port: "{{ postgres_port }}"
     database_admin_user: "{{ postgres_admin_username }}"
@@ -116,7 +115,6 @@
   import_tasks: external_database_prep.yml
   vars:
     database_label: gitlab-container-registry-psql
-    database_secret_name: gitlab-container-registry-psql-admin-password
     database_host: "{{ container_registry_database_host }}"
     database_port: "{{ container_registry_database_port }}"
     database_admin_user: "{{ container_registry_database_admin_username }}"
