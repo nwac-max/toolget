@@ -83,7 +83,7 @@ docs:lint markdown:
     # Makefiles in this project expect Go to be available
     - apk add --quiet go
     # Lint content and Markdown, and check links
-    - scripts/lint-docs VALE_MIN_ALERT_LEVEL=error
+    - VALE_MIN_ALERT_LEVEL=error scripts/lint-docs
   allow_failure: true
 
 docs:check Hugo build:
