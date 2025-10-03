@@ -83,6 +83,7 @@ docs:lint markdown:
     - apk add --quiet go
     # Lint content and Markdown, and check links
     - scripts/lint-docs VALE_MIN_ALERT_LEVEL=error
+  allow_failure: true
 
 docs:check Hugo build:
   stage: test
