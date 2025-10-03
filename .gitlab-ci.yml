@@ -32,7 +32,7 @@ stages:
   rules:
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH || $CI_PIPELINE_SOURCE == "merge_request_event"'
 
-.on_merge_request_and_merged_events_except_schedule_and_tag: &on_merge_request_and_merged_events_except_schedule_and_tag
+.on_merge_request_and_merged_events_except_schedule_and_tag:
   rules:
     - if: '$CI_PIPELINE_SOURCE == "schedule" || $CI_COMMIT_TAG'
       when: never
@@ -40,9 +40,8 @@ stages:
 
 .on_default_branch_except_schedule:
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "schedule"'
-      when: never
-    - if: "$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH"
+  !reference [.on_merge_request_and_merged_events_except_schedule_and_tag, rules]
+  - changes: *docs-patterns
 
 .on_tag_events:
   rules:
