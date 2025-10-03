@@ -1,0 +1,8 @@
+[tools]
+
+terraform = "1.12.0"
+
+# Documentation linting tool versions
+lychee = "0.19.1"
+markdownlint-cli2 = "0.17.2"
+vale = "3.11.2"
