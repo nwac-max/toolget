@@ -14,3 +14,6 @@ all:
     pgbouncer_password: "{{ lookup('env','MOLECULE_PGBOUNCER_PASSWORD') }}"
     postgres_password: "{{ lookup('env','MOLECULE_POSTGRES_PASSWORD') }}"
     redis_password: "{{ lookup('env','MOLECULE_REDIS_PASSWORD') }}"
+    praefect_external_token: "{{ lookup('env','MOLECULE_PRAEFECT_EXTERNAL_TOKEN') }}"
+    praefect_internal_token: "{{ lookup('env','MOLECULE_PRAEFECT_INTERNAL_TOKEN') }}"
+    praefect_postgres_password: "{{ lookup('env','MOLECULE_PRAEFECT_POSTGRES_PASSWORD') }}"
