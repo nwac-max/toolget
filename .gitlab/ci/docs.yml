@@ -20,7 +20,8 @@ variables:
     DOCS_GITLAB_REPO_SUFFIX: "get"
     GIT_STRATEGY: none
     # By default, deploy the Review App using the `main` branch of the `gitlab-org/gitlab-docs` project
-    DOCS_BRANCH: main
+    # Change this to main after https://gitlab.com/gitlab-org/technical-writing/docs-gitlab-com/-/merge_requests/1322 is merged
+    DOCS_BRANCH: axil-add-get-product
   environment:
     name: review-docs/mr-${CI_MERGE_REQUEST_IID}
     auto_stop_in: 2 weeks
