@@ -41,10 +41,10 @@ nginx['status']['options'] = {
 
 ### Read X-Forwarded-For Header of HAProxy
 # other real_ip config options
-nginx['real_ip_header'] = 'X-Forwarded-For'
-nginx['real_ip_recursive'] = 'on'
+gitlab_rails['nginx']['real_ip_header'] = 'X-Forwarded-For'
+gitlab_rails['nginx']['real_ip_recursive'] = 'on'
 # Each address is added to NGINX config as 'set_real_ip_from <address>;'
-nginx['real_ip_trusted_addresses'] = [
+gitlab_rails['nginx']['real_ip_trusted_addresses'] = [
   '127.0.0.0/8',
 {% if 'haproxy_external' in groups %}
   '{{ haproxy_external_int_ip }}',
@@ -65,28 +65,28 @@ letsencrypt['contact_emails'] = {{ [external_ssl_letsencrypt_issuer_email] }}
 
 {% elif gitlab_rails_nginx_external_ssl_user %}
 ## External NGINX SSL - Single Node (User Provided)
-nginx['ssl_certificate'] = "/etc/gitlab/ssl/{{ external_host }}.crt"
-nginx['ssl_certificate_key'] = "/etc/gitlab/ssl/{{ external_host }}.key"
+gitlab_rails['nginx']['ssl_certificate'] = "/etc/gitlab/ssl/{{ external_host }}.crt"
+gitlab_rails['nginx']['ssl_certificate_key'] = "/etc/gitlab/ssl/{{ external_host }}.key"
 
 letsencrypt['enable'] = false
 
 {% elif gitlab_rails_nginx_ssl %}
 ## Internal NGINX SSL (User Provided)
-nginx['ssl_certificate'] = "/etc/gitlab/ssl/gitlab_rails_nginx.pem"
-nginx['ssl_certificate_key'] = "/etc/gitlab/ssl/gitlab_rails_nginx.pem.key"
+gitlab_rails['nginx']['ssl_certificate'] = "/etc/gitlab/ssl/gitlab_rails_nginx.pem"
+gitlab_rails['nginx']['ssl_certificate_key'] = "/etc/gitlab/ssl/gitlab_rails_nginx.pem.key"
 
 {% if not external_url_ssl %}
 # Configure NGINX to listen on HTTPS internally if external SSL is not configured
-nginx['listen_https'] = true
-nginx['listen_port'] = 443
+gitlab_rails['nginx']['listen_https'] = true
+gitlab_rails['nginx']['listen_port'] = 443
 {% endif %}
 
 letsencrypt['enable'] = false
 
 {% else %}
 ## External Load Balancer SSL Termination / Non SSL
-nginx['listen_port'] = 80
-nginx['listen_https'] = false
+gitlab_rails['nginx']['listen_port'] = 80
+gitlab_rails['nginx']['listen_https'] = false
 
 letsencrypt['enable'] = false
 {% endif %}
@@ -113,18 +113,18 @@ registry['database'] = {
 # Registry NGINX SSL Config
 {% if gitlab_rails_nginx_external_ssl_user %}
 ## External NGINX SSL - Single Node (User Provided)
-registry_nginx['ssl_certificate'] = "/etc/gitlab/ssl/{{ external_host }}.crt"
-registry_nginx['ssl_certificate_key'] = "/etc/gitlab/ssl/{{ external_host }}.key"
+registry['nginx']['ssl_certificate'] = "/etc/gitlab/ssl/{{ external_host }}.crt"
+registry['nginx']['ssl_certificate_key'] = "/etc/gitlab/ssl/{{ external_host }}.key"
 
 {% elif gitlab_rails_nginx_ssl %}
 ## Internal NGINX SSL (User Provided)
-registry_nginx['ssl_certificate'] = "/etc/gitlab/ssl/gitlab_rails_nginx.pem"
-registry_nginx['ssl_certificate_key'] = "/etc/gitlab/ssl/gitlab_rails_nginx.pem.key"
+registry['nginx']['ssl_certificate'] = "/etc/gitlab/ssl/gitlab_rails_nginx.pem"
+registry['nginx']['ssl_certificate_key'] = "/etc/gitlab/ssl/gitlab_rails_nginx.pem.key"
 
 {% elif not gitlab_rails_nginx_external_ssl_letsencrypt %}
 ## External Load Balancer SSL Termination
-registry_nginx['listen_port'] = 80
-registry_nginx['listen_https'] = false
+registry['nginx']['listen_port'] = 80
+registry['nginx']['listen_https'] = false
 {% endif %}
 
 {% else %}
@@ -193,13 +193,13 @@ pages_external_url "{{ pages_external_url }}"
 # Pages NGINX SSL Config
 {% if gitlab_rails_pages_nginx_external_ssl %}
 ## External NGINX SSL - Single Node (User Provided)
-pages_nginx['ssl_certificate'] = "/etc/gitlab/ssl/{{ pages_host }}.crt"
-pages_nginx['ssl_certificate_key'] = "/etc/gitlab/ssl/{{ pages_host }}.key"
+gitlab_pages['nginx']['ssl_certificate'] = "/etc/gitlab/ssl/{{ pages_host }}.crt"
+gitlab_pages['nginx']['ssl_certificate_key'] = "/etc/gitlab/ssl/{{ pages_host }}.key"
 
 {% else %}
 ## External Load Balancer SSL Termination
-pages_nginx['listen_port'] = 80
-pages_nginx['listen_https'] = false
+gitlab_pages['nginx']['listen_port'] = 80
+gitlab_pages['nginx']['listen_https'] = false
 {% endif %}
 
 {% if gitlab_object_storage_type == 'object_storage' %}
