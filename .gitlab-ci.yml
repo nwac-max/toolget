@@ -4,8 +4,7 @@ include:
   - template: Jobs/Container-Scanning.latest.gitlab-ci.yml
   - template: Jobs/SAST-IaC.latest.gitlab-ci.yml
   - component: ${CI_SERVER_FQDN}/gitlab-org/components/danger-review/danger-review@2.1.0
-  - local: .gitlab/ci/molecule.yml
-  - local: .gitlab/ci/terraform_test.yml
+  - local: .gitlab/ci/*.yml
 
 stages:
   - test
@@ -13,6 +12,17 @@ stages:
   - ansible_molecule_test
   - upload
   - container_scan
+  - review
+
+####################
+# Changes patterns #
+####################
+
+.docs-patterns: &docs-patterns
+  - ".vale.ini"
+  - ".markdownlint.yml"
+  - "docs/**/*"
+  - "scripts/lint-docs"
 
 #################################
 ##            RULES            ##
@@ -37,6 +47,13 @@ stages:
 .on_tag_events:
   rules:
     - if: "$CI_COMMIT_TAG"
+
+.rules:merge_request_pipelines:docs:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule" || $CI_COMMIT_TAG'
+      when: never
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH || $CI_PIPELINE_SOURCE == "merge_request_event"'
+      changes: *docs-patterns
 
 #################################
 ##            SAST             ##
@@ -123,49 +140,6 @@ check:ansible-lint:
     - ansible-galaxy install -r requirements/ansible-galaxy-requirements.yml
     - pip install jmespath
     - ansible-lint
-  rules:
-    - !reference [
-        .on_merge_request_and_merged_events_except_schedule_and_tag,
-        rules,
-      ]
-  retry: 2
-
-check:markdownlint:
-  stage: test
-  image:
-    name: node:lts-alpine3.19
-    entrypoint: [""]
-  script:
-    - npm add -g markdownlint markdownlint-cli
-    - markdownlint *.md docs/*.md
-  rules:
-    - !reference [
-        .on_merge_request_and_merged_events_except_schedule_and_tag,
-        rules,
-      ]
-
-check:markdown-external-link-check:
-  stage: test
-  image:
-    name: ghcr.io/tcort/markdown-link-check
-    entrypoint: [""]
-  script:
-    - /src/markdown-link-check *.md docs/*.md
-  rules:
-    - !reference [
-        .on_merge_request_and_merged_events_except_schedule_and_tag,
-        rules,
-      ]
-  retry: 2
-
-check:markdown-internal-link-check:
-  stage: test
-  image:
-    name: lycheeverse/lychee:latest-alpine
-    entrypoint: [""]
-  needs: []
-  script:
-    - find . -type f -name "*.md" | xargs lychee --offline --no-progress --quiet --include-fragments
   rules:
     - !reference [
         .on_merge_request_and_merged_events_except_schedule_and_tag,

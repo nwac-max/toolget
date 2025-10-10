@@ -1,28 +1,21 @@
-# Preparing the environment
+---
+stage: GitLab Delivery
+group: Operate
+info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
+description: Prepare cloud environments by setting up authentication, SSH access, Terraform state storage, and static IPs.
+title: Preparing the environment
+---
 
-- [GitLab Environment Toolkit - Quick Start Guide](environment_quick_start_guide.md)
-- [**GitLab Environment Toolkit - Preparing the environment**](environment_prep.md)
-- [GitLab Environment Toolkit - Provisioning the environment with Terraform](environment_provision.md)
-- [GitLab Environment Toolkit - Configuring the environment with Ansible](environment_configure.md)
-- [GitLab Environment Toolkit - Advanced - Custom Config / Tasks / Files, Data Disks, Advanced Search, Container Registry and more](environment_advanced.md)
-- [GitLab Environment Toolkit - Advanced - Cloud Native Hybrid](environment_advanced_hybrid.md)
-- [GitLab Environment Toolkit - Advanced - Component Cloud Services / Custom (Load Balancers, PostgreSQL, Redis)](environment_advanced_services.md)
-- [GitLab Environment Toolkit - Advanced - SSL](environment_advanced_ssl.md)
-- [GitLab Environment Toolkit - Advanced - Network Setup](environment_advanced_network.md)
-- [GitLab Environment Toolkit - Advanced - Monitoring](environment_advanced_monitoring.md)
-- [GitLab Environment Toolkit - Upgrades (Toolkit, Environment)](environment_upgrades.md)
-- [GitLab Environment Toolkit - Considerations After Deployment - Backups, Security](environment_post_considerations.md)
-- [GitLab Environment Toolkit - Geo](geo/README.md)
-  - [GitLab Environment Toolkit - Geo - Provisioning the environment with Terraform](geo/geo_provision.md)
-  - [GitLab Environment Toolkit - Geo - Configuring the environment with Ansible](geo/geo_configure.md)
-  - [GitLab Environment Toolkit - Geo - Advanced](geo/geo_advanced.md)
-- [GitLab Environment Toolkit - Troubleshooting](environment_troubleshooting.md)
+{{< details >}}
+
+- Tier: Premium, Ultimate
+- Offering: GitLab Self-Managed
+
+{{< /details >}}
 
 Preparation is required prior to building out an environment depending on where you intend to host it. These docs assume working knowledge of the selected host provider the environment is to run on, such as a specific Cloud provider.
 
 This page starts off with general guidance around fundamentals but then will split off into the steps for each supported specific provider. As such, you should only follow the section for your provider after the general sections.
-
-[TOC]
 
 ## Overview
 
@@ -196,7 +189,7 @@ To create an access key for your user follow [the official docs](https://docs.aw
 
 SSH authentication for the created machines on AWS will require an SSH key. A key is required to be created and to be accessible for the Toolkit to handle the rest:
 
-1. [Generate an SSH key pair](https://docs.gitlab.com/ee/user/ssh/#generate-an-ssh-key-pair) and store it in the [`keys`](../keys) directory by specifying the path, for example: `-f ./keys/id_ed25519`. 
+1. [Generate an SSH key pair](https://docs.gitlab.com/ee/user/ssh/#generate-an-ssh-key-pair) and store it in the [`keys`](../keys) directory by specifying the path, for example: `-f ./keys/id_ed25519`.
 
    > [!note]
    > Ansible will require this key later to access nodes. If the key has further configuration applied, such as a passphrase, [additional set up in Ansible may be required](https://docs.ansible.com/ansible/latest/inventory_guide/connection_details.html).

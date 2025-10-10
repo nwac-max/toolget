@@ -1,22 +1,17 @@
-# Provisioning the environment with Terraform
+---
+stage: GitLab Delivery
+group: Operate
+info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
+description: Provision GitLab infrastructure using Terraform modules for cloud providers with automated VM and resource deployment.
+title: Provisioning the environment with Terraform
+---
 
-- [GitLab Environment Toolkit - Quick Start Guide](environment_quick_start_guide.md)
-- [GitLab Environment Toolkit - Preparing the environment](environment_prep.md)
-- [**GitLab Environment Toolkit - Provisioning the environment with Terraform**](environment_provision.md)
-- [GitLab Environment Toolkit - Configuring the environment with Ansible](environment_configure.md)
-- [GitLab Environment Toolkit - Advanced - Custom Config / Tasks / Files, Data Disks, Advanced Search, Container Registry and more](environment_advanced.md)
-- [GitLab Environment Toolkit - Advanced - Cloud Native Hybrid](environment_advanced_hybrid.md)
-- [GitLab Environment Toolkit - Advanced - Component Cloud Services / Custom (Load Balancers, PostgreSQL, Redis)](environment_advanced_services.md)
-- [GitLab Environment Toolkit - Advanced - SSL](environment_advanced_ssl.md)
-- [GitLab Environment Toolkit - Advanced - Network Setup](environment_advanced_network.md)
-- [GitLab Environment Toolkit - Advanced - Monitoring](environment_advanced_monitoring.md)
-- [GitLab Environment Toolkit - Upgrades (Toolkit, Environment)](environment_upgrades.md)
-- [GitLab Environment Toolkit - Considerations After Deployment - Backups, Security](environment_post_considerations.md)
-- [GitLab Environment Toolkit - Geo](geo/README.md)
-  - [GitLab Environment Toolkit - Geo - Provisioning the environment with Terraform](geo/geo_provision.md)
-  - [GitLab Environment Toolkit - Geo - Configuring the environment with Ansible](geo/geo_configure.md)
-  - [GitLab Environment Toolkit - Geo - Advanced](geo/geo_advanced.md)
-- [GitLab Environment Toolkit - Troubleshooting](environment_troubleshooting.md)
+{{< details >}}
+
+- Tier: Premium, Ultimate
+- Offering: GitLab Self-Managed
+
+{{< /details >}}
 
 With [Terraform](https://developer.hashicorp.com/terraform), you can automatically provision machines and associated dependencies on a provider.
 
@@ -24,8 +19,6 @@ The Toolkit provides multiple curated [Terraform Modules](../terraform/modules) 
 
 > [!important]
 > A good working knowledge of Terraform and GitLab administration before proceeding is recommended. This documentation assumes this throughout.
-
-[TOC]
 
 ## 1. Install Terraform
 
@@ -306,8 +299,8 @@ The following optional settings are available for configuring Object Storage set
 > [!warning]
 > Changing the `object_storage_buckets`, `object_storage_prefix` or `object_storage_location` settings on an existing environment can lead to buckets getting removed and data loss.
 
-- `object_storage_buckets` - The list of buckets Terraform should create. By default, this will create every type of bucket GitLab uses. This list can be adjusted for advanced scenarios where only select buckets are wanted. 
-- `object_storage_prefix` - An optional prefix to use for the bucket names instead of `prefix`. Can be used to ensure unique names for buckets. 
+- `object_storage_buckets` - The list of buckets Terraform should create. By default, this will create every type of bucket GitLab uses. This list can be adjusted for advanced scenarios where only select buckets are wanted.
+- `object_storage_prefix` - An optional prefix to use for the bucket names instead of `prefix`. Can be used to ensure unique names for buckets.
 - `object_storage_location` - The [GCS Location](https://cloud.google.com/storage/docs/locations) buckets are created in. Refer to the [Object Storage Location (GCP)](#object-storage-location-gcp) below for more info.
 - `object_storage_force_destroy` - Controls whether Terraform can delete all objects (including any locked objects) from the bucket so that the bucket can be destroyed without error. Consider setting this value to `false` for production systems. Defaults to `true`.
 - `object_storage_versioning` - Controls whether Terraform will enable [versioning in GCS buckets](https://cloud.google.com/storage/docs/object-versioning). Defaults to `false`.
@@ -926,7 +919,7 @@ The following optional settings are available for configuring Object Storage set
 > [!warning]
 > Changing the `object_storage_buckets` or `object_storage_prefix` settings on an existing environment can lead to buckets getting removed and data loss.
 
-- `object_storage_buckets` - The list of buckets Terraform should create. By default, this will create every type of bucket GitLab uses. This list can be adjusted for advanced scenarios where only select buckets are wanted. 
+- `object_storage_buckets` - The list of buckets Terraform should create. By default, this will create every type of bucket GitLab uses. This list can be adjusted for advanced scenarios where only select buckets are wanted.
 - `object_storage_prefix` - An optional prefix to use for the bucket names instead of `prefix`. Can be used to ensure unique names for buckets.
 
 ##### Configure Machine OS Image (Azure)

@@ -1,28 +1,21 @@
-# Advanced - Network Setup
+---
+stage: GitLab Delivery
+group: Operate
+info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
+description: Configure advanced network setups including custom VPCs, subnets, security groups, and offline environments.
+title: Advanced - Network Setup
+---
 
-- [GitLab Environment Toolkit - Quick Start Guide](environment_quick_start_guide.md)
-- [GitLab Environment Toolkit - Preparing the environment](environment_prep.md)
-- [GitLab Environment Toolkit - Provisioning the environment with Terraform](environment_provision.md)
-- [GitLab Environment Toolkit - Configuring the environment with Ansible](environment_configure.md)
-- [GitLab Environment Toolkit - Advanced - Custom Config / Tasks / Files, Data Disks, Advanced Search, Container Registry and more](environment_advanced.md)
-- [GitLab Environment Toolkit - Advanced - Cloud Native Hybrid](environment_advanced_hybrid.md)
-- [GitLab Environment Toolkit - Advanced - Component Cloud Services / Custom (Load Balancers, PostgreSQL, Redis)](environment_advanced_services.md)
-- [GitLab Environment Toolkit - Advanced - SSL](environment_advanced_ssl.md)
-- [**GitLab Environment Toolkit - Advanced - Network Setup**](environment_advanced_network.md)
-- [GitLab Environment Toolkit - Advanced - Monitoring](environment_advanced_monitoring.md)
-- [GitLab Environment Toolkit - Upgrades (Toolkit, Environment)](environment_upgrades.md)
-- [GitLab Environment Toolkit - Considerations After Deployment - Backups, Security](environment_post_considerations.md)
-- [GitLab Environment Toolkit - Geo](geo/README.md)
-  - [GitLab Environment Toolkit - Geo - Provisioning the environment with Terraform](geo/geo_provision.md)
-  - [GitLab Environment Toolkit - Geo - Configuring the environment with Ansible](geo/geo_configure.md)
-  - [GitLab Environment Toolkit - Geo - Advanced](geo/geo_advanced.md)
-- [GitLab Environment Toolkit - Troubleshooting](environment_troubleshooting.md)
+{{< details >}}
+
+- Tier: Premium, Ultimate
+- Offering: GitLab Self-Managed
+
+{{< /details >}}
 
 By default, the Toolkit will configure network setup using the default cloud provider's network. However, it can also support other advanced setups on select cloud providers such as creating a new network or using an existing one.
 
 On this page we'll detail all the supported advanced setups you can do with the Toolkit. We recommend you only do these setups if you have a good working knowledge of both the Toolkit and what the specific setups involve.
-
-[TOC]
 
 ## Configure network setup (GCP)
 
@@ -395,7 +388,7 @@ The Health Check settings that are available in Ansible and can be changed via t
 - `health_check_url` - The main Health Check URL for the GitLab instance. Defaults to `<external_url>/-/readiness`.
 - `geo_primary_health_check_url` - (Geo only) The main Health Check URL for the primary GitLab instance. Defaults to `<geo_primary_external_url>/-/readiness`.
 - `geo_primary_health_check_url` - (Geo only) The main Health Check URL for the secondary GitLab instance. Defaults to `<geo_secondary_external_url>/-/readiness`.
-- `gitlab_rails_local_health_check_url` - (Zero Downtime Upgrade only) The Health Check URL for the local Rails instance on each node. It's not recommended to change this setting unless absolutely necessary. Defaults to `http[s]://localhost/-/readiness`. 
+- `gitlab_rails_local_health_check_url` - (Zero Downtime Upgrade only) The Health Check URL for the local Rails instance on each node. It's not recommended to change this setting unless absolutely necessary. Defaults to `http[s]://localhost/-/readiness`.
 
 ## Offline Setup Guidance
 

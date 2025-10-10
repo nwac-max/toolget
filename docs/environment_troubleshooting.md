@@ -1,28 +1,19 @@
-# Troubleshooting
+---
+stage: GitLab Delivery
+group: Operate
+info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
+description: Troubleshooting guide for common GitLab Environment Toolkit issues including Terraform, Ansible, Cloud Native Hybrid, and GitLab configuration problems.
+title: Troubleshooting
+---
 
-- [GitLab Environment Toolkit - Quick Start Guide](environment_quick_start_guide.md)
-- [GitLab Environment Toolkit - Preparing the environment](environment_prep.md)
-- [GitLab Environment Toolkit - Provisioning the environment with Terraform](environment_provision.md)
-- [GitLab Environment Toolkit - Configuring the environment with Ansible](environment_configure.md)
-- [GitLab Environment Toolkit - Advanced - Custom Config / Tasks / Files, Data Disks, Advanced Search, Container Registry and more](environment_advanced.md)
-- [GitLab Environment Toolkit - Advanced - Cloud Native Hybrid](environment_advanced_hybrid.md)
-- [GitLab Environment Toolkit - Advanced - Component Cloud Services / Custom (Load Balancers, PostgreSQL, Redis)](environment_advanced_services.md)
-- [GitLab Environment Toolkit - Advanced - SSL](environment_advanced_ssl.md)
-- [GitLab Environment Toolkit - Advanced - Network Setup](environment_advanced_network.md)
-- [GitLab Environment Toolkit - Advanced - Monitoring](environment_advanced_monitoring.md)
-- [GitLab Environment Toolkit - Upgrades (Toolkit, Environment)](environment_upgrades.md)
-- [GitLab Environment Toolkit - Considerations After Deployment - Backups, Security](environment_post_considerations.md)
-- [GitLab Environment Toolkit - Geo](geo/README.md)
-  - [GitLab Environment Toolkit - Geo - Provisioning the environment with Terraform](geo/geo_provision.md)
-  - [GitLab Environment Toolkit - Geo - Configuring the environment with Ansible](geo/geo_configure.md)
-  - [GitLab Environment Toolkit - Geo - Advanced](geo/geo_advanced.md)
-- [**GitLab Environment Toolkit - Troubleshooting**](environment_troubleshooting.md)
+{{< details >}}
+
+- Tier: Premium, Ultimate
+- Offering: GitLab Self-Managed
+
+{{< /details >}}
 
 On this page you'll find troubleshooting guidance for various areas when using the GitLab Environment Toolkit.
-
-[TOC]
-
-## Troubleshooting
 
 The Toolkit has been designed to deploy GitLab following the same steps as Omnibus or the Helm Charts / Operator.
 
@@ -446,10 +437,10 @@ In particular, this can happen when you have configured a separated Redis setup,
 
 If this issue is occurring, switch to either a combined Redis or separated Redis clusters as recommended and go through set up again. Note that after setup you may also need to clear browser caches to clear out the old issue on clients.
 
-### `OpenSSL::Cipher::CipherError` error after running GET playbook on a restored environment with transferred secrets 
+### `OpenSSL::Cipher::CipherError` error after running GET playbook on a restored environment with transferred secrets
 
 The playbook may have overwritten the secrets copied from the source environment. Ensure you have correctly transferred the secrets from the
-source environment to the restored target environment using one of the methods described [here](environment_post_considerations.md#restores). 
+source environment to the restored target environment using one of the methods described [here](environment_post_considerations.md#restores).
 
 ## Other
 

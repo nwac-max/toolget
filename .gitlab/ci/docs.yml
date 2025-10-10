@@ -1,0 +1,109 @@
+variables:
+  DOCS_LINT_IMAGE: registry.gitlab.com/gitlab-org/technical-writing/docs-gitlab-com/lint-markdown:alpine-3.21-vale-3.11.2-markdownlint2-0.17.2-lychee-0.18.1
+
+# Max retries
+.retries:
+  retry: 2
+
+############################
+#      Review apps         #
+############################
+
+.review-docs:
+  stage: review
+  image: ruby:3.2-alpine
+  needs: []
+  extends:
+    - .rules:merge_request_pipelines:docs
+    - .retries
+  variables:
+    DOCS_GITLAB_REPO_SUFFIX: "get"
+    GIT_STRATEGY: none
+    # By default, deploy the Review App using the `main` branch of the `gitlab-org/gitlab-docs` project
+    # Change this to main after https://gitlab.com/gitlab-org/technical-writing/docs-gitlab-com/-/merge_requests/1322 is merged
+    DOCS_BRANCH: axil-add-get-product
+  environment:
+    name: review-docs/mr-${CI_MERGE_REQUEST_IID}
+    auto_stop_in: 2 weeks
+    url: https://docs.gitlab.com/upstream-review-mr-${DOCS_GITLAB_REPO_SUFFIX}-${CI_MERGE_REQUEST_IID}/${DOCS_GITLAB_REPO_SUFFIX}
+    on_stop: review-docs-cleanup
+  before_script:
+    - gem install gitlab --no-doc
+    # We need to download the script rather than clone the repo since the
+    # review-docs-cleanup job will not be able to run when the branch gets
+    # deleted (when merging the MR).
+    - apk add --update openssl
+    - wget https://gitlab.com/gitlab-org/gitlab/-/raw/master/scripts/trigger-build.rb
+    - chmod 755 trigger-build.rb
+  allow_failure: true
+  when: manual
+
+# Trigger a docs build in docs-gitlab-com project
+# Useful to preview the docs changes live
+# https://docs.gitlab.com/development/documentation/review_apps/
+review-docs-deploy:
+  extends:
+    - .review-docs
+  script:
+    - ./trigger-build.rb docs deploy
+
+# Cleanup remote environment of docs-gitlab-com
+review-docs-cleanup:
+  extends:
+    - .review-docs
+  environment:
+    name: review-docs/mr-${CI_MERGE_REQUEST_IID}
+    action: stop
+  script:
+    - ./trigger-build.rb docs cleanup
+
+############################
+#      Test and lint       #
+############################
+
+docs:markdown-external-link-check:
+  stage: test
+  image:
+    name: ghcr.io/tcort/markdown-link-check
+    entrypoint: [""]
+  extends:
+    - .rules:merge_request_pipelines:docs
+    - .retries
+  script:
+    - /src/markdown-link-check *.md docs/*.md
+
+# Perform documentation linting and link checking on Markdown files
+docs:lint markdown:
+  stage: test
+  image: $DOCS_LINT_IMAGE
+  extends:
+    - .rules:merge_request_pipelines:docs
+    - .retries
+  needs: []
+  script:
+    # Makefiles in this project expect Go to be available
+    - apk add --quiet go
+    # Lint content and Markdown, and check links
+    - VALE_MIN_ALERT_LEVEL=error scripts/lint-docs
+  allow_failure: true
+
+docs:check Hugo build:
+  stage: test
+  image: registry.gitlab.com/gitlab-org/technical-writing/docs-gitlab-com/docs-gitlab-com-builder:hugo-0.150.1
+  extends:
+    - .rules:merge_request_pipelines:docs
+    - .retries
+  variables:
+    DOCS_BRANCH: "main"
+  before_script:
+    # Clone the GitLab Docs project
+    - echo "Cloning Docs site $DOCS_BRANCH branch..."
+    - git clone --depth 1 --filter=tree:0 --branch $DOCS_BRANCH https://gitlab.com/gitlab-org/technical-writing/docs-gitlab-com.git
+    - cd docs-gitlab-com
+    - make add-latest-icons
+  script:
+    # Test that Hugo will build
+    - hugo --gc --printPathWarnings --panicOnWarning --environment test
+    # Test for invalid index pages
+    # See https://gitlab.com/gitlab-org/technical-writing/docs-gitlab-com/-/blob/main/scripts/check-index-filenames.sh
+    - make check-index-pages SEARCH_DIR="../docs"

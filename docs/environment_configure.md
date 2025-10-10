@@ -1,22 +1,17 @@
-# Configuring the environment with Ansible
+---
+stage: GitLab Delivery
+group: Operate
+info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
+description: Configure GitLab environments using Ansible with dynamic inventories, playbooks, and automated installation processes.
+title: Configuring the environment with Ansible
+---
 
-- [GitLab Environment Toolkit - Quick Start Guide](environment_quick_start_guide.md)
-- [GitLab Environment Toolkit - Preparing the environment](environment_prep.md)
-- [GitLab Environment Toolkit - Provisioning the environment with Terraform](environment_provision.md)
-- [**GitLab Environment Toolkit - Configuring the environment with Ansible**](environment_configure.md)
-- [GitLab Environment Toolkit - Advanced - Custom Config / Tasks / Files, Data Disks, Advanced Search, Container Registry and more](environment_advanced.md)
-- [GitLab Environment Toolkit - Advanced - Cloud Native Hybrid](environment_advanced_hybrid.md)
-- [GitLab Environment Toolkit - Advanced - Component Cloud Services / Custom (Load Balancers, PostgreSQL, Redis)](environment_advanced_services.md)
-- [GitLab Environment Toolkit - Advanced - SSL](environment_advanced_ssl.md)
-- [GitLab Environment Toolkit - Advanced - Network Setup](environment_advanced_network.md)
-- [GitLab Environment Toolkit - Advanced - Monitoring](environment_advanced_monitoring.md)
-- [GitLab Environment Toolkit - Upgrades (Toolkit, Environment)](environment_upgrades.md)
-- [GitLab Environment Toolkit - Considerations After Deployment - Backups, Security](environment_post_considerations.md)
-- [GitLab Environment Toolkit - Geo](geo/README.md)
-  - [GitLab Environment Toolkit - Geo - Provisioning the environment with Terraform](geo/geo_provision.md)
-  - [GitLab Environment Toolkit - Geo - Configuring the environment with Ansible](geo/geo_configure.md)
-  - [GitLab Environment Toolkit - Geo - Advanced](geo/geo_advanced.md)
-- [GitLab Environment Toolkit - Troubleshooting](environment_troubleshooting.md)
+{{< details >}}
+
+- Tier: Premium, Ultimate
+- Offering: GitLab Self-Managed
+
+{{< /details >}}
 
 With [Ansible](https://docs.ansible.com/ansible/latest/index.html), you can automatically configure provisioned machines.
 
@@ -24,8 +19,6 @@ The Toolkit provides multiple curated [Ansible Playbooks and Roles](../ansible) 
 
 > [!important]
 > A good working knowledge of Ansible and GitLab administration before proceeding is recommended. This documentation assumes this throughout.
-
-[TOC]
 
 ## Overview
 
@@ -410,7 +403,7 @@ The main method for installing the GitLab Omnibus package is from the [official 
 This method can be customised in several ways via the following variables in your [`vars.yml`](#environment-config-varsyml) file as follows:
 
 - `gitlab_version` - Sets the GitLab version to be installed from the repo. This should be set to the full semantic version, e.g. `14.0.0`. If left unset the Toolkit will look to install the latest version. Optional, default is `''`. Can also be specified via the environment variable `GITLAB_VERSION`.
-- `gitlab_edition` - Sets the GitLab edition to install, i.e. CE or EE. If left unset the Toolkit will look to install the EE edition as recommended for the Reference Architectures. Note that several components of the GitLab architecture are only available in the EE package such as Consul, PgBouncer and Patroni (Postgres HA), CE can only be configured on environments that don't have these components such as the [1k](https://docs.gitlab.com/ee/administration/reference_architectures/1k_users.html) and [2k](https://docs.gitlab.com/ee/administration/reference_architectures/2k_users.html) Reference Architectures. Can be set to `gitlab-ee`, `gitlab-ce` or `gitlab-fips`. Optional, default is `gitlab-ee`. 
+- `gitlab_edition` - Sets the GitLab edition to install, i.e. CE or EE. If left unset the Toolkit will look to install the EE edition as recommended for the Reference Architectures. Note that several components of the GitLab architecture are only available in the EE package such as Consul, PgBouncer and Patroni (Postgres HA), CE can only be configured on environments that don't have these components such as the [1k](https://docs.gitlab.com/ee/administration/reference_architectures/1k_users.html) and [2k](https://docs.gitlab.com/ee/administration/reference_architectures/2k_users.html) Reference Architectures. Can be set to `gitlab-ee`, `gitlab-ce` or `gitlab-fips`. Optional, default is `gitlab-ee`.
 - `gitlab_repo_script_url` - The URL of the installation script to use to set up the repo. Should only be changed if a custom repo is to be used. Optional, defaults to the official GitLab repository installation script for the selected `gitlab_edition` and OS. Can also be specified via the environment variable `GITLAB_REPO_SCRIPT_URL`.
 - `gitlab_repo_package` - The full name of the GitLab package to be installed from the repo. Should only be changed if a custom package is to be used. Optional, defaults to the official package name for the selected `gitlab_edition` and `gitlab_version` (if specified). Can also be specified via the environment variable `GITLAB_REPO_PACKAGE`.
   > [!important]
@@ -541,7 +534,7 @@ remote_env:
 ```
 
 >>> [!note]
-Remote environment variables only affect Ansible tasks executed on target hosts, not the host running Ansible itself. 
+Remote environment variables only affect Ansible tasks executed on target hosts, not the host running Ansible itself.
 
 To configure GitLab to have its own [custom environment variables](https://docs.gitlab.com/omnibus/settings/environment-variables/), this can be done via [Custom Config](environment_advanced.md#custom-config)
 >>>
