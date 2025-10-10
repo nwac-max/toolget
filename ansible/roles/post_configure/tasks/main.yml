@@ -143,3 +143,18 @@
           tags: custom_tasks
       when: post_configure_custom_tasks_file_path.stat.exists
   tags: custom_tasks
+
+#TODO remove
+- name: Configure OpenBao FF via Toolbox pod
+  kubernetes.core.k8s_exec:
+    pod: "{{ toolbox_pod }}"
+    namespace: "{{ gitlab_charts_release_namespace }}"
+    command: |
+      gitlab-rails runner "
+         Feature.enable(:secrets_manager) unless Feature.enabled?(:secrets_manager)
+      "
+  when:
+    - toolbox_pod is defined
+    - "'gitlab_rails' not in groups"
+    - cloud_native_hybrid_geo_role != 'secondary'
+    - openbao_enable
