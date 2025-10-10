@@ -1,6 +1,6 @@
 ---
-stage: none
-group: unassigned
+stage: GitLab Delivery
+group: Operate
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Troubleshooting guide for common GitLab Environment Toolkit issues including Terraform, Ansible, Cloud Native Hybrid, and GitLab configuration problems.
 title: Troubleshooting

@@ -1,6 +1,6 @@
 ---
-stage: none
-group: unassigned
+stage: GitLab Delivery
+group: Operate
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Provision GitLab infrastructure using Terraform modules for cloud providers with automated VM and resource deployment.
 title: Provisioning the environment with Terraform

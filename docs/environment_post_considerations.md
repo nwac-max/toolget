@@ -1,6 +1,6 @@
 ---
-stage: none
-group: unassigned
+stage: GitLab Delivery
+group: Operate
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Configure GitLab environments using Ansible with dynamic inventories, playbooks, and automated installation processes.
 title: Considerations After Deployment - Backups, Security

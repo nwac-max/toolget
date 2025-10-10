@@ -1,6 +1,6 @@
 ---
-stage: none
-group: unassigned
+stage: GitLab Delivery
+group: Operate
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Configure alternative cloud services or custom servers for load balancers, PostgreSQL, and Redis components.
 title: Advanced - Component Cloud Services / Custom (Load Balancers, PostgreSQL, Redis)

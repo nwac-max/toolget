@@ -1,6 +1,6 @@
 ---
-stage: none
-group: unassigned
+stage: GitLab Delivery
+group: Operate
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Guide for upgrading the GitLab Environment Toolkit and GitLab environments with support for zero downtime upgrades.
 title: Upgrades (Toolkit, Environment)
