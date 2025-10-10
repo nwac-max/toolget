@@ -2,7 +2,7 @@
 stage: none
 group: unassigned
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Provision and configure GitLab Geo with multiple secondary replicas.
+description: Advanced Geo configuration and operational procedures for complex deployment scenarios, including disaster recovery operations like failover, specialized networking setups, and enterprise-grade security configurations.
 title: Geo advanced
 ---
 
