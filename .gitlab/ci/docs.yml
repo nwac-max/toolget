@@ -11,7 +11,7 @@ variables:
 
 .review-docs:
   stage: review
-  image: ruby:3.3-alpine
+  image: ruby:3.2-alpine
   needs: []
   extends:
     - .rules:merge_request_pipelines:docs
