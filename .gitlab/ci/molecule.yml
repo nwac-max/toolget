@@ -22,7 +22,7 @@
     FF_NETWORK_PER_BUILD: true
   interruptible: true
   before_script:
-    - apt-get update && apt-get install -y rsync libnss3-tools
+    - apt-get update && apt-get install -y rsync libnss3-tools wget
     - curl -fsSL https://get.docker.com -o get-docker.sh && chmod +x ./get-docker.sh
     - ./get-docker.sh
     - pip install molecule docker molecule-plugins[docker]
