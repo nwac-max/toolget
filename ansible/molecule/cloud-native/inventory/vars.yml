@@ -1,6 +1,6 @@
 all:
   vars:
-    external_url: "http://docker"
+    external_url: "https://docker"
     external_ip: 127.0.0.1
     cloud_provider: none
 
@@ -8,6 +8,10 @@ all:
     cloud_native_hybrid_environment: true
     cloud_native_hybrid_monitoring_setup: true
     gitlab_charts_show_values: true
+
+    external_ssl_source: "user"
+    external_ssl_files_host_certificate_file: "{{ lookup('env', 'MOLECULE_HOST_CERTIFICATE') }}"
+    external_ssl_files_host_key_file: "{{ lookup('env', 'MOLECULE_HOST_KEY') }}"
 
     postgres_host: "172.18.0.2"
     postgres_username: "postgres"
@@ -33,6 +37,7 @@ all:
     gitlab_charts_gitaly_cgroups_memory_bytes: 8589934592
     gitlab_charts_gitaly_storage_names: ['default']
 
+    molecule_network_name: molecule_cloud_native_network
     molecule_cluster_name: molecule-cloud-native
     gitlab_charts_custom_context: k3d-"{{ molecule_cluster_name }}"
 
@@ -46,3 +51,14 @@ all:
 
     minio_access_key: "{{ lookup('env','MOLECULE_MINIO_ACCESS_KEY') }}"
     minio_secret_key: "{{ lookup('env','MOLECULE_MINIO_SECRET_KEY') }}"
+
+    container_registry_enable: true
+    container_registry_database_enabled: true
+    container_registry_database_configure: true
+    container_registry_database_host: "172.18.0.2"
+    container_registry_database_port: 5432
+    container_registry_database_admin_username: "postgres"
+    container_registry_database_admin_password: "{{ lookup('env','MOLECULE_POSTGRES_ADMIN_PASSWORD') }}"
+    container_registry_database_name: "registry"
+    container_registry_database_username: "registry"
+    container_registry_database_password: "{{ lookup('env','MOLECULE_CONTAINER_REGISTRY_DATABASE_PASSWORD') }}"

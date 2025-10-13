@@ -19,9 +19,14 @@ platforms:
   - name: aux-db
     image: postgres:latest
     command: ["docker-entrypoint.sh", "postgres"]
-    network_mode: "molecule_network"
+    docker_networks:
+      - name: molecule_cloud_native_network
+        ipam_config:
+          - subnet: 172.18.0.0/16
+            gateway: 172.18.0.1
     networks:
-      - name: molecule_network
+      - name: molecule_cloud_native_network
+        ipv4_address: 172.18.0.2
     exposed_ports:
       - 5432/tcp
     published_ports:
@@ -32,9 +37,9 @@ platforms:
   - name: aux-redis
     image: redis:latest
     command: ["redis-server", "--requirepass", "${MOLECULE_REDIS_PASSWORD}"]
-    network_mode: "molecule_network"
     networks:
-      - name: molecule_network
+      - name: molecule_cloud_native_network
+        ipv4_address: 172.18.0.3
     exposed_ports:
       - 6379/tcp
     published_ports:
