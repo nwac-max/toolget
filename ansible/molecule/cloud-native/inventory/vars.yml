@@ -13,6 +13,8 @@ all:
     postgres_username: "postgres"
     postgres_password: "{{ lookup('env','MOLECULE_POSTGRES_ADMIN_PASSWORD') }}"
 
+    redis_host: "172.18.0.3"
+
     gitlab_charts_gitaly_node_selector: gitlab
     gitlab_charts_sidekiq_node_selector: gitlab
     gitlab_charts_supporting_node_selector: gitlab
