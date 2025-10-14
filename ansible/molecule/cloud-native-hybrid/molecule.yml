@@ -30,19 +30,20 @@ platforms:
       - /tmp
       - /run/lock
     docker_networks:
-      - name: molecule_network
+      - name: molecule_cloud_native_hybrid_network
         ipam_config:
-          - subnet: 192.168.49.0/24
-            gateway: 192.168.49.1
-    network_mode: "molecule_network"
+          - subnet: 172.18.0.0/16
+            gateway: 172.18.0.1
+    network_mode: "molecule_cloud_native_hybrid_network"
     networks:
-      - name: molecule_network
-        ipv4_address: 192.168.49.50
+      - name: molecule_cloud_native_hybrid_network
+        ipv4_address: 172.18.0.2
   - <<: *default_platform
     name: redis-1
+    network_mode: "molecule_cloud_native_hybrid_network"
     networks:
-      - name: molecule_network
-        ipv4_address: 192.168.49.51
+      - name: molecule_cloud_native_hybrid_network
+        ipv4_address: 172.18.0.3
 scenario:
   test_sequence:
     - dependency

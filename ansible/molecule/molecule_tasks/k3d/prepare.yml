@@ -7,7 +7,7 @@
         K3D_FIX_DNS: "0"
       command: |
         k3d cluster create {{ molecule_cluster_name }} \
-          --network molecule_network \
+          --network {{ molecule_network_name }} \
           --port "80:80@loadbalancer" \
           --port "443:443@loadbalancer"
 
