@@ -24,6 +24,7 @@ platforms:
         ipam_config:
           - subnet: 172.18.0.0/16
             gateway: 172.18.0.1
+    network_mode: "molecule_cloud_native_network"
     networks:
       - name: molecule_cloud_native_network
         ipv4_address: 172.18.0.2
@@ -37,6 +38,7 @@ platforms:
   - name: aux-redis
     image: redis:latest
     command: ["redis-server", "--requirepass", "${MOLECULE_REDIS_PASSWORD}"]
+    network_mode: "molecule_cloud_native_network"
     networks:
       - name: molecule_cloud_native_network
         ipv4_address: 172.18.0.3
