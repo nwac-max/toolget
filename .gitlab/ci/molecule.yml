@@ -15,15 +15,11 @@
     FF_NETWORK_PER_BUILD: true
   interruptible: true
   before_script:
-    - apt-get update && apt-get install -y rsync libnss3-tools wget
+    - apt-get update && apt-get install -y rsync
     - curl -fsSL https://get.docker.com -o get-docker.sh && chmod +x ./get-docker.sh
     - ./get-docker.sh
     - pip install molecule docker molecule-plugins[docker]
     - curl -s https://raw.githubusercontent.com/k3d-io/k3d/main/install.sh | bash
-    - wget https://github.com/FiloSottile/mkcert/releases/download/v1.4.4/mkcert-v1.4.4-linux-amd64
-    - mv mkcert-v1.4.4-linux-amd64 /usr/local/bin/mkcert
-    - chmod +x /usr/local/bin/mkcert
-    - mkcert -install
   script:
     - cd ansible
     - echo "Running molecule test --scenario-name $MOLECULE_SCENARIO"
