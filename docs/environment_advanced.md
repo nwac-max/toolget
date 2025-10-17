@@ -1094,7 +1094,7 @@ The toolkit installs packages that are hosted in EPEL for all distributions wher
 If you do not have direct access to the internet, the default settings may not work for you. You will need to update the `epel_*_url` variables to point to the proper URLs to install the EPEL GPG Key and the EPEL Repository. The following variables can be set in your Ansible environment config file (`vars.yml`):
 
 - `epel_gpg_key_url`: Configures the toolkit to install the EPEL GPG Key from the location you provide. Default is `https://dl.fedoraproject.org/pub/epel/RPM-GPG-KEY-EPEL-{{ ansible_facts['distribution_major_version'] }}`.
-- `epel_release_url`: Configures the toolkit to install the EPEL Repository from the location you provide. Default is `https://dl.fedoraproject.org/pub/epel/epel-release-latest-{{ ansible_facts['distribution_major_version'] }}.noarch.rpm`.
+- `epel_rpm_url`: Configures the toolkit to install the EPEL Repository from the location you provide. Default is `https://dl.fedoraproject.org/pub/epel/epel-release-latest-{{ ansible_facts['distribution_major_version'] }}.noarch.rpm`.
 
 ## NFS for Object Data
 

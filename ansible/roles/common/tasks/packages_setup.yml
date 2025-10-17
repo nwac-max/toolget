@@ -24,7 +24,7 @@
 
     - name: Setup EPEL Repo (RHEL)
       yum:
-        name: "{{ epel_release_url }}"
+        name: "{{ epel_rpm_url }}"
       register: result
       retries: 5
       delay: 5
